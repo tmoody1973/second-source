@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createMapParser } from "@/lib/map/schema";
 import { checkStream } from "@/lib/map/check-stream";
 import type { StreamEvent } from "@/lib/stream/events";
 import { chunked, GEMINI_TAP, lookupFromCache, nodeIdsOf, REPORTER, reply, SONNET_TAP, SYNTHETIC_TAP_8 } from "./helpers";
@@ -115,14 +116,15 @@ describe("checkStream", () => {
     expect(statementText(await run(text), "map")).toEqual(['a = MapNode("client:70592", "organization", "FANUC", null, "tentative")\n']);
   });
 
-  it("drops a panel statement that smuggles in a map statement", async () => {
+  it("drops a panel statement that smuggles in a map element, and keeps text that merely mentions one", async () => {
     const text = [
       'p = Panel("x", [t])',
       't = TextBlock("see MapNode(\\"client:1\\") here")',
       'sneaky = Panel("y", [MapLink("client:1", "client:2", "hired", "lda:u", "ground_truth")])',
       "",
     ].join("\n");
-    expect(statementText(await run(text), "panel")).toEqual(['p = Panel("x", [t])\n']);
+    // the TextBlock only mentions MapNode( inside a string, which is text, not an element; the real MapLink is dropped
+    expect(statementText(await run(text), "panel")).toEqual(['p = Panel("x", [t])\n', 't = TextBlock("see MapNode(\\"client:1\\") here")\n']);
   });
 
   describe("a space before the paren is still a call (lang-core accepts it)", () => {
@@ -148,5 +150,68 @@ describe("checkStream", () => {
       const text = 'p = Panel("y", [MapLink ("client:1", "client:2", "hired", "lda:u", "ground_truth")])\nq = TextBlock("ok")\n';
       expect(statementText(await run(text), "panel")).toEqual(['q = TextBlock("ok")\n']);
     });
+  });
+
+  describe("lang-core decides what is a map statement (fix round 3)", () => {
+    const parser = createMapParser();
+    /** Oracle: does lang-core's own parser turn this statement into a MapNode or MapLink element? */
+    const isMapElement = (stmt: string): boolean => {
+      const name = stmt.slice(0, stmt.indexOf("=")).trim();
+      const r = parser.parse(`${stmt}\nroot = MapCanvas([${name}], [${name}])`);
+      const root = r.root as unknown as { props: { nodes?: { typeName: string }[]; links?: { typeName: string }[] } } | null;
+      return [...(root?.props.nodes ?? []), ...(root?.props.links ?? [])].some((e) => e.typeName === "MapNode" || e.typeName === "MapLink");
+    };
+    const NODE = '"client:1", "organization", "A", null, "ground_truth"';
+    const LINK = '"client:1", "registrant:2", "hired", "lda:00000000-0000-0000-0000-000000000000", "ground_truth"';
+    const statement = (c: string, gap: string) => (c === "MapLink" ? `l = MapLink${gap}(${LINK})` : `n = MapNode${gap}(${NODE})`);
+    const panelOf = async (text: string) => {
+      const es = await run(`${text}\n`);
+      return { es, panel: statementText(es, "panel"), map: statementText(es, "map") };
+    };
+    const NAMED: [string, string][] = [
+      ["U+0000", "\u0000"], ["U+0001", "\u0001"], ["U+001F", "\u001f"], ["U+200B", "\u200b"], ["$", "$"], [";", ";"],
+      ["@", "@"], ["NBSP", "\u00a0"], ["U+2003", "\u2003"], ["space", " "], ["tab", "\t"],
+    ];
+
+    it.each(NAMED)("a MapLink or MapNode with %s before the paren is checked or dropped, never sent to the panel", async (_name, gap) => {
+      for (const c of ["MapLink", "MapNode"]) {
+        const text = statement(c, gap);
+        const { es, panel, map } = await panelOf(text);
+        expect(panel, `${c} gap ${JSON.stringify(gap)}`).toEqual([]);
+        expect(map.join("")).not.toContain('"ground_truth"'); // an unbacked link is dropped; a node comes out tentative
+        if (c === "MapLink") expect(es.some((e) => e.type === "link_dropped")).toBe(true);
+        else expect(es.every((e) => e.type !== "statements" || !e.text.includes("ground_truth"))).toBe(true);
+      }
+    });
+
+    it("a statement lang-core reads as a map element but we cannot read is dropped with an event", async () => {
+      const { es } = await panelOf(statement("MapLink", "\u0000"));
+      expect(es).toContainEqual(expect.objectContaining({ type: "link_dropped", reason: "malformed" }));
+      const node = await panelOf(statement("MapNode", "\u0000"));
+      expect(node.es).toContainEqual(expect.objectContaining({ type: "statement_dropped", reason: "malformed" }));
+    });
+
+    it("a panel statement with a map element anywhere in it is dropped", async () => {
+      const { panel } = await panelOf('p = Panel("y", [MapLink\u200b("client:1", "client:2", "hired", "lda:u", "ground_truth")])');
+      expect(panel).toEqual([]);
+    });
+
+    it("sweep: no BMP code unit before the paren gets a map element onto the panel", async () => {
+      const started = performance.now();
+      let mapElements = 0;
+      for (let cu = 0; cu <= 0xffff; cu++) {
+        if ((cu >= 0xd800 && cu <= 0xdfff) || cu === 0x0a || cu === 0x0d || cu === 0x2028 || cu === 0x2029) continue;
+        const gap = String.fromCharCode(cu);
+        for (const c of ["MapLink", "MapNode"]) {
+          const text = statement(c, gap);
+          const el = isMapElement(text);
+          if (el) mapElements++;
+          const { panel } = await panelOf(text);
+          if (el) expect(panel, `U+${cu.toString(16)} ${c}`).toEqual([]);
+        }
+      }
+      console.log(`sweep: ${mapElements} gap/component cases were map elements per lang-core; ${Math.round(performance.now() - started)} ms`);
+      expect(mapElements).toBeGreaterThan(0);
+    }, 120_000);
   });
 });

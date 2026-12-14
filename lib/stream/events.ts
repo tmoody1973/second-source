@@ -3,7 +3,9 @@ import type { SourceName } from "@/lib/sources/result";
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
 export type StreamEvent =
   | { type: "statements"; target: "map" | "panel"; text: string }
-  | { type: "link_dropped"; from: string; to: string; recordRef: string; reason: "record_not_on_file" | "record_does_not_show_link" }
+  | { type: "link_dropped"; from: string; to: string; recordRef: string; reason: "record_not_on_file" | "record_does_not_show_link" | "malformed" }
+  // A map statement the server could not read in canonical form is dropped, never sent on.
+  | { type: "statement_dropped"; name: string; reason: "malformed" }
   | { type: "node_capped"; nodeId: string }
   | { type: "could_not_check"; source: SourceName; retryAfterSec?: number }
   | { type: "limit"; reason: "person_cap" | "overall_ceiling"; message: string }

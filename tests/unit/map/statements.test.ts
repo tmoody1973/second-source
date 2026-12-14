@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completeStatements, parseStatement, splitByRoot } from "@/lib/map/statements";
+import { completeStatements, mapComponentsIn, parseStatement, splitByRoot } from "@/lib/map/statements";
 import { REPORTER, reply } from "./helpers";
 
 describe("completeStatements", () => {
@@ -48,5 +48,15 @@ describe("splitByRoot", () => {
     expect(map.filter((s) => s.includes("MapNode(")).length).toBe(12);
     expect(panel.some((s) => s.startsWith("panel = Panel("))).toBe(true);
     expect([...map, ...panel].some((s) => s.startsWith("root = Stack("))).toBe(false);
+  });
+});
+
+describe("mapComponentsIn (lang-core decides what is a map statement)", () => {
+  it("finds map components however the call is spelled, and anywhere in the statement", () => {
+    expect([...mapComponentsIn('l = MapLink\u0000("a", "b")')]).toEqual(["MapLink"]);
+    expect([...mapComponentsIn('n = MapNode\u200b("a")')]).toEqual(["MapNode"]);
+    expect([...mapComponentsIn('p = Panel("x", [MapLink ("a")])')]).toEqual(["MapLink"]);
+    expect([...mapComponentsIn('t = TextBlock("MapLink(")')]).toEqual([]);
+    expect([...mapComponentsIn("nodes = [a, b]")]).toEqual([]);
   });
 });

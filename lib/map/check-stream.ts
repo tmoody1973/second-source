@@ -4,7 +4,7 @@ import { RELATIONSHIPS, type NodeId, type RecordRef, type Relationship } from "@
 import type { SourceRecord } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
 import { checkLink, isRecordRef } from "./check-link";
-import { canvasRefs, completeStatements, parseStatement, routeOf, stringArg, type ParsedStatement } from "./statements";
+import { canvasRefs, completeStatements, mapComponentsIn, parseStatement, routeOf, stringArg, type ParsedStatement } from "./statements";
 
 export type CheckDeps = {
   lookup: (refs: readonly RecordRef[]) => Promise<ReadonlyMap<RecordRef, SourceRecord>>;
@@ -30,7 +30,7 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
   async function* judge(p: ParsedStatement): AsyncGenerator<StreamEvent> {
     const [from, to, relationship, recordRef] = [0, 1, 2, 3].map((i) => stringArg(p.args[i]));
     if (from === null || to === null || recordRef === null || !isRelationship(relationship ?? null)) {
-      yield { type: "link_dropped", from: from ?? "", to: to ?? "", recordRef: recordRef ?? "", reason: "record_does_not_show_link" };
+      yield { type: "link_dropped", from: from ?? "", to: to ?? "", recordRef: recordRef ?? "", reason: "malformed" };
       return;
     }
     const ref = recordRef as RecordRef;
@@ -60,11 +60,18 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
   async function* take(statements: readonly string[]): AsyncGenerator<StreamEvent> {
     for (const s of statements) {
       for (const r of canvasRefs([s])) refs.add(r);
+      const p = parseStatement(s);
+      // lang-core, not our reader, decides whether this is a map statement; one we cannot read is dropped, never the panel's.
+      const found = mapComponentsIn(s);
+      if (found.size > 0 && !(p && found.size === 1 && found.has(p.component))) {
+        const name = /^\s*([^\s=]+)\s*=/.exec(s)?.[1] ?? "";
+        if (found.has("MapLink")) yield { type: "link_dropped", from: "", to: "", recordRef: "", reason: "malformed" };
+        else yield { type: "statement_dropped", name, reason: "malformed" };
+        continue;
+      }
       const route = routeOf(s, refs);
       if (route === "skip") continue;
-      const p = parseStatement(s);
       if (route === "panel" || !p) {
-        if (/Map(Node|Link)\s*\(/.test(s)) continue; // a panel cannot carry map statements around the check
         yield { type: "statements", target: "panel", text: `${s}\n` };
       } else if (p.component === "MapNode") {
         const id = stringArg(p.args[0]);

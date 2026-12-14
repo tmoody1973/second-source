@@ -1,3 +1,5 @@
+import { parseExpression, split, tokenize, walkAST } from "@openuidev/lang-core";
+
 // Cutting a streamed OpenUI Lang reply into complete statements, and sorting them into map and panel.
 
 export type ParsedStatement = {
@@ -9,6 +11,25 @@ export type ParsedStatement = {
 };
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);
+
+/**
+ * The map components lang-core's own tokenizer and expression parser find anywhere in this statement
+ * (inline and nested ones included). lang-core, not a regex, is the authority on what is a map element.
+ */
+export function mapComponentsIn(statement: string): ReadonlySet<string> {
+  const found = new Set<string>();
+  try {
+    for (const stmt of split(tokenize(statement))) {
+      walkAST(parseExpression(stmt.tokens), (n) => {
+        if (n.k === "Comp" && MAP_COMPONENTS.has(n.name)) found.add(n.name);
+      });
+    }
+  } catch {
+    // Fail closed: if lang-core cannot read it, any mention of a map component counts as one.
+    for (const m of statement.matchAll(/Map(?:Node|Link|Canvas)/g)) found.add(m[0]);
+  }
+  return found;
+}
 
 type Scan = { depth: number; inString: boolean };
 
@@ -41,7 +62,9 @@ export function splitArgs(inner: string): string[] {
   return parts.length === 1 && parts[0] === "" ? [] : parts;
 }
 
-// lang-core accepts spaces or tabs between the component name and "(", but not a newline; so does this.
+// Canonical form only: lang-core also reads a call with other characters between the name and "(" (a NUL, a
+// zero-width space, "$" ...), which this regex does not. That is why mapComponentsIn, not this regex, decides
+// what counts as a map statement; a map statement this regex cannot read is dropped by checkStream.
 const CALL = /^\s*([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_]\w*)[ \t]*\(([\s\S]*)\)\s*$/;
 
 /** `name = Component(args)` split into its parts, or null for anything else (a list, a `$state`, a stray line). */
