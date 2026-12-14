@@ -19,7 +19,7 @@
  * Changed: ported from Python to TypeScript by Second Source.
  */
 
-import { ldaPrintUrl, cmpStr, q, text, url, type Row } from "./common";
+import { ldaPrintUrl, cmpStr, pyStrip, q, text, url, type Row } from "./common";
 
 export const FOREIGN_PRINCIPAL_COLUMNS = [
   "filing_uuid", "client_name", "foreign_entity", "ownership_percentage", "contribution", "country",
@@ -56,7 +56,7 @@ export function foreignPrincipals(filings: readonly Row[], foreign?: readonly Ro
     }
   } else {
     for (const f of filings) {
-      for (const name of text(f.foreign_entities).split(";").map((x) => x.trim()).filter((x) => x !== "")) {
+      for (const name of text(f.foreign_entities).split(";").map((x) => pyStrip(x)).filter((x) => x !== "")) {
         out.push({
           filing_uuid: text(f.filing_uuid), client_name: text(f.client_name), foreign_entity: name,
           ownership_percentage: "", contribution: "", country: "", ppb_country: "",

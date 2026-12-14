@@ -35,6 +35,12 @@ export type SlipOptions = {
   rareShare?: number;
   lengthFactor?: number;
   minLongChars?: number;
+  /**
+   * How an amendment finds the report it corrects (decision 018). "lda" (default) also pairs
+   * 1A-4A (and 1AY-4AY, the no-activity form) with Q1-Q4; "upstream" is Latent Trace's rule exactly,
+   * under which 1A looks for a type "1" that no filing has, so only RA/MA/YA ever pair.
+   */
+  amendmentBase?: "lda" | "upstream";
 };
 
 /** The filing type an amendment amends: Q2A amends Q2; RA, MA and YA amend RR, MM and YY. */
@@ -43,6 +49,17 @@ export function baseType(ftype: unknown): string | null {
   if (t.length < 2 || !t.endsWith("A")) return null;
   const base = t.slice(0, -1);
   return base === "R" || base === "M" || base === "Y" ? base + base : base;
+}
+
+/** The filing types an amendment may correct: [] for a non-amendment. */
+export function originalTypes(ftype: unknown, mode: "lda" | "upstream"): string[] {
+  const t = pyStrip(text(ftype)).toUpperCase();
+  if (mode === "lda") {
+    const m = /^([1-4])AY?$/.exec(t);
+    if (m) return [`Q${m[1]}`, `Q${m[1]}Y`];
+  }
+  const b = baseType(ftype);
+  return b ? [b] : [];
 }
 
 function groupBy<T>(rows: readonly T[], key: (r: T) => string): Map<string, T[]> {
@@ -64,7 +81,7 @@ const regKey = (r: Row): string => pyStrip(text(r.registrant_id) || text(r.regis
  * column states the filer's own baseline the row departs from. A lead, never a finding.
  */
 export function slips(filings: readonly Row[], activities: readonly Row[] | null, opts: SlipOptions = {}): SlipRow[] {
-  const { minFilings = 10, rareShare = 0.1, lengthFactor = 3.0, minLongChars = 300 } = opts;
+  const { minFilings = 10, rareShare = 0.1, lengthFactor = 3.0, minLongChars = 300, amendmentBase = "lda" } = opts;
   const query = q({
     hunt: "slips", min_filings: minFilings, rare_share: new PyFloat(rareShare),
     length_factor: new PyFloat(lengthFactor), min_long_chars: minLongChars,
@@ -78,7 +95,7 @@ export function slips(filings: readonly Row[], activities: readonly Row[] | null
     const base = { registrant_name: text(rows[0].registrant_name), paired_filing_uuid: "", query_json: query };
     out.push(...rareFields(rows, n, rareShare, base));
     out.push(...longDescriptions(rows, actsByReg.get(key) ?? [], lengthFactor, minLongChars, base));
-    out.push(...amendmentPairs(rows, base));
+    out.push(...amendmentPairs(rows, base, amendmentBase));
   }
   return out;
 }
@@ -126,14 +143,14 @@ function longDescriptions(rows: readonly Row[], acts: readonly Row[], lengthFact
   return out;
 }
 
-function amendmentPairs(rows: readonly Row[], base: Base): SlipRow[] {
+function amendmentPairs(rows: readonly Row[], base: Base, mode: "lda" | "upstream"): SlipRow[] {
   const groups = groupBy(rows, (f) => JSON.stringify([text(f.client_id) || text(f.client_name), f.filing_year ?? null, f.filing_period ?? null]));
   const out: SlipRow[] = [];
   for (const members of groups.values()) {
     for (const amend of members) {
-      const b = baseType(amend.filing_type);
-      if (!b) continue;
-      const orig = members.find((m) => pyStrip(text(m.filing_type)).toUpperCase() === b);
+      const wanted = originalTypes(amend.filing_type, mode);
+      if (wanted.length === 0) continue;
+      const orig = members.find((m) => wanted.includes(pyStrip(text(m.filing_type)).toUpperCase()));
       if (orig === undefined) continue;
       const changes = ["income", "expenses", "n_activities"]
         .filter((c) => String(orig[c] ?? "") !== String(amend[c] ?? ""))

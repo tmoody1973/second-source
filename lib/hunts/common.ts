@@ -266,7 +266,8 @@ export function citable<T extends Row>(rows: readonly T[], idKey: string, urlKey
 
 /** _urls: filing_uuid -> URL for every row that has a uuid. */
 export function urls(filings: readonly Row[] | null | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
+  // No prototype, so an id like "constructor" or "__proto__" is an ordinary key, never an inherited member.
+  const out: Record<string, string> = Object.create(null);
   for (const f of filings ?? []) {
     const id = f.filing_uuid;
     if (typeof id === "string" && id !== "") out[id] = url(f);

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { parseCsv, readCsv, toCsvValue } from "@/lib/hunts/csv";
 import type { ActivityRow, FilingRow } from "@/lib/hunts/parse";
-import { SLIP_COLUMNS, slips } from "@/lib/hunts/slips";
+import { SLIP_COLUMNS, slips, type SlipOptions } from "@/lib/hunts/slips";
 
 const FIX = fileURLToPath(new URL("../../fixtures/", import.meta.url));
 const KEY = fileURLToPath(new URL("../../../scripts/phase0/out/answer-key/hunts_2026_quoted_ai/", import.meta.url));
@@ -24,7 +24,8 @@ beforeAll(async () => {
 
 describe("slips parity with the toolkit answer key", { timeout: 60_000 }, () => {
   it("returns exactly the 193 rows of slips.csv, every column equal, in the key's order", () => {
-    const got = slips(filings, activities);
+    // Decision 018: the default pairs quarterly amendments (1A with Q1); the key was made without that.
+    const got = slips(filings, activities, { amendmentBase: "upstream" });
     expect(got).toHaveLength(193);
     expect(want).toHaveLength(193);
     const bad: string[] = [];
@@ -38,7 +39,7 @@ describe("slips parity with the toolkit answer key", { timeout: 60_000 }, () => 
 
   it("splits 177 long_description, 8 covered_positions, 6 foreign_entities, 2 affiliated_organizations", () => {
     const counts: Record<string, number> = {};
-    for (const r of slips(filings, activities)) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
+    for (const r of slips(filings, activities, { amendmentBase: "upstream" })) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
     expect(counts).toEqual({
       long_description: 177, "rare_field:covered_positions": 8, "rare_field:foreign_entities": 6, "rare_field:affiliated_organizations": 2,
     });
@@ -99,8 +100,8 @@ describe("slips amendment_pair path (the answer key has no such rows)", () => {
     filing_uuid: uuid, registrant_id: "R1", registrant_name: "Reg One", client_id: client, client_name: `Client ${client}`,
     filing_year: "2026", filing_period: period, filing_type: type, income: "1000", expenses: "", n_activities: "2", ...extra,
   });
-  const pairs = (rows: readonly Record<string, string>[]) =>
-    slips([...rows, ...filler], []).filter((r) => r.kind === "amendment_pair").map((r) => ({
+  const pairs = (rows: readonly Record<string, string>[], opts: SlipOptions = {}) =>
+    slips([...rows, ...filler], [], opts).filter((r) => r.kind === "amendment_pair").map((r) => ({
       filing_uuid: r.filing_uuid, paired: r.paired_filing_uuid, detail: r.detail, norm: r.norm, client: r.client_name, url: r.filing_document_url,
     }));
 
@@ -144,3 +145,53 @@ describe("slips amendment_pair path (the answer key has no such rows)", () => {
   });
 });
 
+
+// Decision 018: "lda" (default) pairs 1A-4A with Q1-Q4; "upstream" keeps Latent Trace's rule.
+describe("slips amendmentBase (decision 018)", () => {
+  const PRINT = (u: string) => `https://lda.senate.gov/filings/public/filing/${u}/print/`;
+  const filler = Array.from({ length: 8 }, (_, i) => ({
+    filing_uuid: `x${i}`, registrant_id: "R1", registrant_name: "Reg One", client_id: `x${i}`, client_name: `Filler ${i}`,
+    filing_year: "2026", filing_period: "first_quarter", filing_type: "Q9",
+  }));
+  const f = (uuid: string, client: string, type: string, period: string, extra: Record<string, string> = {}) => ({
+    filing_uuid: uuid, registrant_id: "R1", registrant_name: "Reg One", client_id: client, client_name: `Client ${client}`,
+    filing_year: "2026", filing_period: period, filing_type: type, income: "110000", expenses: "", n_activities: "2", ...extra,
+  });
+  const pairs = (rows: readonly Record<string, string>[], opts: SlipOptions = {}) =>
+    slips([...rows, ...filler], [], opts).filter((r) => r.kind === "amendment_pair").map((r) => [r.filing_uuid, r.paired_filing_uuid, r.detail, r.norm]);
+
+  const q1 = [f("o1", "c1", "Q1", "first_quarter"), f("a1", "c1", "1A", "first_quarter", { income: "30000" })];
+  it("lda (the default): 1A pairs with Q1", () => {
+    const want = [["a1", "o1", "income 110000 -> 30000", "1A amends Q1 for the same client and period"]];
+    expect(pairs(q1)).toEqual(want);
+    expect(pairs(q1, { amendmentBase: "lda" })).toEqual(want);
+  });
+  it("upstream: 1A never pairs with Q1", () => {
+    expect(pairs(q1, { amendmentBase: "upstream" })).toEqual([]);
+  });
+  it("lda: 2A, 3A and 4A pair with Q2, Q3 and Q4, with case and spaces handled", () => {
+    const rows = [
+      f("o2", "c2", "Q2", "second_quarter"), f("a2", "c2", " 2a ", "second_quarter", { income: "1" }),
+      f("o4", "c4", "Q4", "fourth_quarter"), f("a4", "c4", "4A", "fourth_quarter", { income: "2" }),
+    ];
+    expect(pairs(rows).map((r) => [r[0], r[1]])).toEqual([["a2", "o2"], ["a4", "o4"]]);
+  });
+  it("lda: a no-activity amendment (1AY) pairs with Q1 or Q1Y: the file name says it amends the quarter's report", () => {
+    expect(pairs([f("o5", "c5", "Q1Y", "first_quarter"), f("a5", "c5", "1AY", "first_quarter", { income: "5" })]).map((r) => [r[0], r[1]])).toEqual([["a5", "o5"]]);
+    expect(pairs([f("o6", "c6", "Q1", "first_quarter"), f("a6", "c6", "1AY", "first_quarter", { income: "5" })]).map((r) => [r[0], r[1]])).toEqual([["a6", "o6"]]);
+  });
+  it.each(["lda", "upstream"] as const)("%s: MA pairs with MM and YA with YY", (mode) => {
+    const rows = [
+      f("om", "c7", "MM", "mid_year"), f("am", "c7", "MA", "mid_year", { income: "1" }),
+      f("oy", "c8", "YY", "year_end"), f("ay", "c8", "YA", "year_end", { income: "2" }),
+    ];
+    expect(pairs(rows, { amendmentBase: mode })).toEqual([
+      ["am", "om", "income 110000 -> 1", "MA amends MM for the same client and period"],
+      ["ay", "oy", "income 110000 -> 2", "YA amends YY for the same client and period"],
+    ]);
+  });
+  it("the quarterly pairing carries the amendment's own print URL", () => {
+    const r = slips([...q1, ...filler], []).find((x) => x.kind === "amendment_pair");
+    expect(r?.filing_document_url).toBe(PRINT("a1"));
+  });
+});
