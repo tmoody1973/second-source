@@ -17,15 +17,11 @@ export type FecCommittee = {
   organization_type: string | null;
   designation: string | null;
   committee_type: string | null;
-  /** True when OpenFEC flags the PAC as a lobbyist/registrant PAC. Null when it does not say. */
-  lobbyist_registrant_pac: boolean | null;
-  /** The raw OpenFEC value. The live API sends a code ("E" for TNC's PAC), not a boolean. */
-  lobbyist_registrant_pac_raw: string | boolean | null;
+  /** True when FEC's designation is "B" (its own label: Lobbyist/Registrant PAC). */
+  lobbyist_registrant_pac: boolean;
+  // The raw field's codes are not documented here; the app must not read meaning into it.
+  lobbyist_registrant_pac_raw: string | null;
 };
-
-// ponytail: the live value is a code whose full list OpenFEC does not publish; any value other than
-// null, false or "N" counts as flagged, and the raw value rides along so a screen can show it.
-const flagged = (v: unknown): boolean | null => (v == null ? null : !(v === false || v === "N" || v === ""));
 
 export async function getCommittee(id: string, opts: HttpOpts = {}): Promise<SourceResult<FecCommittee>> {
   const key = process.env.FEC_API_KEY;
@@ -42,8 +38,8 @@ export async function getCommittee(id: string, opts: HttpOpts = {}): Promise<Sou
     organization_type: (c.organization_type as string | null) ?? null,
     designation: (c.designation as string | null) ?? null,
     committee_type: (c.committee_type as string | null) ?? null,
-    lobbyist_registrant_pac: flagged(c.lobbyist_registrant_pac),
-    lobbyist_registrant_pac_raw: (c.lobbyist_registrant_pac as string | boolean | null) ?? null,
+    lobbyist_registrant_pac: c.designation === "B",
+    lobbyist_registrant_pac_raw: typeof c.lobbyist_registrant_pac === "string" ? c.lobbyist_registrant_pac : null,
   };
   return { status: "ok", rows: [row], fetchedAt: r.fetchedAt };
 }

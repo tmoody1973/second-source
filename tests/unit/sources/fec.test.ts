@@ -16,7 +16,26 @@ describe("getCommittee", () => {
       committee_id: "C00521328",
       affiliated_committee_name: "TNC (US) HOLDINGS, INC.",
       lobbyist_registrant_pac: true,
+      lobbyist_registrant_pac_raw: "E",
     });
+  });
+
+  const withFields = (file: string, over: Record<string, unknown>) => {
+    const j = JSON.parse(fx(file));
+    j.results[0] = { ...j.results[0], ...over };
+    return JSON.stringify(j);
+  };
+  const flag = async (body: string) => {
+    const r = await getCommittee("C1", { fetchImpl: async () => json(body) });
+    if (r.status !== "ok") throw new Error("expected ok");
+    return r.rows[0].lobbyist_registrant_pac;
+  };
+
+  it("reads lobbyist PAC status from designation B, not from the raw code", async () => {
+    expect(await flag(withFields("committee-C00521328.json", {}))).toBe(true);
+    expect(await flag(withFields("committee-C00228296.json", {}))).toBe(false);
+    expect(await flag(withFields("committee-C00521328.json", { lobbyist_registrant_pac: null }))).toBe(true);
+    expect(await flag(withFields("committee-C00228296.json", { lobbyist_registrant_pac: "E" }))).toBe(false);
   });
 
   it("returns NONE as the recorded affiliated name", async () => {
