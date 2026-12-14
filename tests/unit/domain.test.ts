@@ -11,6 +11,13 @@ describe("node ids", () => {
     expect(parseNodeId("client:")).toBeNull();
     expect(parseNodeId("nope:123")).toBeNull();
   });
+  it("rejects prototype keys and blank identifiers", () => {
+    for (const bad of ["constructor:1", "toString:x", "__proto__:x", "hasOwnProperty:x", "client:   "]) {
+      expect(parseNodeId(bad)).toBeNull();
+    }
+    expect(() => nodeId("constructor" as never, "1")).toThrow();
+    expect(() => nodeId("client", "  ")).toThrow();
+  });
   it("refuses an empty identifier", () => {
     expect(() => nodeId("member", "")).toThrow();
   });

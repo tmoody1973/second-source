@@ -60,7 +60,7 @@ export type NodeId = string & { readonly [nodeIdBrand]: true };
 
 /** Build a node id. `kind` is the id prefix (client, registrant, bill, ...). */
 export function nodeId(kind: NodeIdPrefix, identifier: string): NodeId {
-  if (!(kind in PREFIX)) throw new Error(`Unknown node id kind: ${kind}`);
+  if (!Object.hasOwn(PREFIX, kind)) throw new Error(`Unknown node id kind: ${kind}`);
   if (identifier.trim() === "") throw new Error("A node id needs an identifier");
   return `${kind}:${identifier}` as NodeId;
 }
@@ -70,7 +70,7 @@ export function parseNodeId(id: string): { kind: NodeIdPrefix; identifier: strin
   if (i < 1) return null;
   const kind = id.slice(0, i);
   const identifier = id.slice(i + 1);
-  if (!(kind in PREFIX) || identifier === "") return null;
+  if (!Object.hasOwn(PREFIX, kind) || identifier.trim() === "") return null;
   return { kind: kind as NodeIdPrefix, identifier };
 }
 

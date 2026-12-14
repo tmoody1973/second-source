@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { checks, leads, sourceRecords, spendDaily } from "@/lib/db/schema";
+import { checks, edges, leads, nodes, sourceRecords, spendDaily } from "@/lib/db/schema";
 
 let db: Db;
 beforeAll(async () => {
@@ -50,5 +50,19 @@ describe("spend_daily", () => {
     await add(7);
     const rows = await db.select().from(spendDaily);
     expect(rows).toEqual([{ day: "2026-12-14", who: "guest:a", cents: 12 }]);
+  });
+});
+
+describe("edges", () => {
+  it("rejects a relationship outside the domain list", async () => {
+    await db.insert(nodes).values([
+      { id: "client:1", schema: "organization", name: "A", tier: "ground_truth" },
+      { id: "bill:s1-119", schema: "bill", name: "B", tier: "ground_truth" },
+    ]);
+    const edge = (relationship: string) => ({
+      source: "client:1", target: "bill:s1-119", relationship, tier: "ground_truth",
+    });
+    await expect(db.insert(edges).values(edge("lobbied_for"))).rejects.toThrow();
+    await db.insert(edges).values(edge("lobbied_on"));
   });
 });

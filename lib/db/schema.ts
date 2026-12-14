@@ -14,7 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { CHECK_RESULTS, LEAD_STATUSES, TIERS } from "@/lib/domain";
+import { CHECK_RESULTS, LEAD_STATUSES, RELATIONSHIPS, TIERS } from "@/lib/domain";
 
 const list = (xs: readonly string[]) => sql.raw(xs.map((x) => `'${x}'`).join(", "));
 const now = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
@@ -72,6 +72,7 @@ export const edges = pgTable(
     amountUsd: integer("amount_usd"),
   },
   (t) => [
+    check("edges_relationship_ok", sql`${t.relationship} in (${list(RELATIONSHIPS)})`),
     check("edges_tier_ok", sql`${t.tier} in (${list(TIERS)})`),
     index("edges_source_idx").on(t.source),
     index("edges_target_idx").on(t.target),
