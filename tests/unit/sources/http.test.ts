@@ -36,6 +36,13 @@ describe("getJson", () => {
     expect(r.status).toBe("none");
   });
 
+  it("treats a 200 without a results array as server_error in list mode", async () => {
+    const r = await getJson("lda", url, {}, { list: true, fetchImpl: async () => json({ detail: "x" }) });
+    expect(r).toMatchObject({ status: "could_not_check", source: "lda", reason: "server_error", httpStatus: 200 });
+    const ok = await getJson("lda", url, {}, { list: true, fetchImpl: async () => json({ results: [] }) });
+    expect(ok.status).toBe("none");
+  });
+
   it("returns timeout when the request is aborted after timeoutMs", async () => {
     const hang: typeof fetch = (_u, init) =>
       new Promise((_res, rej) => {

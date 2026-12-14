@@ -15,6 +15,8 @@ export type GetJsonOpts = {
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
   sleepImpl?: (ms: number) => Promise<void>;
+  /** The endpoint returns a paged list: a 200 without a `results` array is a bad body, not "none". */
+  list?: boolean;
 };
 
 /** Replaces any api_key value so a URL is safe to log. */
@@ -63,7 +65,7 @@ async function attempt(
 export async function getJson(
   source: SourceName, url: URL, init: RequestInit, opts: GetJsonOpts = {},
 ): Promise<SourceResult<unknown>> {
-  const { timeoutMs = 20_000, fetchImpl = fetch, sleepImpl = realSleep } = opts;
+  const { timeoutMs = 20_000, fetchImpl = fetch, sleepImpl = realSleep, list = false } = opts;
   let retried = false;
   for (;;) {
     await takeToken(source, sleepImpl);
@@ -89,6 +91,9 @@ export async function getJson(
     }
     const fetchedAt = new Date().toISOString();
     const results = (body as { results?: unknown } | null)?.results;
+    if (list && !Array.isArray(results)) {
+      return { status: "could_not_check", source, reason: "server_error", httpStatus: res.status };
+    }
     if (Array.isArray(results) && results.length === 0) return { status: "none", fetchedAt };
     return { status: "ok", rows: [body], fetchedAt };
   }

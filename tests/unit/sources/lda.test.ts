@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   amountOf,
   applyAmendments,
   billMatches,
+  getFiling,
   searchFilings,
   type LdaFiling,
 } from "@/lib/sources/lda";
@@ -15,6 +16,14 @@ const VERIZON = "5892e365-0bf8-43f8-ab50-e215ddbdadc7";
 const SPOTIFY = "9c77e617-034a-4699-9be7-ad87582b6061";
 const RIAA = "00378105-c9a7-4056-9518-092b71a301a1";
 const CHAMBER = "3754d07c-7ecc-4531-85c0-e4c3de7642a6";
+beforeEach(() => vi.stubEnv("LDA_API_KEY", "test-key-not-real"));
+afterEach(() => vi.unstubAllEnvs());
+
+const mk = (over: Partial<LdaFiling>): LdaFiling => ({
+  filing_uuid: "u", filing_type: "Q1", filing_year: 2026, filing_period: "first_quarter",
+  dt_posted: "2026-04-20T00:00:00-04:00", registrant: { id: 1 }, client: { id: 2 }, ...over,
+});
+
 const s1367 = { congress: 119, type: "s", number: 1367 } as const;
 const hr2794 = { congress: 119, type: "hr", number: 2794 } as const;
 
@@ -60,6 +69,20 @@ describe("searchFilings", () => {
     expect(bad.status).toBe("could_not_check");
   });
 
+  it("does not read a 200 without results as no records", async () => {
+    const r = await searchFilings({ client_name: "x" }, { fetchImpl: async () => new Response(JSON.stringify({ detail: "x" })) });
+    expect(r).toMatchObject({ status: "could_not_check", source: "lda", reason: "server_error" });
+  });
+
+  it("does not call lda.gov without a key", async () => {
+    vi.stubEnv("LDA_API_KEY", "");
+    let called = false;
+    const f = async () => { called = true; return new Response("{}"); };
+    expect(await searchFilings({ client_name: "x" }, { fetchImpl: f })).toMatchObject({ status: "could_not_check", reason: "bad_request" });
+    expect(await getFiling("abc", { fetchImpl: f })).toMatchObject({ status: "could_not_check", reason: "bad_request" });
+    expect(called).toBe(false);
+  });
+
   it("rejects filter names that are not verified", () => {
     // @ts-expect-error unknown filters silently return everything, so the type forbids them
     void searchFilings({ not_a_filter: "x" }, { fetchImpl: async () => new Response("{}") });
@@ -83,6 +106,37 @@ describe("applyAmendments", () => {
     const ra = byId.get("f8e84a8c-bcf3-4a53-8e6b-f3ddc2e18f68");
     expect(ra?.filing_type).toBe("RA");
     expect(ra?.amends).toBeUndefined();
+  });
+
+  it("folds the 3A over its Q3 and leaves the 3T alone", () => {
+    expect(byId.get("ecba7c55-ff91-445a-9d2e-0ae010da4866")?.amends).toEqual(["0413da81-bb93-49c5-9bed-e65a20660211"]);
+    expect(byId.has("0413da81-bb93-49c5-9bed-e65a20660211")).toBe(false);
+    expect(byId.has("4c0145e7-852a-454d-91b5-f6e10d7b5ad1")).toBe(true);
+  });
+
+  it("keeps the amendment even when the original was posted later", () => {
+    const am = mk({ filing_uuid: "am", filing_type: "1A", dt_posted: "2026-05-01T00:00:00-04:00" });
+    const q1 = mk({ filing_uuid: "q1", filing_type: "Q1", dt_posted: "2026-06-01T00:00:00-04:00" });
+    const out = applyAmendments([q1, am]);
+    expect(out.map((f) => f.filing_uuid)).toEqual(["am"]);
+    expect(out[0].amends).toEqual(["q1"]);
+  });
+
+  it("never folds a termination into a quarterly report", () => {
+    const q1 = mk({ filing_uuid: "q1" });
+    const am = mk({ filing_uuid: "am", filing_type: "1A", dt_posted: "2026-05-01T00:00:00-04:00" });
+    const t = mk({ filing_uuid: "t", filing_type: "1T", dt_posted: "2026-06-01T00:00:00-04:00" });
+    const ta = mk({ filing_uuid: "ta", filing_type: "1@", dt_posted: "2026-07-01T00:00:00-04:00" });
+    expect(applyAmendments([q1, am, t, ta]).map((f) => f.filing_uuid).sort()).toEqual(["am", "t", "ta"]);
+  });
+
+  it("passes filings missing an identity field through unchanged", () => {
+    const q1 = mk({ filing_uuid: "q1", client: undefined });
+    const am = mk({ filing_uuid: "am", filing_type: "1A", client: undefined });
+    const noPeriod = mk({ filing_uuid: "np", filing_period: undefined });
+    const noPeriodAm = mk({ filing_uuid: "npa", filing_type: "1A", filing_period: undefined });
+    const out = applyAmendments([q1, am, noPeriod, noPeriodAm]);
+    expect(out).toEqual([q1, am, noPeriod, noPeriodAm]);
   });
 
   it("does not mutate its input", () => {
@@ -117,6 +171,16 @@ describe("billMatches", () => {
     expect(billMatches(f("H.R. 4591"), { congress: 119, type: "s", number: 4591 })).toBe(false);
     expect(billMatches(f("S.J. Res. 7"), { congress: 119, type: "sjres", number: 7 })).toBe(true);
     expect(billMatches(f("S. Res. 7"), { congress: 119, type: "sjres", number: 7 })).toBe(false);
+  });
+});
+
+describe("billMatches boundaries", () => {
+  const f = (d: string): LdaFiling => mk({ lobbying_activities: [{ description: d }] });
+  it("does not match U.S. 1367 or a split number", () => {
+    expect(billMatches(f("U.S. 1367"), s1367)).toBe(false);
+    expect(billMatches(f("S. 136, 7"), { congress: 119, type: "s", number: 136 })).toBe(false);
+    expect(billMatches(f("S. 136, 7"), { congress: 119, type: "s", number: 7 })).toBe(false);
+    expect(billMatches(f("S. 136, and H.R. 5"), { congress: 119, type: "s", number: 136 })).toBe(true);
   });
 });
 

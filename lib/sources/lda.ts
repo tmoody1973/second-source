@@ -1,5 +1,5 @@
 import { getJson, type GetJsonOpts } from "./http";
-import type { SourceResult } from "./result";
+import type { CouldNotCheck, SourceResult } from "./result";
 
 const BASE = "https://lda.gov/api/v1/";
 const DEFAULT_MAX_PAGES = 20; // ponytail: 25 rows a page; raise per call for a wide search
@@ -44,10 +44,13 @@ export type LdaFilingQuery = Partial<{
 
 type LdaOpts = Pick<GetJsonOpts, "fetchImpl" | "sleepImpl" | "timeoutMs">;
 
-const headers = (): HeadersInit => ({
-  Accept: "application/json",
-  Authorization: `Token ${process.env.LDA_API_KEY ?? ""}`,
-});
+const NO_KEY: CouldNotCheck = { status: "could_not_check", source: "lda", reason: "bad_request" };
+
+/** Request headers, or null when no key is configured (we never send an empty token). */
+function headers(): HeadersInit | null {
+  const key = process.env.LDA_API_KEY;
+  return key ? { Accept: "application/json", Authorization: `Token ${key}` } : null;
+}
 
 type Page = { next?: string | null; results?: readonly LdaFiling[] };
 
@@ -56,6 +59,8 @@ export async function searchFilings(
   opts: { maxPages?: number } & LdaOpts = {},
 ): Promise<SourceResult<LdaFiling>> {
   const { maxPages = DEFAULT_MAX_PAGES, ...httpOpts } = opts;
+  const h = headers();
+  if (!h) return NO_KEY;
   const first = new URL("filings/", BASE);
   for (const [k, v] of Object.entries(q)) if (v !== undefined) first.searchParams.set(k, String(v));
   first.searchParams.set("page_size", "25");
@@ -64,7 +69,7 @@ export async function searchFilings(
   let url: URL | null = first;
   let fetchedAt = "";
   for (let page = 0; url && page < maxPages; page++) {
-    const r = await getJson("lda", url, { headers: headers() }, httpOpts);
+    const r = await getJson("lda", url, { headers: h }, { ...httpOpts, list: true });
     if (r.status === "could_not_check") return r;
     fetchedAt = r.fetchedAt;
     if (r.status === "ok") {
@@ -82,31 +87,54 @@ export async function searchFilings(
 }
 
 export async function getFiling(uuid: string, opts: LdaOpts = {}): Promise<SourceResult<LdaFiling>> {
-  const r = await getJson("lda", new URL(`filings/${encodeURIComponent(uuid)}/`, BASE), { headers: headers() }, opts);
+  const h = headers();
+  if (!h) return NO_KEY;
+  const r = await getJson("lda", new URL(`filings/${encodeURIComponent(uuid)}/`, BASE), { headers: h }, opts);
   if (r.status !== "ok") return r;
   return { status: "ok", rows: [r.rows[0] as LdaFiling], fetchedAt: r.fetchedAt };
 }
 
-const REGISTRATION = new Set(["RR", "RA"]);
-const isAmendment = (f: LdaFiling) => /A$/.test(f.filing_type) && !REGISTRATION.has(f.filing_type);
-const groupKey = (f: LdaFiling) => [f.registrant?.id, f.client?.id, f.filing_year, f.filing_period].join("|");
+// Filing-type codes from GET /constants/filing/filingtypes/ (tests/fixtures/lda/filing-types.json).
+// Reports: Q1-Q4, MM (mid-year), YY (year-end). Amendments: 1A-4A, MA, YA.
+// Terminations: 1T-4T, MT, YT; termination amendments: 1@-4@, M@, Y@. Registrations: RR, RA.
+// Each may carry a trailing Y ("no activity"). Only reports and their amendments are grouped.
+const REPORT = /^(?:Q([1-4])|(MM)|(YY))Y?$/;
+const AMENDMENT = /^(?:([1-4])A|(M)A|(Y)A)Y?$/;
+
+/** Reporting-period code ("1".."4", "M", "Y") and whether the filing is an amendment; null if neither. */
+function reportKind(type: string): { period: string; amendment: boolean } | null {
+  const r = REPORT.exec(type);
+  if (r) return { period: r[1] ?? (r[2] ? "M" : "Y"), amendment: false };
+  const a = AMENDMENT.exec(type);
+  if (a) return { period: a[1] ?? a[2] ?? a[3], amendment: true };
+  return null;
+}
+
+/** Null when the filing cannot be placed with confidence (a missing identity field). */
+function groupKey(f: LdaFiling): string | null {
+  const kind = reportKind(f.filing_type);
+  if (!kind || f.registrant?.id == null || f.client?.id == null || f.filing_year == null || !f.filing_period) return null;
+  return [f.registrant.id, f.client.id, f.filing_year, f.filing_period, kind.period].join("|");
+}
 
 /**
- * An amendment (1A, Q1A...) replaces the filings it amends: same registrant, client,
- * year and period. Latest dt_posted survives and keeps the replaced uuids in `amends`.
- * Registrations (RR, RA) are a different record and are never replaced.
+ * An amendment replaces the report and earlier amendments it amends: same registrant, client,
+ * year and period. The latest-posted AMENDMENT survives, even if an original was posted later,
+ * and keeps the replaced uuids in `amends`. Registrations, terminations and filings missing
+ * an identity field are separate records and pass through unchanged.
  */
 export function applyAmendments(filings: readonly LdaFiling[]): readonly LdaFiling[] {
   const groups = new Map<string, LdaFiling[]>();
   for (const f of filings) {
-    if (REGISTRATION.has(f.filing_type)) continue;
-    groups.set(groupKey(f), [...(groups.get(groupKey(f)) ?? []), f]);
+    const k = groupKey(f);
+    if (k) groups.set(k, [...(groups.get(k) ?? []), f]);
   }
   const replaced = new Set<string>();
   const survivors = new Map<string, LdaFiling>();
   for (const g of groups.values()) {
-    if (!g.some(isAmendment)) continue;
-    const latest = g.reduce((a, b) => ((b.dt_posted ?? "") > (a.dt_posted ?? "") ? b : a));
+    const amendments = g.filter((f) => reportKind(f.filing_type)?.amendment);
+    if (amendments.length === 0) continue;
+    const latest = amendments.reduce((a, b) => ((b.dt_posted ?? "") > (a.dt_posted ?? "") ? b : a));
     const others = g.filter((f) => f !== latest).map((f) => f.filing_uuid);
     others.forEach((u) => replaced.add(u));
     survivors.set(latest.filing_uuid, { ...latest, amends: [...(latest.amends ?? []), ...others] });
@@ -127,7 +155,7 @@ const PREFIX: Record<BillRef["type"], string> = {
 export function billMatches(filing: LdaFiling, bill: BillRef): boolean {
   const start = 2 * bill.congress + 1787; // 119th: 2025 and 2026
   if (filing.filing_year !== start && filing.filing_year !== start + 1) return false;
-  const re = new RegExp(`(?<![A-Za-z])${PREFIX[bill.type]}${bill.number}(?!\\d|,\\d)`, "i");
+  const re = new RegExp(`(?<![A-Za-z]\\.?)${PREFIX[bill.type]}${bill.number}(?!\\d|,\\s*\\d)`, "i");
   return (filing.lobbying_activities ?? []).some((a) => re.test(a.description ?? ""));
 }
 
