@@ -32,15 +32,19 @@ Interface fit is where this entry is meant to win: the map and every side panel 
 - **Web context:** Exa is part of the core build, always labelled and always tentative.
 - **Demo subject:** lobbying on AI legislation in 2026.
 
-## Open, for the brainstorming step
+## Settled in the brainstorm (December 14, 2026)
 
-1. Who pays? Current guess: companies and advocacy groups pay; reporters and students use it free.
-2. Which person leads the one-minute demo video? Reporter is the default.
-3. Where does the Python toolkit worker run: a Hetzner server, a Vercel sandbox, or do we port the six lobbying screens to TypeScript and drop the worker?
-4. Which model, through Vercel AI Gateway?
-5. Where do Senate roll-call votes come from? Not found in the Congress.gov service.
-6. Should Latent Trace be told before the entry is submitted?
-7. Use OpenUI Cloud for output repair, or run without it?
+Each has an entry in `docs/decisions/`; the full design is `docs/superpowers/specs/2026-12-14-second-source-design.md`.
+
+1. Who pays: free during judging, with daily caps; guests can try it without signing in (decisions 007, 010).
+2. Demo lead: the reporter, with a short person switch at the end (decision 006).
+3. No Python worker: the six lobbying screens are ported to TypeScript (decision 002).
+4. Model: picked by a three-model test in Phase 0 (decision 003).
+5. Senate votes: senate.gov's own vote files, joined through congress-legislators (decision 005).
+6. Latent Trace: a note is drafted in `docs/outreach/latent-trace-note.md` for Tarik to send.
+7. Output repair: OpenUI Autofix, only when a reply breaks (decision 004).
+
+Also settled: the model writes the map and the app checks every link against a record (001); the demo slice is built first (008); how a lead gets its verdict (009).
 
 ## Verified so far
 
@@ -73,6 +77,8 @@ The plain join of lobbying, donations and bills already exists in several produc
 ## Build order
 
 Do not treat this as a list to cut from. It is an order.
+
+Decision 008 changes this order: the demo slice comes first (R1–R4, R7, a thin R8, R11–R14 and the reporter's call sheet), so a thin person switch and one output move ahead of web context. The full order is in the design document.
 
 | Phase | What | Covers |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Second Source: build design
 
-Date: December 14, 2026. Status: draft for Tarik's approval, after the builder check.
+Date: December 14, 2026. Status: approved by Tarik, December 14, 2026.
 
 This document records what the kickoff brainstorm settled. It sits on top of `docs/PRD.md`, `docs/COMPONENTS.md`, `docs/design/DESIGN.md` and `docs/HANDOFF.md`, which stay the source for requirements, components and look. Where this document and those disagree, this one is newer, and the disagreement is listed under "Document updates owed".
 
@@ -115,7 +115,7 @@ Phase 0 runs `scripts/scenarios.mjs` (A1 to A10), Part B and Part C as `docs/SCE
 
 ## Document updates owed
 
-The live service wins over our documents. These were found and reported. The documents get edited after this design is approved.
+The live service wins over our documents. Done December 14, 2026, after approval, for `COMPONENTS.md`, `PRD.md`, `HANDOFF.md` and the `.env.example` comment. Two exceptions: the key variable keeps its name until Phase 0 check A11, because the PRD also links a Vercel Connect page for OpenUI Cloud that is not yet checked; and the mockups are left as drawn, with their two slips (the FEC-0003 link in 01, four people in the PersonSwitch kit) recorded here and fixed in the built screens.
 
 - `COMPONENTS.md`: reads and writes run in the browser through the renderer's tool list, not as eve tools; custom inputs bind with `reactive()` and `useStateField`, so `DateRange($dateFrom, $dateTo)` needs a name prop; node kinds use square shapes only; the component count is 41; CallSheet belongs to the reporter; the first checks become the toolkit's kill checks.
 - `PRD.md`: the Python worker becomes a TypeScript port; "Twenty requirements" becomes twenty-one; Senate votes come from senate.gov; "OpenUI Cloud" becomes OpenUI Gateway with Autofix.

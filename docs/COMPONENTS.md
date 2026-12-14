@@ -27,7 +27,7 @@ The person setting picks which library the prompt is generated from. Everyone ge
 
 | Person | Added or emphasized | Left out |
 | --- | --- | --- |
-| Reporter | Lead card, check steps, memo, citation list | Explainer, self-audit report |
+| Reporter | Lead card, check steps, memo, citation list, call sheet | Explainer, self-audit report |
 | Student | Explainer, filing card with labelled parts, practice-case banner, citation list | Call sheet, self-audit report |
 | Advocacy staffer | Target board, call sheet, one-pager | Self-audit report |
 | Company | Reconcile table, peer comparison, self-audit report | Call sheet |
@@ -54,15 +54,17 @@ Five components draw the map. The canvas is built on React Flow and registered a
 
 **Node kinds and how each is drawn**
 
-| Kind | Shape | Sublabel shows |
+Every node is the same square box with a 2px bone border, as in mockup 07; the kind is written as a text tag, never shown by shape. A lead is filled coral. A selected node has a coral border. An unconfirmed node has a dashed border.
+
+| Kind | Tag | Sublabel shows |
 | --- | --- | --- |
-| Organization | Rounded box | Type: company, PAC, trade group, nonprofit |
-| Member of Congress | Person shape | Chamber and state |
-| Lobbyist | Person shape, outlined | Firm |
-| Lobbying firm | Rounded box, outlined | Number of clients on this map |
-| Committee | Hexagon | Chamber |
-| Bill | Document shape | Number and latest action |
-| Lead | Flag | Pattern name in plain words, and holds or dropped |
+| Organization | Organization | Type: company, PAC, trade group, nonprofit |
+| Member of Congress | Member of Congress | Chamber and state |
+| Lobbyist | Lobbyist | Firm |
+| Lobbying firm | Lobbying firm | Number of clients on this map |
+| Committee | Committee | Chamber |
+| Bill | Bill | Number and latest action |
+| Lead | Lead (coral fill) | Pattern name in plain words, and holds or dropped |
 
 **Rules**
 
@@ -125,14 +127,16 @@ Seven components carry the method: a lead, the checks that could kill it, and ho
 
 **First six lead types, from the toolkit's lobbying hunts**
 
-| Plain name on screen | What it means | First check offered |
+The checks are the toolkit's own kill checks, from its pattern library (`docs/Investigation_Records_Map.md`, Latent Trace, CC BY 4.0), shortened for the screen. Decision 009 says which ones code settles and which ones need the person.
+
+| Plain name on screen | What it means | Kill checks |
 | --- | --- | --- |
-| Spending far outside this filer's normal | One filing is an outlier against the filer's own history | Is this an amended or corrected filing? |
-| One-time top-tier client | A client seen once, for a very large sum | Did the client simply change firms? |
-| Copy-and-paste filings | Many filings share identical wording | Is this a standard template for this firm? |
-| The filing that breaks the pattern | A high-volume filer wrote one unusually specific report | Did a new bill prompt it? |
-| Former official now lobbying | A lobbyist's listed past post touches the office being lobbied | How long ago did they leave? |
-| Foreign interest behind a client | A foreign entity holds a stake in or funds the client | Is it a routine parent company? |
+| Spending far outside this filer's normal | One filing is an outlier against the filer's own history | A quarterly figure set against a year-to-date one; an amendment; a merger of registrants |
+| One-time top-tier client | A client seen once, for a very large sum | The client files under another name; the engagement spans a registration and a termination |
+| Copy-and-paste filings | Many filings share identical wording | The phrase is the form's own suggested wording |
+| The filing that breaks the pattern | A high-volume filer wrote one unusually specific report | The filer changed counsel or software; the named office is boilerplate elsewhere |
+| Former official now lobbying | A lobbyist's listed past post touches the office being lobbied | The cooling-off bar did not apply; the contact is documented as permitted |
+| Foreign interest behind a client | A foreign entity holds a stake in or funds the client | The registrant is exempt from FARA because it registered under the LDA (confirmed before it is stated); the foreign holding is below the line |
 
 ## Control components
 
@@ -161,7 +165,7 @@ Eight components turn the work into something a person takes away or returns to.
 | --- | --- | --- | --- |
 | `Memo` | A short written summary of pinned leads, each claim linked to its filing | title, sections, pinnedRefs | Reporter |
 | `CitationList` | Every source used on the map, formatted | sourceRefs, style | Reporter, student |
-| `CallSheet` | Who to contact, their role on the bill, and the relevant facts | contacts (name, role, facts) | Advocacy |
+| `CallSheet` | Who to contact, their role on the bill, and the relevant facts | contacts (name, role, facts) | Reporter, advocacy |
 | `OnePager` | A printable brief on one bill and the interests around it | billRef, keyFigures, organizations | Advocacy |
 | `SelfAuditReport` | What an organization's own filings show, with unmatched items listed | orgRef, findings, unmatchedRows | Company |
 | `QueueCard` | One new item from a watch, on the home screen | recordRef, headline, watchName | Everyone |
@@ -176,11 +180,11 @@ Eight components turn the work into something a person takes away or returns to.
 
 **If web search is added**
 
-A ninth output, `CoverageList`, shows news coverage related to a node or lead, found through Exa, marked as tentative and kept visually separate from filings. It is part of the core kit, which brings the total to 40.
+A ninth output, `CoverageList`, shows news coverage related to a node or lead, found through Exa, marked as tentative and kept visually separate from filings. It is part of the core kit, which brings the total to 41.
 
 ## State, data reads, writes and actions
 
-Screens use seven variables, ten reads, eight writes and four actions. Reads and writes are tools the eve agent exposes; the browser's tool provider decides which of them a screen may call.
+Screens use seven variables, ten reads, eight writes and four actions. Reads and writes run in the browser through the renderer's tool provider, which calls Next.js routes; those routes share code with the eve agent's tools but are not eve tools themselves. The tool provider decides which of them a screen may call.
 
 **Variables**
 
@@ -236,16 +240,19 @@ This shows the shape of what the model writes for an organization. Argument orde
 
 ```
 $dateFrom = "2026-01-01"
+$dateTo = "2026-12-31"
 $minAmount = 50000
 given = Query("get_ledger", {nodeId: "org_123", from: $dateFrom, min: $minAmount}, {rows: []})
 pin = Mutation("pin_item", {nodeId: "org_123"})
-range = DateRange($dateFrom, $dateTo)
-floor = Threshold($minAmount)
+range = DateRange("dates", $dateFrom, $dateTo)
+floor = Threshold("minAmount", $minAmount)
 money = Ledger(given.rows, "recipient")
 keep = Button("Pin", Action([@Run(pin)]))
 deeper = Button("Go deeper", Action([@ToAssistant("Expand from org_123")]))
 root = Stack([range, floor, money, keep, deeper])
 ```
+
+Bound controls take a name first, which the component passes with its `$variable` to OpenUI's `useStateField`; their value props are declared with `reactive()`. `Query` and `Mutation` stay top-level statements. This sketch has not yet been run through the parser; Phase 0 checks it.
 
 ## Presentation mode and build order
 

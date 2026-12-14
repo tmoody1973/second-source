@@ -76,7 +76,7 @@ The map exports as an image, a sourced memo, and data in the FollowTheMoney form
 
 ## Requirements and acceptance criteria
 
-Twenty requirements, grouped by the part of the product they belong to. None is marked optional.
+Twenty-one requirements, grouped by the part of the product they belong to. None is marked optional.
 
 **Asking and the map**
 
@@ -121,22 +121,22 @@ Twenty requirements, grouped by the part of the product they belong to. None is 
 
 ## Architecture and stack
 
-A Next.js app on Vercel renders the map and the OpenUI side panel; an eve agent decides what to fetch and what screen to compose; a small Python worker runs the Latent Trace toolkit; Neon stores investigations and a cache of records; Clerk handles sign-in and seats.
+A Next.js app on Vercel renders the map and the OpenUI side panel; an eve agent decides what to fetch and what screen to compose; TypeScript ports of the Latent Trace toolkit's lobbying screens run inside the app (decision 002); Neon stores investigations and a cache of records; Clerk handles sign-in and seats.
 
-*(Architecture diagram, described in words.)* Browser (Next.js with the OpenUI renderer and the map canvas) calls the eve agent on Vercel. The agent calls typed tools: the record sources (FEC, lda.gov, Congress.gov, GovInfo), Exa for web context, and the toolkit worker for the lobbying screens. Results are stored in Neon Postgres and exports in Vercel Blob. Clerk handles sign-in. The agent streams OpenUI Lang back to the browser, where the renderer draws components from the registered library.
+*(Architecture diagram, described in words.)* Browser (Next.js with the OpenUI renderer and the map canvas) calls the eve agent on Vercel. The agent calls typed tools: the record sources (FEC, lda.gov, Congress.gov, GovInfo), senate.gov vote files, Exa for web context, and the ported lobbying screens. Results are stored in Neon Postgres and exports in Vercel Blob. Clerk handles sign-in. The agent streams OpenUI Lang back to the browser, where the renderer draws components from the registered library.
 
 | Layer | Choice | Role | Notes |
 | --- | --- | --- | --- |
 | Web app | Next.js on Vercel | Hosts the workspace, presentation mode and exports | eve mounts into a Next.js app |
 | Generative interface | OpenUI: `@openuidev/react-lang` in the browser, `@openuidev/lang-core` on the server | Component library, generated system prompt, streaming renderer | Tool calls and variable bindings both switched on |
-| OpenUI Cloud | Optional | Repairs invalid model output mid-stream | Reached through Vercel Connect; useful for large maps |
+| OpenUI Autofix | On failure only | Repairs a reply the renderer reports as broken | OpenUI Gateway's repair API (`api.thesys.dev/v1/autofix`), formerly called OpenUI Cloud; $0.02 per repair; valid replies free (decision 004). Phase 0 check A11 confirms which key works |
 | Map canvas | React Flow, registered as an OpenUI component | Draws nodes and links as the model streams them | Integration to prove in the first build session |
 | Look and feel | shadcn/ui with Tailwind, in a brutalist style: near-black ground, bone borders, square corners, heavy display type, one coral accent | Base controls and layout under the custom components | OpenUI renders your own components, so the kit is yours |
 | Agent | Vercel eve 1.x | Instructions, typed tools, skills, schedules, approvals, durable sessions | Toolkit skills go in `agent/skills/` as written |
 | Models | Vercel AI Gateway | Model access for the agent | Model choice is open; test two for OpenUI output quality |
 | Sign-in and seats | Clerk | Accounts, organizations for newsrooms and companies, the person setting |  |
 | Database | Neon Postgres with Drizzle | Investigations, graph, leads, checks, watches, record cache | One branch per environment |
-| Toolkit worker | Python 3.13 service | Runs the FEC and lobbying fetchers and the pattern hunts | Hosted on the Hetzner server or a Vercel sandbox; called by eve tools over HTTPS |
+| Lobbying screens | TypeScript, in the app | The six lobbying hunts and the filing flattener, ported from the toolkit (Apache-2.0, marked as changed) | Parity-tested against the real Python's output on live filings (decision 002). FEC records come through the app's own OpenFEC tool |
 | Congress connector | TypeScript eve tool | Bills, sponsors, committees, House votes | New code; the toolkit has no Congress fetcher |
 | Scheduled work | eve schedules | Watches and the nightly lobbying sync | The lobbying service is rate-limited, so sync and cache |
 | Files | Vercel Blob | Exported images, memos and data files |  |
@@ -146,7 +146,7 @@ A Next.js app on Vercel renders the map and the OpenUI side panel; an eve agent 
 **How a request flows**
 
 1. The person asks or taps a node in the browser.
-2. The eve agent picks tools: read the cache in Neon, call the Congress connector, or ask the toolkit worker for records and leads.
+2. The eve agent picks tools: read the cache in Neon, call the Congress connector, or run the ported lobbying screens for leads.
 3. The agent replies in OpenUI's language, using only the components allowed for that person.
 4. The browser renders the stream: new nodes land on the map and the side panel builds.
 5. Dials and taps that only need data re-fetch through OpenUI's built-in reads, without the model.
@@ -154,8 +154,7 @@ A Next.js app on Vercel renders the map and the OpenUI side panel; an eve agent 
 
 **Decisions to make before building**
 
-- Where the Python worker runs. The toolkit's README says Linux is untested, so try it on the target host first.
-- Whether to port the six lobbying hunts to TypeScript. They are one self-contained file, so a port removes the worker from the hot path.
+- Settled December 14, 2026: the six lobbying hunts are ported to TypeScript and there is no Python worker (decision 002).
 
 **Web context through Exa**
 
@@ -211,10 +210,10 @@ Collect access for four record sources and six platform services before the firs
 | --- | --- | --- | --- | --- |
 | FEC (OpenFEC) | Donations (Schedule A), committees, candidates | Free key from api.data.gov | `FEC_API_KEY` | The toolkit's FEC fetcher reads this name |
 | Lobbying disclosures (lda.gov) | Registrations, quarterly reports, lobbyists' past government jobs, lobbyists' own donation reports | Free key from lda.gov | `LDA_API_KEY` | Works without a key at 15 requests a minute; 120 with one. Pages hold 25 results |
-| Congress.gov v3 | Bills, sponsors, cosponsors, committees, subjects, House roll-call votes | Free key from the Congress.gov sign-up page | `CONGRESS_API_KEY` | House votes are beta and start in 2023. No Senate votes found |
+| Congress.gov v3 | Bills, sponsors, cosponsors, committees, subjects, House roll-call votes | Free key from the Congress.gov sign-up page | `CONGRESS_API_KEY` | House votes are beta and start in 2023. No Senate votes: `/v3/senate-vote` returns 404 (checked December 14, 2026) |
 | GovInfo | Bill text by version, hearings, committee reports | The api.data.gov key works here | `GOVINFO_API_KEY` | Tested by the toolkit in September 2026 |
 | Congress Press | Members' press releases, for statements beside money | None; bulk files on GitHub | none | About 670,000 releases, updated daily |
-| Senate votes | Roll-call votes | To confirm | to confirm | Source not yet identified; likely the Senate's own published vote files |
+| Senate votes | Roll-call votes | None | none | senate.gov XML vote files (`legislative/LIS/roll_call_lists/vote_menu_119_2.xml` and each vote's file). Senators are joined on their LIS member ID through the congress-legislators dataset (decision 005) |
 | Member profiles | Portrait, party, state, terms and bills for the member screen, from Congress.gov; committee assignments from the congress-legislators files on GitHub if Congress.gov lacks them | Same Congress.gov key; none for the GitHub files | CONGRESS\_API\_KEY | To confirm with the key: the portrait field, and whether committee assignments are returned per member |
 
 **Platform**
@@ -224,7 +223,7 @@ Collect access for four record sources and six platform services before the firs
 | Vercel | Hosting, eve agent, AI Gateway, Blob, schedules | Project, `AI_GATEWAY_API_KEY` or project sign-in |
 | Clerk | Sign-in and organizations | Publishable key and secret key |
 | Neon | Postgres | `DATABASE_URL` for development and production branches |
-| OpenUI Cloud | Output repair for streamed screens (optional) | Connector through Vercel Connect |
+| OpenUI Autofix | Repair of a broken reply, on failure only | Thesys key; variable name confirmed in Phase 0 check A11 |
 | GitHub | Public repo for the submission | Repository with the toolkit's license notice kept |
 | Exa | Web search, page reading and news monitors | EXA\_API\_KEY (free tier: $10 of credit a month) |
 
@@ -296,21 +295,21 @@ The largest risk is a false connection shown as fact, so the matching rules and 
 | Positions are not in the data | Lobbying filings name a bill but rarely say for or against | Label the link "lobbied on"; never infer a side |
 | "Industry money" is undefined | FEC lists an employer, not an industry | Use a named company list the user can see and edit |
 | Rate limits on lobbying data | Live calls are too slow for a growing map | Nightly sync into Neon; live calls only for what is missing |
-| Toolkit is early and Python | Version 0.2.1, Linux untested, different language from the agent | Test the worker on the target host first; port the lobbying hunts if needed |
-| Model emits invalid interface code | A large map stalls mid-stream | Keep the component set small per person; use OpenUI Cloud's repair; cap nodes per response |
+| Toolkit is early and Python | Version 0.2.1, Linux untested, different language from the agent | Lobbying hunts ported to TypeScript and parity-tested against the Python (decision 002) |
+| Model emits invalid interface code | A large map stalls mid-stream | Keep the component set small per person; send broken replies to OpenUI Autofix; cap nodes per response |
 | Map becomes unreadable | Too many nodes | Collapse by default, expand on tap, path view for presentation |
-| Senate votes missing | Vote screens cover only the House | Confirm a Senate source; until then label vote data as House only |
+| Senate votes missing | Vote screens cover only the House | senate.gov vote files, joined through congress-legislators (decision 005) |
 | It looks like a chat app | Loses the interface-fit score | No transcript anywhere; every answer replaces or extends the workspace |
 
 **Open questions**
 
 - [x] Name decided: Second Source.
-- [ ] Who pays, and at what level: seat, newsroom, campus, company?
-- [ ] Which person leads the demo video?
-- [ ] Does the Python worker run on the Hetzner server or in a Vercel sandbox?
-- [ ] Which model produces the cleanest OpenUI output for large maps?
-- [ ] Where do Senate roll-call votes come from?
-- [ ] Do we tell Latent Trace before the submission goes public?
+- [x] Who pays: free during judging with daily caps; seats for companies and advocacy groups stated, not built (decisions 007, 010).
+- [x] Demo lead: the reporter (decision 006).
+- [x] No Python worker: the lobbying screens are ported to TypeScript (decision 002).
+- [ ] Which model produces the cleanest OpenUI output for large maps? Picked by the Phase 0 three-model test (decision 003).
+- [x] Senate votes: senate.gov vote files (decision 005).
+- [x] Tell Latent Trace: yes, a note drafted in `docs/outreach/latent-trace-note.md` for Tarik to send.
 
 ## Hackathon submission
 
@@ -350,7 +349,7 @@ The entry goes in the Application track of [Burn The Chat](https://www.burnthech
 - [Burn The Chat](https://www.burnthechat.com/): tracks, prizes, judging, dates, submission rules
 - [OpenUI](https://www.openui.com/) and [its repository](https://github.com/thesysdev/openui)
 - [Vercel eve](https://vercel.com/eve) and [the eve repository](https://github.com/vercel/eve)
-- [OpenUI Cloud on Vercel Connect](https://vercel.com/connect/openui)
+- [OpenUI Cloud on Vercel Connect](https://vercel.com/connect/openui) (not yet checked against the Autofix API)
 - [Latent Trace toolkit](https://github.com/latentrace/toolkit) and [follow-the-money](https://github.com/latentrace/follow-the-money), read from a clone on December 12, 2026
 - [Lobbying disclosure service](https://lda.gov/api/v1/), queried December 12, 2026
 - [Congress.gov service repository](https://www.github.com/LibraryOfCongress/api.congress.gov)
