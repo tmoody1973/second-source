@@ -13,6 +13,11 @@ Date: December 14, 2026. Builds on decisions 001 and 017, and product rule 3.
 
 **What we chose and why.** A, Claude's call during the build, for Tarik to confirm. It keeps rule 3 enforceable in the map's own data and does not block the build on the prompt. The script refuses to guess: any nickname it cannot trace to a filed id stops it with a list.
 
+Three details settled while converting:
+- **Lobbyists.** The Phase 0 record cache kept lobbyist names only, but the full lda.gov filings carry lobbyist ids, so the tests use the full filings, and a lobbyist box gets its id only when exactly one lobbyist of that name is on the cited filings.
+- **A new relationship, "lists as lobbyist".** A filing lists a lobbyist under a firm or a client. None of the existing words fits, and "hired" would state something the filing does not say (rule 4).
+- **Leads the model drew are dropped.** Sonnet's first answer drew its own lead box ("Shared lobbyists at DLA Piper"). Rule 6 says every lead opens with what could rule it out, and only the hunts raise leads with their checks, so the converter drops model-drawn leads and lists what it dropped. How the live stream treats them is settled in a later task.
+
 **What we gave up.** Proof, before Task 20, that a live model writes the Phase 1 form correctly. If it does not, the prompt (Task 15) or the parser has to change late.
 
 **How we'll know if this was right.**
