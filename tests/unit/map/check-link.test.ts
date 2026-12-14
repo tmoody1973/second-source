@@ -63,4 +63,41 @@ describe("checkLink", () => {
     const r = checkLink({ from: nodeId("client", "146969"), to: nodeId("registrant", "38756"), recordRef: "https://example.com/story", relationship: "hired" }, rec);
     expect(r).toEqual({ verdict: "dropped", reason: "record_not_on_file" });
   });
+
+  describe("relationship and endpoint kinds must fit (rule 1)", () => {
+    const rec = () => asRecord(filing(CHAMBER));
+    const dropped = { verdict: "dropped", reason: "record_does_not_show_link" };
+    const ref = `lda:${CHAMBER}`;
+    const client = nodeId("client", "146969");
+    const reg = nodeId("registrant", "38756");
+
+    it("a client to bill link claiming sponsored is dropped even though the filing names both", () => {
+      expect(checkLink({ from: client, to: bill, recordRef: ref, relationship: "sponsored" }, rec())).toEqual(dropped);
+    });
+    it("registrant to client claiming lobbied_on is dropped; client to client is dropped; a link to itself is dropped", () => {
+      expect(checkLink({ from: reg, to: client, recordRef: ref, relationship: "lobbied_on" }, rec())).toEqual(dropped);
+      expect(checkLink({ from: client, to: nodeId("client", "146969"), recordRef: ref, relationship: "hired" }, rec())).toEqual(dropped);
+      expect(checkLink({ from: reg, to: nodeId("registrant", "38756"), recordRef: ref, relationship: "hired" }, rec())).toEqual(dropped);
+    });
+    it("each allowed pair is solid, in either direction where the rule says so", () => {
+      expect(checkLink({ from: client, to: reg, recordRef: ref, relationship: "hired" }, rec())).toEqual({ verdict: "solid" });
+      expect(checkLink({ from: reg, to: bill, recordRef: ref, relationship: "lobbied_on" }, rec())).toEqual({ verdict: "solid" });
+      expect(checkLink({ from: client, to: bill, recordRef: ref, relationship: "lobbied_on" }, rec())).toEqual({ verdict: "solid" });
+      expect(checkLink({ from: bill, to: client, recordRef: ref, relationship: "lobbied_on" }, rec())).toEqual({ verdict: "solid" });
+    });
+  });
+
+  describe("other sources fail closed", () => {
+    const rec = (source: "fec" | "congress" | "senate", payload: unknown) => ({ ...asRecord(filing(CHAMBER)), ref: `${source}:x` as never, source, payload });
+    const dropped = { verdict: "dropped", reason: "record_does_not_show_link" };
+    it("a congress record listing a member only as a cosponsor does not back a sponsored link", () => {
+      const r = rec("congress", { sponsors: [{ bioguideId: "A000001" }], cosponsors: [{ bioguideId: "G000608" }] });
+      expect(checkLink({ from: nodeId("member", "G000608"), to: nodeId("bill", "s1367-119"), recordRef: "congress:x", relationship: "sponsored" }, r)).toEqual(dropped);
+    });
+    it("any fec or senate record is dropped, whatever the ids", () => {
+      const r = rec("fec", { committee_id: "C00082040", candidate_id: "H0XX00000" });
+      expect(checkLink({ from: nodeId("fec_committee", "C00082040"), to: nodeId("member", "H0XX00000"), recordRef: "fec:x", relationship: "donated_to" }, r)).toEqual(dropped);
+      expect(checkLink({ from: nodeId("member", "G000608"), to: nodeId("bill", "s1-119"), recordRef: "senate:x", relationship: "voted_on" }, rec("senate", { member: "G000608" }))).toEqual(dropped);
+    });
+  });
 });

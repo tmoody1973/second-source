@@ -39,25 +39,23 @@ function ldaShows(f: LdaFiling, kind: string, identifier: string): boolean {
   return false; // a member, committee or lead is not something an lda.gov filing identifies
 }
 
-const leaves = (v: unknown, out: Set<string> = new Set()): Set<string> => {
-  if (typeof v === "string" || typeof v === "number") out.add(String(v).toLowerCase());
-  else if (Array.isArray(v)) v.forEach((x) => leaves(x, out));
-  else if (v && typeof v === "object") Object.values(v).forEach((x) => leaves(x, out));
-  return out;
-};
+const PARTY = new Set(["client", "registrant"]);
 
-// ponytail: for fec, congress and senate records, an id counts as shown when it equals a field value in the record.
-function otherShows(payload: unknown, kind: string, identifier: string): boolean {
-  if (kind !== "member" && kind !== "fec_committee" && kind !== "committee") return false;
-  return leaves(payload).has(identifier.toLowerCase());
+/** Which relationships a filing can back for which pair of endpoint kinds (rule 1). Anything else is not a shown link. */
+function fits(relationship: Relationship, a: string, b: string): boolean {
+  if (relationship === "hired") return PARTY.has(a) && PARTY.has(b) && a !== b;
+  if (relationship === "lobbied_on") return (PARTY.has(a) && b === "bill") || (a === "bill" && PARTY.has(b));
+  if (relationship === "lists_lobbyist") return (PARTY.has(a) && b === "lobbyist") || (a === "lobbyist" && PARTY.has(b));
+  return false;
 }
 
 export function checkLink(link: LinkToCheck, record: SourceRecord | null): LinkVerdict {
   if (!isRecordRef(link.recordRef) || record === null) return { verdict: "dropped", reason: "record_not_on_file" };
-  const ends = [parseNodeId(link.from), parseNodeId(link.to)];
-  const shown = ends.every((e) => {
-    if (e === null || e.kind === "lead") return false;
-    return record.source === "lda" ? ldaShows(record.payload as LdaFiling, e.kind, e.identifier) : otherShows(record.payload, e.kind, e.identifier);
-  });
-  return shown ? { verdict: "solid" } : { verdict: "dropped", reason: "record_does_not_show_link" };
+  const notShown: LinkVerdict = { verdict: "dropped", reason: "record_does_not_show_link" };
+  // Structured checks per source (FEC, Congress, Senate) come later (ledger blocker); until then they fail closed.
+  if (record.source !== "lda") return notShown;
+  const [a, b] = [parseNodeId(link.from), parseNodeId(link.to)];
+  if (a === null || b === null || link.from === link.to || !fits(link.relationship, a.kind, b.kind)) return notShown;
+  const f = record.payload as LdaFiling;
+  return ldaShows(f, a.kind, a.identifier) && ldaShows(f, b.kind, b.identifier) ? { verdict: "solid" } : notShown;
 }

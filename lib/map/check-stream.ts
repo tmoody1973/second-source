@@ -12,7 +12,8 @@ export type CheckDeps = {
   existingNodeIds: ReadonlySet<string>;
 };
 
-const TIER_ARG = 4;
+const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
+const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
 
 const asStatement = (p: ParsedStatement, args: readonly string[] = p.args): string => `${p.name} = ${p.component}(${args.join(", ")})\n`;
 
@@ -63,6 +64,7 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       if (route === "skip") continue;
       const p = parseStatement(s);
       if (route === "panel" || !p) {
+        if (/Map(Node|Link)\(/.test(s)) continue; // a panel cannot carry map statements around the check
         yield { type: "statements", target: "panel", text: `${s}\n` };
       } else if (p.component === "MapNode") {
         const id = stringArg(p.args[0]);
@@ -74,7 +76,10 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         }
         added++;
         known.add(id);
-        yield { type: "statements", target: "map", text: asStatement(p) };
+        const args = [...p.args];
+        while (args.length <= NODE_TIER_ARG) args.push("null");
+        args[NODE_TIER_ARG] = '"tentative"'; // the model's tier is ignored; a ground_truth link makes a node solid
+        yield { type: "statements", target: "map", text: asStatement(p, args) };
       } else if (p.component === "MapLink") {
         waiting.push(p);
       }

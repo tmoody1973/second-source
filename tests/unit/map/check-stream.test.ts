@@ -109,4 +109,19 @@ describe("checkStream", () => {
     expect(es.flatMap((e) => (e.type === "link_dropped" ? [e.reason] : []))).toEqual(["record_not_on_file", "record_not_on_file"]);
     expect(statementText(es, "map").some((s) => s.includes("MapLink("))).toBe(false);
   });
+
+  it("ignores the model's tier on a node too: every new node comes out tentative", async () => {
+    const text = 'a = MapNode("client:70592", "organization", "FANUC", null, "ground_truth")\n';
+    expect(statementText(await run(text), "map")).toEqual(['a = MapNode("client:70592", "organization", "FANUC", null, "tentative")\n']);
+  });
+
+  it("drops a panel statement that smuggles in a map statement", async () => {
+    const text = [
+      'p = Panel("x", [t])',
+      't = TextBlock("see MapNode(\\"client:1\\") here")',
+      'sneaky = Panel("y", [MapLink("client:1", "client:2", "hired", "lda:u", "ground_truth")])',
+      "",
+    ].join("\n");
+    expect(statementText(await run(text), "panel")).toEqual(['p = Panel("x", [t])\n']);
+  });
 });
