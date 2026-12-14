@@ -11,6 +11,7 @@ import {
   real,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -99,6 +100,9 @@ export const leads = pgTable(
     subjectNode: text("subject_node").notNull(),
     evidenceRefs: jsonb("evidence_refs").$type<string[]>().notNull().default([]),
     status: text("status").notNull().default("open"),
+    // The hunt row's CSV columns, so a saved lead stays checkable when the hunt tables are not loaded.
+    headline: text("headline").notNull().default(""),
+    row: jsonb("row").$type<Record<string, string>>().notNull().default({}),
   },
   (t) => [check("leads_status_ok", sql`${t.status} in (${list(LEAD_STATUSES)})`)],
 );
@@ -111,9 +115,13 @@ export const checks = pgTable(
     checkId: text("check_id").notNull(),
     result: text("result").$type<(typeof CHECK_RESULTS)[number]>().notNull().default("not_run"),
     evidenceRefs: jsonb("evidence_refs").$type<string[]>().notNull().default([]),
+    resultText: text("result_text").notNull().default(""),
     runAt: timestamp("run_at", { withTimezone: true }),
   },
-  (t) => [check("checks_result_ok", sql`${t.result} in (${list(CHECK_RESULTS)})`)],
+  (t) => [
+    check("checks_result_ok", sql`${t.result} in (${list(CHECK_RESULTS)})`),
+    unique("checks_lead_check_unique").on(t.leadId, t.checkId),
+  ],
 );
 
 export const pins = pgTable(
