@@ -20,3 +20,7 @@ scripts/phase0/out/answer-key/*
 !scripts/phase0/out/mdl-results-effort-low.json
 !scripts/phase0/out/mdl-tap-speed*.json
 __pycache__/
+
+# build workspaces
+.worktrees/
+.superpowers/
