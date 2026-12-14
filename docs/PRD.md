@@ -84,7 +84,7 @@ Twenty-one requirements, grouped by the part of the product they belong to. None
 | --- | --- | --- |
 | R1 | Plain-language start | A question, bill number, name or pasted paragraph each produce a starting map and a screen with no chat transcript shown |
 | R2 | Streaming map | Nodes and links appear while the agent is still working |
-| R3 | Tap to go deeper | Tapping any node adds its connections and opens its screen in the side panel |
+| R3 | Tap to go deeper | Tapping any node adds its connections and opens its screen in the side panel. The map branch and the panel come from two requests started together (decision 015) |
 | R4 | Record-backed links | Every solid line opens the exact filing it rests on |
 | R5 | Inferred links marked | Every inferred line is dashed and opens the check that would confirm it |
 | R6 | Readable at size | Branches collapse past about 40 visible nodes and expand on tap |
@@ -133,7 +133,7 @@ A Next.js app on Vercel renders the map and the OpenUI side panel; an eve agent 
 | Map canvas | React Flow, registered as an OpenUI component | Draws nodes and links as the model streams them | Integration to prove in the first build session |
 | Look and feel | shadcn/ui with Tailwind, in a brutalist style: near-black ground, bone borders, square corners, heavy display type, one coral accent | Base controls and layout under the custom components | OpenUI renders your own components, so the kit is yours |
 | Agent | Vercel eve 1.x | Instructions, typed tools, skills, schedules, approvals, durable sessions | Toolkit skills go in `agent/skills/` as written |
-| Models | Vercel AI Gateway | Model access for the agent | Model choice is open; test two for OpenUI output quality |
+| Models | Vercel AI Gateway | Model access for the agent | `anthropic/claude-sonnet-5.5` for first answers, `google/gemini-3.8-flash` for taps, both at `reasoning_effort: "low"` (decision 014) |
 | Sign-in and seats | Clerk | Accounts, organizations for newsrooms and companies, the person setting |  |
 | Database | Neon Postgres with Drizzle | Investigations, graph, leads, checks, watches, record cache | One branch per environment |
 | Lobbying screens | TypeScript, in the app | The six lobbying hunts and the filing flattener, ported from the toolkit (Apache-2.0, marked as changed) | Parity-tested against the real Python's output on live filings (decision 002). FEC records come through the app's own OpenFEC tool |
@@ -294,7 +294,7 @@ Each rule comes from a live check in `docs/SCENARIO-RESULTS.md` and was approved
 4. **Amounts say what they are.** A filing's amount covers every issue on it, so labels read "whole filing, all issues", and say income (an outside firm) or expenses (an in-house team). Subcontracts ("on behalf of", "OBO") stay out of a company's totals unless the person adds them (decision 012).
 5. **Both sides of a donation are shown.** A PAC's report and the campaign's report are shown side by side, each labelled by who filed it, because they can disagree or one can be late.
 6. **Appointed members are their own case.** A member with no FEC candidate ID shows "appointed; no campaign records", never $0.
-7. **Company-to-PAC joins are confirmed by a person.** No source shares an ID between the two, so every join is a near match until confirmed, and rankings use only confirmed joins (decision 011).
+7. **Company-to-PAC joins are confirmed by a person.** No source shares an ID between the two, so every join is a near match until confirmed, and rankings use only confirmed joins (decision 011). The near-match card shows the filings behind a suggestion (both filings agree, one filing, or name search only), and a person confirms every match (decision 016).
 8. **Heavy sources are fetched ahead.** FEC data for the demo's committee and clients is fetched and cached ahead of time, as lobbying data already is. FEC queries run by two-year period, with at most 10 committee IDs per call.
 9. **Repairs carry no records.** Autofix accepts at most 8,000 characters before the generation, so the repair call sends the question without the record cache. A repaired reply goes through the same record check as any other, because the repair can also fill in content.
 10. **The streaming map expects forward references.** A tap reply can name new nodes before it defines them, so the map keeps the old version until each new node and link line is complete.
@@ -324,7 +324,7 @@ The largest risk is a false connection shown as fact, so the matching rules and 
 - [x] Who pays: free during judging with daily caps; seats for companies and advocacy groups stated, not built (decisions 007, 010).
 - [x] Demo lead: the reporter (decision 006).
 - [x] No Python worker: the lobbying screens are ported to TypeScript (decision 002).
-- [ ] Which model produces the cleanest OpenUI output for large maps? Picked by the Phase 0 three-model test (decision 003).
+- [x] Which model: Sonnet 5.5 for first answers, Gemini 3.8 Flash for taps, low thinking (decisions 003, 014).
 - [x] Senate votes: senate.gov vote files (decision 005).
 - [x] Tell Latent Trace: yes, a note drafted in `docs/outreach/latent-trace-note.md` for Tarik to send.
 

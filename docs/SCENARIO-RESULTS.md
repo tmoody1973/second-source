@@ -656,7 +656,9 @@ Answered on December 14, 2026 ("do the recommendation"):
 - **Demo thread:** the NO FAKES bills, centred on S. 4591 (decision 013).
 - **PRD changes:** applied as "Data rules from Phase 0" in `docs/PRD.md` (ten rules: the nine above, with company-to-PAC confirmation as its own rule), plus two new risks.
 
-Still open:
-1. **Which model, and how a tap works.** The follow-up changed the recommendation. Luna's taps add only 2 to 3 boxes, so "Luna for taps" is weaker than it looked. Claude's recommendation, first: **thinking at `low` everywhere; Claude Sonnet 5.5 for first answers** (12-node maps every time, first box at 1.4 s, about $0.05); **Gemini 3.8 Flash for taps, nodes only, with the panel as a separate request at the same time** (3 to 7 s, 3 to 6 new boxes, about $0.005). Other options: Gemini for everything (cheapest, one model, first maps of 8 to 12 nodes); or Sonnet for everything (best maps, taps about 8.5 s).
-2. **The nodes-only tap.** It changes how R3 ("tap to go deeper") is built: the map and the side panel come from two requests. Yes or no.
-3. **Company-to-PAC research.** In progress (`scripts/phase0/out/results-pac.md`), to see whether filed records make the "same organization?" step easier.
+Also answered on December 14, 2026 ("do recommendation and continue"):
+- **Model:** Sonnet 5.5 for first answers, Gemini 3.8 Flash for taps, both at low thinking (decision 014).
+- **Taps:** the map branch first, the panel as its own request at the same time (decision 015).
+- **PAC matches:** the near-match card shows the filings behind a suggestion; a person confirms every match (decision 016). Research: `scripts/phase0/out/results-pac.md`.
+
+Nothing from Phase 0 is still open.
