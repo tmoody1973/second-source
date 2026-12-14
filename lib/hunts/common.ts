@@ -211,6 +211,25 @@ const PY_WS = "\\t\\n\\v\\f\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028
 const STRIP = new RegExp(`^[${PY_WS}]+|[${PY_WS}]+$`, "g");
 export const pyStrip = (s: string): string => s.replace(STRIP, "");
 
+const WS_RUN = new RegExp(`[${PY_WS}]+`);
+/** " ".join(s.split()): Python whitespace runs collapse to one space, ends dropped. */
+export const pyCollapse = (s: string): string => s.split(WS_RUN).filter((p) => p !== "").join(" ");
+
+/** len(s) and s[:n] count code points in Python; JS counts UTF-16 units. */
+export const pyLen = (s: string): number => [...s].length;
+export const pyHead = (s: string, n: number): string => [...s].slice(0, n).join("");
+
+/** Python str ordering: by code point (JS "<" goes by UTF-16 unit, which differs for astral characters). */
+export function cmpStr(a: string, b: string): number {
+  const x = [...a];
+  const y = [...b];
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const d = x[i].codePointAt(0)! - y[i].codePointAt(0)!;
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return x.length - y.length < 0 ? -1 : x.length === y.length ? 0 : 1;
+}
+
 /** Python truthiness then str(): None, "", 0 and False become "". */
 export function text(v: unknown): string {
   return v === null || v === undefined || v === "" || v === 0 || v === false ? "" : String(v);
