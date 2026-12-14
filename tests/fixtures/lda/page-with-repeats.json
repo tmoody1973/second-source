@@ -1,0 +1,3796 @@
+{
+  "count": 3959,
+  "next": "https://lda.gov/api/v1/filings/?filing_specific_lobbying_issues=%22artificial+intelligence%22&filing_year=2026&ordering=dt_posted&page=2&page_size=25",
+  "previous": null,
+  "results": [
+    {
+      "url": "https://lda.gov/api/v1/filings/d35f8b9f-28c8-45da-9a64-6aae1430b1da/",
+      "filing_uuid": "d35f8b9f-28c8-45da-9a64-6aae1430b1da",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/d35f8b9f-28c8-45da-9a64-6aae1430b1da/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Michael A. Clauser",
+      "dt_posted": "2026-01-08T11:10:00-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "5619 Greenleaf Road",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Cheverly",
+      "registrant_state": "MD",
+      "registrant_zip": "20785",
+      "registrant": {
+        "id": 401108659,
+        "url": "https://lda.gov/api/v1/registrants/401108659/",
+        "house_registrant_id": 56545,
+        "name": "ARK STRATEGY",
+        "description": null,
+        "address_1": "5619 Greenleaf Road",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Cheverly",
+        "state": "MD",
+        "state_display": "Maryland",
+        "zip": "20785",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MICHAEL A. CLAUSER",
+        "contact_telephone": "+1 941-730-2476",
+        "dt_updated": "2026-09-23T11:41:01.010372-04:00"
+      },
+      "client": {
+        "id": 70446,
+        "url": "https://lda.gov/api/v1/clients/70446/",
+        "client_id": 70446,
+        "name": "AUTOMATA TECHNOLOGIES LIMITED",
+        "general_description": "Biological & life sciences wet lab automation & orchestration with artificial intelligence",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": null,
+        "state_display": null,
+        "country": "GB",
+        "country_display": "United Kingdom",
+        "ppb_state": null,
+        "ppb_state_display": null,
+        "ppb_country": "GB",
+        "ppb_country_display": "United Kingdom",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "BUD",
+          "general_issue_code_display": "Budget/Appropriations",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/d35f8b9f-28c8-45da-9a64-6aae1430b1da/",
+      "filing_uuid": "d35f8b9f-28c8-45da-9a64-6aae1430b1da",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/d35f8b9f-28c8-45da-9a64-6aae1430b1da/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Michael A. Clauser",
+      "dt_posted": "2026-01-08T11:10:00-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "5619 Greenleaf Road",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Cheverly",
+      "registrant_state": "MD",
+      "registrant_zip": "20785",
+      "registrant": {
+        "id": 401108659,
+        "url": "https://lda.gov/api/v1/registrants/401108659/",
+        "house_registrant_id": 56545,
+        "name": "ARK STRATEGY",
+        "description": null,
+        "address_1": "5619 Greenleaf Road",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Cheverly",
+        "state": "MD",
+        "state_display": "Maryland",
+        "zip": "20785",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MICHAEL A. CLAUSER",
+        "contact_telephone": "+1 941-730-2476",
+        "dt_updated": "2026-09-23T11:41:01.010372-04:00"
+      },
+      "client": {
+        "id": 70446,
+        "url": "https://lda.gov/api/v1/clients/70446/",
+        "client_id": 70446,
+        "name": "AUTOMATA TECHNOLOGIES LIMITED",
+        "general_description": "Biological & life sciences wet lab automation & orchestration with artificial intelligence",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": null,
+        "state_display": null,
+        "country": "GB",
+        "country_display": "United Kingdom",
+        "ppb_state": null,
+        "ppb_state_display": null,
+        "ppb_country": "GB",
+        "ppb_country_display": "United Kingdom",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "BUD",
+          "general_issue_code_display": "Budget/Appropriations",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/d35f8b9f-28c8-45da-9a64-6aae1430b1da/",
+      "filing_uuid": "d35f8b9f-28c8-45da-9a64-6aae1430b1da",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/d35f8b9f-28c8-45da-9a64-6aae1430b1da/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Michael A. Clauser",
+      "dt_posted": "2026-01-08T11:10:00-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "5619 Greenleaf Road",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Cheverly",
+      "registrant_state": "MD",
+      "registrant_zip": "20785",
+      "registrant": {
+        "id": 401108659,
+        "url": "https://lda.gov/api/v1/registrants/401108659/",
+        "house_registrant_id": 56545,
+        "name": "ARK STRATEGY",
+        "description": null,
+        "address_1": "5619 Greenleaf Road",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Cheverly",
+        "state": "MD",
+        "state_display": "Maryland",
+        "zip": "20785",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MICHAEL A. CLAUSER",
+        "contact_telephone": "+1 941-730-2476",
+        "dt_updated": "2026-09-23T11:41:01.010372-04:00"
+      },
+      "client": {
+        "id": 70446,
+        "url": "https://lda.gov/api/v1/clients/70446/",
+        "client_id": 70446,
+        "name": "AUTOMATA TECHNOLOGIES LIMITED",
+        "general_description": "Biological & life sciences wet lab automation & orchestration with artificial intelligence",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": null,
+        "state_display": null,
+        "country": "GB",
+        "country_display": "United Kingdom",
+        "ppb_state": null,
+        "ppb_state_display": null,
+        "ppb_country": "GB",
+        "ppb_country_display": "United Kingdom",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "BUD",
+          "general_issue_code_display": "Budget/Appropriations",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Matters related to biological & life sciences wet lab automation & orchestration using artificial intelligence in the FY National Defense Authorization Act, FY Appropriations Acts, and Genesis Mission initiative.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 146525,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CLAUSER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -Special Assistant, Office of the Under Secretary of the Navy, (Aug 08-Mar 09); -Special Assistant, Office of the Asst Sec of Def for Leg. Affairs, (Sept 07-Aug 08)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/0200656a-c22b-464c-a506-6fe1932e4dde/",
+      "filing_uuid": "0200656a-c22b-464c-a506-6fe1932e4dde",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/0200656a-c22b-464c-a506-6fe1932e4dde/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "William Minor, Partner",
+      "dt_posted": "2026-01-15T09:13:11-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "500 8th Street, NW",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20004",
+      "registrant": {
+        "id": 76855,
+        "url": "https://lda.gov/api/v1/registrants/76855/",
+        "house_registrant_id": 32113,
+        "name": "DLA PIPER LLP (US)",
+        "description": "Law firm.",
+        "address_1": "500 8th Street, NW",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20004",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "WILLIAM MINOR",
+        "contact_telephone": "+1 202-799-4312",
+        "dt_updated": "2026-07-30T08:35:35.415773-04:00"
+      },
+      "client": {
+        "id": 70592,
+        "url": "https://lda.gov/api/v1/clients/70592/",
+        "client_id": 70592,
+        "name": "FANUC AMERICA CORPORATION",
+        "general_description": "Provider of innovative factory automation solutions to enhance productivity.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MI",
+        "state_display": "Michigan",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MI",
+        "ppb_state_display": "Michigan",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-07"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "MAN",
+          "general_issue_code_display": "Manufacturing",
+          "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 147807,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "FLEISCHMAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 71527,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SAMP",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "TRD",
+          "general_issue_code_display": "Trade (domestic/foreign)",
+          "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 147807,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "FLEISCHMAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 71527,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SAMP",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [
+        {
+          "name": "FANUC CORPORATION",
+          "contribution": "0.00",
+          "ownership_percentage": "100.00",
+          "address": "3580 Shibokusa",
+          "city": "Oshino",
+          "state": null,
+          "state_display": null,
+          "country": "JP",
+          "country_display": "Japan",
+          "ppb_city": "Oshino",
+          "ppb_state": null,
+          "ppb_state_display": null,
+          "ppb_country": "JP",
+          "ppb_country_display": "Japan"
+        }
+      ],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/0200656a-c22b-464c-a506-6fe1932e4dde/",
+      "filing_uuid": "0200656a-c22b-464c-a506-6fe1932e4dde",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/0200656a-c22b-464c-a506-6fe1932e4dde/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "William Minor, Partner",
+      "dt_posted": "2026-01-15T09:13:11-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "500 8th Street, NW",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20004",
+      "registrant": {
+        "id": 76855,
+        "url": "https://lda.gov/api/v1/registrants/76855/",
+        "house_registrant_id": 32113,
+        "name": "DLA PIPER LLP (US)",
+        "description": "Law firm.",
+        "address_1": "500 8th Street, NW",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20004",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "WILLIAM MINOR",
+        "contact_telephone": "+1 202-799-4312",
+        "dt_updated": "2026-07-30T08:35:35.415773-04:00"
+      },
+      "client": {
+        "id": 70592,
+        "url": "https://lda.gov/api/v1/clients/70592/",
+        "client_id": 70592,
+        "name": "FANUC AMERICA CORPORATION",
+        "general_description": "Provider of innovative factory automation solutions to enhance productivity.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MI",
+        "state_display": "Michigan",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MI",
+        "ppb_state_display": "Michigan",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-07"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "MAN",
+          "general_issue_code_display": "Manufacturing",
+          "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 147807,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "FLEISCHMAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 71527,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SAMP",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "TRD",
+          "general_issue_code_display": "Trade (domestic/foreign)",
+          "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 147807,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICHAEL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "FLEISCHMAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 71527,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SAMP",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [
+        {
+          "name": "FANUC CORPORATION",
+          "contribution": "0.00",
+          "ownership_percentage": "100.00",
+          "address": "3580 Shibokusa",
+          "city": "Oshino",
+          "state": null,
+          "state_display": null,
+          "country": "JP",
+          "country_display": "Japan",
+          "ppb_city": "Oshino",
+          "ppb_state": null,
+          "ppb_state_display": null,
+          "ppb_country": "JP",
+          "ppb_country_display": "Japan"
+        }
+      ],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/b531263c-8dc3-4f42-810c-e6be5fdbe252/",
+      "filing_uuid": "b531263c-8dc3-4f42-810c-e6be5fdbe252",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/b531263c-8dc3-4f42-810c-e6be5fdbe252/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Beth Anne Cole",
+      "dt_posted": "2026-01-23T10:06:06-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "100 M Street, SE",
+      "registrant_address_2": "Suite 750",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20003",
+      "registrant": {
+        "id": 400534596,
+        "url": "https://lda.gov/api/v1/registrants/400534596/",
+        "house_registrant_id": 41161,
+        "name": "THORN RUN PARTNERS",
+        "description": "Government Affairs Firm",
+        "address_1": "100 M Street, SE",
+        "address_2": "Suite 750",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20003",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "W. CHRISTOPHER LAMOND",
+        "contact_telephone": "+1 202-688-0225",
+        "dt_updated": "2026-07-09T09:06:40.882848-04:00"
+      },
+      "client": {
+        "id": 70938,
+        "url": "https://lda.gov/api/v1/clients/70938/",
+        "client_id": 70938,
+        "name": "VISE TECHNOLOGIES",
+        "general_description": "Technology-powered asset manager that helps financial advisors by artificial intelligence.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-15"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "FIN",
+          "general_issue_code_display": "Financial Institutions/Investments/Securities",
+          "description": "Artificial Intelligence in Financial Services.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 154159,
+                "prefix": "mr",
+                "prefix_display": "MR.",
+                "first_name": "CHRISTOPHER",
+                "nickname": null,
+                "middle_name": "B",
+                "last_name": "HAYES",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/d066f9a5-ccf7-40c7-a1aa-d52d684d0375/",
+      "filing_uuid": "d066f9a5-ccf7-40c7-a1aa-d52d684d0375",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/d066f9a5-ccf7-40c7-a1aa-d52d684d0375/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Clay White",
+      "dt_posted": "2026-01-28T12:46:01-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "122 C Street NW",
+      "registrant_address_2": "Suite 515",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20001",
+      "registrant": {
+        "id": 401108050,
+        "url": "https://lda.gov/api/v1/registrants/401108050/",
+        "house_registrant_id": 56310,
+        "name": "SKYLINE CAPITOL LLC",
+        "description": null,
+        "address_1": "122 C Street NW",
+        "address_2": "Suite 515",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20001",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "CLAY WHITE",
+        "contact_telephone": "+1 435-421-9910",
+        "dt_updated": "2026-07-08T12:42:30.294372-04:00"
+      },
+      "client": {
+        "id": 70987,
+        "url": "https://lda.gov/api/v1/clients/70987/",
+        "client_id": 70987,
+        "name": "THE ALLIANCE FOR SECURE AI ACTION",
+        "general_description": "Nonprofit organization that educates the public about the implications of advanced AI",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "DC",
+        "ppb_state_display": "District of Columbia",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-06"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Issues related to artificial intelligence",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 149059,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CHRIS",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "STEWART",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "US Congressman 2013-2023",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 147571,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "LIAM",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "ANDERSON",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Comm Director, Rep Mike Garcia; Comm Director Rep Chris Stewart; Staff, Rep Mike Gallagher; Staff, HHS Sec Alex Azar",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 144759,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CLAY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WHITE",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of Staff, Leg Director - Congressman Chris Stewart; Leg Director, Leg Asst - Congressman Jason Chaffetz",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/ac95e57d-fb37-476b-8d0f-ea3e50aac656/",
+      "filing_uuid": "ac95e57d-fb37-476b-8d0f-ea3e50aac656",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/ac95e57d-fb37-476b-8d0f-ea3e50aac656/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Steven Elmendorf",
+      "dt_posted": "2026-01-29T19:23:23-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1201 NY Ave. NW",
+      "registrant_address_2": "Suite 900",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20005",
+      "registrant": {
+        "id": 313271,
+        "url": "https://lda.gov/api/v1/registrants/313271/",
+        "house_registrant_id": 39128,
+        "name": "AVOQ, LLC",
+        "description": "Lobbying firm",
+        "address_1": "1201 NY Ave. NW",
+        "address_2": "Suite 900",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20005",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "STEVEN ELMENDORF",
+        "contact_telephone": "+1 202-898-4797",
+        "dt_updated": "2026-07-29T09:16:26.523019-04:00"
+      },
+      "client": {
+        "id": 71004,
+        "url": "https://lda.gov/api/v1/clients/71004/",
+        "client_id": 71004,
+        "name": "OTUS",
+        "general_description": "Educational technology company",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "IL",
+        "state_display": "Illinois",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "IL",
+        "ppb_state_display": "Illinois",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "EDU",
+          "general_issue_code_display": "Education",
+          "description": "Issues related to artificial intelligence in education.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 67250,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "WHITAKER",
+                "nickname": null,
+                "middle_name": "L",
+                "last_name": "ASKEW",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150909,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "LINDSEY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SEIDMAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "R Clerk - Sen Approps LHHS Subcmte (Sen. Capito); R Dep Staff Dir - Sen HELP Cmte (Sen. Burr); R Dep Staff Dir/Sr Policy Adv - Sen HELP Cmte (Sen. Alexander); Professional Staff - Sen Rules Cmte (Sen. Alexander); LA/Corr Dir/LC -Sen. Alexander",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/63124ef4-87c8-4aee-98fb-ba30990a1f08/",
+      "filing_uuid": "63124ef4-87c8-4aee-98fb-ba30990a1f08",
+      "filing_type": "1T",
+      "filing_type_display": "1st Quarter - Termination",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/63124ef4-87c8-4aee-98fb-ba30990a1f08/print/",
+      "filing_document_content_type": "text/html",
+      "income": "10000.00",
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Robert Hobart",
+      "dt_posted": "2026-02-04T13:36:47-05:00",
+      "termination_date": "2026-02-02",
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "511 Union Street",
+      "registrant_address_2": "Suite 1820",
+      "registrant_different_address": false,
+      "registrant_city": "Nashville",
+      "registrant_state": "TN",
+      "registrant_zip": "37219",
+      "registrant": {
+        "id": 401103475,
+        "url": "https://lda.gov/api/v1/registrants/401103475/",
+        "house_registrant_id": null,
+        "name": "VENTURE GOVERNMENT STRATEGIES, LLC (FKA HOBART HALLAWAY & QUAYLE VENTURES, LLC)",
+        "description": "government relations and public affairs",
+        "address_1": "511 Union Street",
+        "address_2": "Suite 1820",
+        "address_3": null,
+        "address_4": null,
+        "city": "Nashville",
+        "state": "TN",
+        "state_display": "Tennessee",
+        "zip": "37219",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "ROBERT HOBART",
+        "contact_telephone": "+1 202-285-8967",
+        "dt_updated": "2026-07-26T19:52:26.946773-04:00"
+      },
+      "client": {
+        "id": 61124,
+        "url": "https://lda.gov/api/v1/clients/61124/",
+        "client_id": 61124,
+        "name": "HIDDENLAYER",
+        "general_description": "provider of security for AI",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "TX",
+        "state_display": "Texas",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "TX",
+        "ppb_state_display": "Texas",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2024-08-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "BUD",
+          "general_issue_code_display": "Budget/Appropriations",
+          "description": "Policy and funding matters related to cybersecurity for artificial intelligence; FY26 Department of Homeland Security Appropriations Act (H.R.4213); FY26 Department of Defense Appropriations Act (H.R.4016/S.2572).",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 101682,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "HAMILTON",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BLOOM",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 63196,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "RASHID",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "HALLAWAY",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 24,
+              "name": "Commerce, Dept of (DOC)"
+            },
+            {
+              "id": 11,
+              "name": "Executive Office of the President (EOP)"
+            },
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            }
+          ]
+        },
+        {
+          "general_issue_code": "CPI",
+          "general_issue_code_display": "Computer Industry",
+          "description": "Issues related to AI risk management framework.",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 101682,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "HAMILTON",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BLOOM",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 63196,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "RASHID",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "HALLAWAY",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 24,
+              "name": "Commerce, Dept of (DOC)"
+            },
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            }
+          ]
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/3168a2f6-cc70-4997-b8b4-c29bf50206ec/",
+      "filing_uuid": "3168a2f6-cc70-4997-b8b4-c29bf50206ec",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/3168a2f6-cc70-4997-b8b4-c29bf50206ec/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Beth Anne Cole",
+      "dt_posted": "2026-02-09T15:17:59-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "405 First Street, SE",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20003",
+      "registrant": {
+        "id": 401110173,
+        "url": "https://lda.gov/api/v1/registrants/401110173/",
+        "house_registrant_id": 77348,
+        "name": "CAPITOL DOME ADVOCACY",
+        "description": null,
+        "address_1": "405 First Street, SE",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20003",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "BETH ANNE COLE",
+        "contact_telephone": "+1 202-997-4453",
+        "dt_updated": "2026-07-05T17:42:54.650924-04:00"
+      },
+      "client": {
+        "id": 71123,
+        "url": "https://lda.gov/api/v1/clients/71123/",
+        "client_id": 71123,
+        "name": "AMERICAN SOCIETY OF COMPOSERS, AUTHORS, AND PUBLISHERS (ASCAP)",
+        "general_description": "Performance rights licensing organization.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "CPT",
+          "general_issue_code_display": "Copyright/Patent/Trademark",
+          "description": "Performance rights licensing and information transparency. Artificial intelligence transparency and copyright issues.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 152995,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JAMES",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "FRENCH",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Counsel, House Judiciary Committee",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/4e5fc942-3c09-4f9d-b580-aa5f57591a00/",
+      "filing_uuid": "4e5fc942-3c09-4f9d-b580-aa5f57591a00",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/4e5fc942-3c09-4f9d-b580-aa5f57591a00/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Cybil Roehrenbeck, Partner",
+      "dt_posted": "2026-02-13T11:56:57-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": "United States of America",
+      "registrant_address_1": "COLUMBIA SQUARE",
+      "registrant_address_2": "555 THIRTEENTH STREET NW",
+      "registrant_different_address": null,
+      "registrant_city": "WASHINGTON",
+      "registrant_state": "DC",
+      "registrant_zip": "20004",
+      "registrant": {
+        "id": 18422,
+        "url": "https://lda.gov/api/v1/registrants/18422/",
+        "house_registrant_id": 30470,
+        "name": "HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)",
+        "description": "Law Firm",
+        "address_1": "COLUMBIA SQUARE",
+        "address_2": "555 THIRTEENTH STREET NW",
+        "address_3": null,
+        "address_4": null,
+        "city": "WASHINGTON",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20004",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "AARON CUTLER",
+        "contact_telephone": "+1 202-637-5648",
+        "dt_updated": "2026-10-20T09:40:44.355830-04:00"
+      },
+      "client": {
+        "id": 71207,
+        "url": "https://lda.gov/api/v1/clients/71207/",
+        "client_id": 71207,
+        "name": "CHARACTER.AI",
+        "general_description": "Artificial intelligence and technology issues",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "CA",
+        "state_display": "California",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "DC",
+        "ppb_state_display": "District of Columbia",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Issues concerning regulation of artificial intelligence technology",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 61584,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "AARON",
+                "nickname": null,
+                "middle_name": "S.",
+                "last_name": "CUTLER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Policy Advisor, House Com. Nat. Resources, 2014; Snr. Advsr. for Policy and Outreach, Off. of House Maj. Leader Eric Cantor, 2013-2014; Dep. Pol. Director, Hse. Committee on Energy and Commerce, 2009-2013",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 107396,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CYBIL",
+                "nickname": null,
+                "middle_name": "G.",
+                "last_name": "ROEHRENBECK",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Counsel to Office of Representative Walter B. Jones (2006 - 2010); Office of Representative J.C. Watts (2002",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 152390,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TUCKER",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WILLIAMSON",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Staff Assistant to Office of Representative Andrew Clyde (2022); Staff Assistant to Office of Representative Neal Dunn (2022); Legislative Correspondent to Office of Representative Neal Dunn (2023); Legislative Aide to Office of Representative Neal Dunn (2023-2024); Legislative Assistant to Office of Representative Neal Dunn (2024-2025)",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/4230c51d-69b8-4612-bc76-ebde80551814/",
+      "filing_uuid": "4230c51d-69b8-4612-bc76-ebde80551814",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/4230c51d-69b8-4612-bc76-ebde80551814/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "E. Ashley Hoy",
+      "dt_posted": "2026-02-13T15:12:33-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "975 F Street NW",
+      "registrant_address_2": "Suite 400 B",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20004",
+      "registrant": {
+        "id": 308775,
+        "url": "https://lda.gov/api/v1/registrants/308775/",
+        "house_registrant_id": 38429,
+        "name": "MONUMENT ADVOCACY",
+        "description": "Government affairs and strategic consulting services",
+        "address_1": "975 F St NW",
+        "address_2": "Suite 400B",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20004",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "E. ASHLEY HOY",
+        "contact_telephone": "+1 202-719-9999",
+        "dt_updated": "2026-07-27T17:18:39.228569-04:00"
+      },
+      "client": {
+        "id": 71235,
+        "url": "https://lda.gov/api/v1/clients/71235/",
+        "client_id": 71235,
+        "name": "HEALTH INNOVATION ALLIANCE",
+        "general_description": "Health policy coalition.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "DC",
+        "ppb_state_display": "District of Columbia",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "HCR",
+          "general_issue_code_display": "Health Issues",
+          "description": "Issues related to health data privacy and security, patient access to data, real-time benefit tools, and clinical decision support software; Issues related tohealth data interoperability, standards, information blocking, and the access, exchange, and use of health data; access to and coverage of telehealthservices, including mental and behavioral health services; Issues related to the use of artificial intelligence in health care.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153018,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "COLTON",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "HENNING",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/710f425d-f3b8-4656-b7dd-bda284a1c395/",
+      "filing_uuid": "710f425d-f3b8-4656-b7dd-bda284a1c395",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/710f425d-f3b8-4656-b7dd-bda284a1c395/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Chelsea Minchef",
+      "dt_posted": "2026-02-17T09:36:22-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "601 13th Street, NW",
+      "registrant_address_2": "11th Floor South",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20005",
+      "registrant": {
+        "id": 5357,
+        "url": "https://lda.gov/api/v1/registrants/5357/",
+        "house_registrant_id": 31564,
+        "name": "BGR GOVERNMENT AFFAIRS",
+        "description": "Lobbying firm",
+        "address_1": "601 13th Street, NW",
+        "address_2": "11th Floor South",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20005",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "CHELSEA MINCHEFF",
+        "contact_telephone": "+1 202-661-6385",
+        "dt_updated": "2026-07-30T12:12:37.308899-04:00"
+      },
+      "client": {
+        "id": 71272,
+        "url": "https://lda.gov/api/v1/clients/71272/",
+        "client_id": 71272,
+        "name": "ARENA PHYSICA (FKA ARENA TECHNOLOGIES, INC.)",
+        "general_description": "Product and applied research company",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-06"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Provide strategic counsel and advocate on issues related to defense and Artificial Intelligence.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 139665,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "DAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "GREENWOOD",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Deputy Asst. to the President for Leg Affairs; Sr. Dir. for Leg. Affairs National Security Council; Dir. USMC Cong. Liaison (House); USMC Officer",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 149053,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "ALEX",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "GALLO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Prof. Staff Member, House Armed Services Committee; Intern, Rep. Marge Roukema",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 149429,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TRISTAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WHITAKER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "N/A",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 65759,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "PETE",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "LANDRUM",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Defense Policy Advisor Sen. Sessions",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a2202a42-93a8-49eb-bc64-07904a8a928b/",
+      "filing_uuid": "a2202a42-93a8-49eb-bc64-07904a8a928b",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a2202a42-93a8-49eb-bc64-07904a8a928b/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Alyssa Specht Garcia",
+      "dt_posted": "2026-02-18T12:19:09-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1747 Pennsylvania Ave NW",
+      "registrant_address_2": "Suite 875",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20006",
+      "registrant": {
+        "id": 401106285,
+        "url": "https://lda.gov/api/v1/registrants/401106285/",
+        "house_registrant_id": null,
+        "name": "CONTINENTAL STRATEGY, LLC",
+        "description": "Governmental and Business Consulting",
+        "address_1": "1747 Pennsylvania Ave NW",
+        "address_2": "Suite 875",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20006",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "ALYSSA SPECHT GARCIA",
+        "contact_telephone": "+1 305-677-2063",
+        "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+      },
+      "client": {
+        "id": 71315,
+        "url": "https://lda.gov/api/v1/clients/71315/",
+        "client_id": 71315,
+        "name": "TRANQUILITY AI, INC.",
+        "general_description": "AI solutions for complex government and enterprise challenges",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MD",
+        "state_display": "Maryland",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MD",
+        "ppb_state_display": "Maryland",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "HOM",
+          "general_issue_code_display": "Homeland Security",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "INT",
+          "general_issue_code_display": "Intelligence",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LAW",
+          "general_issue_code_display": "Law Enforcement/Crime/Criminal Justice",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a2202a42-93a8-49eb-bc64-07904a8a928b/",
+      "filing_uuid": "a2202a42-93a8-49eb-bc64-07904a8a928b",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a2202a42-93a8-49eb-bc64-07904a8a928b/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Alyssa Specht Garcia",
+      "dt_posted": "2026-02-18T12:19:09-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1747 Pennsylvania Ave NW",
+      "registrant_address_2": "Suite 875",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20006",
+      "registrant": {
+        "id": 401106285,
+        "url": "https://lda.gov/api/v1/registrants/401106285/",
+        "house_registrant_id": null,
+        "name": "CONTINENTAL STRATEGY, LLC",
+        "description": "Governmental and Business Consulting",
+        "address_1": "1747 Pennsylvania Ave NW",
+        "address_2": "Suite 875",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20006",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "ALYSSA SPECHT GARCIA",
+        "contact_telephone": "+1 305-677-2063",
+        "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+      },
+      "client": {
+        "id": 71315,
+        "url": "https://lda.gov/api/v1/clients/71315/",
+        "client_id": 71315,
+        "name": "TRANQUILITY AI, INC.",
+        "general_description": "AI solutions for complex government and enterprise challenges",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MD",
+        "state_display": "Maryland",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MD",
+        "ppb_state_display": "Maryland",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "HOM",
+          "general_issue_code_display": "Homeland Security",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "INT",
+          "general_issue_code_display": "Intelligence",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LAW",
+          "general_issue_code_display": "Law Enforcement/Crime/Criminal Justice",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a2202a42-93a8-49eb-bc64-07904a8a928b/",
+      "filing_uuid": "a2202a42-93a8-49eb-bc64-07904a8a928b",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a2202a42-93a8-49eb-bc64-07904a8a928b/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Alyssa Specht Garcia",
+      "dt_posted": "2026-02-18T12:19:09-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1747 Pennsylvania Ave NW",
+      "registrant_address_2": "Suite 875",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20006",
+      "registrant": {
+        "id": 401106285,
+        "url": "https://lda.gov/api/v1/registrants/401106285/",
+        "house_registrant_id": null,
+        "name": "CONTINENTAL STRATEGY, LLC",
+        "description": "Governmental and Business Consulting",
+        "address_1": "1747 Pennsylvania Ave NW",
+        "address_2": "Suite 875",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20006",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "ALYSSA SPECHT GARCIA",
+        "contact_telephone": "+1 305-677-2063",
+        "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+      },
+      "client": {
+        "id": 71315,
+        "url": "https://lda.gov/api/v1/clients/71315/",
+        "client_id": 71315,
+        "name": "TRANQUILITY AI, INC.",
+        "general_description": "AI solutions for complex government and enterprise challenges",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MD",
+        "state_display": "Maryland",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MD",
+        "ppb_state_display": "Maryland",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "HOM",
+          "general_issue_code_display": "Homeland Security",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "INT",
+          "general_issue_code_display": "Intelligence",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LAW",
+          "general_issue_code_display": "Law Enforcement/Crime/Criminal Justice",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a2202a42-93a8-49eb-bc64-07904a8a928b/",
+      "filing_uuid": "a2202a42-93a8-49eb-bc64-07904a8a928b",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a2202a42-93a8-49eb-bc64-07904a8a928b/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Alyssa Specht Garcia",
+      "dt_posted": "2026-02-18T12:19:09-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1747 Pennsylvania Ave NW",
+      "registrant_address_2": "Suite 875",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20006",
+      "registrant": {
+        "id": 401106285,
+        "url": "https://lda.gov/api/v1/registrants/401106285/",
+        "house_registrant_id": null,
+        "name": "CONTINENTAL STRATEGY, LLC",
+        "description": "Governmental and Business Consulting",
+        "address_1": "1747 Pennsylvania Ave NW",
+        "address_2": "Suite 875",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20006",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "ALYSSA SPECHT GARCIA",
+        "contact_telephone": "+1 305-677-2063",
+        "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+      },
+      "client": {
+        "id": 71315,
+        "url": "https://lda.gov/api/v1/clients/71315/",
+        "client_id": 71315,
+        "name": "TRANQUILITY AI, INC.",
+        "general_description": "AI solutions for complex government and enterprise challenges",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MD",
+        "state_display": "Maryland",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MD",
+        "ppb_state_display": "Maryland",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "HOM",
+          "general_issue_code_display": "Homeland Security",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "INT",
+          "general_issue_code_display": "Intelligence",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LAW",
+          "general_issue_code_display": "Law Enforcement/Crime/Criminal Justice",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Artificial Intelligence for Law Enforcement Issues",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 153033,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CAROL",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "DANKO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 150135,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BARSA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/94dd1ec9-1bb9-462c-bce6-8d602b3a8db7/",
+      "filing_uuid": "94dd1ec9-1bb9-462c-bce6-8d602b3a8db7",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/94dd1ec9-1bb9-462c-bce6-8d602b3a8db7/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Mark Roberts",
+      "dt_posted": "2026-02-20T09:46:52-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "601 New Jersey Ave NW",
+      "registrant_address_2": "Suite 350",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20001",
+      "registrant": {
+        "id": 401103367,
+        "url": "https://lda.gov/api/v1/registrants/401103367/",
+        "house_registrant_id": null,
+        "name": "LEAVITT PARTNERS, LLC",
+        "description": "Consulting.",
+        "address_1": "601 New Jersey Ave NW",
+        "address_2": "Suite 350",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20001",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MARK ROBERTS",
+        "contact_telephone": "+1 202-774-1404",
+        "dt_updated": "2026-07-07T10:50:17.833084-04:00"
+      },
+      "client": {
+        "id": 71352,
+        "url": "https://lda.gov/api/v1/clients/71352/",
+        "client_id": 71352,
+        "name": "ASSOCIATION OF CLINICAL RESEARCH ORGANIZATIONS",
+        "general_description": "Trade Association.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "DC",
+        "ppb_state_display": "District of Columbia",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "HCR",
+          "general_issue_code_display": "Health Issues",
+          "description": "Clinical research, data privacy, artificial intelligence.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 64468,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "ROBERT",
+                "nickname": null,
+                "middle_name": "CLAYTON",
+                "last_name": "ALSPACH",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief Health Counsel for Chairman - House E&C Committee (E&C);Counsel - E&C, Clerk - E&C, and Paid Intern - E&C",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 154068,
+                "prefix": "ms",
+                "prefix_display": "MS.",
+                "first_name": "FIONA",
+                "nickname": null,
+                "middle_name": "CATHERINE",
+                "last_name": "LEWIS",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/9baff501-b702-49e4-9138-8615e6ced5af/",
+      "filing_uuid": "9baff501-b702-49e4-9138-8615e6ced5af",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/9baff501-b702-49e4-9138-8615e6ced5af/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Shawn H. Smeallie",
+      "dt_posted": "2026-02-24T22:21:39-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1800 M Street, NW",
+      "registrant_address_2": "Suite 500 South Tower",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20036",
+      "registrant": {
+        "id": 2057,
+        "url": "https://lda.gov/api/v1/registrants/2057/",
+        "house_registrant_id": 31648,
+        "name": "ACG ADVOCACY",
+        "description": "Government Affairs.",
+        "address_1": "1800 M Street, NW",
+        "address_2": "Suite 570 South Tower",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20036",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "BETH ANNE COLE",
+        "contact_telephone": "+1 202-327-8100",
+        "dt_updated": "2026-07-29T13:31:27.406830-04:00"
+      },
+      "client": {
+        "id": 71445,
+        "url": "https://lda.gov/api/v1/clients/71445/",
+        "client_id": 71445,
+        "name": "NATIONAL ASSOCIATION OF VOICE ACTORS",
+        "general_description": "Association that advocates and promotes the advancement of the voice acting industry.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "CA",
+        "state_display": "California",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "CA",
+        "ppb_state_display": "California",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "CPT",
+          "general_issue_code_display": "Copyright/Patent/Trademark",
+          "description": "Artificial intelligence. Intellectual property issues.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 147513,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JAMIE",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "PANARITES",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 151338,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JAMIE",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SUSSKIND",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Director/Policy Adviser, Senator Marsha Blackburn; Chief of Staff/Legal Adviser, FCC; Chief Counsel/Legislative Counsel, Senator Deb Fischer; FCC Detailee, Senate Commerce, Science & Transportation Committee",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 52725,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "CHRIS",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "ISRAEL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "U.S. Coordinator for International IP Enforcement; Deputy Chief of Staff, Department of Commerce; Deputy Assistant Secretary for Tech Policy, Department of Commerce",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 142230,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "SARAH",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "KOHN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a40296a4-0c2f-4e5a-9665-8c1f655099d1/",
+      "filing_uuid": "a40296a4-0c2f-4e5a-9665-8c1f655099d1",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a40296a4-0c2f-4e5a-9665-8c1f655099d1/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Matt Sandgren",
+      "dt_posted": "2026-03-02T15:54:29-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "PO Box 7247",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20044",
+      "registrant": {
+        "id": 401105181,
+        "url": "https://lda.gov/api/v1/registrants/401105181/",
+        "house_registrant_id": null,
+        "name": "INNOVATIVE POLICY, PLLC",
+        "description": "Professional services",
+        "address_1": "PO Box 7247",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20044",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MATT SANDGREN",
+        "contact_telephone": "+1 703-599-1029",
+        "dt_updated": "2026-07-30T17:48:40.465304-04:00"
+      },
+      "client": {
+        "id": 71531,
+        "url": "https://lda.gov/api/v1/clients/71531/",
+        "client_id": 71531,
+        "name": "PARAMOUNT SKYDANCE CORPORATION",
+        "general_description": "Media and entertainment company.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-17"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "COM",
+          "general_issue_code_display": "Communications/Broadcasting/Radio/TV",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "CPT",
+          "general_issue_code_display": "Copyright/Patent/Trademark",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LBR",
+          "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a40296a4-0c2f-4e5a-9665-8c1f655099d1/",
+      "filing_uuid": "a40296a4-0c2f-4e5a-9665-8c1f655099d1",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a40296a4-0c2f-4e5a-9665-8c1f655099d1/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Matt Sandgren",
+      "dt_posted": "2026-03-02T15:54:29-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "PO Box 7247",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20044",
+      "registrant": {
+        "id": 401105181,
+        "url": "https://lda.gov/api/v1/registrants/401105181/",
+        "house_registrant_id": null,
+        "name": "INNOVATIVE POLICY, PLLC",
+        "description": "Professional services",
+        "address_1": "PO Box 7247",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20044",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MATT SANDGREN",
+        "contact_telephone": "+1 703-599-1029",
+        "dt_updated": "2026-07-30T17:48:40.465304-04:00"
+      },
+      "client": {
+        "id": 71531,
+        "url": "https://lda.gov/api/v1/clients/71531/",
+        "client_id": 71531,
+        "name": "PARAMOUNT SKYDANCE CORPORATION",
+        "general_description": "Media and entertainment company.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-17"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "COM",
+          "general_issue_code_display": "Communications/Broadcasting/Radio/TV",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "CPT",
+          "general_issue_code_display": "Copyright/Patent/Trademark",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LBR",
+          "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a40296a4-0c2f-4e5a-9665-8c1f655099d1/",
+      "filing_uuid": "a40296a4-0c2f-4e5a-9665-8c1f655099d1",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a40296a4-0c2f-4e5a-9665-8c1f655099d1/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Matt Sandgren",
+      "dt_posted": "2026-03-02T15:54:29-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "PO Box 7247",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20044",
+      "registrant": {
+        "id": 401105181,
+        "url": "https://lda.gov/api/v1/registrants/401105181/",
+        "house_registrant_id": null,
+        "name": "INNOVATIVE POLICY, PLLC",
+        "description": "Professional services",
+        "address_1": "PO Box 7247",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20044",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MATT SANDGREN",
+        "contact_telephone": "+1 703-599-1029",
+        "dt_updated": "2026-07-30T17:48:40.465304-04:00"
+      },
+      "client": {
+        "id": 71531,
+        "url": "https://lda.gov/api/v1/clients/71531/",
+        "client_id": 71531,
+        "name": "PARAMOUNT SKYDANCE CORPORATION",
+        "general_description": "Media and entertainment company.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-17"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "COM",
+          "general_issue_code_display": "Communications/Broadcasting/Radio/TV",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "CPT",
+          "general_issue_code_display": "Copyright/Patent/Trademark",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LBR",
+          "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/a40296a4-0c2f-4e5a-9665-8c1f655099d1/",
+      "filing_uuid": "a40296a4-0c2f-4e5a-9665-8c1f655099d1",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/a40296a4-0c2f-4e5a-9665-8c1f655099d1/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Matt Sandgren",
+      "dt_posted": "2026-03-02T15:54:29-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "PO Box 7247",
+      "registrant_address_2": null,
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20044",
+      "registrant": {
+        "id": 401105181,
+        "url": "https://lda.gov/api/v1/registrants/401105181/",
+        "house_registrant_id": null,
+        "name": "INNOVATIVE POLICY, PLLC",
+        "description": "Professional services",
+        "address_1": "PO Box 7247",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20044",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "MATT SANDGREN",
+        "contact_telephone": "+1 703-599-1029",
+        "dt_updated": "2026-07-30T17:48:40.465304-04:00"
+      },
+      "client": {
+        "id": 71531,
+        "url": "https://lda.gov/api/v1/clients/71531/",
+        "client_id": 71531,
+        "name": "PARAMOUNT SKYDANCE CORPORATION",
+        "general_description": "Media and entertainment company.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "NY",
+        "state_display": "New York",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "NY",
+        "ppb_state_display": "New York",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-17"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "COM",
+          "general_issue_code_display": "Communications/Broadcasting/Radio/TV",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "CPT",
+          "general_issue_code_display": "Copyright/Patent/Trademark",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "LBR",
+          "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Legislative and regulatory matters concerning competition in the media and entertainment sector, the subscription video online streaming market, and policies governing artificial intelligence, copyright, and other intellectual property rights.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 70133,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MATT",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SANDGREN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Chief of staff, Sen. Orrin G. Hatch (2016-2019); Sr. Counsel and Counsel, US Senate Committee on the Judiciary (2007-16); Legislative Assistant, Sen. Orrin G. Hatch (2005-07); and, Legislative Correspondent-Aide, Sen. Orrin G. Hatch (2003-05).",
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/ab205a2f-b85f-414a-82f2-2bd17a6f5840/",
+      "filing_uuid": "ab205a2f-b85f-414a-82f2-2bd17a6f5840",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/ab205a2f-b85f-414a-82f2-2bd17a6f5840/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "John Willding",
+      "dt_posted": "2026-03-04T11:39:39-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1201 Walnut Street",
+      "registrant_address_2": "Suite 2900",
+      "registrant_different_address": null,
+      "registrant_city": "Kansas City",
+      "registrant_state": "MO",
+      "registrant_zip": "64106",
+      "registrant": {
+        "id": 401103245,
+        "url": "https://lda.gov/api/v1/registrants/401103245/",
+        "house_registrant_id": 42533,
+        "name": "STINSON LLP",
+        "description": "Law Firm",
+        "address_1": "1201 Walnut Street",
+        "address_2": "Suite 2900",
+        "address_3": null,
+        "address_4": null,
+        "city": "Kansas City",
+        "state": "MO",
+        "state_display": "Missouri",
+        "zip": "64106",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "STEPHEN SIMCOX",
+        "contact_telephone": "+1 469-530-6609",
+        "dt_updated": "2026-07-31T00:12:42.841233-04:00"
+      },
+      "client": {
+        "id": 71583,
+        "url": "https://lda.gov/api/v1/clients/71583/",
+        "client_id": 71583,
+        "name": "US AI",
+        "general_description": "AI Software",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MD",
+        "state_display": "Maryland",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MD",
+        "ppb_state_display": "Maryland",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "INT",
+          "general_issue_code_display": "Intelligence",
+          "description": "Lobby Congress and the Executive Branch with respect to the use of Artificial Intelligence software for use in government contracts and programs.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 150322,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WILLDING",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Lobby Congress and the Executive Branch with respect to the use of Artificial Intelligence software for use in government contracts and programs.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 150322,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WILLDING",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/ab205a2f-b85f-414a-82f2-2bd17a6f5840/",
+      "filing_uuid": "ab205a2f-b85f-414a-82f2-2bd17a6f5840",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/ab205a2f-b85f-414a-82f2-2bd17a6f5840/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "John Willding",
+      "dt_posted": "2026-03-04T11:39:39-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1201 Walnut Street",
+      "registrant_address_2": "Suite 2900",
+      "registrant_different_address": null,
+      "registrant_city": "Kansas City",
+      "registrant_state": "MO",
+      "registrant_zip": "64106",
+      "registrant": {
+        "id": 401103245,
+        "url": "https://lda.gov/api/v1/registrants/401103245/",
+        "house_registrant_id": 42533,
+        "name": "STINSON LLP",
+        "description": "Law Firm",
+        "address_1": "1201 Walnut Street",
+        "address_2": "Suite 2900",
+        "address_3": null,
+        "address_4": null,
+        "city": "Kansas City",
+        "state": "MO",
+        "state_display": "Missouri",
+        "zip": "64106",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "STEPHEN SIMCOX",
+        "contact_telephone": "+1 469-530-6609",
+        "dt_updated": "2026-07-31T00:12:42.841233-04:00"
+      },
+      "client": {
+        "id": 71583,
+        "url": "https://lda.gov/api/v1/clients/71583/",
+        "client_id": 71583,
+        "name": "US AI",
+        "general_description": "AI Software",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "MD",
+        "state_display": "Maryland",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "MD",
+        "ppb_state_display": "Maryland",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-02-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "INT",
+          "general_issue_code_display": "Intelligence",
+          "description": "Lobby Congress and the Executive Branch with respect to the use of Artificial Intelligence software for use in government contracts and programs.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 150322,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WILLDING",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Lobby Congress and the Executive Branch with respect to the use of Artificial Intelligence software for use in government contracts and programs.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 150322,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JOHN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "WILLDING",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    }
+  ]
+}

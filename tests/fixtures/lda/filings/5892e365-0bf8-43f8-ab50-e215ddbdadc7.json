@@ -1,0 +1,471 @@
+{
+  "url": "https://lda.gov/api/v1/filings/5892e365-0bf8-43f8-ab50-e215ddbdadc7/",
+  "filing_uuid": "5892e365-0bf8-43f8-ab50-e215ddbdadc7",
+  "filing_type": "Q2",
+  "filing_type_display": "2nd Quarter - Report",
+  "filing_year": 2026,
+  "filing_period": "second_quarter",
+  "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/5892e365-0bf8-43f8-ab50-e215ddbdadc7/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": "3050000.00",
+  "expenses_method": "A",
+  "expenses_method_display": "A",
+  "posted_by_name": "Robert S. Fisher",
+  "dt_posted": "2026-07-20T19:43:17-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1300 I STREET, NW",
+  "registrant_address_2": null,
+  "registrant_different_address": false,
+  "registrant_city": "WASHINGTON",
+  "registrant_state": "DC",
+  "registrant_zip": "20005",
+  "registrant": {
+    "id": 5836,
+    "url": "https://lda.gov/api/v1/registrants/5836/",
+    "house_registrant_id": 31572,
+    "name": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES",
+    "description": null,
+    "address_1": "1300 I STREET, NW",
+    "address_2": null,
+    "address_3": null,
+    "address_4": null,
+    "city": "WASHINGTON",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20005",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "ROBERT S. FISHER",
+    "contact_telephone": "+1 202-515-2571",
+    "dt_updated": "2026-07-30T20:37:41.407275-04:00"
+  },
+  "client": {
+    "id": 107489,
+    "url": "https://lda.gov/api/v1/clients/107489/",
+    "client_id": 12,
+    "name": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "1996-02-14"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "BUD",
+      "general_issue_code_display": "Budget/Appropriations",
+      "description": "General discussions related to the 119th Congress Budget Reconciliation",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 137007,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "BROOKS",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRUNSON-PITTS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63051,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSHUA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 148487,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTINA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MASON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 148488,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SYDNEY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PETTIT",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 6156,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MULLET",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TEC",
+      "general_issue_code_display": "Telecommunications",
+      "description": "H.R. 46: Rural Broadband Window of Opportunity Act; all provisions H.R. 278: BROADBAND Leadership Act; all provisions H.R. 651: Spectrum Pipeline Act of 2025; all provisions H.R. 791: Foreign Anti-Digital Piracy Act; provisions related to Internet Service Providers H.R. 1343: Federal Broadband Deployment Tracking Act; all provisions H.R. 1519: Public Safety Communications Act; all provisions H.R. 1665: DIGITAL Applications Act; all provisions H.R. 1681: Expediting Federal Broadband Deployment Reviews Act; all provisions H.R. 1870: SPEED for BEAD Act; all provisions H.R. 2399: Rural Broadband Protection Act of 2025; all provisions H.R. 2449: FUTURE Networks Act; all provisions H.R. 2482: NTIA Reauthorization Act of 2025; all provisions H.R. 2794: NO FAKES Act of 2025; provisions related to Internet Service Providers H.R. 2975: Broadband Incentives for Communities Act; all provisions H.R. 3149: App Store Accountability Act; all provisions H.R. 3562: DEFIANCE Act of 2025; provisions related to Internet Service Providers H.R. 5061: Counter-UAS Authority Security, Safety, and Reauthorization Act; all provisions H.R. 5079: Widespread Information Management for the Welfare of Infrastructure and Government Act; provisions and amendments related to telecommunications H.R. 6046: Broadband and Telecommunications RAIL Act: all provisions H.R. 6333: Parents Over Platforms Act; all provisions H.R. 7022: Mystic Alerts Act; all provisions H.R. 7294: AI for Secure Networks Act; all provisions H.R. 7386: First Responder Network Authority Reauthorization Act of 2026; all provisions H.R. 7757: Kids Internet and Digital Safety (KIDS) Act; all provisions H.R. 8327: Communications, Video, and Technology Accessibility Act of 2026; all provisions H.R. 8800: National Defense Authorization Act for Fiscal Year 2027; provisions related to capital allocation, stock buybacks and dividends, spectrum, counter-unmanned aircraft systems, cybersecurity, supply chains, privacy, artificial intelligence, and federal procurement H.R. 8255: SAT Streamlining Act; all provisions H.R. 8413: SECURE Data Act; all provisions H.R. 8516: American Leadership in AI Act; all provisions H.R. 9151: Advancing American Wi-Fi Against Foreign Adversaries Act; all provisions S. 98: Rural Broadband Protection Act of 2025; all provisions S. 792: Government Spectrum Valuation Act; all provisions S. 836: The Children and Teens' Online Privacy Protection Act (COPPA 2.0); all provisions S. 1586: App Store Accountability Act; all provisions S. 1634: ACCESS Act of 2025; provisions related to privacy, data, and artificial intelligence (AI) S. 1748: Kids Online Safety Act (KOSA); all provisions S. 1829: STOP CSAM Act of 2025; all provisions S. 1837: DEFIANCE Act of 2025; provisions related to Internet Service Providers S. 1875: Streamlining Federal Cybersecurity Regulations Act of 2025; all provisions S. 3062: GUARD Act; all provisions S. 3268: Broadband and Telecommunications RAIL Act: all provisions S. 3639: SAT Streamlining Act; all provisions S. 3663: NDO Fairness Act of 2026; all provisions S. 3813: Copyright Labeling and Ethical AI Reporting (CLEAR) Act; all provisions S. 4322: Communications, Video, and Technology Accessibility Act of 2026; all provisions S. 4407: CHATBOT Act; all provisions S. 4448: Accelerating Broadband Permits Act of 2026; all provisions S. 4557: The Outage Refund Guarantee Act; all provisions S. 4561: CLOSE the GAP Act; all provisions S. 4591: NO FAKES Act of 2026; provisions related to Internet Service Providers S. 4728: Combat Emerging Threats to Critical Infrastructure Act of 2026; all provisions S. 4784: An original bill to authorize appropriations for fiscal year 2027 for military activities of the Department of Defense, for military construction, and for defense activities of the Department of Energy, to prescribe military personnel strengths for such fiscal year, and for other purposes.; provisions related to capital allocation, stock buybacks and dividends, spectrum, counter-unmanned aircraft systems, cybersecurity, supply chains, privacy, artificial intelligence, and federal procurement (Senate discussion draft) Block Bad Electronic Art and Recording Distributors (Block BEARD) Act of 2025; all provisions Sens. Cruz and Warner draft legislation to establish a public-private working group regarding cybersecurity practices; all provisions of the draft Discussions related to draft legislation on wireless routing protocols Advanced, Local Emergency Response Telecommunications (ALERT) Parity Act (draft); all provisions of the draft FCC Merger Act (draft); all provisions of the draft Discussions related to draft Senate version of the Advancing American Wi-Fi Against Foreign Adversaries Act Discussions related to House Democratic AI Commission Discussions related to Universal Service Fund Program reform and oversight; provisions regarding program contribution Discussions related to pole attachments Discussions related to FirstNet oversight and reauthorization, public safety communications, 4.9 GHz, and wireless emergency alerts Discussions related to rural broadband, National Telecommunications and Information Administration (NTIA) regarding oversight and the Broadband, Equity, Access, and Deployment (BEAD) program Discussions related to broadband regulation Discussions related to network resiliency Discussions related to device unlocking Discussions related to data privacy protection and comprehensive federal privacy policy Discussions related to cyber security Discussions related to the Frontier Transaction and FCC Approval Discussions related to intellectual property and site blocking Discussions related to AI moratorium and other miscellaneous AI policies Discussions related to restrictions on certain patent enforcement Discussions related to illegal calls and texts, including robocalls, robotexts, and scams/spam Discussions related to permitting and permitting reform Discussions related to spectrum policy and implementation of the Spectrum Pipeline Act Discussions related to Arctic Frost investigation related to subpoena notification and Non-disclosure Orders (NDOs) Discussions related to Senate Sergeant at Arms (SAA) records requests Discussions related to SIM boxes and consumer fraud Discussions related to AI legislation, including a study on how AI impacts telecom security Discussion related to data centers Discussions related to World Radio Conference and US spectrum policy Discussions on addressing Copper Theft Discussions related to copper retirement and network modernization Discussions related to the impact of AI on U.S. employment and workforce development policies Discussions related to the announcement of a joint venture on satellite connectivity Discussions related to FCC work on the auction of the Upper C Band spectrum",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 148486,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "DANIEL",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BUTHERUS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 4808,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ROBERT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FISHER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 155279,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "SHAWN",
+            "nickname": null,
+            "middle_name": "ANDREW",
+            "last_name": "BONE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 137007,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "BROOKS",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRUNSON-PITTS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139352,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "HANK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KILGORE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63051,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSHUA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 148487,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTINA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MASON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 6156,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MULLET",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 148488,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SYDNEY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PETTIT",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 42119,
+            "prefix": "ms",
+            "prefix_display": "MS.",
+            "first_name": "MARCELA",
+            "nickname": null,
+            "middle_name": "URRUTIA",
+            "last_name": "ZAMORA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 11,
+          "name": "Executive Office of the President (EOP)"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 112,
+          "name": "Natl Telecommunications & Information Administration (NTIA)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 12,
+          "name": "White House Office"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TAX",
+      "general_issue_code_display": "Taxation/Internal Revenue Code",
+      "description": "Discussions related to 100% expensing bonus depreciation, research and experimentation costs Discussions related to corporate income tax rate Discussions related to the taxation of spectrum licenses Discussions related to the Corporate Minimum Tax",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 137007,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "BROOKS",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRUNSON-PITTS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 4808,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ROBERT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FISHER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139352,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "HANK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KILGORE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63051,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSHUA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 6156,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MULLET",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 42119,
+            "prefix": "ms",
+            "prefix_display": "MS.",
+            "first_name": "MARCELA",
+            "nickname": null,
+            "middle_name": "URRUTIA",
+            "last_name": "ZAMORA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 148486,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "DANIEL",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BUTHERUS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 41,
+          "name": "Treasury, Dept of"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

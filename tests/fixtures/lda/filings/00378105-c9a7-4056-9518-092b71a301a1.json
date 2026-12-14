@@ -1,0 +1,197 @@
+{
+  "url": "https://lda.gov/api/v1/filings/00378105-c9a7-4056-9518-092b71a301a1/",
+  "filing_uuid": "00378105-c9a7-4056-9518-092b71a301a1",
+  "filing_type": "Q1",
+  "filing_type_display": "1st Quarter - Report",
+  "filing_year": 2026,
+  "filing_period": "first_quarter",
+  "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/00378105-c9a7-4056-9518-092b71a301a1/print/",
+  "filing_document_content_type": "text/html",
+  "income": "50000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Rawson Warden",
+  "dt_posted": "2026-04-19T12:38:51-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1801 K St NW",
+  "registrant_address_2": "Suite 900",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+    "id": 48827,
+    "url": "https://lda.gov/api/v1/registrants/48827/",
+    "house_registrant_id": 34528,
+    "name": "OGR",
+    "description": "lobbying firm",
+    "address_1": "1801 K St NW",
+    "address_2": "Suite 900",
+    "address_3": null,
+    "address_4": null,
+    "city": "Washington",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20006",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "RAWSON WARDEN",
+    "contact_telephone": "+1 202-729-4200",
+    "dt_updated": "2026-07-30T15:33:39.125654-04:00"
+  },
+  "client": {
+    "id": 155665,
+    "url": "https://lda.gov/api/v1/clients/155665/",
+    "client_id": 556,
+    "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": null,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": null,
+    "ppb_state_display": null,
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2007-08-07"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "CPT",
+      "general_issue_code_display": "Copyright/Patent/Trademark",
+      "description": "General copyright issues. Issues related to the use of artificial intelligence (AI) in the music industry; S.1367/H.R.2794, NO FAKES Act of 2025.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 27097,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "GORDON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "TAYLOR",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 38695,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "DEAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AGUILLEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67342,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ALISSA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "CLEES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TRD",
+      "general_issue_code_display": "Trade (domestic/foreign)",
+      "description": "Issues related to intellectual property and copyright.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 27097,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "GORDON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "TAYLOR",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 38695,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "DEAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AGUILLEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67342,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ALISSA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "CLEES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}
