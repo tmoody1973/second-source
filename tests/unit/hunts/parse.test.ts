@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { readCsv, toCsv, toCsvValue } from "@/lib/hunts/csv";
@@ -11,7 +12,7 @@ import {
 } from "@/lib/hunts/parse";
 import type { LdaFiling } from "@/lib/sources/lda";
 
-const DIR = "tests/fixtures/answer-key/";
+const DIR = fileURLToPath(new URL("../../fixtures/answer-key/", import.meta.url));
 const gz = (name: string): string => gunzipSync(readFileSync(DIR + name)).toString("utf8");
 
 type Rows = readonly Record<string, string>[];
@@ -29,18 +30,21 @@ beforeAll(async () => {
   };
 });
 
-function expectSame(got: Rows, exp: Rows, cols: readonly string[]): void {
-  expect(got.length).toBe(exp.length);
-  for (let i = 0; i < exp.length; i++) {
-    for (const c of cols) {
-      if (toCsvValue(got[i][c]) !== toCsvValue(exp[i][c])) {
-        throw new Error(`row ${i} (${exp[i].filing_uuid}) column ${c}: ${JSON.stringify(got[i][c])} != ${JSON.stringify(exp[i][c])}`);
-      }
-    }
-  }
+/** Collect column mismatches, then assert once so a failure prints the first five. */
+function expectNoMismatches(mismatches: readonly string[]): void {
+  expect(mismatches.slice(0, 5), `${mismatches.length} mismatches`).toEqual([]);
 }
 
-describe("flatten parity with the toolkit answer key", () => {
+function expectSame(got: Rows, exp: Rows, cols: readonly string[]): void {
+  expect(got.length).toBe(exp.length);
+  const bad: string[] = [];
+  exp.forEach((row, i) => {
+    for (const c of cols) if (toCsvValue(got[i][c]) !== toCsvValue(row[c])) bad.push(`row ${i} (${row.filing_uuid}) ${c}: ${JSON.stringify(got[i][c])} != ${JSON.stringify(row[c])}`);
+  });
+  expectNoMismatches(bad);
+}
+
+describe("flatten parity with the toolkit answer key", { timeout: 60_000 }, () => {
   it("row counts match the RUN_DIGEST", () => {
     expect(out.filings).toHaveLength(2731);
     expect(out.activities).toHaveLength(48699);
@@ -51,11 +55,13 @@ describe("flatten parity with the toolkit answer key", () => {
   it("every filing column equals the CSV, keyed by filing_uuid", () => {
     const byUuid = new Map(out.filings.map((r) => [r.filing_uuid, r]));
     expect(byUuid.size).toBe(2731);
+    const bad: string[] = [];
     for (const exp of want.filings) {
       const got = byUuid.get(exp.filing_uuid);
-      expect(got, exp.filing_uuid).toBeDefined();
-      for (const c of FILING_COLUMNS) expect(toCsvValue(got![c]), `${exp.filing_uuid} ${c}`).toBe(toCsvValue(exp[c]));
+      if (!got) { bad.push(`${exp.filing_uuid}: missing`); continue; }
+      for (const c of FILING_COLUMNS) if (toCsvValue(got[c]) !== toCsvValue(exp[c])) bad.push(`${exp.filing_uuid} ${c}: ${JSON.stringify(got[c])} != ${JSON.stringify(exp[c])}`);
     }
+    expectNoMismatches(bad);
   });
 
   it("activities match as a multiset keyed by filing_uuid and position", () => {
@@ -67,11 +73,14 @@ describe("flatten parity with the toolkit answer key", () => {
     };
     const got = new Map(out.activities.map((r) => [key(r), r]));
     pos.clear();
+    const bad: string[] = [];
     for (const exp of want.activities) {
-      const g = got.get(key(exp));
-      expect(g, exp.filing_uuid).toBeDefined();
-      for (const c of ACTIVITY_COLUMNS) if (toCsvValue(g![c]) !== toCsvValue(exp[c])) expect(g![c], `${exp.filing_uuid} ${c}`).toBe(exp[c]);
+      const k = key(exp);
+      const g = got.get(k);
+      if (!g) { bad.push(`${k}: missing`); continue; }
+      for (const c of ACTIVITY_COLUMNS) if (toCsvValue(g[c]) !== toCsvValue(exp[c])) bad.push(`${k} ${c}: ${JSON.stringify(g[c])} != ${JSON.stringify(exp[c])}`);
     }
+    expectNoMismatches(bad);
     expect(got.size).toBe(want.activities.length);
   });
 
