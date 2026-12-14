@@ -1,0 +1,26 @@
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
+import { Pool } from "@neondatabase/serverless";
+import * as schema from "./schema";
+
+// Both drivers expose the same query builder; callers use this type only.
+export type Db = ReturnType<typeof drizzleNeon<typeof schema>>;
+
+let cached: Db | undefined;
+
+export function getDb(): Db {
+  if (cached) return cached;
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set");
+  cached = drizzleNeon({ client: new Pool({ connectionString: url }), schema });
+  return cached;
+}
+
+/** In-memory Postgres with the generated migrations applied. Tests only; needs no network. */
+export async function createTestDb(): Promise<Db> {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = drizzlePglite({ client: new PGlite(), schema });
+  await migrate(db, { migrationsFolder: "drizzle" });
+  return db as unknown as Db;
+}

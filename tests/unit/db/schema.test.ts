@@ -1,0 +1,54 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { checks, leads, sourceRecords, spendDaily } from "@/lib/db/schema";
+
+let db: Db;
+beforeAll(async () => {
+  db = await createTestDb();
+});
+
+const rec = (recordId: string, ref: string) => ({
+  source: "lda",
+  recordId,
+  ref,
+  url: "https://lda.senate.gov/filings/x/",
+  payload: { a: 1 },
+});
+
+describe("source_records", () => {
+  it("rejects a second row with the same (source, record_id)", async () => {
+    await db.insert(sourceRecords).values(rec("r1", "lda:r1"));
+    await expect(db.insert(sourceRecords).values(rec("r1", "lda:r1-other"))).rejects.toThrow();
+  });
+});
+
+describe("checks", () => {
+  it("rejects a result outside the allowed set", async () => {
+    const [lead] = await db
+      .insert(leads)
+      .values({ patternId: "p", subjectNode: "client:1", evidenceRefs: [] })
+      .returning();
+    await expect(
+      db.insert(checks).values({ leadId: lead.id, checkId: "c", result: "maybe" as never }),
+    ).rejects.toThrow();
+    await db.insert(checks).values({ leadId: lead.id, checkId: "c", result: "not_run" });
+  });
+});
+
+describe("spend_daily", () => {
+  it("adds cents on upsert for the same (day, who)", async () => {
+    const add = (cents: number) =>
+      db
+        .insert(spendDaily)
+        .values({ day: "2026-12-14", who: "guest:a", cents })
+        .onConflictDoUpdate({
+          target: [spendDaily.day, spendDaily.who],
+          set: { cents: sql`${spendDaily.cents} + excluded.cents` },
+        });
+    await add(5);
+    await add(7);
+    const rows = await db.select().from(spendDaily);
+    expect(rows).toEqual([{ day: "2026-12-14", who: "guest:a", cents: 12 }]);
+  });
+});
