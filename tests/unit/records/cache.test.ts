@@ -1,0 +1,113 @@
+import { readFileSync } from "node:fs";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq } from "drizzle-orm";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { sourceRecords, syncRuns } from "@/lib/db/schema";
+import { cached, getRecord, getRecords, putRecords, refFor, type SourceRecord } from "@/lib/records/cache";
+import type { LdaFiling } from "@/lib/sources/lda";
+import type { SourceResult } from "@/lib/sources/result";
+
+const filing: LdaFiling & { filing_document_url: string } = JSON.parse(
+  readFileSync("tests/fixtures/lda/filings/9c77e617-034a-4699-9be7-ad87582b6061.json", "utf8"),
+);
+const toRecord = (f: LdaFiling & { filing_document_url: string }): SourceRecord => ({
+  ref: refFor("lda", f.filing_uuid),
+  source: "lda",
+  nativeId: f.filing_uuid,
+  url: f.filing_document_url,
+  fetchedAt: "2026-12-14T00:00:00.000Z",
+  payload: f,
+});
+const ok = (rows: (typeof filing)[], extra: object = {}): SourceResult<typeof filing> => ({
+  status: "ok",
+  rows,
+  fetchedAt: "2026-12-14T00:00:00.000Z",
+  ...extra,
+});
+const key = { source: "lda" as const, query: "q1" };
+
+let db: Db;
+beforeAll(async () => {
+  db = await createTestDb(); // one database for the file: building it runs every migration
+}, 60_000);
+beforeEach(async () => {
+  await db.delete(syncRuns);
+  await db.delete(sourceRecords);
+});
+
+describe("records", () => {
+  it("refFor builds a ref and never a URL", () => {
+    expect(refFor("fec", "123")).toBe("fec:123");
+  });
+
+  it("an lda record's url equals its payload's filing_document_url", async () => {
+    await putRecords(db, [toRecord(filing)]);
+    const got = await getRecord(db, refFor("lda", filing.filing_uuid));
+    expect(got?.url).toBe(filing.filing_document_url);
+    expect((got?.payload as { filing_document_url: string }).filing_document_url).toBe(filing.filing_document_url);
+  });
+
+  it("putRecords upserts on ref", async () => {
+    await putRecords(db, [toRecord(filing)]);
+    await putRecords(db, [{ ...toRecord(filing), payload: { changed: true } }]);
+    expect((await getRecord(db, refFor("lda", filing.filing_uuid)))?.payload).toEqual({ changed: true });
+  });
+
+  it("getRecords returns only refs that exist", async () => {
+    await putRecords(db, [toRecord(filing)]);
+    const map = await getRecords(db, [refFor("lda", filing.filing_uuid), refFor("lda", "missing")]);
+    expect([...map.keys()]).toEqual([refFor("lda", filing.filing_uuid)]);
+    expect((await getRecords(db, [])).size).toBe(0);
+  });
+});
+
+describe("cached", () => {
+  it("calls the fetcher once for two calls within maxAgeHours and returns the same rows", async () => {
+    const fetcher = vi.fn(async () => ok([filing]));
+    const a = await cached(db, key, fetcher, toRecord, 24);
+    const b = await cached(db, key, fetcher, toRecord, 24);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(a.status).toBe("ok");
+    expect(b).toMatchObject({ status: "ok", rows: [filing] });
+  });
+
+  it("fetches again once the entry is older than maxAgeHours", async () => {
+    const fetcher = vi.fn(async () => ok([filing]));
+    await cached(db, key, fetcher, toRecord, 24);
+    await db.update(syncRuns).set({ startedAt: new Date(Date.now() - 25 * 3600_000) });
+    await cached(db, key, fetcher, toRecord, 24);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not store could_not_check; the next call fetches again", async () => {
+    const bad: SourceResult<typeof filing> = { status: "could_not_check", source: "lda", reason: "timeout" };
+    const fetcher = vi.fn(async () => bad);
+    expect(await cached(db, key, fetcher, toRecord, 24)).toEqual(bad);
+    await cached(db, key, fetcher, toRecord, 24);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("caches none so an empty query is not re-asked", async () => {
+    const fetcher = vi.fn(async (): Promise<SourceResult<typeof filing>> => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }));
+    await cached(db, key, fetcher, toRecord, 24);
+    const b = await cached(db, key, fetcher, toRecord, 24);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(b.status).toBe("none");
+  });
+
+  it("keeps truncated on a cached result", async () => {
+    const fetcher = vi.fn(async () => ok([filing], { truncated: { fetched: 7, reason: "page_cap" } }));
+    await cached(db, key, fetcher, toRecord, 24);
+    const b = await cached(db, key, fetcher, toRecord, 24);
+    expect(b).toMatchObject({ status: "ok", truncated: { fetched: 7, reason: "page_cap" } });
+  });
+
+  it("writes one sync_runs row per live fetch only", async () => {
+    const fetcher = async () => ok([filing]);
+    await cached(db, key, fetcher, toRecord, 24);
+    await cached(db, key, fetcher, toRecord, 24);
+    const runs = await db.select().from(syncRuns).where(eq(syncRuns.source, "lda"));
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ query: "q1", rows: 1 });
+  });
+});

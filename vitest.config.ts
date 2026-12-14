@@ -6,5 +6,6 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
+    hookTimeout: 60_000, // PGlite runs every migration when a test file builds its database
   },
 });
