@@ -47,11 +47,13 @@ export async function getCommittee(id: string, opts: HttpOpts = {}): Promise<Sou
 /**
  * Who filed the receipt line. A Schedule A row sits on the report of the committee that
  * RECEIVED the money, and `filing_form` names that report: F3, F3P and F3L are a candidate's
- * campaign committee reports; every other form (F3X and the rest) is a PAC, party or other
- * committee report. The screen uses this so it never implies a person gave money a committee reported.
+ * campaign committee reports; F3X is a PAC, party or other committee report. A missing or
+ * unrecognised form is "unknown": we never guess who filed it.
  */
-export function filedByForm(form: string | null | undefined): "committee" | "campaign" {
-  return form != null && /^F3[PL]?$/.test(form) ? "campaign" : "committee";
+export function filedByForm(form: string | null | undefined): "committee" | "campaign" | "unknown" {
+  if (form == null) return "unknown";
+  if (/^F3[PL]?$/.test(form)) return "campaign";
+  return /^F3X$/.test(form) ? "committee" : "unknown";
 }
 
 export type FecReceipt = {
@@ -64,28 +66,34 @@ export type FecReceipt = {
   amount: number;
   date: string | null;
   filing_form: string | null;
-  filedBy: "committee" | "campaign";
-  /** This row's own filing image on docquery.fec.gov. */
-  pdf_url: string;
+  filedBy: "committee" | "campaign" | "unknown";
+  /** This row's own filing image on docquery.fec.gov; null when the record carries none. */
+  pdf_url: string | null;
 };
 
 type RawReceipt = Record<string, unknown> & { committee?: { name?: string } | null };
-const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
+const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
-function toReceipt(r: RawReceipt): FecReceipt {
+/** Null for a row that cannot be cited or summed (no ids, or no numeric amount): it is dropped, never guessed. */
+function toReceipt(r: RawReceipt): FecReceipt | null {
+  const subId = r.sub_id == null || r.sub_id === "" ? null : String(r.sub_id);
+  const committeeId = str(r.committee_id);
+  const raw = r.contribution_receipt_amount;
+  const amount = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+  if (!subId || !committeeId || !Number.isFinite(amount)) return null;
   const form = str(r.filing_form);
   return {
-    sub_id: String(r.sub_id),
-    committee_id: String(r.committee_id),
+    sub_id: subId,
+    committee_id: committeeId,
     committee_name: r.committee?.name ?? str(r.committee_name),
     contributor_name: str(r.contributor_name),
     contributor_id: str(r.contributor_id),
     entity_type: str(r.entity_type),
-    amount: Number(r.contribution_receipt_amount),
+    amount,
     date: str(r.contribution_receipt_date),
     filing_form: form,
     filedBy: filedByForm(form),
-    pdf_url: String(r.pdf_url),
+    pdf_url: str(r.pdf_url),
   };
 }
 
@@ -103,6 +111,7 @@ export async function getReceipts(
   const seen = new Map<string, FecReceipt>();
   let cursor: Record<string, string> = {};
   let fetchedAt = "";
+  let more = false;
   for (let page = 0; page < maxPages; page++) {
     const url = new URL("schedules/schedule_a/", BASE);
     for (const id of q.committeeIds) url.searchParams.append("committee_id", id);
@@ -115,13 +124,21 @@ export async function getReceipts(
     const r = await getJson("fec", url, {}, { ...httpOpts, list: true });
     if (r.status === "could_not_check") return r;
     fetchedAt = r.fetchedAt;
-    if (r.status === "none") break;
+    if (r.status === "none") {
+      more = false;
+      break;
+    }
     const body = r.rows[0] as Page;
-    for (const row of body.results ?? []) seen.set(String(row.sub_id), toReceipt(row));
+    for (const row of body.results ?? []) {
+      const rec = toReceipt(row);
+      if (rec) seen.set(rec.sub_id, rec);
+    }
     const next = body.pagination?.last_indexes;
-    if (!next || Object.keys(next).length === 0) break;
-    cursor = next;
+    more = Boolean(next) && Object.keys(next as object).length > 0 && (body.results?.length ?? 0) > 0;
+    if (!more) break;
+    cursor = next as Record<string, string>;
   }
   if (seen.size === 0) return { status: "none", fetchedAt: fetchedAt || new Date().toISOString() };
-  return { status: "ok", rows: [...seen.values()], fetchedAt };
+  const rows = [...seen.values()];
+  return { status: "ok", rows, fetchedAt, ...(more ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
 }

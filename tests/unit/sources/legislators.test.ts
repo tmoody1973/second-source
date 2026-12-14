@@ -31,4 +31,11 @@ describe("legislators", () => {
     expect(byLis("S000")).toBeNull();
     expect(byBioguide("X000000")).toBeNull();
   });
+
+  it("empty fec without an appointment is not labelled appointed", async () => {
+    const g = byBioguide("G000608");
+    if (!g) throw new Error("fixture");
+    expect(memberMoneyStatus({ ...g, appointed: false })).toBe("no_campaign_records");
+    expect(memberMoneyStatus({ ...g, appointed: true, fec: ["S0XX00000"] })).toBe("has_campaign_records");
+  });
 });

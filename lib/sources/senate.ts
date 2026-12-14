@@ -30,6 +30,12 @@ const tag = (xml: string, name: string): string => {
   const m = new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml);
   return m ? decode(m[1]).trim() : "";
 };
+/** A required numeric tag: absent or non-numeric throws, so the caller reports could_not_check instead of a 0. */
+const num = (xml: string, name: string): number => {
+  const v = tag(xml, name);
+  if (v === "" || !Number.isFinite(Number(v))) throw new Error(`missing <${name}>`);
+  return Number(v);
+};
 const decode = (s: string) =>
   s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 
@@ -46,16 +52,18 @@ export function parseVote(xml: string): SenateVote {
     state: tag(m[1], "state"),
     position: tag(m[1], "vote_cast"),
   }));
-  const count = xml.slice(xml.indexOf("<count>"));
+  const at = xml.indexOf("<count>");
+  if (at < 0) throw new Error("missing <count>");
+  const count = xml.slice(at);
   return {
-    congress: Number(tag(xml, "congress")),
-    session: Number(tag(xml, "session")),
-    voteNumber: Number(tag(xml, "vote_number")),
+    congress: num(xml, "congress"),
+    session: num(xml, "session"),
+    voteNumber: num(xml, "vote_number"),
     date: tag(xml, "vote_date"),
     question: tag(xml, "question"),
     result: tag(xml, "vote_result"),
-    yeas: Number(tag(count, "yeas")),
-    nays: Number(tag(count, "nays")),
+    yeas: num(count, "yeas"),
+    nays: num(count, "nays"),
     members,
     url: "",
   };

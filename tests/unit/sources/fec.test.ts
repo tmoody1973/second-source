@@ -119,4 +119,38 @@ describe("getReceipts", () => {
     const r = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { fetchImpl: async () => json(JSON.stringify({ results: [] })) });
     expect(r.status).toBe("none");
   });
+
+  const page = (rows: Record<string, unknown>[], cursor: Record<string, string> | null = null) =>
+    JSON.stringify({ results: rows, pagination: { last_indexes: cursor } });
+  const base = { sub_id: "1", committee_id: "C1", contribution_receipt_amount: 10, filing_form: "F3", pdf_url: "https://docquery.fec.gov/x" };
+  const one = async (row: Record<string, unknown>) => {
+    const r = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { fetchImpl: async () => json(page([base, row])) });
+    if (r.status !== "ok") throw new Error("expected ok");
+    return r.rows;
+  };
+
+  it("never guesses: no filing_form is unknown, no pdf_url is null", async () => {
+    const rows = await one({ ...base, sub_id: "2", filing_form: undefined, pdf_url: undefined });
+    const r2 = rows.find((x) => x.sub_id === "2");
+    expect(r2?.filedBy).toBe("unknown");
+    expect(r2?.pdf_url).toBeNull();
+    expect((await one({ ...base, sub_id: "3", filing_form: "F99", pdf_url: "" })).find((x) => x.sub_id === "3")).toMatchObject({ filedBy: "unknown", pdf_url: null });
+  });
+
+  it("drops rows that cannot be cited: no sub_id, no committee_id, non-numeric amount", async () => {
+    expect(await one({ ...base, sub_id: undefined })).toHaveLength(1);
+    expect(await one({ ...base, sub_id: "2", committee_id: undefined })).toHaveLength(1);
+    expect(await one({ ...base, sub_id: "2", contribution_receipt_amount: "abc" })).toHaveLength(1);
+    expect(await one({ ...base, sub_id: "2", contribution_receipt_amount: undefined })).toHaveLength(1);
+  });
+
+  it("discloses truncation at the page cap, and only then", async () => {
+    let n = 0;
+    const endless = async () => json(page([{ ...base, sub_id: String(++n) }], { last_index: "9" }));
+    const cut = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { maxPages: 1, fetchImpl: endless });
+    expect(cut).toMatchObject({ status: "ok", truncated: { fetched: 1, reason: "page_cap" } });
+    const done = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { maxPages: 1, fetchImpl: async () => json(page([base])) });
+    expect(done.status).toBe("ok");
+    expect(done).not.toHaveProperty("truncated");
+  });
 });

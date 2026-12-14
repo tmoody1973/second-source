@@ -23,6 +23,7 @@ describe("getBill", () => {
     expect(b.committees.map((c) => c.systemCode)).toContain("ssju00");
     expect(b.cosponsors).toHaveLength(15);
     expect(b.latestAction).toMatchObject({ actionDate: "2026-06-24" });
+    expect(b.latestAction?.text).toContain("Placed on Senate Legislative Calendar");
     expect(b.actions.some((a) => a.actionDate === "2026-06-24" && /Judiciary/.test(a.text) && /Reported/.test(a.text))).toBe(true);
   });
 
@@ -59,5 +60,23 @@ describe("getBill", () => {
     const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: async () => { called = true; return new Response("{}"); } });
     expect(r).toMatchObject({ status: "could_not_check", source: "congress", reason: "bad_request" });
     expect(called).toBe(false);
+  });
+
+  it("discloses truncation when a list hits its page cap with more left", async () => {
+    const item = (i: number) => ({ actionDate: "2026-01-01", text: `a${i}` });
+    const f = async (u: URL | RequestInfo) => {
+      const url = new URL(String(u));
+      if (url.pathname.endsWith("/actions")) return new Response(JSON.stringify({ actions: Array.from({ length: 250 }, (_, i) => item(i)), pagination: { count: 99999 } }));
+      if (url.pathname.endsWith("/cosponsors")) return new Response(JSON.stringify({ cosponsors: [], pagination: { count: 0 } }));
+      if (url.pathname.endsWith("/committees")) return new Response(JSON.stringify({ committees: [], pagination: { count: 0 } }));
+      return new Response(JSON.stringify({ bill: { congress: 119, type: "S", number: "1", title: "t" } }));
+    };
+    const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: f as typeof fetch });
+    expect(r).toMatchObject({ status: "ok", truncated: { fetched: 2500, reason: "page_cap" } });
+  });
+
+  it("has no truncated field when every list is complete", async () => {
+    const r = await getBill({ congress: 119, type: "s", number: 4591 }, { fetchImpl: route(fx("s4591-119.json")) as typeof fetch });
+    expect(r).not.toHaveProperty("truncated");
   });
 });

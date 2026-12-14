@@ -64,6 +64,9 @@ export function load(): Promise<Legislators> {
 export const byLis = (lisId: string): Legislator | null => index?.lis.get(lisId) ?? null;
 export const byBioguide = (id: string): Legislator | null => index?.bio.get(id) ?? null;
 
-export function memberMoneyStatus(l: Legislator): "has_campaign_records" | "appointed_no_campaign_records" {
-  return l.fec.length === 0 ? "appointed_no_campaign_records" : "has_campaign_records";
+export function memberMoneyStatus(
+  l: Legislator,
+): "has_campaign_records" | "appointed_no_campaign_records" | "no_campaign_records" {
+  if (l.fec.length > 0) return "has_campaign_records";
+  return l.appointed ? "appointed_no_campaign_records" : "no_campaign_records";
 }

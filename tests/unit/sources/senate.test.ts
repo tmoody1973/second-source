@@ -27,6 +27,16 @@ describe("parseVote", () => {
   });
 });
 
+describe("parseVote required tags", () => {
+  it("throws when <count> or the vote number is missing, and getVote reads that as could not check", async () => {
+    const noCount = xml.replace(/<count>[\s\S]*?<\/count>/, "");
+    expect(() => parseVote(noCount)).toThrow();
+    expect(() => parseVote(xml.replace(/<vote_number>[^<]*<\/vote_number>/, ""))).toThrow();
+    const r = await getVote(119, 2, 306, { fetchImpl: async () => new Response(noCount) });
+    expect(r).toMatchObject({ status: "could_not_check", source: "senate", reason: "server_error" });
+  });
+});
+
 describe("getVote", () => {
   it("fetches the roll-call URL with a browser user agent", async () => {
     let url = "";

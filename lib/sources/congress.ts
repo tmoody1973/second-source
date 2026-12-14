@@ -51,9 +51,12 @@ function endpoint(path: string, key: string, offset?: number): URL {
   return u;
 }
 
-/** Every item of one list endpoint, paged by offset. Fails whole if any page fails. */
-async function listAll<T>(path: string, field: string, key: string, opts: HttpOpts): Promise<CouldNotCheck | readonly T[]> {
+type Listed<T> = { items: readonly T[]; truncated: boolean };
+
+/** Every item of one list endpoint, paged by offset. Fails whole if any page fails; `truncated` when the page cap left more. */
+async function listAll<T>(path: string, field: string, key: string, opts: HttpOpts): Promise<CouldNotCheck | Listed<T>> {
   const items: T[] = [];
+  let truncated = false;
   for (let page = 0; page < MAX_PAGES; page++) {
     const r = await getJson("congress", endpoint(path, key, page * PAGE), {}, opts);
     if (r.status === "could_not_check") return r;
@@ -63,8 +66,9 @@ async function listAll<T>(path: string, field: string, key: string, opts: HttpOp
     if (!Array.isArray(got)) return { status: "could_not_check", source: "congress", reason: "server_error" };
     items.push(...(got as T[]));
     if (got.length < PAGE || items.length >= (body.pagination?.count ?? 0)) break;
+    truncated = page === MAX_PAGES - 1;
   }
-  return items;
+  return { items, truncated };
 }
 
 export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<SourceResult<CongressBill>> {
@@ -85,7 +89,9 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
     listAll<BillCosponsor>(`${base}/cosponsors`, "cosponsors", key, opts),
     listAll<BillCommittee>(`${base}/committees`, "committees", key, opts),
   ]);
-  for (const part of [actions, cosponsors, committees]) if (!Array.isArray(part)) return part as CouldNotCheck;
+  if ("status" in actions) return actions;
+  if ("status" in cosponsors) return cosponsors;
+  if ("status" in committees) return committees;
 
   const row: CongressBill = {
     congress: Number(bill.congress),
@@ -97,10 +103,12 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
     policyArea: (bill.policyArea as { name?: string } | undefined)?.name,
     legislationUrl: bill.legislationUrl as string | undefined,
     sponsors: (bill.sponsors as readonly BillMember[] | undefined) ?? [],
-    cosponsors: cosponsors as readonly BillCosponsor[],
-    committees: committees as readonly BillCommittee[],
-    actions: actions as readonly BillAction[],
+    cosponsors: cosponsors.items,
+    committees: committees.items,
+    actions: actions.items,
     latestAction: (bill.latestAction as CongressBill["latestAction"]) ?? null,
   };
-  return { status: "ok", rows: [row], fetchedAt: detail.fetchedAt };
+  const cut = actions.truncated || cosponsors.truncated || committees.truncated;
+  const fetched = actions.items.length + cosponsors.items.length + committees.items.length;
+  return { status: "ok", rows: [row], fetchedAt: detail.fetchedAt, ...(cut ? { truncated: { fetched, reason: "page_cap" as const } } : {}) };
 }

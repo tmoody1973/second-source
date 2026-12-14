@@ -11,6 +11,12 @@ export type CouldNotCheck = {
 };
 
 export type SourceResult<T> =
-  | { status: "ok"; rows: readonly T[]; fetchedAt: string }
+  | {
+      status: "ok";
+      rows: readonly T[];
+      fetchedAt: string;
+      /** Set when a page cap stopped the fetch with more records left: the rows are a partial list. */
+      truncated?: { fetched: number; reason: "page_cap" };
+    }
   | { status: "none"; fetchedAt: string }
   | CouldNotCheck;
