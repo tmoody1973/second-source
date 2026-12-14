@@ -19,7 +19,7 @@
  * Changed: ported from Python to TypeScript by Second Source.
  */
 
-import { PyFloat, bisectLeft, ldaPrintUrl, num, percentile, pyFixed, pyG, pyInt, pySum, pyStrRepr, pyStrip, q, sortDesc, text, url, type Row } from "./common";
+import { PyFloat, bisectLeft, citable, ldaPrintUrl, num, percentile, pyFixed, pyG, pyInt, pySum, pyStrRepr, pyStrip, q, sortDesc, text, url, type Row } from "./common";
 
 export const ONE_SHOT_WHALE_COLUMNS = [
   "filing_uuid", "group_key", "group_count", "group_sum", "sum_percentile_rank", "measure", "measure_value",
@@ -33,10 +33,9 @@ export type WhaleOptions = {
   maxCount?: number;
   rarityPct?: number;
   k?: number;
-  /** As in PeerOptions: the record's own id field and citation URL field. */
+  /** As in PeerOptions: the record's own id field and citation URL field; rows with an empty id or URL are skipped when either is customised. */
   idKey?: string;
   urlKey?: string;
-  urlFallback?: (id: string) => string;
 };
 
 /**
@@ -46,12 +45,12 @@ export type WhaleOptions = {
 export function oneShotWhales<T extends Row>(filings: readonly T[], opts: WhaleOptions = {}): OneShotWhaleRow[] {
   const {
     by = "client_name", measure = "income", maxCount = 1, rarityPct = 95.0, k = 50,
-    idKey = "filing_uuid", urlKey = "filing_document_url", urlFallback = ldaPrintUrl,
+    idKey = "filing_uuid", urlKey = "filing_document_url",
   } = opts;
   const query = q({ hunt: "one_shot_whales", by, measure, max_count: maxCount, rarity_pct: new PyFloat(rarityPct), k });
 
   const groups = new Map<string, { f: T; v: number }[]>();
-  for (const f of filings) {
+  for (const f of citable(filings, idKey, urlKey)) {
     const v = num(f[measure]);
     const key = pyStrip(text(f[by]));
     if (v === null || !key) continue;
@@ -75,7 +74,7 @@ export function oneShotWhales<T extends Row>(filings: readonly T[], opts: WhaleO
         filing_uuid: text(f[idKey]), group_key: name, group_count: pyInt(recs.length), group_sum: pyG(total),
         sum_percentile_rank: pyFixed(rank, 1), measure, measure_value: pyG(v),
         registrant_name: text(f.registrant_name), filing_year: text(f.filing_year), filing_period: text(f.filing_period),
-        filing_document_url: url(f, urlKey, urlFallback, idKey),
+        filing_document_url: url(f, urlKey, ldaPrintUrl, idKey),
         why: `${by} ${pyStrRepr(name)} appears ${recs.length} time(s) with total ${measure} ${pyG(total)}, above ${pyFixed(rank, 0)}% of ${by} totals`,
         query_json: query,
       });

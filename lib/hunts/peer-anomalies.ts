@@ -19,7 +19,7 @@
  * Changed: ported from Python to TypeScript by Second Source.
  */
 
-import { PyFloat, fmean, fold, ldaPrintUrl, median, num, pyFixed, pyG, pyInt, pyStrip, q, sortDesc, text, url, type Row } from "./common";
+import { PyFloat, citable, fmean, fold, ldaPrintUrl, median, num, pyFixed, pyG, pyInt, pyStrip, q, sortDesc, text, url, type Row } from "./common";
 
 export const PEER_ANOMALY_COLUMNS = [
   "filing_uuid", "group_key", "segment", "measure", "measure_value", "group_n", "group_median", "score",
@@ -41,11 +41,11 @@ export type PeerOptions = {
   /**
    * Which field is the record's own id (filing_uuid for LDA, sub_id for FEC) and which holds its
    * citation URL. The id is written to the output `filing_uuid` column. LDA rows with no URL fall
-   * back to the print page; a row type with no fallback passes `urlFallback: () => ""`.
+   * back to the print page. When either key is customised, any row whose id or URL is empty or
+   * null is skipped before grouping (never thrown on): it is not citable, so it is no lead and no peer.
    */
   idKey?: string;
   urlKey?: string;
-  urlFallback?: (id: string) => string;
 };
 
 const MAD_TO_SIGMA = 1.4826;
@@ -65,7 +65,6 @@ export function peerAnomalies<T extends Row>(filings: readonly T[], opts: PeerOp
   const {
     measure = "income", by = "registrant_name", segment = "filing_type", threshold = 3.5, minPeers = 5,
     perGroupCap = 3, minRatio = 2.0, k = 50, idKey = "filing_uuid", urlKey = "filing_document_url",
-    urlFallback = ldaPrintUrl,
   } = opts;
   // json.dumps(params, sort_keys=True); threshold and min_ratio are floats in Python, the rest ints.
   const query = q({
@@ -74,9 +73,10 @@ export function peerAnomalies<T extends Row>(filings: readonly T[], opts: PeerOp
   });
 
   const groups = new Map<string, { name: string; seg: string; recs: Rec<T>[] }>();
-  for (const f of filings) {
+  for (const f of citable(filings, idKey, urlKey)) {
     const v = num(f[measure]);
     const key = pyStrip(text(f[by]));
+    // deliberate deviation: !(v > 0) also drops NaN, which Python (v <= 0 is False for NaN) would let in
     if (v === null || !(v > 0) || !key) continue;
     const seg = segment ? pyStrip(text(f[segment])) : "";
     const gk = `${key}\u0000${seg}`;
@@ -89,6 +89,7 @@ export function peerAnomalies<T extends Row>(filings: readonly T[], opts: PeerOp
   for (const [gk, { name, seg, recs }] of groups) {
     const n = recs.length;
     if (n < minPeers) continue;
+    // Math.log may differ from libm by 1 ulp; no epsilon by design, to stay identical to Python
     const ys = recs.map((r) => Math.log(r.v));
     const med = median(ys);
     const devs = ys.map((y) => Math.abs(y - med));
@@ -115,7 +116,7 @@ export function peerAnomalies<T extends Row>(filings: readonly T[], opts: PeerOp
           group_median: pyG(medianRaw), score: pyFixed(z, 2), ratio_to_median: pyFixed(ratio, 3),
           direction: z > 0 ? "high" : "low", low_confidence: n < LOW_CONF_N ? "yes" : "",
           client_name: text(f.client_name), filing_year: text(f.filing_year), filing_period: text(f.filing_period),
-          filing_document_url: url(f, urlKey, urlFallback, idKey),
+          filing_document_url: url(f, urlKey, ldaPrintUrl, idKey),
           why: `${measure} ${pyG(v)} is ${pyFixed(ratio, 1)}x the ${by} peer median ${pyG(medianRaw)} (z ${pyFixed(z, 1, true)}, n ${n}${seg ? `, ${segment} ${seg}` : ""})`,
           query_json: query,
         },

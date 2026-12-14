@@ -52,10 +52,10 @@ describe("peerAnomalies on FEC receipts (generic over the row type)", () => {
     if (r.status !== "ok") throw new Error("expected ok");
     return r.rows;
   };
-  const opts = { measure: "amount", by: "committee_id", segment: null, minPeers: 2, threshold: 0.5, minRatio: 1.0, idKey: "sub_id", urlKey: "pdf_url", urlFallback: () => "" } as const;
+  const opts = { measure: "amount", by: "committee_id", segment: null, minPeers: 2, threshold: 0.5, minRatio: 1.0, idKey: "sub_id", urlKey: "pdf_url" } as const;
 
   it("every output row carries the receipt's own sub_id and its pdf_url", async () => {
-    const rows = (await receipts()).filter((r) => r.pdf_url !== null); // a receipt with no pdf_url is not citable, so it never enters a hunt
+    const rows = await receipts();
     const bySub = new Map(rows.map((r) => [r.sub_id, r]));
     const out = peerAnomalies(rows, opts);
     expect(out.length).toBeGreaterThan(0);
@@ -66,5 +66,18 @@ describe("peerAnomalies on FEC receipts (generic over the row type)", () => {
       expect(o.filing_document_url).toMatch(/^https:\/\/docquery\.fec\.gov\//);
       expect(o.measure).toBe("amount");
     }
+  });
+
+  const rec = (sub_id: string, amount: number, pdf_url: string | null) => ({ sub_id, committee_id: "C1", amount, pdf_url });
+  const base = [rec("a", 100, "https://docquery.fec.gov/a"), rec("b", 100, "https://docquery.fec.gov/b"), rec("c", 100, "https://docquery.fec.gov/c"), rec("d", 100, "https://docquery.fec.gov/d")];
+  const small = { measure: "amount", by: "committee_id", segment: null, minPeers: 5, idKey: "sub_id", urlKey: "pdf_url" } as const;
+
+  it("skips a row with no pdf_url before grouping: its id never appears and the group n excludes it", () => {
+    const out = peerAnomalies([...base, rec("x", 100, null), rec("big", 100000, "https://docquery.fec.gov/big")], small);
+    expect(out.map((o) => o.filing_uuid)).toEqual(["big"]);
+    expect(out[0].group_n).toBe("5"); // 6 rows in, 1 uncitable
+  });
+  it("an uncitable outlier yields no lead at all", () => {
+    expect(peerAnomalies([...base, rec("x", 100, "https://docquery.fec.gov/x"), rec("big", 100000, null)], small)).toEqual([]);
   });
 });

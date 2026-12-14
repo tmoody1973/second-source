@@ -235,6 +235,16 @@ export function url(row: Row, urlKey = "filing_document_url", fallback: (id: str
 }
 export const ldaPrintUrl = (uuid: string): string => PRINT_URL.replace("%s", uuid);
 
+/**
+ * Non-LDA use (idKey or urlKey customised): drop rows whose id or citation URL is empty or null,
+ * before any grouping, so an uncitable record can neither become a lead nor count as a peer.
+ * LDA defaults pass through untouched (a missing LDA url falls back to the print page).
+ */
+export function citable<T extends Row>(rows: readonly T[], idKey: string, urlKey: string): readonly T[] {
+  if (idKey === "filing_uuid" && urlKey === "filing_document_url") return rows;
+  return rows.filter((r) => text(r[idKey]) !== "" && pyStrip(text(r[urlKey])) !== "");
+}
+
 /** _urls: filing_uuid -> URL for every row that has a uuid. */
 export function urls(filings: readonly Row[] | null | undefined): Record<string, string> {
   const out: Record<string, string> = {};
@@ -300,7 +310,7 @@ export function fsum(values: readonly number[]): number {
 /** statistics.fmean: fsum(data) / len(data). */
 export const fmean = (values: readonly number[]): number => fsum(values) / values.length;
 
-/** Built-in sum() over floats (Python 3.12+: Neumaier compensated, then the correction added). */
+/** Built-in sum() over floats; assumes Python 3.12+ (Neumaier compensated, then the correction added). */
 export function pySum(values: readonly number[]): number {
   let result = 0;
   let c = 0;
