@@ -86,3 +86,61 @@ describe("slips thresholds on small inputs", () => {
     expect(slips(ten, acts)).toHaveLength(0);
   });
 });
+
+// Expected strings below were derived from lda_hunts.py 337-352 (the amendment branch) and _base_type
+// (270-276), then confirmed by running a scratch copy of that Python on the same rows.
+describe("slips amendment_pair path (the answer key has no such rows)", () => {
+  const PRINT = (u: string) => `https://lda.senate.gov/filings/public/filing/${u}/print/`;
+  const filler = Array.from({ length: 8 }, (_, i) => ({
+    filing_uuid: `x${i}`, registrant_id: "R1", registrant_name: "Reg One", client_id: `x${i}`, client_name: `Filler ${i}`,
+    filing_year: "2026", filing_period: "first_quarter", filing_type: "Q1",
+  }));
+  const f = (uuid: string, client: string, type: string, period: string, extra: Record<string, string> = {}) => ({
+    filing_uuid: uuid, registrant_id: "R1", registrant_name: "Reg One", client_id: client, client_name: `Client ${client}`,
+    filing_year: "2026", filing_period: period, filing_type: type, income: "1000", expenses: "", n_activities: "2", ...extra,
+  });
+  const pairs = (rows: readonly Record<string, string>[]) =>
+    slips([...rows, ...filler], []).filter((r) => r.kind === "amendment_pair").map((r) => ({
+      filing_uuid: r.filing_uuid, paired: r.paired_filing_uuid, detail: r.detail, norm: r.norm, client: r.client_name, url: r.filing_document_url,
+    }));
+
+  it("Q2A beside its Q2: one row, changed fields listed in income, expenses, n_activities order", () => {
+    const out = pairs([
+      f("o1", "c1", "Q2", "second_quarter", { expenses: "10" }),
+      f("a1", "c1", "Q2A", "second_quarter", { income: "1500", expenses: "20" }),
+    ]);
+    expect(out).toEqual([{
+      filing_uuid: "a1", paired: "o1", detail: "income 1000 -> 1500; expenses 10 -> 20",
+      norm: "Q2A amends Q2 for the same client and period", client: "Client c1", url: PRINT("a1"),
+    }]);
+  });
+
+  it("RA pairs with RR (R doubled), and an amendment with no field change says so", () => {
+    const out = pairs([f("o2", "c2", "RR", "registration"), f("a2", "c2", "RA", "registration")]);
+    expect(out).toEqual([{
+      filing_uuid: "a2", paired: "o2", detail: "no change in income, expenses or activity count",
+      norm: "RA amends RR for the same client and period", client: "Client c2", url: PRINT("a2"),
+    }]);
+  });
+
+  it("an amendment with no original in the input yields no row; neither does an original on its own", () => {
+    expect(pairs([f("a3", "c3", "Q3A", "third_quarter"), f("o3", "c4", "Q3", "third_quarter")])).toEqual([]);
+  });
+
+  it("a different client or period does not pair", () => {
+    expect(pairs([f("o4", "c5", "Q2", "second_quarter"), f("a4", "c6", "Q2A", "second_quarter"), f("a5", "c5", "Q2A", "third_quarter")])).toEqual([]);
+  });
+
+  it("type matching ignores case and edge whitespace; norm quotes the raw types", () => {
+    const out = pairs([f("o6", "c7", " q2 ", "second_quarter"), f("a6", "c7", " q2a ", "second_quarter", { n_activities: "3" })]);
+    expect(out).toEqual([{
+      filing_uuid: "a6", paired: "o6", detail: "n_activities 2 -> 3",
+      norm: " q2a  amends  q2  for the same client and period", client: "Client c7", url: PRINT("a6"),
+    }]);
+  });
+
+  it("a one-letter type and a type without the A suffix are not amendments", () => {
+    expect(pairs([f("o7", "c8", "A", "second_quarter"), f("a7", "c8", "Q2", "second_quarter"), f("a8", "c8", "Q2", "second_quarter")])).toEqual([]);
+  });
+});
+
