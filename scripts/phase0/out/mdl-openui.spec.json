@@ -1,0 +1,513 @@
+{
+  "root": "Stack",
+  "components": {
+    "Stack": {
+      "signature": "Stack(children: (MapCanvas | Panel)[])",
+      "description": "Root: the map and the side panel."
+    },
+    "MapCanvas": {
+      "signature": "MapCanvas(nodes: MapNode[], links: MapLink[])",
+      "description": "The investigation map. At most 12 new nodes per reply."
+    },
+    "MapNode": {
+      "signature": "MapNode(id: string, kind: \"organization\" | \"lobbying_firm\" | \"lobbyist\" | \"member\" | \"committee\" | \"bill\" | \"lead\", label: string, recordId?: string)",
+      "description": "One node on the map: an organization, lobbying firm, lobbyist, member, committee, bill or lead. recordId is the filing_uuid of a record in the cache that shows this entity."
+    },
+    "MapLink": {
+      "signature": "MapLink(from: string, to: string, recordId: string, solid: boolean, relationship?: string)",
+      "description": "One connection between two nodes. recordId must be the filing_uuid of the cached filing that shows this connection. solid=true only for a filed record; anything inferred is solid=false."
+    },
+    "Panel": {
+      "signature": "Panel(title: string, children: (LeadCard | CheckSteps | FilingCard | Explainer | WatchForm | NoRecords | TextBlock)[])",
+      "description": "The side panel, composed for the person and what was tapped."
+    },
+    "LeadCard": {
+      "signature": "LeadCard(leadId: string, headline: string, patternName: string, status: \"open\" | \"holds\" | \"dropped\", evidenceRefs: string[])",
+      "description": "One lead in plain words. It opens with what could rule it out (pair it with CheckSteps). Never states motive."
+    },
+    "CheckSteps": {
+      "signature": "CheckSteps(leadId: string, steps: CheckStep[])",
+      "description": "The kill checks for a lead, in order."
+    },
+    "CheckStep": {
+      "signature": "CheckStep(id: string, question: string, state: \"not_run\" | \"rules_it_out\" | \"does_not_rule_it_out\" | \"needs_you\")",
+      "description": "One ordinary explanation that could rule a lead out."
+    },
+    "FilingCard": {
+      "signature": "FilingCard(recordId: string, title: string, parts: FilingPart[])",
+      "description": "One filing broken into labelled parts. recordId is its filing_uuid."
+    },
+    "FilingPart": {
+      "signature": "FilingPart(label: string, value: string, explain?: string)",
+      "description": "One labelled part of a filing."
+    },
+    "Explainer": {
+      "signature": "Explainer(term: string, text: string)",
+      "description": "A plain-language note on a term or step (student mode)."
+    },
+    "WatchForm": {
+      "signature": "WatchForm(subject: string, recordKind: \"lobbying_filings\" | \"fec_receipts\" | \"bill_actions\", cadence: \"daily\" | \"weekly\", clientId?: number)",
+      "description": "Sets up a recurring alert for new filings, already filled in from the request."
+    },
+    "NoRecords": {
+      "signature": "NoRecords(subject: string, source: string)",
+      "description": "Says \"no records found\" for a subject and source. Use it instead of drawing anything when the records have nothing."
+    },
+    "TextBlock": {
+      "signature": "TextBlock(text: string)",
+      "description": "A short plain sentence of records-and-dates text."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Map",
+      "components": [
+        "MapCanvas",
+        "MapNode",
+        "MapLink"
+      ],
+      "notes": [
+        "- Every MapLink names the filing_uuid of a cached record. Never write a recordId that is not in the records given."
+      ]
+    },
+    {
+      "name": "Panel",
+      "components": [
+        "Panel",
+        "LeadCard",
+        "CheckSteps",
+        "CheckStep",
+        "FilingCard",
+        "FilingPart",
+        "Explainer",
+        "WatchForm",
+        "NoRecords",
+        "TextBlock"
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Stack": {
+        "$ref": "#/$defs/Stack"
+      },
+      "MapCanvas": {
+        "$ref": "#/$defs/MapCanvas"
+      },
+      "MapNode": {
+        "$ref": "#/$defs/MapNode"
+      },
+      "MapLink": {
+        "$ref": "#/$defs/MapLink"
+      },
+      "Panel": {
+        "$ref": "#/$defs/Panel"
+      },
+      "LeadCard": {
+        "$ref": "#/$defs/LeadCard"
+      },
+      "CheckSteps": {
+        "$ref": "#/$defs/CheckSteps"
+      },
+      "CheckStep": {
+        "$ref": "#/$defs/CheckStep"
+      },
+      "FilingCard": {
+        "$ref": "#/$defs/FilingCard"
+      },
+      "FilingPart": {
+        "$ref": "#/$defs/FilingPart"
+      },
+      "Explainer": {
+        "$ref": "#/$defs/Explainer"
+      },
+      "WatchForm": {
+        "$ref": "#/$defs/WatchForm"
+      },
+      "NoRecords": {
+        "$ref": "#/$defs/NoRecords"
+      },
+      "TextBlock": {
+        "$ref": "#/$defs/TextBlock"
+      }
+    },
+    "required": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "Explainer",
+      "WatchForm",
+      "NoRecords",
+      "TextBlock"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Stack": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MapCanvas"
+                },
+                {
+                  "$ref": "#/$defs/Panel"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Root: the map and the side panel."
+      },
+      "MapCanvas": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MapNode"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/MapLink"
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "links"
+        ],
+        "additionalProperties": false,
+        "description": "The investigation map. At most 12 new nodes per reply."
+      },
+      "MapNode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "organization",
+              "lobbying_firm",
+              "lobbyist",
+              "member",
+              "committee",
+              "bill",
+              "lead"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "One node on the map: an organization, lobbying firm, lobbyist, member, committee, bill or lead. recordId is the filing_uuid of a record in the cache that shows this entity."
+      },
+      "MapLink": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "solid": {
+            "type": "boolean"
+          },
+          "relationship": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "recordId",
+          "solid"
+        ],
+        "additionalProperties": false,
+        "description": "One connection between two nodes. recordId must be the filing_uuid of the cached filing that shows this connection. solid=true only for a filed record; anything inferred is solid=false."
+      },
+      "Panel": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LeadCard"
+                },
+                {
+                  "$ref": "#/$defs/CheckSteps"
+                },
+                {
+                  "$ref": "#/$defs/FilingCard"
+                },
+                {
+                  "$ref": "#/$defs/Explainer"
+                },
+                {
+                  "$ref": "#/$defs/WatchForm"
+                },
+                {
+                  "$ref": "#/$defs/NoRecords"
+                },
+                {
+                  "$ref": "#/$defs/TextBlock"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "The side panel, composed for the person and what was tapped."
+      },
+      "LeadCard": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "patternName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "holds",
+              "dropped"
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "leadId",
+          "headline",
+          "patternName",
+          "status",
+          "evidenceRefs"
+        ],
+        "additionalProperties": false,
+        "description": "One lead in plain words. It opens with what could rule it out (pair it with CheckSteps). Never states motive."
+      },
+      "CheckSteps": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CheckStep"
+            }
+          }
+        },
+        "required": [
+          "leadId",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "description": "The kill checks for a lead, in order."
+      },
+      "CheckStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_run",
+              "rules_it_out",
+              "does_not_rule_it_out",
+              "needs_you"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "state"
+        ],
+        "additionalProperties": false,
+        "description": "One ordinary explanation that could rule a lead out."
+      },
+      "FilingCard": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/FilingPart"
+            }
+          }
+        },
+        "required": [
+          "recordId",
+          "title",
+          "parts"
+        ],
+        "additionalProperties": false,
+        "description": "One filing broken into labelled parts. recordId is its filing_uuid."
+      },
+      "FilingPart": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "explain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One labelled part of a filing."
+      },
+      "Explainer": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "term",
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "A plain-language note on a term or step (student mode)."
+      },
+      "WatchForm": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "recordKind": {
+            "type": "string",
+            "enum": [
+              "lobbying_filings",
+              "fec_receipts",
+              "bill_actions"
+            ]
+          },
+          "cadence": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly"
+            ]
+          },
+          "clientId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "subject",
+          "recordKind",
+          "cadence"
+        ],
+        "additionalProperties": false,
+        "description": "Sets up a recurring alert for new filings, already filled in from the request."
+      },
+      "NoRecords": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "Says \"no records found\" for a subject and source. Use it instead of drawing anything when the records have nothing."
+      },
+      "TextBlock": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "A short plain sentence of records-and-dates text."
+      }
+    }
+  }
+}

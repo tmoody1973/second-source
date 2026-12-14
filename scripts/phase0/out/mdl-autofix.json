@@ -1,0 +1,86 @@
+{
+  "keyVariableUsed": "OPENUI_CLOUD_API_KEY",
+  "brokenLocal": {
+    "valid": false,
+    "errors": [
+      "type-mismatch"
+    ],
+    "incomplete": true,
+    "unresolved": [],
+    "orphaned": []
+  },
+  "validLocal": {
+    "valid": true,
+    "errors": [],
+    "incomplete": false,
+    "unresolved": [],
+    "orphaned": []
+  },
+  "calls": [
+    {
+      "label": "broken-full-context",
+      "status": 400,
+      "seconds": 0.47,
+      "contextChars": 21787,
+      "fixStatus": null,
+      "error": "{\"error\":{\"message\":[\"messages must hold at most 8000 characters before the generation\"],\"type\":\"invalid_request_error\",\"param\":null}}",
+      "returnedParses": null,
+      "returnedUnknownIds": null,
+      "returnedEqualsInput": false,
+      "returnedEqualsOriginalValid": false
+    },
+    {
+      "label": "broken-question-only",
+      "status": 200,
+      "seconds": 4.57,
+      "contextChars": 69,
+      "fixStatus": "fixed",
+      "fixedErrors": [
+        {
+          "code": "incomplete",
+          "message": "openui-lang validation failed: output is incomplete or truncated"
+        }
+      ],
+      "unfixedErrors": [],
+      "usage": {
+        "prompt_tokens": 6977,
+        "completion_tokens": 792,
+        "total_tokens": 7769
+      },
+      "returnedParses": {
+        "valid": true,
+        "errors": [],
+        "incomplete": false,
+        "unresolved": [],
+        "orphaned": []
+      },
+      "returnedUnknownIds": [],
+      "returnedEqualsInput": false,
+      "returnedEqualsOriginalValid": true
+    },
+    {
+      "label": "valid-question-only",
+      "status": 200,
+      "seconds": 0.1,
+      "contextChars": 69,
+      "fixStatus": "already_valid",
+      "fixedErrors": [],
+      "unfixedErrors": [],
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "returnedParses": {
+        "valid": true,
+        "errors": [],
+        "incomplete": false,
+        "unresolved": [],
+        "orphaned": []
+      },
+      "returnedUnknownIds": [],
+      "returnedEqualsInput": true,
+      "returnedEqualsOriginalValid": true
+    }
+  ]
+}

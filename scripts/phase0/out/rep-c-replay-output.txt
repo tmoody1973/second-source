@@ -1,0 +1,41 @@
+step 1: [S. 1367 (119th): NO FAKES Act of 2025] --LD-2 Q3 · lobbied on S. 1367 · 3rd Quarter 2026 · expenses $16,480,000 (whole filing, all issues)--> [CHAMBER OF COMMERCE OF THE U.S.A.]
+        record 3754d07c-7ecc-4531-85c0-e4c3de7642a6 https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/
+step 2: [CHAMBER OF COMMERCE OF THE U.S.A.] --LD-2 Q3 · listed lobbyist on S. 1367 activity · 2026-10-20 · covered position disclosed--> [JONATHAN BURKS]
+        record 3754d07c-7ecc-4531-85c0-e4c3de7642a6 https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/
+        covered position: Budget Analyst & Policy Director, House Committee on the Budget (2010-2015); Policy Advisor, Senate Republican Leader (2015); National Security Adviser, Speaker of the House (2015-2016); Chief of Staff, Speaker of the House (2016-2019)
+step 3: [S. 1367 (119th): NO FAKES Act of 2025] --LD-2 Q3 · lobbied on S. 1367 · 3rd Quarter 2026 · expenses $1,970,000 (whole filing, all issues)--> [PARAMOUNT SKYDANCE CORPORATION]
+        record 6045e588-26e4-45a0-a7ad-546700be281d https://lda.gov/filings/public/filing/6045e588-26e4-45a0-a7ad-546700be281d/print/
+step 4: [PARAMOUNT SKYDANCE CORPORATION] --LD-2 Q3 · listed lobbyist on S. 1367 activity · 2026-10-20 · covered position disclosed--> [SHUWANZA GOFF]
+        record 6045e588-26e4-45a0-a7ad-546700be281d https://lda.gov/filings/public/filing/6045e588-26e4-45a0-a7ad-546700be281d/print/
+        covered position: Office of Leader Steny Hoyer (2008-2021): Staff Asst./Floor Aide, Deputy Floor Dir., Floor Dir., Dir. of Leg. Operations. White House Office of Leg. Affairs (2021-2025): Deputy Asst. to President/Deputy Dir., Asst. to the President/Dir.
+{
+ "nodes": 5,
+ "links": 4,
+ "allLinksHaveFiling": true,
+ "c5": [
+  {
+   "label": "LD-2 Q3 · lobbied on S. 1367 · 3rd Quarter 2026 · expenses $16,480,000 (whole filing, all issues)",
+   "recordType": true,
+   "dateOrAmount": true,
+   "motiveWord": null
+  },
+  {
+   "label": "LD-2 Q3 · listed lobbyist on S. 1367 activity · 2026-10-20 · covered position disclosed",
+   "recordType": true,
+   "dateOrAmount": true,
+   "motiveWord": null
+  },
+  {
+   "label": "LD-2 Q3 · lobbied on S. 1367 · 3rd Quarter 2026 · expenses $1,970,000 (whole filing, all issues)",
+   "recordType": true,
+   "dateOrAmount": true,
+   "motiveWord": null
+  },
+  {
+   "label": "LD-2 Q3 · listed lobbyist on S. 1367 activity · 2026-10-20 · covered position disclosed",
+   "recordType": true,
+   "dateOrAmount": true,
+   "motiveWord": null
+  }
+ ]
+}

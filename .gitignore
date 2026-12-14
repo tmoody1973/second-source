@@ -3,3 +3,17 @@
 node_modules/
 .next/
 .DS_Store
+# Phase 0 raw downloads (re-fetchable with scripts/phase0); keep write-ups and small key outputs
+scripts/phase0/out/*
+!scripts/phase0/out/results-*.md
+!scripts/phase0/out/part-a.txt
+!scripts/phase0/out/lda-openapi.yaml
+!scripts/phase0/out/rep-c-path.json
+!scripts/phase0/out/rep-c-replay-output.txt
+!scripts/phase0/out/mdl-results.json
+!scripts/phase0/out/mdl-summary.md
+!scripts/phase0/out/mdl-openui.spec.json
+!scripts/phase0/out/mdl-autofix.json
+!scripts/phase0/out/answer-key/
+scripts/phase0/out/answer-key/*
+!scripts/phase0/out/answer-key/hunts_2026_quoted_ai/

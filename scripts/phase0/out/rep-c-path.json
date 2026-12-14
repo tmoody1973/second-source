@@ -1,0 +1,215 @@
+{
+  "built": "2026-12-14",
+  "question": "S. 1367 -> largest Q3 2026 lobbying clients naming it -> former government staff listed on that activity",
+  "nodes": [
+    {
+      "id": "bill:s1367-119",
+      "kind": "bill",
+      "label": "S. 1367 (119th): NO FAKES Act of 2025",
+      "record": {
+        "source": "congress.gov",
+        "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1367",
+        "introduced": "2025-04-09",
+        "sponsor": "Sen. Coons, Christopher A. [D-DE]",
+        "latest_action": {
+          "actionDate": "2025-04-09",
+          "text": "Read twice and referred to the Committee on the Judiciary."
+        }
+      }
+    },
+    {
+      "id": "client:146969",
+      "kind": "client",
+      "label": "CHAMBER OF COMMERCE OF THE U.S.A."
+    },
+    {
+      "id": "lobbyist:155570",
+      "kind": "lobbyist",
+      "label": "JONATHAN BURKS"
+    },
+    {
+      "id": "client:149483",
+      "kind": "client",
+      "label": "PARAMOUNT SKYDANCE CORPORATION"
+    },
+    {
+      "id": "lobbyist:155714",
+      "kind": "lobbyist",
+      "label": "SHUWANZA GOFF"
+    }
+  ],
+  "links": [
+    {
+      "from": "bill:s1367-119",
+      "to": "client:146969",
+      "style": "solid",
+      "label": "LD-2 Q3 · lobbied on S. 1367 · 3rd Quarter 2026 · expenses $16,480,000 (whole filing, all issues)",
+      "record": {
+        "source": "lda.gov",
+        "filing_uuid": "3754d07c-7ecc-4531-85c0-e4c3de7642a6",
+        "filing_type": "Q3",
+        "filing_period": "3rd Quarter (July 1 - Sep 30)",
+        "dt_posted": "2026-10-20T11:56:11-04:00",
+        "registrant": "CHAMBER OF COMMERCE OF THE U.S.A.",
+        "filing_document_url": "https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/",
+        "amount": 16480000,
+        "amount_field": "expenses",
+        "activity_excerpt": "tandard FEES Act H.R. 2289, American Broadband Deployment Act of 2025 H.R. 2794/S. 1367, The No Fakes Act H.R. 3148, App Store Accountability Act H.R. 3447/S. 1705, Ch"
+      }
+    },
+    {
+      "from": "client:146969",
+      "to": "lobbyist:155570",
+      "style": "solid",
+      "label": "LD-2 Q3 · listed lobbyist on S. 1367 activity · 2026-10-20 · covered position disclosed",
+      "record": {
+        "source": "lda.gov",
+        "filing_uuid": "3754d07c-7ecc-4531-85c0-e4c3de7642a6",
+        "filing_type": "Q3",
+        "filing_period": "3rd Quarter (July 1 - Sep 30)",
+        "dt_posted": "2026-10-20T11:56:11-04:00",
+        "registrant": "CHAMBER OF COMMERCE OF THE U.S.A.",
+        "filing_document_url": "https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/",
+        "amount": 16480000,
+        "amount_field": "expenses",
+        "lobbyist": "JONATHAN BURKS",
+        "covered_position": "Budget Analyst & Policy Director, House Committee on the Budget (2010-2015); Policy Advisor, Senate Republican Leader (2015); National Security Adviser, Speaker of the House (2015-2016); Chief of Staff, Speaker of the House (2016-2019)",
+        "activity_excerpt": "tandard FEES Act H.R. 2289, American Broadband Deployment Act of 2025 H.R. 2794/S. 1367, The No Fakes Act H.R. 3148, App Store Accountability Act H.R. 3447/S. 1705, Ch"
+      }
+    },
+    {
+      "from": "bill:s1367-119",
+      "to": "client:149483",
+      "style": "solid",
+      "label": "LD-2 Q3 · lobbied on S. 1367 · 3rd Quarter 2026 · expenses $1,970,000 (whole filing, all issues)",
+      "record": {
+        "source": "lda.gov",
+        "filing_uuid": "6045e588-26e4-45a0-a7ad-546700be281d",
+        "filing_type": "Q3",
+        "filing_period": "3rd Quarter (July 1 - Sep 30)",
+        "dt_posted": "2026-10-20T18:14:08-04:00",
+        "registrant": "PARAMOUNT SKYDANCE CORPORATION",
+        "filing_document_url": "https://lda.gov/filings/public/filing/6045e588-26e4-45a0-a7ad-546700be281d/print/",
+        "amount": 1970000,
+        "amount_field": "expenses",
+        "activity_excerpt": "nce, Including AI Chatbots; Protect Elections from Deceptive AI Act; H.R.2794 / S.1367, NO FAKES Act."
+      }
+    },
+    {
+      "from": "client:149483",
+      "to": "lobbyist:155714",
+      "style": "solid",
+      "label": "LD-2 Q3 · listed lobbyist on S. 1367 activity · 2026-10-20 · covered position disclosed",
+      "record": {
+        "source": "lda.gov",
+        "filing_uuid": "6045e588-26e4-45a0-a7ad-546700be281d",
+        "filing_type": "Q3",
+        "filing_period": "3rd Quarter (July 1 - Sep 30)",
+        "dt_posted": "2026-10-20T18:14:08-04:00",
+        "registrant": "PARAMOUNT SKYDANCE CORPORATION",
+        "filing_document_url": "https://lda.gov/filings/public/filing/6045e588-26e4-45a0-a7ad-546700be281d/print/",
+        "amount": 1970000,
+        "amount_field": "expenses",
+        "lobbyist": "SHUWANZA GOFF",
+        "covered_position": "Office of Leader Steny Hoyer (2008-2021): Staff Asst./Floor Aide, Deputy Floor Dir., Floor Dir., Dir. of Leg. Operations. White House Office of Leg. Affairs (2021-2025): Deputy Asst. to President/Deputy Dir., Asst. to the President/Dir.",
+        "activity_excerpt": "nce, Including AI Chatbots; Protect Elections from Deceptive AI Act; H.R.2794 / S.1367, NO FAKES Act."
+      }
+    }
+  ],
+  "excluded": {
+    "inferred_links": [],
+    "note": "No inferred link used. Every link cites one filing_uuid saved in ai-filings-2026-ordered.json."
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "client": "CHAMBER OF COMMERCE OF THE U.S.A.",
+      "filing_uuid": "3754d07c-7ecc-4531-85c0-e4c3de7642a6",
+      "filing_type": "Q3",
+      "amount": 16480000,
+      "amount_field": "expenses",
+      "staffers": 3
+    },
+    {
+      "rank": 2,
+      "client": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+      "filing_uuid": "de1c1bae-7ae1-4902-8168-8c6c78696409",
+      "filing_type": "Q3",
+      "amount": 5880000,
+      "amount_field": "expenses",
+      "staffers": 0
+    },
+    {
+      "rank": 3,
+      "client": "AMERICAN MEDICAL ASSOCIATION",
+      "filing_uuid": "ccff0e9d-4c23-4c7b-a1dc-e73fa1ee1242",
+      "filing_type": "Q3",
+      "amount": 4540000,
+      "amount_field": "expenses",
+      "staffers": 0
+    },
+    {
+      "rank": 4,
+      "client": "AMAZON.COM SERVICES LLC",
+      "filing_uuid": "f57759bc-7305-428e-83b4-7c4ce6195bbf",
+      "filing_type": "Q3",
+      "amount": 4490000,
+      "amount_field": "expenses",
+      "staffers": 0
+    },
+    {
+      "rank": 5,
+      "client": "GOOGLE CLIENT SERVICES LLC",
+      "filing_uuid": "08837d92-519d-4607-b01a-9186702f755c",
+      "filing_type": "Q3",
+      "amount": 3230000,
+      "amount_field": "expenses",
+      "staffers": 0
+    },
+    {
+      "rank": 6,
+      "client": "NATIONAL ASSOCIATION OF BROADCASTERS",
+      "filing_uuid": "8a799cbb-419a-4952-9603-8ee95180d301",
+      "filing_type": "Q3",
+      "amount": 2700000,
+      "amount_field": "expenses",
+      "staffers": 0
+    },
+    {
+      "rank": 7,
+      "client": "MICROSOFT CORPORATION",
+      "filing_uuid": "ad3bb2ee-1374-49e2-b90c-be6f247cfad8",
+      "filing_type": "Q3",
+      "amount": 2440000,
+      "amount_field": "expenses",
+      "staffers": 0
+    },
+    {
+      "rank": 8,
+      "client": "PARAMOUNT SKYDANCE CORPORATION",
+      "filing_uuid": "6045e588-26e4-45a0-a7ad-546700be281d",
+      "filing_type": "Q3",
+      "amount": 1970000,
+      "amount_field": "expenses",
+      "staffers": 1
+    },
+    {
+      "rank": 9,
+      "client": "AMERICAN ASSOCIATION FOR JUSTICE",
+      "filing_uuid": "3d207ca1-0d36-4dea-a158-ec7ef9193754",
+      "filing_type": "Q3",
+      "amount": 1580000,
+      "amount_field": "expenses",
+      "staffers": 4
+    },
+    {
+      "rank": 10,
+      "client": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+      "filing_uuid": "ac082771-05ae-4460-85b7-e2130233bb8d",
+      "filing_type": "Q3",
+      "amount": 1424847,
+      "amount_field": "expenses",
+      "staffers": 0
+    }
+  ]
+}

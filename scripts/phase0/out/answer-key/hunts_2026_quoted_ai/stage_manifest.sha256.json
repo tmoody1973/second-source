@@ -1,0 +1,8 @@
+{
+ "boilerplate.csv": "4550caf87c71df6874a8836ea11351f2cb0a26d85cb253936d20276d86fbb012",
+ "foreign_principals.csv": "fd65f5d478dc38d5604f0bc71c5559488eedcb17160f9c64c06da45a3b4808ea",
+ "one_shot_whales.csv": "0a36060341bf6bf7b64a323fd43d983e3f54856f6710b239aa0d660056f21246",
+ "peer_anomalies.csv": "a9885a09445f78babc28e5f2930c108783880ffb141e8c10269ea273ebb7d9a8",
+ "revolving_door.csv": "c1a516043b2a4d9b3ac3ae6ae54fdcae24038c6195e297ba1e3f995a2ba8d197",
+ "slips.csv": "5026c956d2f40600d435c53873deff35b944dfd9e1027ba0dce58cad628e3df5"
+}

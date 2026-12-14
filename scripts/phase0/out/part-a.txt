@@ -1,0 +1,24 @@
+PASS  A1   lda.gov AI filings
+      count 3987 (was 3,987 on Dec 12), 889 ms
+PASS  A2   lda.gov new registrations
+      count 290 (was 290 on Dec 12); first clients: AUTOMATA TECHNOLOGIES LIMITED; FANUC AMERICA CORPORATION; VISE TECHNOLOGIES; THE ALLIANCE FOR SECURE AI ACTION; OTUS; AMERICAN SOCIETY OF COMPOSERS, AUTHORS, AND PUBLISHERS (ASCAP); CHARACTER.AI; HEALTH INNOVATION ALLIANCE
+PASS  A3   lda.gov covered positions
+      48 non-empty in 15 distinct filings; e.g. "- Nat'l Security Leg. Assistant, US House of Representatives (Mar 09-Dec 10); -S"
+PASS  A4   lda.gov contributions
+      count 20220, 331 ms; keys: url, filing_uuid, filing_type, filing_type_display, filing_year, filing_period, filing_period_display, filing_document_url, filing_document_content_type, filer_type, filer_type_display, dt_posted, contact_name, comments, address_1, address_2, city, state, state_display, zip, country, country_display, registrant, lobbyist, no_contributions, pacs, contribution_items
+PASS  A5   lda.gov unknown filter
+      both return 84475: always compare counts after adding a filter
+PASS  A6   OpenFEC committees
+      5 rows, 320 ms; first: ADVANCED MEDICAL TECHNOLOGY ASSOCIATION POLITICAL ACTION COMMITTEE (C00340356)
+PASS  A7   Congress.gov bills
+      5 rows, 338 ms; first: HR 134 Protecting our Communities from Sexual Predators Act
+PASS  A8   Congress.gov member
+      portrait link: yes; committee data on the record: NO, plan for congress-legislators; fields: addressInformation, bioguideId, birthYear, currentMember, depiction, directOrderName, district, firstName, honorificName, invertedOrderName, lastName, officialWebsiteUrl, partyHistory, previousNames, state, terms, updateDate
+PASS  A9   GovInfo collections
+      42 collections, 2254 ms
+PASS  A10  Exa search
+      3 results, 230 ms; first: AI Influence Spending Booms, Signaling Monumental Clashes Ahead https://news.bloomberglaw.com/artificial-intelligence/ai-influence-spending-booms-signaling-monumental-clashes-ahead
+
+10 passed, 0 failed, 0 skipped
+All 2026 lobbying filings: 84475
+Copy these results into docs/SCENARIO-RESULTS.md, then do Part B and Part C by hand.
