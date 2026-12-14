@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Source mockup: Member of Congress screen</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+h1,h2{font-family:'Archivo Black',sans-serif;font-weight:400;text-transform:uppercase}
+button,select,th{text-transform:uppercase;letter-spacing:.06em}
+input{accent-color:#F0705A}
+input[type=text],select{background:#171712;color:#E9E6DC}
+a{color:#F0705A}a:hover{color:#F0705A}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th,.t td{border-bottom:1px solid #4A483F;padding:8px 6px;text-align:left;font-size:13px}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</head>
+<body style="background: #0E0E0B">
+<div style="width: 480px; height: 900px; box-sizing: border-box; padding: 24px; background: #171712; color: #E9E6DC; font-family: 'Space Grotesk', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 16px; align-items: flex-start">
+<div data-picture-slot style="width: 96px; height: 120px; flex: none; background: #4A483F; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: #E9E6DC">Official portrait</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A9A69A">Member of Congress</div><h2 style="margin: 0; font-size: 24px; font-weight: 600">Sen. Example</h2>
+<div style="font-size: 14px; color: #A9A69A">[Party] · [State] · Senate</div><div style="font-size: 14px; color: #A9A69A">In office since 2019 · Next election 2028</div></div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Committees</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" style="height: 36px; padding: 0 12px; border: 2px solid #E9E6DC; border-radius: 0; background: #171712; font: 500 13px 'Space Grotesk', sans-serif; color: #E9E6DC">Commerce Committee</button><button type="button" style="height: 36px; padding: 0 12px; border: 2px solid #E9E6DC; border-radius: 0; background: #171712; font: 500 13px 'Space Grotesk', sans-serif; color: #E9E6DC">Judiciary Committee</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px"><div style="border: 1px solid #4A483F; border-radius: 0; padding: 10px 12px"><div style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 500">$30,000</div><div style="font-size: 12px; color: #A9A69A">From PACs on this map</div></div><div style="border: 1px solid #4A483F; border-radius: 0; padding: 10px 12px"><div style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 500">2</div><div style="font-size: 12px; color: #A9A69A">AI bills cosponsored</div></div><div style="border: 1px solid #4A483F; border-radius: 0; padding: 10px 12px"><div style="font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 500">4</div><div style="font-size: 12px; color: #A9A69A">Votes on record</div></div></div>
+<div style="font-size: 13px; font-weight: 600">Bills on this map</div>
+<table class="t"><thead><tr><th scope="col" style="width: 34%">Bill</th><th scope="col" style="width: 30%">Role</th><th scope="col" style="width: 36%">Status</th></tr></thead><tbody>
+<tr><td>S. 123</td><td>Cosponsor</td><td>In committee</td></tr>
+<tr><td>S. 456</td><td>Sponsor</td><td>Introduced</td></tr>
+</tbody></table>
+<div style="font-size: 13px; font-weight: 600">Money received, 2026</div>
+<table class="t"><thead><tr><th scope="col" style="width: 22%">Date</th><th scope="col" style="width: 34%">From</th><th scope="col" style="width: 22%">Amount</th><th scope="col" style="width: 22%">Source</th></tr></thead><tbody>
+<tr><td>Mar 4</td><td>Acme PAC</td><td style="font-family: 'Space Mono', monospace">$15,000</td><td><a href="https://lda.gov/" style="font-family: 'Space Mono', monospace; font-size: 12px">FEC-0001</a></td></tr>
+<tr><td>Jun 18</td><td>Acme PAC</td><td style="font-family: 'Space Mono', monospace">$15,000</td><td><a href="https://lda.gov/" style="font-family: 'Space Mono', monospace; font-size: 12px">FEC-0002</a></td></tr>
+</tbody></table>
+<div style="font-size: 12px; line-height: 17px; color: #A9A69A">Photo, party, state, terms and bills come from Congress.gov. Donations come from the FEC. A donation and a vote shown together are two records, not a cause.</div>
+<div style="margin-top: auto; display: flex; gap: 8px"><button type="button" style="flex: 1; height: 44px; border: 0; border-radius: 0; background: #E9E6DC; color: #171712; font: 600 14px 'Space Grotesk', sans-serif">Go deeper</button><button type="button" style="flex: 1; height: 44px; border: 2px solid #E9E6DC; border-radius: 0; background: #171712; color: #E9E6DC; font: 500 14px 'Space Grotesk', sans-serif">Pin</button><button type="button" style="flex: 1; height: 44px; border: 2px solid #E9E6DC; border-radius: 0; background: #171712; color: #E9E6DC; font: 500 14px 'Space Grotesk', sans-serif">Statements</button></div>
+</div>
+</body>
+</html>
