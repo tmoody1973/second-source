@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Design tokens: docs/design/DESIGN.md. Each token is declared exactly once. */
+:root {
+  --ground: #0E0E0B;
+  --panel: #171712;
+  --bone: #E9E6DC;
+  --mute: #A9A69A;
+  --rule: #4A483F;
+  --dim: #6E6C62;
+  --coral: #F0705A;
+  --on-light: #171712;
+
+  /* Font aliases for plain CSS. The next/font variables are set on <html> in app/layout.tsx. */
+  --font-display: var(--font-archivo), "Archivo Black", Impact, sans-serif;
+  --font-body: var(--font-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+
+  /* shadcn semantic tokens mapped onto the palette. Square corners everywhere. */
+  --radius: 0;
+  --background: var(--ground);
+  --foreground: var(--bone);
+  --card: var(--panel);
+  --card-foreground: var(--bone);
+  --popover: var(--panel);
+  --popover-foreground: var(--bone);
+  --primary: var(--bone);
+  --primary-foreground: var(--on-light);
+  --secondary: var(--panel);
+  --secondary-foreground: var(--bone);
+  --muted: var(--panel);
+  --muted-foreground: var(--mute);
+  --accent: var(--bone);
+  --accent-foreground: var(--on-light);
+  --destructive: var(--coral);
+  --border: var(--bone);
+  --input: var(--bone);
+  --ring: var(--coral);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-bone: var(--bone);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-dim: var(--dim);
+  --color-coral: var(--coral);
+  --color-on-light: var(--on-light);
+
+  --font-display: var(--font-archivo), "Archivo Black", Impact, sans-serif;
+  --font-body: var(--font-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+  --font-sans: var(--font-body);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+
+@layer base {
+  * {
+    border-color: var(--bone);
+    outline-color: var(--coral);
+  }
+  body {
+    background: var(--ground);
+    color: var(--bone);
+    font-family: var(--font-body);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+  }
+}

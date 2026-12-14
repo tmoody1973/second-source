@@ -1,0 +1,12 @@
+Second Source
+Copyright 2026 Tarik Moody
+
+This product includes software and documentation derived from the Latent Trace
+toolkit (https://github.com/latentrace/toolkit).
+
+  Code:          Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+  Documentation: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Files ported from the toolkit carry the Apache-2.0 notice, the upstream path and
+commit, and a statement of what was changed. The Latent Trace mark (logo) is not
+used in this repository.

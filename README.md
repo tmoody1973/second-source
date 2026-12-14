@@ -33,3 +33,7 @@ This folder is everything Claude Code needs to plan and build it. Nothing here i
 - The mockups use invented names and sample numbers. They are a design reference, not data.
 - `scripts/scenarios.mjs` has been syntax-checked only. It has not been run, because the session that wrote it had no keys and no access to these hosts. Only the lda.gov filters in it were confirmed earlier, through a web reader.
 - `docs/HANDOFF.md` lists every claim that is still unverified. Phase 0 exists to settle them.
+
+## Credit
+
+The investigation method and the lobbying screens come from the [Latent Trace toolkit](https://github.com/latentrace/toolkit). Its code is Apache-2.0 and its documentation is CC BY 4.0. Ported files keep the upstream licence notice; see `NOTICE`. Second Source does not use the Latent Trace mark.

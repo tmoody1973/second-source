@@ -24,3 +24,15 @@ __pycache__/
 # build workspaces
 .worktrees/
 .superpowers/
+
+# app build, test and tooling output
+/coverage
+/out/
+/build
+*.pem
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
