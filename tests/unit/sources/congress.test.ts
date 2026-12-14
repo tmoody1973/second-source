@@ -1,0 +1,63 @@
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getBill } from "@/lib/sources/congress";
+
+const fx = (n: string) => JSON.parse(readFileSync(`tests/fixtures/congress/${n}`, "utf8"));
+/** Routes the four recorded parts of a bill by URL path. */
+const route = (rec: Record<string, unknown>) => async (u: URL | RequestInfo) => {
+  const p = new URL(String(u)).pathname;
+  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : rec.bill;
+  return new Response(JSON.stringify(part));
+};
+
+beforeEach(() => vi.stubEnv("CONGRESS_API_KEY", "test-key-not-real"));
+afterEach(() => vi.unstubAllEnvs());
+
+describe("getBill", () => {
+  it("S.4591 carries its sponsor, committee, cosponsors and the June 24, 2026 Judiciary report", async () => {
+    const r = await getBill({ congress: 119, type: "s", number: 4591 }, { fetchImpl: route(fx("s4591-119.json")) as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    const b = r.rows[0];
+    expect(b.title).toBe("NO FAKES Act of 2026");
+    expect(b.sponsors[0]).toMatchObject({ bioguideId: "C001088", party: "D", state: "DE" });
+    expect(b.committees.map((c) => c.systemCode)).toContain("ssju00");
+    expect(b.cosponsors).toHaveLength(15);
+    expect(b.latestAction).toMatchObject({ actionDate: "2026-06-24" });
+    expect(b.actions.some((a) => a.actionDate === "2026-06-24" && /Judiciary/.test(a.text) && /Reported/.test(a.text))).toBe(true);
+  });
+
+  it("reads the other recorded bills", async () => {
+    for (const [n, type, num] of [["s1367-119.json", "s", 1367], ["hr2794-119.json", "hr", 2794], ["hr8915-119.json", "hr", 8915]] as const) {
+      const r = await getBill({ congress: 119, type, number: num }, { fetchImpl: route(fx(n)) as typeof fetch });
+      if (r.status !== "ok") throw new Error(`expected ok for ${n}`);
+      expect(r.rows[0].number).toBe(String(num));
+    }
+  });
+
+  it("builds the v3 path, with the key as a parameter", async () => {
+    const seen: string[] = [];
+    const rec = fx("s4591-119.json");
+    const f = async (u: URL | RequestInfo) => { seen.push(String(u)); return route(rec)(u); };
+    await getBill({ congress: 119, type: "s", number: 4591 }, { fetchImpl: f as typeof fetch });
+    const paths = seen.map((s) => new URL(s).pathname);
+    expect(paths).toEqual(expect.arrayContaining(["/v3/bill/119/s/4591", "/v3/bill/119/s/4591/actions", "/v3/bill/119/s/4591/cosponsors", "/v3/bill/119/s/4591/committees"]));
+  });
+
+  it("a 404 is none", async () => {
+    const r = await getBill({ congress: 119, type: "s", number: 99999 }, { fetchImpl: async () => new Response("{}", { status: 404 }) });
+    expect(r.status).toBe("none");
+  });
+
+  it("a 500 is could not check", async () => {
+    const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: async () => new Response("{}", { status: 500 }) });
+    expect(r).toMatchObject({ status: "could_not_check", source: "congress", reason: "server_error" });
+  });
+
+  it("does not call Congress.gov without a key", async () => {
+    vi.stubEnv("CONGRESS_API_KEY", "");
+    let called = false;
+    const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: async () => { called = true; return new Response("{}"); } });
+    expect(r).toMatchObject({ status: "could_not_check", source: "congress", reason: "bad_request" });
+    expect(called).toBe(false);
+  });
+});

@@ -1,0 +1,106 @@
+import { getJson, type GetJsonOpts } from "./http";
+import type { CouldNotCheck, SourceResult } from "./result";
+
+// Congress.gov API v3 (checked against github.com/LibraryOfCongress/api.congress.gov via Context7):
+//   GET /bill/{congress}/{billType}/{billNumber}             detail: sponsors, latestAction, title, policyArea
+//   GET /bill/{congress}/{billType}/{billNumber}/actions      { actions[], pagination }
+//   GET /bill/{congress}/{billType}/{billNumber}/cosponsors   { cosponsors[], pagination }
+//   GET /bill/{congress}/{billType}/{billNumber}/committees   { committees[], pagination }
+// The list endpoints take limit (max 250) and offset; the key goes in api_key.
+const BASE = "https://api.congress.gov/v3/";
+const PAGE = 250;
+const MAX_PAGES = 10;
+
+export type CongressBillRef = { congress: number; type: string; number: number };
+export type BillAction = { actionDate: string; text: string; type?: string; actionCode?: string };
+export type BillMember = { bioguideId: string; fullName: string; party: string; state: string; district?: number };
+export type BillCosponsor = BillMember & { sponsorshipDate?: string; isOriginalCosponsor?: boolean };
+export type BillCommittee = {
+  name: string;
+  systemCode: string;
+  chamber: string;
+  activities: readonly { name: string; date: string }[];
+};
+export type CongressBill = {
+  congress: number;
+  type: string;
+  number: string;
+  title: string;
+  introducedDate?: string;
+  originChamber?: string;
+  policyArea?: string;
+  legislationUrl?: string;
+  sponsors: readonly BillMember[];
+  cosponsors: readonly BillCosponsor[];
+  committees: readonly BillCommittee[];
+  actions: readonly BillAction[];
+  latestAction: { actionDate: string; text: string } | null;
+};
+
+type HttpOpts = Pick<GetJsonOpts, "fetchImpl" | "sleepImpl" | "timeoutMs">;
+const NO_KEY: CouldNotCheck = { status: "could_not_check", source: "congress", reason: "bad_request" };
+
+function endpoint(path: string, key: string, offset?: number): URL {
+  const u = new URL(path, BASE);
+  u.searchParams.set("format", "json");
+  u.searchParams.set("api_key", key);
+  if (offset !== undefined) {
+    u.searchParams.set("limit", String(PAGE));
+    u.searchParams.set("offset", String(offset));
+  }
+  return u;
+}
+
+/** Every item of one list endpoint, paged by offset. Fails whole if any page fails. */
+async function listAll<T>(path: string, field: string, key: string, opts: HttpOpts): Promise<CouldNotCheck | readonly T[]> {
+  const items: T[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const r = await getJson("congress", endpoint(path, key, page * PAGE), {}, opts);
+    if (r.status === "could_not_check") return r;
+    if (r.status === "none") break;
+    const body = r.rows[0] as Record<string, unknown> & { pagination?: { count?: number } };
+    const got = body[field];
+    if (!Array.isArray(got)) return { status: "could_not_check", source: "congress", reason: "server_error" };
+    items.push(...(got as T[]));
+    if (got.length < PAGE || items.length >= (body.pagination?.count ?? 0)) break;
+  }
+  return items;
+}
+
+export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<SourceResult<CongressBill>> {
+  const key = process.env.CONGRESS_API_KEY;
+  if (!key) return NO_KEY;
+  const base = `bill/${b.congress}/${encodeURIComponent(b.type.toLowerCase())}/${b.number}`;
+  const detail = await getJson("congress", endpoint(base, key), {}, opts);
+  if (detail.status === "could_not_check") {
+    // A bill that does not exist is a real answer: no records.
+    return detail.httpStatus === 404 ? { status: "none", fetchedAt: new Date().toISOString() } : detail;
+  }
+  if (detail.status === "none") return detail;
+  const bill = (detail.rows[0] as { bill?: Record<string, unknown> }).bill;
+  if (!bill) return { status: "could_not_check", source: "congress", reason: "server_error" };
+
+  const [actions, cosponsors, committees] = await Promise.all([
+    listAll<BillAction>(`${base}/actions`, "actions", key, opts),
+    listAll<BillCosponsor>(`${base}/cosponsors`, "cosponsors", key, opts),
+    listAll<BillCommittee>(`${base}/committees`, "committees", key, opts),
+  ]);
+  for (const part of [actions, cosponsors, committees]) if (!Array.isArray(part)) return part as CouldNotCheck;
+
+  const row: CongressBill = {
+    congress: Number(bill.congress),
+    type: String(bill.type),
+    number: String(bill.number),
+    title: String(bill.title ?? ""),
+    introducedDate: bill.introducedDate as string | undefined,
+    originChamber: bill.originChamber as string | undefined,
+    policyArea: (bill.policyArea as { name?: string } | undefined)?.name,
+    legislationUrl: bill.legislationUrl as string | undefined,
+    sponsors: (bill.sponsors as readonly BillMember[] | undefined) ?? [],
+    cosponsors: cosponsors as readonly BillCosponsor[],
+    committees: committees as readonly BillCommittee[],
+    actions: actions as readonly BillAction[],
+    latestAction: (bill.latestAction as CongressBill["latestAction"]) ?? null,
+  };
+  return { status: "ok", rows: [row], fetchedAt: detail.fetchedAt };
+}

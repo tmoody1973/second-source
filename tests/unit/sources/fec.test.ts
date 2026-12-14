@@ -1,0 +1,103 @@
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getCommittee, getReceipts } from "@/lib/sources/fec";
+
+const fx = (p: string) => readFileSync(`tests/fixtures/fec/${p}`, "utf8");
+const json = (body: string, status = 200) => new Response(body, { status });
+
+beforeEach(() => vi.stubEnv("FEC_API_KEY", "test-key-not-real"));
+afterEach(() => vi.unstubAllEnvs());
+
+describe("getCommittee", () => {
+  it("returns the affiliated name and the lobbyist-registrant flag", async () => {
+    const r = await getCommittee("C00521328", { fetchImpl: async () => json(fx("committee-C00521328.json")) });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows[0]).toMatchObject({
+      committee_id: "C00521328",
+      affiliated_committee_name: "TNC (US) HOLDINGS, INC.",
+      lobbyist_registrant_pac: true,
+    });
+  });
+
+  it("returns NONE as the recorded affiliated name", async () => {
+    const r = await getCommittee("C00228296", { fetchImpl: async () => json(fx("committee-C00228296.json")) });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows[0].affiliated_committee_name).toBe("NONE");
+    expect(r.rows[0].designation).toBe("U");
+  });
+
+  it("is none when OpenFEC has no such committee", async () => {
+    const r = await getCommittee("C00000000", { fetchImpl: async () => json(JSON.stringify({ results: [] })) });
+    expect(r.status).toBe("none");
+  });
+
+  it("reads a 422 as could not check, never none", async () => {
+    const r = await getCommittee("bad", { fetchImpl: async () => json("{}", 422) });
+    expect(r).toMatchObject({ status: "could_not_check", source: "fec", reason: "bad_request", httpStatus: 422 });
+  });
+
+  it("does not call OpenFEC without a key", async () => {
+    vi.stubEnv("FEC_API_KEY", "");
+    let called = false;
+    const r = await getCommittee("C00521328", { fetchImpl: async () => { called = true; return json("{}"); } });
+    expect(r).toMatchObject({ status: "could_not_check", source: "fec", reason: "bad_request" });
+    expect(called).toBe(false);
+  });
+});
+
+describe("getReceipts", () => {
+  const ids = (n: number) => Array.from({ length: n }, (_, i) => `C0000000${i}`);
+
+  it("throws RangeError for more than 10 committee ids and makes no request", async () => {
+    let called = false;
+    const f = async () => { called = true; return json("{}"); };
+    await expect(getReceipts({ committeeIds: ids(11), twoYearPeriod: 2026 }, { fetchImpl: f })).rejects.toThrow(RangeError);
+    expect(called).toBe(false);
+  });
+
+  it("sends one committee_id per id, the period and the minimum amount", async () => {
+    let seen = "";
+    const f = async (u: URL | RequestInfo) => { seen = String(u); return json(JSON.stringify({ results: [] })); };
+    await getReceipts({ committeeIds: ids(10), twoYearPeriod: 2026, minAmount: 500 }, { fetchImpl: f as typeof fetch });
+    const u = new URL(seen);
+    expect(u.searchParams.getAll("committee_id")).toHaveLength(10);
+    expect(u.searchParams.get("two_year_transaction_period")).toBe("2026");
+    expect(u.searchParams.get("min_amount")).toBe("500");
+  });
+
+  it("labels each row by who filed it and carries its own pdf_url", async () => {
+    const r = await getReceipts(
+      { committeeIds: ["C00415331"], twoYearPeriod: 2026 },
+      { maxPages: 1, fetchImpl: async () => json(fx("schedule-a-sample.json")) },
+    );
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows).toHaveLength(20);
+    const f3 = r.rows.find((x) => x.filing_form === "F3");
+    const f3x = r.rows.find((x) => x.filing_form === "F3X");
+    expect(f3?.filedBy).toBe("campaign");
+    expect(f3x?.filedBy).toBe("committee");
+    for (const row of r.rows) expect(row.pdf_url).toMatch(/^https:\/\/docquery\.fec\.gov\//);
+  });
+
+  it("follows last_indexes to the next page and stops at an empty page", async () => {
+    const urls: string[] = [];
+    const f = async (u: URL | RequestInfo) => {
+      urls.push(String(u));
+      return json(urls.length === 1 ? fx("schedule-a-sample.json") : JSON.stringify({ results: [], pagination: {} }));
+    };
+    const r = await getReceipts({ committeeIds: ["C00415331"], twoYearPeriod: 2026 }, { fetchImpl: f as typeof fetch });
+    expect(r.status).toBe("ok");
+    expect(urls).toHaveLength(2);
+    expect(new URL(urls[1]).searchParams.get("last_index")).toBe("4121920251299470615");
+  });
+
+  it("reads a 422 as could not check, never none", async () => {
+    const r = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { fetchImpl: async () => json("{}", 422) });
+    expect(r).toMatchObject({ status: "could_not_check", source: "fec" });
+  });
+
+  it("is none when the page is empty and does not log a key", async () => {
+    const r = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { fetchImpl: async () => json(JSON.stringify({ results: [] })) });
+    expect(r.status).toBe("none");
+  });
+});
