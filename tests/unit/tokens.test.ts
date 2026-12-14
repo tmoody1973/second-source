@@ -12,7 +12,7 @@ const TOKENS: Record<string, string> = {
   mute: "#A9A69A",
   rule: "#4A483F",
   dim: "#6E6C62",
-  coral: "#F0705A",
+  coral: "#F0705B",
 };
 
 describe("design tokens in app/globals.css", () => {
