@@ -171,6 +171,8 @@ export const syncRuns = pgTable("sync_runs", {
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   rows: integer("rows").notNull().default(0),
   status: text("status").notNull().default("running"),
+  // What a finished query returned: { refs, fetchedAt, truncatedFetched? }. Null for runs that cached nothing.
+  refs: jsonb("refs"),
 });
 
 // Daily spend per person or guest, for the caps.

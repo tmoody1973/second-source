@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCommittee, getReceipts } from "@/lib/sources/fec";
+import { getCommittee, getContributionsFrom, getForm1, getReceipts } from "@/lib/sources/fec";
 
 const fx = (p: string) => readFileSync(`tests/fixtures/fec/${p}`, "utf8");
 const json = (body: string, status = 200) => new Response(body, { status });
@@ -152,5 +152,50 @@ describe("getReceipts", () => {
     const done = await getReceipts({ committeeIds: ["C1"], twoYearPeriod: 2026 }, { maxPages: 1, fetchImpl: async () => json(page([base])) });
     expect(done.status).toBe("ok");
     expect(done).not.toHaveProperty("truncated");
+  });
+});
+
+describe("getContributionsFrom", () => {
+  it("asks for rows whose contributor is the PAC and maps who filed them", async () => {
+    const f = vi.fn(async () => json(fx("contributions-from-C00227546.json")));
+    const r = await getContributionsFrom({ committeeId: "C00227546", twoYearPeriod: 2026, maxPages: 1 }, { fetchImpl: f as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    const url = new URL((f.mock.calls[0] as unknown as [URL])[0]);
+    expect(url.searchParams.get("contributor_id")).toBe("C00227546");
+    expect(url.searchParams.get("committee_id")).toBeNull();
+    expect(url.searchParams.get("two_year_transaction_period")).toBe("2026");
+    expect(r.rows.map((x) => [x.committee_id, x.amount, x.filedBy])).toEqual([
+      ["C00956979", 5000, "committee"],
+      ["C00607200", 1000, "campaign"],
+      ["C00409003", 5000, "committee"],
+    ]);
+    expect(r.rows[0].pdf_url).toMatch(/^https:\/\/docquery\.fec\.gov\//);
+    expect(r.truncated).toEqual({ fetched: 3, reason: "page_cap" }); // the fixture page says more pages follow
+  });
+
+  it("drops uncitable rows, is none when empty, and reads 422 as could not check", async () => {
+    const bad = JSON.stringify({ results: [{ sub_id: "1", committee_id: "C1", contribution_receipt_amount: "x" }] });
+    expect((await getContributionsFrom({ committeeId: "C1", twoYearPeriod: 2026 }, { fetchImpl: async () => json(bad) })).status).toBe("none");
+    expect((await getContributionsFrom({ committeeId: "C1", twoYearPeriod: 2026 }, { fetchImpl: async () => json(JSON.stringify({ results: [] })) })).status).toBe("none");
+    expect(await getContributionsFrom({ committeeId: "C1", twoYearPeriod: 2026 }, { fetchImpl: async () => json("{}", 422) })).toMatchObject({ status: "could_not_check", httpStatus: 422 });
+  });
+});
+
+describe("getForm1", () => {
+  it("returns the latest Form 1 with its own pdf_url, keeping the filing row", async () => {
+    const f = vi.fn(async () => json(fx("filings-f1-C00521328.json")));
+    const r = await getForm1("C00521328", { fetchImpl: f as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    const url = new URL((f.mock.calls[0] as unknown as [URL])[0]);
+    expect(url.searchParams.get("form_type")).toBe("F1");
+    expect(url.searchParams.get("committee_id")).toBe("C00521328");
+    expect(r.rows[0]).toMatchObject({ committee_id: "C00521328", pdf_url: "https://docquery.fec.gov/pdf/968/202301109574639968/202301109574639968.pdf" });
+    expect(r.rows[0].filing).toMatchObject({ form_type: "F1", sub_id: expect.any(String) });
+  });
+
+  it("is none when there is no Form 1 with a pdf_url", async () => {
+    expect((await getForm1("C1", { fetchImpl: async () => json(JSON.stringify({ results: [] })) })).status).toBe("none");
+    const noPdf = JSON.stringify({ results: [{ form_type: "F1", pdf_url: null }] });
+    expect((await getForm1("C1", { fetchImpl: async () => json(noPdf) })).status).toBe("none");
   });
 });

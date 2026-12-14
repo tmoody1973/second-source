@@ -102,6 +102,13 @@ describe("cached", () => {
     expect(b).toMatchObject({ status: "ok", truncated: { fetched: 7, reason: "page_cap" } });
   });
 
+  it("keeps status a plain word and the manifest in refs", async () => {
+    await cached(db, key, async () => ok([filing], { truncated: { fetched: 7, reason: "page_cap" } }), toRecord, 24);
+    const [run] = await db.select().from(syncRuns);
+    expect(run.status).toBe("ok");
+    expect(run.refs).toMatchObject({ refs: [refFor("lda", filing.filing_uuid)], truncatedFetched: 7 });
+  });
+
   it("writes one sync_runs row per live fetch only", async () => {
     const fetcher = async () => ok([filing]);
     await cached(db, key, fetcher, toRecord, 24);

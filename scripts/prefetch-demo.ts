@@ -3,7 +3,7 @@
 //       npx tsx --env-file=.env.local scripts/prefetch-demo.ts --dry    (reads sources, writes nothing)
 import { getDb, type Db } from "@/lib/db/client";
 import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
-import { getReceipts, getCommittee, type FecReceipt } from "@/lib/sources/fec";
+import { getContributionsFrom, getReceipts, getCommittee, getForm1, type FecCommittee, type FecForm1, type FecReceipt } from "@/lib/sources/fec";
 import { getBill, type CongressBill } from "@/lib/sources/congress";
 import { applyAmendments, billMatches, searchFilings, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 import { getJson } from "@/lib/sources/http";
@@ -12,8 +12,8 @@ import { PAC_LINKS } from "./prefetch-pacs";
 
 const DEV_ENDPOINT = "ep-noisy-bar-awak3h5y";
 const MAX_AGE_H = 24;
-const FEC_CALL_BUDGET = 200;
 const GROUP = 1; // OpenFEC allows 10 ids a call, but multi-committee Schedule A queries answered 504 here; one id a call works
+const FEC_CALL_CEILING = 300; // this run, all FEC calls counted
 const RECEIPT_PAGES = 3; // 100 rows a page: keeps the FEC calls modest, and a cut list is marked truncated
 const DRY = process.argv.includes("--dry");
 
@@ -32,6 +32,12 @@ const YEARS = [2025, 2026] as const;
 const counts: Record<string, number> = {};
 const bump = (k: string, n = 1) => (counts[k] = (counts[k] ?? 0) + n);
 const failures: string[] = [];
+let fecCalls = 0;
+// Counts every request that leaves for OpenFEC (retries included); cache replays never reach it.
+const fecFetch: typeof fetch = (input, init) => {
+  fecCalls += 1;
+  return fetch(input, init);
+};
 
 function guard(): void {
   const url = process.env.DATABASE_URL;
@@ -116,39 +122,60 @@ async function fetchParties(db: Db | null, kind: "registrants" | "clients", ids:
   }
 }
 
+type CommitteeRow = { committee: FecCommittee; form1: FecForm1 };
+const receiptRecord = (x: FecReceipt): SourceRecord => ({ ref: refFor("fec", x.sub_id), source: "fec", nativeId: x.sub_id, url: x.pdf_url as string, fetchedAt: now(), payload: x });
+/** Rows without their own pdf_url cannot be cited, so they are counted and left out. */
+function withPdf(r: SourceResult<FecReceipt>, label: string): SourceResult<FecReceipt> {
+  if (r.status !== "ok") return r;
+  const rows = r.rows.filter((x) => x.pdf_url);
+  bump(`${label} skipped (pdf_url null)`, r.rows.length - rows.length);
+  return rows.length === 0 ? { status: "none", fetchedAt: r.fetchedAt } : { ...r, rows };
+}
+
 async function fetchFec(db: Db | null, found: ReadonlySet<number>): Promise<void> {
   const links = PAC_LINKS.filter((l) => l.ldaClientIds.some((id) => found.has(id)));
   console.log(`PAC links with a client on the matched filings: ${links.length}`);
   for (const l of links) console.log(`  ${l.committeeId} <- client ${l.ldaClientIds.join("/")} (${l.filedField})`);
   const ids = [...new Set(links.map((l) => l.committeeId))];
   const groups = Array.from({ length: Math.ceil(ids.length / GROUP) }, (_, i) => ids.slice(i * GROUP, i * GROUP + GROUP));
-  const projected = ids.length + groups.length * RECEIPT_PAGES; // committee lookups + receipts at the page cap
+  const projected = ids.length * 2 + groups.length * RECEIPT_PAGES * 2; // committee + Form 1, receipts and gifts at the page cap
   console.log(`projected FEC calls <= ${projected}`);
-  if (projected > FEC_CALL_BUDGET) {
-    console.log(`stopping: projected ${projected} FEC calls is over ${FEC_CALL_BUDGET}`);
+  if (projected > FEC_CALL_CEILING) {
+    console.log(`stopping: projected ${projected} FEC calls is over ${FEC_CALL_CEILING}`);
     process.exit(1);
   }
-  // Committee detail is read to confirm the filed field only. The FEC committee payload carries no
-  // URL of its own, so it cannot become a SourceRecord (no invented URLs); see the task report.
+  // A committee becomes a record only with its latest Form 1 pdf_url as the record's own url.
   for (const id of ids) {
-    const c = await getCommittee(id);
-    if (c.status === "could_not_check") failures.push(`fec committee ${id}: ${c.reason}`);
-    else if (c.status === "ok") {
-      bump("fec committees read (not stored: no record url)");
-      console.log(`  ${id} affiliated_committee_name=${JSON.stringify(c.rows[0].affiliated_committee_name)}`);
+    const fetcher = async (): Promise<SourceResult<CommitteeRow>> => {
+      const c = await getCommittee(id, { fetchImpl: fecFetch });
+      if (c.status !== "ok") return c;
+      const f = await getForm1(id, { fetchImpl: fecFetch });
+      if (f.status === "none") {
+        bump("fec committees skipped (no Form 1 with a pdf_url)");
+        return f;
+      }
+      if (f.status !== "ok") return f;
+      return { status: "ok", rows: [{ committee: c.rows[0], form1: f.rows[0] }], fetchedAt: f.fetchedAt };
+    };
+    const native = `committee:${id}`;
+    const toRecord = (x: CommitteeRow): SourceRecord => ({ ref: refFor("fec", native), source: "fec", nativeId: native, url: x.form1.pdf_url, fetchedAt: now(), payload: x });
+    const r = await through(db, { source: "fec", query: `committee+form1 ${id}` }, fetcher, toRecord);
+    if (r.status === "ok") {
+      bump("fec committees stored (with Form 1)");
+      console.log(`  ${id} affiliated_committee_name=${JSON.stringify(r.rows[0].committee.affiliated_committee_name)}`);
+    }
+  }
+  for (const id of ids) {
+    const fetcher = async (): Promise<SourceResult<FecReceipt>> => withPdf(await getContributionsFrom({ committeeId: id, twoYearPeriod: 2026, maxPages: RECEIPT_PAGES }, { fetchImpl: fecFetch }), "fec contributions-from");
+    const r = await through(db, { source: "fec", query: `contributions-from 2026 ${id}` }, fetcher, receiptRecord);
+    if (r.status === "ok") {
+      bump("fec contributions-from rows", r.rows.length);
+      if (r.truncated) bump("fec contributions-from lists cut by the page cap");
     }
   }
   for (const g of groups) {
-    const fetcher = async (): Promise<SourceResult<FecReceipt>> => {
-      const r = await getReceipts({ committeeIds: g, twoYearPeriod: 2026 }, { maxPages: RECEIPT_PAGES });
-      if (r.status !== "ok") return r;
-      const withUrl = r.rows.filter((x) => x.pdf_url);
-      bump("fec receipts skipped (pdf_url null)", r.rows.length - withUrl.length);
-      if (r.truncated) bump("fec receipt lists cut by the page cap");
-      return withUrl.length === 0 ? { status: "none", fetchedAt: r.fetchedAt } : { ...r, rows: withUrl };
-    };
-    const toRecord = (x: FecReceipt): SourceRecord => ({ ref: refFor("fec", x.sub_id), source: "fec", nativeId: x.sub_id, url: x.pdf_url as string, fetchedAt: now(), payload: x });
-    const r = await through(db, { source: "fec", query: `receipts 2026 ${g.join(",")}` }, fetcher, toRecord);
+    const fetcher = async (): Promise<SourceResult<FecReceipt>> => withPdf(await getReceipts({ committeeIds: g, twoYearPeriod: 2026 }, { maxPages: RECEIPT_PAGES, fetchImpl: fecFetch }), "fec receipts");
+    const r = await through(db, { source: "fec", query: `receipts 2026 ${g.join(",")}` }, fetcher, receiptRecord);
     if (r.status === "ok") bump("fec receipts", r.rows.length);
   }
 }
@@ -166,7 +193,7 @@ async function main(): Promise<void> {
   await fetchParties(db, "registrants", regIds);
   await fetchParties(db, "clients", cliIds);
   await fetchFec(db, new Set(cliIds));
-  console.log(JSON.stringify({ counts, failures }, null, 2));
+  console.log(JSON.stringify({ counts, fecCalls, failures }, null, 2));
   process.exit(failures.length ? 2 : 0);
 }
 

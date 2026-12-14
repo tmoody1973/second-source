@@ -54,46 +54,29 @@ export async function getRecords(db: Db, refs: readonly RecordRef[]): Promise<Re
   return new Map(found.map((r) => [r.ref, r]));
 }
 
-// What a finished query leaves in sync_runs.status. ponytail: sync_runs has no column for
-// the ref list, so the manifest rides as JSON in `status`; add a column if it ever outgrows this.
-type Manifest = {
-  status: "ok" | "none";
-  fetchedAt: string;
-  refs?: readonly RecordRef[];
-  truncatedFetched?: number;
-};
-
-function parseManifest(s: string): Manifest | null {
-  try {
-    const m = JSON.parse(s) as Manifest;
-    return m && (m.status === "ok" || m.status === "none") ? m : null;
-  } catch {
-    return null;
-  }
-}
+// What a finished query leaves in sync_runs.refs; status stays a plain word.
+type Manifest = { refs: readonly RecordRef[]; fetchedAt: string; truncatedFetched?: number };
 
 async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, maxAgeHours: number): Promise<SourceResult<T> | null> {
   const cutoff = new Date(Date.now() - maxAgeHours * 3_600_000);
-  const runs = await db
+  const [run] = await db
     .select()
     .from(syncRuns)
-    .where(and(eq(syncRuns.source, key.source), eq(syncRuns.query, key.query), gte(syncRuns.startedAt, cutoff)))
-    .orderBy(desc(syncRuns.startedAt));
-  for (const run of runs) {
-    const m = parseManifest(run.status);
-    if (!m) continue; // a failed or running entry is not a cached answer
-    if (m.status === "none") return { status: "none", fetchedAt: m.fetchedAt };
-    const have = await getRecords(db, m.refs ?? []);
-    const rows = (m.refs ?? []).map((r) => have.get(r)?.payload as T | undefined);
-    if (rows.some((r) => r === undefined)) return null; // a record went missing: fetch again
-    return {
-      status: "ok",
-      rows: rows as T[],
-      fetchedAt: m.fetchedAt,
-      ...(m.truncatedFetched !== undefined ? { truncated: { fetched: m.truncatedFetched, reason: "page_cap" as const } } : {}),
-    };
-  }
-  return null;
+    .where(and(eq(syncRuns.source, key.source), eq(syncRuns.query, key.query), inArray(syncRuns.status, ["ok", "none"]), gte(syncRuns.startedAt, cutoff)))
+    .orderBy(desc(syncRuns.startedAt))
+    .limit(1);
+  const m = run?.refs as Manifest | null | undefined;
+  if (!run || !m) return null;
+  if (run.status === "none") return { status: "none", fetchedAt: m.fetchedAt };
+  const have = await getRecords(db, m.refs);
+  const rows = m.refs.map((r) => have.get(r)?.payload as T | undefined);
+  if (rows.some((r) => r === undefined)) return null; // a record went missing: fetch again
+  return {
+    status: "ok",
+    rows: rows as T[],
+    fetchedAt: m.fetchedAt,
+    ...(m.truncatedFetched !== undefined ? { truncated: { fetched: m.truncatedFetched, reason: "page_cap" as const } } : {}),
+  };
 }
 
 export async function cached<T>(
@@ -112,18 +95,17 @@ export async function cached<T>(
     return result;
   }
   if (result.status === "none") {
-    const m: Manifest = { status: "none", fetchedAt: result.fetchedAt };
-    await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: 0, status: JSON.stringify(m) });
+    const m: Manifest = { refs: [], fetchedAt: result.fetchedAt };
+    await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: 0, status: "none", refs: m });
     return result;
   }
   const records = result.rows.map(toRecord);
   await putRecords(db, records);
   const m: Manifest = {
-    status: "ok",
     fetchedAt: result.fetchedAt,
     refs: records.map((r) => r.ref),
     ...(result.truncated ? { truncatedFetched: result.truncated.fetched } : {}),
   };
-  await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: records.length, status: JSON.stringify(m) });
+  await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: records.length, status: "ok", refs: m });
   return result;
 }

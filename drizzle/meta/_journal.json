@@ -15,6 +15,13 @@
       "when": 1797259397148,
       "tag": "0001_organic_pepper_potts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797262558814,
+      "tag": "0002_watery_scorpion",
+      "breakpoints": true
     }
   ]
 }
