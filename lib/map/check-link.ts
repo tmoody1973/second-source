@@ -27,10 +27,13 @@ const lobbyistIds = (f: LdaFiling): Set<string> =>
     ),
   );
 
+/** An id matches only when the filing has one: a missing id must never equal the text "undefined". */
+const idIs = (id: number | undefined, identifier: string): boolean => id !== undefined && id !== null && String(id).trim() !== "" && String(id) === identifier;
+
 /** Does this lda.gov filing show the entity? Only fields the filing itself carries count. */
 function ldaShows(f: LdaFiling, kind: string, identifier: string): boolean {
-  if (kind === "client") return String(f.client?.id) === identifier;
-  if (kind === "registrant") return String(f.registrant?.id) === identifier;
+  if (kind === "client") return idIs(f.client?.id, identifier);
+  if (kind === "registrant") return idIs(f.registrant?.id, identifier);
   if (kind === "lobbyist") return lobbyistIds(f).has(identifier);
   if (kind === "bill") {
     const ref = billRef(identifier);

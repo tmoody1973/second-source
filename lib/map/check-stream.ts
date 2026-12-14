@@ -64,7 +64,7 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       if (route === "skip") continue;
       const p = parseStatement(s);
       if (route === "panel" || !p) {
-        if (/Map(Node|Link)\(/.test(s)) continue; // a panel cannot carry map statements around the check
+        if (/Map(Node|Link)\s*\(/.test(s)) continue; // a panel cannot carry map statements around the check
         yield { type: "statements", target: "panel", text: `${s}\n` };
       } else if (p.component === "MapNode") {
         const id = stringArg(p.args[0]);

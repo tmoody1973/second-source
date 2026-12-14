@@ -124,4 +124,29 @@ describe("checkStream", () => {
     ].join("\n");
     expect(statementText(await run(text), "panel")).toEqual(['p = Panel("x", [t])\n']);
   });
+
+  describe("a space before the paren is still a call (lang-core accepts it)", () => {
+    const heads = [
+      'a = MapNode("registrant:76855", "lobbying_firm", "DLA", null, "ground_truth")',
+      'b = MapNode("client:74403", "organization", "PATH", null, "ground_truth")',
+    ];
+    it("a spaced MapLink is checked like any other: unbacked is dropped, not sent to the panel", async () => {
+      const text = [...heads, 'l = MapLink ("registrant:76855", "client:74403", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth")', ""].join("\n");
+      const es = await run(text);
+      expect(es.filter((e) => e.type === "link_dropped")).toHaveLength(1);
+      expect(statementText(es, "panel")).toEqual([]);
+      expect(statementText(es, "map").some((t) => t.includes("MapLink"))).toBe(false);
+    });
+    it("a spaced MapNode gets the tentative rewrite", async () => {
+      const text = 'n = MapNode\t("client:70592", "organization", "FANUC", null, "ground_truth")\nm = MapNode ("client:1", "organization", "X", null, "ground_truth")\n';
+      expect(statementText(await run(text), "map")).toEqual([
+        'n = MapNode("client:70592", "organization", "FANUC", null, "tentative")\n',
+        'm = MapNode("client:1", "organization", "X", null, "tentative")\n',
+      ]);
+    });
+    it("a panel statement carrying a spaced MapLink is dropped", async () => {
+      const text = 'p = Panel("y", [MapLink ("client:1", "client:2", "hired", "lda:u", "ground_truth")])\nq = TextBlock("ok")\n';
+      expect(statementText(await run(text), "panel")).toEqual(['q = TextBlock("ok")\n']);
+    });
+  });
 });

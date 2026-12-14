@@ -100,4 +100,12 @@ describe("checkLink", () => {
       expect(checkLink({ from: nodeId("member", "G000608"), to: nodeId("bill", "s1-119"), recordRef: "senate:x", relationship: "voted_on" }, rec("senate", { member: "G000608" }))).toEqual(dropped);
     });
   });
+
+  it("a filing with no client or registrant never matches the text 'undefined'", () => {
+    const f = { ...filing(CHAMBER), client: undefined, registrant: undefined } as unknown as LdaFiling;
+    const rec = asRecord(f);
+    const ref = `lda:${CHAMBER}`;
+    expect(checkLink({ from: nodeId("client", "undefined"), to: nodeId("registrant", "undefined"), recordRef: ref, relationship: "hired" }, rec)).toEqual({ verdict: "dropped", reason: "record_does_not_show_link" });
+    expect(checkLink({ from: nodeId("client", "undefined"), to: bill, recordRef: ref, relationship: "lobbied_on" }, rec)).toEqual({ verdict: "dropped", reason: "record_does_not_show_link" });
+  });
 });

@@ -41,7 +41,8 @@ export function splitArgs(inner: string): string[] {
   return parts.length === 1 && parts[0] === "" ? [] : parts;
 }
 
-const CALL = /^\s*([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_]\w*)\(([\s\S]*)\)\s*$/;
+// lang-core accepts spaces or tabs between the component name and "(", but not a newline; so does this.
+const CALL = /^\s*([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_]\w*)[ \t]*\(([\s\S]*)\)\s*$/;
 
 /** `name = Component(args)` split into its parts, or null for anything else (a list, a `$state`, a stray line). */
 export function parseStatement(text: string): ParsedStatement | null {
