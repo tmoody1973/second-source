@@ -24,14 +24,34 @@ export function findKeyValues(files, secrets) {
   return hits;
 }
 
+/** Value of one dotenv line, or null. Handles `export`, quotes and inline comments. */
+function lineValue(raw) {
+  const line = raw.trim().replace(/^export\s+/, "");
+  if (!line || line.startsWith("#") || !line.includes("=")) return null;
+  let v = line.slice(line.indexOf("=") + 1).trim();
+  const q = v[0];
+  if (q === '"' || q === "'") {
+    const end = v.indexOf(q, 1);
+    // Inside quotes, # is part of the value.
+    return end > 0 ? v.slice(1, end) : v.slice(1);
+  }
+  v = v.replace(/(^|\s)#.*$/, "").trim();
+  return v || null;
+}
+
 /** Pulls the values out of dotenv text. Keys and comments are dropped. */
 export function parseEnvValues(text) {
-  return text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l && !l.startsWith("#") && l.includes("="))
-    .map((l) => l.slice(l.indexOf("=") + 1).trim().replace(/^(["'])(.*)\1$/, "$2"))
-    .filter(Boolean);
+  return text.split("\n").map(lineValue).filter(Boolean);
+}
+
+/** Pure scan. envText is null when .env.local is absent. */
+export function scan({ envText, files, allowMissing = false }) {
+  if (envText === null) {
+    if (allowMissing) return { code: 0, hits: [] };
+    return { code: 2, hits: [], message: "no .env.local found; nothing to scan against" };
+  }
+  const hits = findKeyValues(files, parseEnvValues(envText));
+  return { code: hits.length > 0 ? 1 : 0, hits };
 }
 
 function stagedFiles() {
@@ -48,14 +68,16 @@ function stagedFiles() {
 }
 
 function main() {
-  if (!existsSync(".env.local")) {
-    console.error("check-no-keys: no .env.local here, nothing to scan against");
-    return 0;
-  }
-  const secrets = parseEnvValues(readFileSync(".env.local", "utf8"));
-  const hits = findKeyValues(stagedFiles(), secrets);
+  const envText = existsSync(".env.local") ? readFileSync(".env.local", "utf8") : null;
+  const allowMissing = process.argv.includes("--allow-missing");
+  const { code, hits, message } = scan({
+    envText,
+    files: envText === null && !allowMissing ? [] : stagedFiles(),
+    allowMissing,
+  });
+  if (message) console.error(`check-no-keys: ${message}`);
   for (const { path, line } of hits) console.log(`${path}:${line}`);
-  return hits.length > 0 ? 1 : 0;
+  return code;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) process.exit(main());
