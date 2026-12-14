@@ -19,3 +19,4 @@ scripts/phase0/out/answer-key/*
 !scripts/phase0/out/answer-key/hunts_2026_quoted_ai/
 !scripts/phase0/out/mdl-results-effort-low.json
 !scripts/phase0/out/mdl-tap-speed*.json
+__pycache__/
