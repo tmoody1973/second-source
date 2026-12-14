@@ -284,6 +284,21 @@ It passes if:
 
 This adds one feature to presentation mode: "lock for air", which freezes a map and its screens into a fixed sequence.
 
+## Data rules from Phase 0
+
+Each rule comes from a live check in `docs/SCENARIO-RESULTS.md` and was approved by Tarik on December 14, 2026. They apply to every screen, tool and test.
+
+1. **"Could not check" is its own state.** A source error, timeout or rate limit (OpenFEC returned 422, 504 and 429 in Phase 0) shows "could not check" with the source's name and a retry. It never shows as "no records found" (rule 5).
+2. **Counts come after cleaning.** Repeats are removed by `filing_uuid`, because lda.gov returns a filing once per matching activity and its `count` is not a count of filings. Amendments replace the reports they amend before any count, ranking or screen runs.
+3. **Bills match by number and Congress.** Search the spellings ("S. 1367", "S.1367", the companion bill, the short title), then keep only filings whose text names the bill's own number, in a filing year that fits the bill's Congress. A title alone never draws a link: "NO FAKES" names four bills.
+4. **Amounts say what they are.** A filing's amount covers every issue on it, so labels read "whole filing, all issues", and say income (an outside firm) or expenses (an in-house team). Subcontracts ("on behalf of", "OBO") stay out of a company's totals unless the person adds them (decision 012).
+5. **Both sides of a donation are shown.** A PAC's report and the campaign's report are shown side by side, each labelled by who filed it, because they can disagree or one can be late.
+6. **Appointed members are their own case.** A member with no FEC candidate ID shows "appointed; no campaign records", never $0.
+7. **Company-to-PAC joins are confirmed by a person.** No source shares an ID between the two, so every join is a near match until confirmed, and rankings use only confirmed joins (decision 011).
+8. **Heavy sources are fetched ahead.** FEC data for the demo's committee and clients is fetched and cached ahead of time, as lobbying data already is. FEC queries run by two-year period, with at most 10 committee IDs per call.
+9. **Repairs carry no records.** Autofix accepts at most 8,000 characters before the generation, so the repair call sends the question without the record cache. A repaired reply goes through the same record check as any other, because the repair can also fill in content.
+10. **The streaming map expects forward references.** A tap reply can name new nodes before it defines them, so the map keeps the old version until each new node and link line is complete.
+
 ## Risks and open questions
 
 The largest risk is a false connection shown as fact, so the matching rules and the checks are the part of the build that cannot be rushed.
@@ -298,6 +313,8 @@ The largest risk is a false connection shown as fact, so the matching rules and 
 | Toolkit is early and Python | Version 0.2.1, Linux untested, different language from the agent | Lobbying hunts ported to TypeScript and parity-tested against the Python (decision 002) |
 | Model emits invalid interface code | A large map stalls mid-stream | Keep the component set small per person; send broken replies to OpenUI Autofix; cap nodes per response |
 | Map becomes unreadable | Too many nodes | Collapse by default, expand on tap, path view for presentation |
+| A source fails quietly | A timeout or rate limit reads as "no records found" and a real link goes missing | "Could not check" state, named source, retry (data rule 1) |
+| PAC joined to the wrong company | A ranking states a false total about a named member | Rankings use confirmed joins only (decision 011) |
 | Senate votes missing | Vote screens cover only the House | senate.gov vote files, joined through congress-legislators (decision 005) |
 | It looks like a chat app | Loses the interface-fit score | No transcript anywhere; every answer replaces or extends the workspace |
 

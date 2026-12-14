@@ -1,0 +1,200 @@
+[
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "variant": "nodesOnly",
+    "run": 1,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 13,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 5.13,
+    "firstTokenS": 4.78,
+    "totalS": 8.66,
+    "promptTokens": 15650,
+    "cachedTokens": 0,
+    "completionTokens": 1364,
+    "reasoningTokens": 528,
+    "cost": 0.04494
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "variant": "nodesOnly",
+    "run": 2,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 13,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 5.34,
+    "firstTokenS": 5,
+    "totalS": 8.8,
+    "promptTokens": 15805,
+    "cachedTokens": 0,
+    "completionTokens": 1397,
+    "reasoningTokens": 567,
+    "cost": 0.04558
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "variant": "nodesOnly",
+    "run": 3,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 13,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 5.08,
+    "firstTokenS": 4.23,
+    "totalS": 8.11,
+    "promptTokens": 15825,
+    "cachedTokens": 0,
+    "completionTokens": 1332,
+    "reasoningTokens": 502,
+    "cost": 0.04497
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "variant": "nodesOnly",
+    "run": 1,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 15,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 4.26,
+    "firstTokenS": 3.11,
+    "totalS": 7.14,
+    "promptTokens": 11111,
+    "cachedTokens": 9036,
+    "completionTokens": 984,
+    "reasoningTokens": 0,
+    "cost": 0.00592395
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "variant": "nodesOnly",
+    "run": 2,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 15,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 2.38,
+    "firstTokenS": 1.37,
+    "totalS": 6.02,
+    "promptTokens": 10881,
+    "cachedTokens": 8807,
+    "completionTokens": 969,
+    "reasoningTokens": 0,
+    "cost": 0.005849775
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "variant": "nodesOnly",
+    "run": 3,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 7,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 1.63,
+    "firstTokenS": 1.03,
+    "totalS": 3.03,
+    "promptTokens": 10297,
+    "cachedTokens": 8223,
+    "completionTokens": 463,
+    "reasoningTokens": 0,
+    "cost": 0.003908475
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "variant": "nodesOnly",
+    "run": 1,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 5,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 1.61,
+    "firstTokenS": 1.51,
+    "totalS": 2.12,
+    "promptTokens": 8872,
+    "cachedTokens": 1518,
+    "completionTokens": 399,
+    "reasoningTokens": 161,
+    "cost": 0.00226771
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "variant": "nodesOnly",
+    "run": 2,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 7,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 1.54,
+    "firstTokenS": 1.36,
+    "totalS": 2.47,
+    "promptTokens": 9018,
+    "cachedTokens": 1518,
+    "completionTokens": 515,
+    "reasoningTokens": 153,
+    "cost": 0.00242021
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "variant": "nodesOnly",
+    "run": 3,
+    "recordsSent": 15,
+    "mergedValid": true,
+    "mergedMeta": {
+      "unresolved": [],
+      "orphaned": [],
+      "errors": []
+    },
+    "patchStatements": 7,
+    "unknownRecordIds": [],
+    "firstMapNodeS": 1.3,
+    "firstTokenS": 1.3,
+    "totalS": 1.99,
+    "promptTokens": 8575,
+    "cachedTokens": 1518,
+    "completionTokens": 409,
+    "reasoningTokens": 133,
+    "cost": 0.00220346
+  }
+]

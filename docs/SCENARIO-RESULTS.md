@@ -587,6 +587,42 @@ The calls each question needed, which become the agent's tools:
 15. One record cache key per source: lda `filing_uuid` (LD-2 and LD-203), FEC `sub_id` with `pdf_url`, Congress `congress/type/number`. Every solid line in B6 to B12 can be drawn from one of these.
 
 
+## Follow-up, December 14, 2026: making a tap fast
+
+Run after the summary above, at Tarik's request ("is there a way to make it fast on most models"). Scripts: `scripts/phase0/mdl/run.mjs` with `EFFORT=low`, and `scripts/phase0/mdl/tap.mjs`. Results: `scripts/phase0/out/mdl-results-effort-low.json`, `mdl-tap-speed.json`, `mdl-tap-speed-nodesOnly.json`. Spend: $0.80 + $0.99 + $0.26, from the gateway's reported cost.
+
+**Step 1: thinking turned down** (`reasoning_effort: "low"`, the lowest value each model's catalog entry lists for Sonnet and Gemini). All five requests, three runs per model:
+
+| Model | Valid | Median tap, total (was) | First answer: first map box / total | Nodes in first answers | Median cost per reply |
+|---|---|---|---|---|---|
+| claude-sonnet-5.5 | 14/15 | 13.4 s (24.1 s) | 1.4 s / 15.5 s | 12 every time | $0.050 |
+| gemini-3.8-flash | 14/15 | 9.1 s (27.1 s) | 3.2 s / 13.3 s | 8 to 12 | $0.008 |
+| gpt-6-luna-fast | 15/15 | 2.8 s (4.5 s) | 4.4 s / 5.0 s | 2 in 4 of 6 | $0.002 |
+
+The two invalid replies were small structural slips, not invented records: Sonnet declared a node it never placed on the map (`orphaned`), and Gemini pointed to a card it never wrote (`unresolved`). Record IDs outside the cache: 0 of 45.
+
+**Step 2: request changes, taps only** (54 taps: six setups, three each, per model). None made a tap meaningfully faster:
+- Prompt caching worked (Sonnet read 12,935 cached tokens from the second call on) and cut Sonnet's tap cost by about a third, but not its time.
+- Sending only the tapped node's 4 records instead of all 15 did not help; Gemini got slower.
+- "At most 6 new nodes" cut Sonnet to 11.1 s, and one of its three replies came back invalid.
+- Asking the gateway to sort providers by speed (`providerOptions.gateway.sort: "tps"`) made no difference.
+
+**Why:** all three models write at about the same speed, 155 to 180 tokens a second. What differs is how much they write per tap: Sonnet about 2,100 tokens (about 20 new statements, panel included), Luna about 450 (about 6). Time is set by the amount written.
+
+**Step 3: a nodes-only tap** ("output only the new MapNode and MapLink statements and the updated MapCanvas statement, at most 6 new nodes; do not write any panel statement"):
+
+| Model | Valid | First new box | Total | New boxes per tap | Cost |
+|---|---|---|---|---|---|
+| claude-sonnet-5.5 | 3/3 | 5.1 s | 8.5 s | 6 | $0.045 |
+| gemini-3.8-flash | 3/3 | 1.6 to 4.3 s | 3.0 to 7.1 s | 3 to 6 | $0.005 |
+| gpt-6-luna-fast | 3/3 | 1.3 to 1.6 s | 2.0 to 2.5 s | 2 to 3 | $0.002 |
+
+Sonnet still thinks for about 500 tokens before writing on a tap, even at `low`, which is its lowest setting; that is most of its 5 seconds. Record IDs outside the cache: 0 of 9.
+
+**What it means.** A tap can be fast on most models if it writes less: thinking at `low`, and the tap writes only the new map boxes and lines. The side panel for the tapped node becomes its own request, which can start at the same moment, so it does not add to the wait for the map. That parallel panel request was not tested.
+
+**Not tested:** the parallel panel request; whether the app could draw record-backed boxes itself before the model answers (a change to decision 001); taps on larger maps than this 15-record test; speed under many users at once.
+
 ## Summary
 
 **What passed.** Part A: 10 of 10. Part B: B1, B4, B5, B6, B7, B8, B10, B12 pass; B11 passes with two screen cases to handle; B3 passes for Anthropic and Continental Strategy, and only partly for US AI. Part C: C1, C2, C3, C5 pass; C4 is deferred to the presentation-mode build. Added checks: the Senate join (100 of 100), the model test (45 of 45 replies valid, 0 record IDs outside the cache), A11 Autofix (works with the current key), and the answer key (the real Python ran unchanged and produced 3,713 lead rows across the six screens).
@@ -614,8 +650,13 @@ Two smaller calls made by Claude:
 
 ## Decisions for Tarik
 
-1. **Which model.** Reliability did not separate the three; speed and cost did. My recommendation, first, is to spend about $1 re-running the tap test at a lower reasoning setting before deciding. If that doesn't close the gap, use Sonnet for first answers (a full map every time, about $0.07 each) and Luna for taps (4.5 s, about $0.003 each). The other option is Luna everywhere, which is faster and cheaper but drew only 2 nodes in 2 of its 6 first answers.
-2. **May a ranking appear before the person confirms the PAC joins?** My recommendation: no. The ranking uses confirmed joins only, and unconfirmed ones are listed beside it as "needs you" (rule 3). The cost is that a ranking screen starts with a confirm step.
-3. **Do "on behalf of" subcontract amounts count in a company's totals?** My recommendation: leave them out by default and show them separately, so the same money is not counted twice.
-4. **The demo's thread.** My recommendation: the NO FAKES bills, centred on S. 4591, using the C1 path for the map and the Anthropic thread for the "already reported?" check once web context (R21) is built.
-5. **The PRD changes listed above.** Yes to all nine, or which to drop.
+Answered on December 14, 2026 ("do the recommendation"):
+- **Rankings and PACs:** confirmed joins only (decision 011).
+- **Subcontract amounts:** left out of totals by default, shown separately (decision 012).
+- **Demo thread:** the NO FAKES bills, centred on S. 4591 (decision 013).
+- **PRD changes:** applied as "Data rules from Phase 0" in `docs/PRD.md` (ten rules: the nine above, with company-to-PAC confirmation as its own rule), plus two new risks.
+
+Still open:
+1. **Which model, and how a tap works.** The follow-up changed the recommendation. Luna's taps add only 2 to 3 boxes, so "Luna for taps" is weaker than it looked. Claude's recommendation, first: **thinking at `low` everywhere; Claude Sonnet 5.5 for first answers** (12-node maps every time, first box at 1.4 s, about $0.05); **Gemini 3.8 Flash for taps, nodes only, with the panel as a separate request at the same time** (3 to 7 s, 3 to 6 new boxes, about $0.005). Other options: Gemini for everything (cheapest, one model, first maps of 8 to 12 nodes); or Sonnet for everything (best maps, taps about 8.5 s).
+2. **The nodes-only tap.** It changes how R3 ("tap to go deeper") is built: the map and the side panel come from two requests. Yes or no.
+3. **Company-to-PAC research.** In progress (`scripts/phase0/out/results-pac.md`), to see whether filed records make the "same organization?" step easier.

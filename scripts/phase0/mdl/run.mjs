@@ -9,17 +9,18 @@ const OUT = new URL('../out/', import.meta.url).pathname;
 const DIR = OUT + 'mdl-replies/';
 mkdirSync(DIR, { recursive: true });
 const RUN = Number(process.argv[2] ?? 1);
+const EFFORT = process.env.EFFORT; // optional reasoning_effort, e.g. low; results go to separate files
 const MODELS = ['anthropic/claude-sonnet-5.5', 'openai/gpt-6-luna-fast', 'google/gemini-3.8-flash'];
 const prices = Object.fromEntries(JSON.parse(readFileSync(OUT + 'mdl-gateway-models.json', 'utf8')).data.filter((m) => MODELS.includes(m.id)).map((m) => [m.id, m.pricing]));
 
-const records = `Records (the record cache for this investigation, JSON; filing_uuid is each record's ID):\n${JSON.stringify(cache)}`;
-const ask = (person, q) => `Person: ${person}\n${records}\n\nRequest: ${q}`;
+export const records = `Records (the record cache for this investigation, JSON; filing_uuid is each record's ID):\n${JSON.stringify(cache)}`;
+export const ask = (person, q) => `Person: ${person}\n${records}\n\nRequest: ${q}`;
 const WATCH_CLIENT = 'FIVETRAN, INC.'; // a client in the cache (DLA Piper registration)
 const NONE_COMPANY = 'Hasbro, Inc.'; // 0 filings by this name among the 2,731 saved AI filings
 const Q1 = 'Who started lobbying on AI bills this year?';
 
 // Walk a parse tree and collect every element node.
-function elements(node, acc = []) {
+export function elements(node, acc = []) {
   if (Array.isArray(node)) node.forEach((n) => elements(n, acc));
   else if (node && typeof node === 'object') {
     if (node.typeName) acc.push(node);
@@ -45,12 +46,12 @@ function inspect(text, parsedFor) {
   };
 }
 
-async function call(model, messages) {
+export async function call(model, messages, extra = {}) {
   const t0 = performance.now();
   const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
     method: 'POST', signal: AbortSignal.timeout(240_000),
     headers: { Authorization: `Bearer ${process.env.AI_GATEWAY_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true }, max_tokens: 8000 }),
+    body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true }, max_tokens: 8000, ...(EFFORT && { reasoning_effort: EFFORT }), ...extra }),
   });
   if (!res.ok) return { error: `${res.status} ${redact((await res.text()).slice(0, 500))}`, totalS: (performance.now() - t0) / 1000 };
   let text = '', buf = '', usage = null, firstAnyDelta = null, firstToken = null, firstStatement = null, firstMapNode = null, finish = null, genId = null;
@@ -84,13 +85,13 @@ async function call(model, messages) {
   return { text, usage, finish, genId, firstAnyDeltaS: s(firstAnyDelta), firstTokenS: s(firstToken), firstStatementS: s(firstStatement), firstMapNodeS: s(firstMapNode), totalS: s(performance.now() - t0), costUsdFromListPrice: cost };
 }
 
-function pickDeeperNode(program) {
+export function pickDeeperNode(program) {
   const nodes = elements(parser().parse(program).root).filter((e) => e.typeName === 'MapNode');
   return nodes.find((n) => /INVARIANT/i.test(n.props.label)) ?? nodes.find((n) => n.props.kind === 'lobbying_firm') ?? nodes.find((n) => n.props.kind === 'organization') ?? null;
 }
 
 async function runModel(model) {
-  const slug = model.replace('/', '_');
+  const slug = model.replace('/', '_') + (EFFORT ? `_effort-${EFFORT}` : '');
   const sys = promptFor(false), sysEdit = promptFor(true);
   const out = [];
   const save = (req, r, extra = {}) => {
@@ -127,8 +128,10 @@ async function runModel(model) {
   return out;
 }
 
+if (import.meta.url === `file://${process.argv[1]}`) {
 const results = (await Promise.all(MODELS.map(runModel))).flat();
-const file = OUT + 'mdl-results.json';
+const file = OUT + (EFFORT ? `mdl-results-effort-${EFFORT}.json` : 'mdl-results.json');
 const prior = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).filter((r) => r.run !== RUN) : [];
 writeFileSync(file, redact(JSON.stringify([...prior, ...results], null, 2)));
 for (const r of results) console.log(r.model.padEnd(28), r.req.padEnd(13), r.error ?? `valid=${r.valid} ttft=${r.firstTokenS} stmt1=${r.firstStatementS} total=${r.totalS} tok=${r.usage?.prompt_tokens}/${r.usage?.completion_tokens} $${r.costUsdFromListPrice?.toFixed(4)} unknownIds=${r.unknownRecordIds?.length} links=${r.links} noRec=${r.noRecords}`);
+}

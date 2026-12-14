@@ -1,0 +1,3065 @@
+[
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 1,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 12568,
+      "completion_tokens": 2592,
+      "total_tokens": 15160,
+      "cost": 0.051056,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.051056,
+      "gateway_cost": 0.051056
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T3ZQFBZZR4G8BHCHQSFS20",
+    "firstAnyDeltaS": 1.06,
+    "firstTokenS": 1.06,
+    "firstStatementS": 1.28,
+    "firstMapNodeS": 1.62,
+    "totalS": 15.07,
+    "costUsdFromListPrice": 0.051056000000000004,
+    "valid": false,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [
+        "n13"
+      ],
+      "statementCount": 39
+    },
+    "nodes": 12,
+    "links": 12,
+    "solidLinks": 8,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 1,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 12566,
+      "completion_tokens": 2448,
+      "total_tokens": 15014,
+      "cost": 0.049612,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.049612,
+      "gateway_cost": 0.049612
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T405XXX7519QBV2VC1K7PK",
+    "firstAnyDeltaS": 0.66,
+    "firstTokenS": 0.66,
+    "firstStatementS": 0.87,
+    "firstMapNodeS": 1.72,
+    "totalS": 14.7,
+    "costUsdFromListPrice": 0.049612,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 35
+    },
+    "nodes": 12,
+    "links": 12,
+    "solidLinks": 11,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "Explainer",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 1,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 15599,
+      "completion_tokens": 1949,
+      "total_tokens": 17548,
+      "cost": 0.050688,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 590,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.050688,
+      "gateway_cost": 0.050688
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T40M9D24V94GQ81N46CX57",
+    "firstAnyDeltaS": 6.16,
+    "firstTokenS": 6.16,
+    "firstStatementS": 6.65,
+    "firstMapNodeS": 6.97,
+    "totalS": 13.37,
+    "costUsdFromListPrice": 0.050688,
+    "tappedNode": {
+      "id": "invariant",
+      "kind": "lobbying_firm",
+      "label": "INVARIANT LLC"
+    },
+    "patchStatements": 16,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 44
+    },
+    "nodes": 16,
+    "links": 15,
+    "solidLinks": 11,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 1,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 12572,
+      "completion_tokens": 1057,
+      "total_tokens": 13629,
+      "cost": 0.035714,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.035714,
+      "gateway_cost": 0.035714
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T411CTQSX1W5KRTCSV70K9",
+    "firstAnyDeltaS": 0.88,
+    "firstTokenS": 0.88,
+    "firstStatementS": 1.17,
+    "firstMapNodeS": 1.75,
+    "totalS": 6.55,
+    "costUsdFromListPrice": 0.035714,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 18
+    },
+    "nodes": 4,
+    "links": 3,
+    "solidLinks": 3,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "daily",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "WatchForm",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 1,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 12576,
+      "completion_tokens": 200,
+      "total_tokens": 12776,
+      "cost": 0.027152,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.027152,
+      "gateway_cost": 0.027152
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T417QYXFMM5BTKDMHA0T88",
+    "firstAnyDeltaS": 0.58,
+    "firstTokenS": 0.58,
+    "firstStatementS": 0.76,
+    "firstMapNodeS": null,
+    "totalS": 1.71,
+    "costUsdFromListPrice": 0.027151999999999996,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 5
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "Panel",
+      "NoRecords",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 1,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 7573,
+      "completion_tokens": 1178,
+      "total_tokens": 8751,
+      "cost": 0.0030711,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 233,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 7570,
+      "market_cost": 0.0030711,
+      "gateway_cost": 0.0030711
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T3ZQFY7R543QWEHMXZAMFZ",
+    "firstAnyDeltaS": 2.53,
+    "firstTokenS": 3.45,
+    "firstStatementS": 3.45,
+    "firstMapNodeS": 4.07,
+    "totalS": 5.54,
+    "costUsdFromListPrice": 0.0026926,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 25
+    },
+    "nodes": 5,
+    "links": 4,
+    "solidLinks": 4,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 1,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 7573,
+      "completion_tokens": 899,
+      "total_tokens": 8472,
+      "cost": 0.00250046,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1268,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 297,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 6302,
+      "market_cost": 0.00250046,
+      "gateway_cost": 0.00250046
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T3ZWMWB40GJS5E04ZJ65NQ",
+    "firstAnyDeltaS": 2.12,
+    "firstTokenS": 2.12,
+    "firstStatementS": 2.12,
+    "firstMapNodeS": 2.36,
+    "totalS": 4.34,
+    "costUsdFromListPrice": 0.0024135999999999997,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 16
+    },
+    "nodes": 2,
+    "links": 2,
+    "solidLinks": 2,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "Explainer",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 1,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 8839,
+      "completion_tokens": 445,
+      "total_tokens": 9284,
+      "cost": 0.0026546,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 179,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 8836,
+      "market_cost": 0.0026546,
+      "gateway_cost": 0.0026546
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T400WGXG49S5F3RS0680KM",
+    "firstAnyDeltaS": 1.52,
+    "firstTokenS": 2.4,
+    "firstStatementS": 2.4,
+    "firstMapNodeS": 2.4,
+    "totalS": 2.45,
+    "costUsdFromListPrice": 0.0022128,
+    "tappedNode": {
+      "id": "hogan_lovells",
+      "kind": "lobbying_firm",
+      "label": "HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)",
+      "recordId": "4e5fc942-3c09-4f9d-b580-aa5f57591a00"
+    },
+    "patchStatements": 5,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 29
+    },
+    "nodes": 7,
+    "links": 6,
+    "solidLinks": 6,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 1,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 7577,
+      "completion_tokens": 437,
+      "total_tokens": 8014,
+      "cost": 0.00203946,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1268,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 76,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 6306,
+      "market_cost": 0.00203946,
+      "gateway_cost": 0.00203946
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T40393TG2SN00P3CX2808Z",
+    "firstAnyDeltaS": 2.49,
+    "firstTokenS": 2.49,
+    "firstStatementS": 2.49,
+    "firstMapNodeS": 2.49,
+    "totalS": 2.58,
+    "costUsdFromListPrice": 0.0019524,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 12
+    },
+    "nodes": 2,
+    "links": 1,
+    "solidLinks": 1,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "FilingCard",
+      "FilingPart",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 1,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 7577,
+      "completion_tokens": 124,
+      "total_tokens": 7701,
+      "cost": 0.00172646,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1268,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 77,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 6306,
+      "market_cost": 0.00172646,
+      "gateway_cost": 0.00172646
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T405SDMKBD0070E5TBKSMY",
+    "firstAnyDeltaS": 1.04,
+    "firstTokenS": 1.04,
+    "firstStatementS": 1.04,
+    "firstMapNodeS": null,
+    "totalS": 1.11,
+    "costUsdFromListPrice": 0.0016393999999999998,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 3
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "Panel",
+      "NoRecords"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 1,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 8406,
+      "completion_tokens": 2362,
+      "total_tokens": 10768,
+      "cost": 0.015162,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.015162,
+      "gateway_cost": 0.015162
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T3ZQGBYH84Y7RYEZ7XPPJE",
+    "firstAnyDeltaS": 2.19,
+    "firstTokenS": 2.19,
+    "firstStatementS": 2.26,
+    "firstMapNodeS": 3.3,
+    "totalS": 13.88,
+    "costUsdFromListPrice": 0.015162000000000002,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 44
+    },
+    "nodes": 12,
+    "links": 11,
+    "solidLinks": 11,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "Artificial intelligence registrations",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly"
+      }
+    ],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 1,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 8406,
+      "completion_tokens": 2121,
+      "total_tokens": 10527,
+      "cost": 0.01425825,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.01425825,
+      "gateway_cost": 0.01425825
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T404SEXHXH43DTF3WAW1RN",
+    "firstAnyDeltaS": 2.06,
+    "firstTokenS": 2.06,
+    "firstStatementS": 2.15,
+    "firstMapNodeS": 3.99,
+    "totalS": 15.68,
+    "costUsdFromListPrice": 0.01425825,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 42
+    },
+    "nodes": 12,
+    "links": 9,
+    "solidLinks": 9,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "Explainer",
+      "FilingCard",
+      "FilingPart",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 1,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 11078,
+      "completion_tokens": 850,
+      "total_tokens": 11928,
+      "cost": 0.011496,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.011496,
+      "gateway_cost": 0.011496
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T40M432SXBS9QZGJ3TKTFF",
+    "firstAnyDeltaS": 8.28,
+    "firstTokenS": 8.28,
+    "firstStatementS": 8.28,
+    "firstMapNodeS": null,
+    "totalS": 12.41,
+    "costUsdFromListPrice": 0.011496,
+    "tappedNode": {
+      "id": "reg_314237",
+      "kind": "lobbying_firm",
+      "label": "INVARIANT LLC",
+      "recordId": "2280fc65-a4cc-4736-9acb-dc61c127742a"
+    },
+    "patchStatements": 19,
+    "patchValidAlone": false,
+    "mergedValid": false,
+    "valid": false,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [
+        "card_inv_secureai"
+      ],
+      "orphaned": [],
+      "statementCount": 46
+    },
+    "nodes": 12,
+    "links": 11,
+    "solidLinks": 11,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 1,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 8408,
+      "completion_tokens": 755,
+      "total_tokens": 9163,
+      "cost": 0.00913725,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.00913725,
+      "gateway_cost": 0.00913725
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T41082Y4T0CJFWZ5GE3HZD",
+    "firstAnyDeltaS": 1.42,
+    "firstTokenS": 1.42,
+    "firstStatementS": 1.5,
+    "firstMapNodeS": 2.36,
+    "totalS": 5.53,
+    "costUsdFromListPrice": 0.00913725,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 17
+    },
+    "nodes": 4,
+    "links": 3,
+    "solidLinks": 3,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "WatchForm",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 1,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 8409,
+      "completion_tokens": 91,
+      "total_tokens": 8500,
+      "cost": 0.006648,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.006648,
+      "gateway_cost": 0.006648
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T415M6T2C9RBF0ASBT36S5",
+    "firstAnyDeltaS": 1.66,
+    "firstTokenS": 1.66,
+    "firstStatementS": 1.78,
+    "firstMapNodeS": null,
+    "totalS": 2.46,
+    "costUsdFromListPrice": 0.006648,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 5
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [
+      {
+        "subject": "Hasbro, Inc.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly"
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "Panel",
+      "NoRecords",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 2,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 12568,
+      "completion_tokens": 2747,
+      "total_tokens": 15315,
+      "cost": 0.052606,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.052606,
+      "gateway_cost": 0.052606
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T41RS1HHYVKA6Z018W2PJ9",
+    "firstAnyDeltaS": 0.7,
+    "firstTokenS": 0.7,
+    "firstStatementS": 0.98,
+    "firstMapNodeS": 1.36,
+    "totalS": 16.22,
+    "costUsdFromListPrice": 0.052606,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 38
+    },
+    "nodes": 12,
+    "links": 11,
+    "solidLinks": 11,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 2,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 12566,
+      "completion_tokens": 2683,
+      "total_tokens": 15249,
+      "cost": 0.051962,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.051962,
+      "gateway_cost": 0.051962
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T428G0HGWF9MFHWS0EADPY",
+    "firstAnyDeltaS": 0.54,
+    "firstTokenS": 0.54,
+    "firstStatementS": 0.73,
+    "firstMapNodeS": 1.43,
+    "totalS": 15.47,
+    "costUsdFromListPrice": 0.051962,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 36
+    },
+    "nodes": 12,
+    "links": 12,
+    "solidLinks": 12,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "Explainer",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 2,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 15754,
+      "completion_tokens": 2480,
+      "total_tokens": 18234,
+      "cost": 0.056308,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 773,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.056308,
+      "gateway_cost": 0.056308
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T42QME38A4NSKJA2KJQ793",
+    "firstAnyDeltaS": 6.88,
+    "firstTokenS": 6.88,
+    "firstStatementS": 7.41,
+    "firstMapNodeS": 7.75,
+    "totalS": 15.68,
+    "costUsdFromListPrice": 0.056308000000000004,
+    "tappedNode": {
+      "id": "invariant",
+      "kind": "lobbying_firm",
+      "label": "INVARIANT LLC"
+    },
+    "patchStatements": 21,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 57
+    },
+    "nodes": 18,
+    "links": 17,
+    "solidLinks": 17,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 2,
+    "checkSteps": 2,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 2,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 12572,
+      "completion_tokens": 783,
+      "total_tokens": 13355,
+      "cost": 0.032974,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.032974,
+      "gateway_cost": 0.032974
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T436ZSCX3Z616C4X7EDQPE",
+    "firstAnyDeltaS": 0.81,
+    "firstTokenS": 0.81,
+    "firstStatementS": 1.09,
+    "firstMapNodeS": 1.44,
+    "totalS": 5.03,
+    "costUsdFromListPrice": 0.032974,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 15
+    },
+    "nodes": 2,
+    "links": 1,
+    "solidLinks": 1,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "WatchForm",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 2,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 12576,
+      "completion_tokens": 196,
+      "total_tokens": 12772,
+      "cost": 0.027112,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.027112,
+      "gateway_cost": 0.027112
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43BVYZ7EPXRQ2ZW1E93VY",
+    "firstAnyDeltaS": 0.57,
+    "firstTokenS": 0.57,
+    "firstStatementS": 0.76,
+    "firstMapNodeS": null,
+    "totalS": 1.79,
+    "costUsdFromListPrice": 0.027111999999999997,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 5
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "Panel",
+      "NoRecords",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 2,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 7573,
+      "completion_tokens": 1293,
+      "total_tokens": 8866,
+      "cost": 0.001445,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7570,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 191,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.001445,
+      "gateway_cost": 0.001445
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T41RSEXQMERRCE1HQX84DB",
+    "firstAnyDeltaS": 1.58,
+    "firstTokenS": 1.58,
+    "firstStatementS": 1.58,
+    "firstMapNodeS": 1.67,
+    "totalS": 5.21,
+    "costUsdFromListPrice": 0.0028075999999999995,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 16
+    },
+    "nodes": 2,
+    "links": 4,
+    "solidLinks": 4,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 2,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 7573,
+      "completion_tokens": 914,
+      "total_tokens": 8487,
+      "cost": 0.001066,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7570,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 360,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.001066,
+      "gateway_cost": 0.001066
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T41XR4P4HEHDND3NBVC6K7",
+    "firstAnyDeltaS": 1.85,
+    "firstTokenS": 4.49,
+    "firstStatementS": 4.49,
+    "firstMapNodeS": 4.51,
+    "totalS": 4.57,
+    "costUsdFromListPrice": 0.0024286,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 10
+    },
+    "nodes": 2,
+    "links": 1,
+    "solidLinks": 1,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "Explainer",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 2,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 8985,
+      "completion_tokens": 566,
+      "total_tokens": 9551,
+      "cost": 0.00246296,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1518,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 182,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 7464,
+      "market_cost": 0.00246296,
+      "gateway_cost": 0.00246296
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T4227MTHX1RGNKAXXJ11D7",
+    "firstAnyDeltaS": 1.8,
+    "firstTokenS": 1.8,
+    "firstStatementS": 1.8,
+    "firstMapNodeS": 1.83,
+    "totalS": 2.84,
+    "costUsdFromListPrice": 0.002363,
+    "tappedNode": {
+      "id": "hogan_lovells",
+      "kind": "lobbying_firm",
+      "label": "HOGAN LOVELLS CADWALADER US LLP",
+      "recordId": "4e5fc942-3c09-4f9d-b580-aa5f57591a00"
+    },
+    "patchStatements": 8,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 22
+    },
+    "nodes": 5,
+    "links": 7,
+    "solidLinks": 7,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "TextBlock"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 2,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 7577,
+      "completion_tokens": 682,
+      "total_tokens": 8259,
+      "cost": 0.00083408,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7574,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 85,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.00083408,
+      "gateway_cost": 0.00083408
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T4250J54B4FQFCNM30JMH2",
+    "firstAnyDeltaS": 1.11,
+    "firstTokenS": 2.19,
+    "firstStatementS": 2.19,
+    "firstMapNodeS": 2.2,
+    "totalS": 2.93,
+    "costUsdFromListPrice": 0.0021974,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 16
+    },
+    "nodes": 4,
+    "links": 3,
+    "solidLinks": 3,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "WatchForm",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 2,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 7577,
+      "completion_tokens": 127,
+      "total_tokens": 7704,
+      "cost": 0.00027908,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7574,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 81,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.00027908,
+      "gateway_cost": 0.00027908
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T427V6R08ERJ11ESGT923N",
+    "firstAnyDeltaS": 1.01,
+    "firstTokenS": 1.01,
+    "firstStatementS": 1.01,
+    "firstMapNodeS": null,
+    "totalS": 1.08,
+    "costUsdFromListPrice": 0.0016423999999999998,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 3
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "Panel",
+      "NoRecords"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 2,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 8406,
+      "completion_tokens": 2132,
+      "total_tokens": 10538,
+      "cost": 0.0100065,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6360,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.0100065,
+      "gateway_cost": 0.0100065
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T41RT8REED3CSN6DK60VQS",
+    "firstAnyDeltaS": 1.85,
+    "firstTokenS": 1.85,
+    "firstStatementS": 1.93,
+    "firstMapNodeS": 6.56,
+    "totalS": 12.72,
+    "costUsdFromListPrice": 0.0142995,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 38
+    },
+    "nodes": 12,
+    "links": 8,
+    "solidLinks": 8,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "Artificial Intelligence Registrations",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly"
+      }
+    ],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 2,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 8406,
+      "completion_tokens": 2114,
+      "total_tokens": 10520,
+      "cost": 0.009939,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6360,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.009939,
+      "gateway_cost": 0.009939
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T4254T50H3ECMJY1QXV6N6",
+    "firstAnyDeltaS": 2.09,
+    "firstTokenS": 2.09,
+    "firstStatementS": 2.21,
+    "firstMapNodeS": 3.76,
+    "totalS": 15,
+    "costUsdFromListPrice": 0.014232000000000002,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 39
+    },
+    "nodes": 11,
+    "links": 7,
+    "solidLinks": 7,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "Artificial Intelligence Lobbying Registrations",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 71207
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "Explainer",
+      "FilingCard",
+      "FilingPart",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 2,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 10848,
+      "completion_tokens": 1333,
+      "total_tokens": 12181,
+      "cost": 0.010382775,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4077,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.010382775,
+      "gateway_cost": 0.010382775
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T42KQSF8G857KCPG1FHDCY",
+    "firstAnyDeltaS": 1.24,
+    "firstTokenS": 1.24,
+    "firstStatementS": 1.87,
+    "firstMapNodeS": 2.21,
+    "totalS": 8.01,
+    "costUsdFromListPrice": 0.01313475,
+    "tappedNode": {
+      "id": "firm-314237",
+      "kind": "lobbying_firm",
+      "label": "INVARIANT LLC",
+      "recordId": "2280fc65-a4cc-4736-9acb-dc61c127742a"
+    },
+    "patchStatements": 23,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 45
+    },
+    "nodes": 16,
+    "links": 12,
+    "solidLinks": 12,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 2,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 8408,
+      "completion_tokens": 1025,
+      "total_tokens": 9433,
+      "cost": 0.0058554,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6362,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.0058554,
+      "gateway_cost": 0.0058554
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T42VJ4PG7TVV7MDCZCFK93",
+    "firstAnyDeltaS": 2.07,
+    "firstTokenS": 2.07,
+    "firstStatementS": 2.16,
+    "firstMapNodeS": 2.67,
+    "totalS": 7.77,
+    "costUsdFromListPrice": 0.010149749999999999,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 24
+    },
+    "nodes": 4,
+    "links": 3,
+    "solidLinks": 3,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "WatchForm",
+      "FilingCard",
+      "FilingPart",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 2,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 8409,
+      "completion_tokens": 97,
+      "total_tokens": 8506,
+      "cost": 0.002375475,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6363,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.002375475,
+      "gateway_cost": 0.002375475
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T4335PM74W4680GDCNGKS1",
+    "firstAnyDeltaS": 1.45,
+    "firstTokenS": 1.45,
+    "firstStatementS": 1.58,
+    "firstMapNodeS": null,
+    "totalS": 2.27,
+    "costUsdFromListPrice": 0.0066705,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 5
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [
+      {
+        "subject": "Hasbro, Inc.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly"
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "Panel",
+      "NoRecords",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 3,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 12568,
+      "completion_tokens": 2768,
+      "total_tokens": 15336,
+      "cost": 0.052816,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.052816,
+      "gateway_cost": 0.052816
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43DYP7QMQMKRWXWVG84JH",
+    "firstAnyDeltaS": 0.74,
+    "firstTokenS": 0.74,
+    "firstStatementS": 1.02,
+    "firstMapNodeS": 1.44,
+    "totalS": 15.52,
+    "costUsdFromListPrice": 0.052816,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 51
+    },
+    "nodes": 12,
+    "links": 11,
+    "solidLinks": 11,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 3,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 12566,
+      "completion_tokens": 2630,
+      "total_tokens": 15196,
+      "cost": 0.051432,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.051432,
+      "gateway_cost": 0.051432
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43WY4WN7RDM1VQQHBM54B",
+    "firstAnyDeltaS": 0.58,
+    "firstTokenS": 0.58,
+    "firstStatementS": 0.77,
+    "firstMapNodeS": 1.73,
+    "totalS": 15.47,
+    "costUsdFromListPrice": 0.051432,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 41
+    },
+    "nodes": 12,
+    "links": 10,
+    "solidLinks": 9,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "Explainer",
+      "TextBlock",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 3,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 15774,
+      "completion_tokens": 1583,
+      "total_tokens": 17357,
+      "cost": 0.047378,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 436,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.047378,
+      "gateway_cost": 0.047378
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T44C3C22RD05B6NBBQ18S4",
+    "firstAnyDeltaS": 4.37,
+    "firstTokenS": 4.37,
+    "firstStatementS": 4.81,
+    "firstMapNodeS": 5.11,
+    "totalS": 10.12,
+    "costUsdFromListPrice": 0.047378,
+    "tappedNode": {
+      "id": "inv",
+      "kind": "lobbying_firm",
+      "label": "INVARIANT LLC"
+    },
+    "patchStatements": 19,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 49
+    },
+    "nodes": 14,
+    "links": 13,
+    "solidLinks": 13,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 3,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 12572,
+      "completion_tokens": 738,
+      "total_tokens": 13310,
+      "cost": 0.032524,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.032524,
+      "gateway_cost": 0.032524
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T44NXWS2QPQQJK11FNDYSB",
+    "firstAnyDeltaS": 0.72,
+    "firstTokenS": 0.72,
+    "firstStatementS": 0.99,
+    "firstMapNodeS": 1.31,
+    "totalS": 4.65,
+    "costUsdFromListPrice": 0.032524,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 14
+    },
+    "nodes": 2,
+    "links": 1,
+    "solidLinks": 1,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "WatchForm",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "anthropic/claude-sonnet-5.5",
+    "run": 3,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 12576,
+      "completion_tokens": 269,
+      "total_tokens": 12845,
+      "cost": 0.027842,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.027842,
+      "gateway_cost": 0.027842
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T44TFBX0927T2CVCR4YBPN",
+    "firstAnyDeltaS": 0.55,
+    "firstTokenS": 0.55,
+    "firstStatementS": 0.74,
+    "firstMapNodeS": null,
+    "totalS": 2.18,
+    "costUsdFromListPrice": 0.027842,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 5
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "Panel",
+      "NoRecords",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 3,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 7573,
+      "completion_tokens": 1064,
+      "total_tokens": 8637,
+      "cost": 0.001216,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7570,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 405,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.001216,
+      "gateway_cost": 0.001216
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43DZD707BFXW218GQXDB8",
+    "firstAnyDeltaS": 2.88,
+    "firstTokenS": 2.88,
+    "firstStatementS": 2.88,
+    "firstMapNodeS": 4.42,
+    "totalS": 4.78,
+    "costUsdFromListPrice": 0.0025786,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 19
+    },
+    "nodes": 2,
+    "links": 1,
+    "solidLinks": 1,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 3,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 7573,
+      "completion_tokens": 1841,
+      "total_tokens": 9414,
+      "cost": 0.001993,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7570,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 392,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.001993,
+      "gateway_cost": 0.001993
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43JEVXDJSV4WQGE4ZQX81",
+    "firstAnyDeltaS": 2.35,
+    "firstTokenS": 2.35,
+    "firstStatementS": 2.35,
+    "firstMapNodeS": 5.12,
+    "totalS": 7.25,
+    "costUsdFromListPrice": 0.0033556,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 27
+    },
+    "nodes": 10,
+    "links": 6,
+    "solidLinks": 6,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "TextBlock",
+      "Explainer",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 3,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 8542,
+      "completion_tokens": 586,
+      "total_tokens": 9128,
+      "cost": 0.00237221,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1518,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 300,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 7021,
+      "market_cost": 0.00237221,
+      "gateway_cost": 0.00237221
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43SHMVK8XYBAR2P5HBV17",
+    "firstAnyDeltaS": 2.23,
+    "firstTokenS": 2.23,
+    "firstStatementS": 2.23,
+    "firstMapNodeS": 2.38,
+    "totalS": 3.15,
+    "costUsdFromListPrice": 0.0022944,
+    "tappedNode": {
+      "id": "hogan-lovells",
+      "kind": "lobbying_firm",
+      "label": "HOGAN LOVELLS CADWALADER US LLP"
+    },
+    "patchStatements": 8,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 25
+    },
+    "nodes": 5,
+    "links": 4,
+    "solidLinks": 4,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "TextBlock"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 3,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 7577,
+      "completion_tokens": 489,
+      "total_tokens": 8066,
+      "cost": 0.00064108,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7574,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 125,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.00064108,
+      "gateway_cost": 0.00064108
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43WM35928XHD521W0H96S",
+    "firstAnyDeltaS": 1.23,
+    "firstTokenS": 1.23,
+    "firstStatementS": 1.23,
+    "firstMapNodeS": 1.42,
+    "totalS": 2.35,
+    "costUsdFromListPrice": 0.0020044,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 12
+    },
+    "nodes": 2,
+    "links": 1,
+    "solidLinks": 1,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "WatchForm",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "openai/gpt-6-luna-fast",
+    "run": 3,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 7577,
+      "completion_tokens": 150,
+      "total_tokens": 7727,
+      "cost": 0.00030208,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 7574,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 94,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.00030208,
+      "gateway_cost": 0.00030208
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43YXDP75VXJKX466KWTKC",
+    "firstAnyDeltaS": 1.08,
+    "firstTokenS": 1.08,
+    "firstStatementS": 1.09,
+    "firstMapNodeS": null,
+    "totalS": 1.16,
+    "costUsdFromListPrice": 0.0016653999999999998,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 4
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "Panel",
+      "NoRecords"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 3,
+    "req": "1-reporter",
+    "usage": {
+      "prompt_tokens": 8406,
+      "completion_tokens": 1548,
+      "total_tokens": 9954,
+      "cost": 0.0078165,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6360,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.0078165,
+      "gateway_cost": 0.0078165
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43E0N53CRY7SNNXPWYCR7",
+    "firstAnyDeltaS": 2.1,
+    "firstTokenS": 2.1,
+    "firstStatementS": 2.25,
+    "firstMapNodeS": 3.22,
+    "totalS": 11.12,
+    "costUsdFromListPrice": 0.0121095,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 31
+    },
+    "nodes": 8,
+    "links": 4,
+    "solidLinks": 4,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "Artificial Intelligence Registrations",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly"
+      }
+    ],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart",
+      "WatchForm"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 3,
+    "req": "2-student",
+    "usage": {
+      "prompt_tokens": 8406,
+      "completion_tokens": 1661,
+      "total_tokens": 10067,
+      "cost": 0.00824025,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6360,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.00824025,
+      "gateway_cost": 0.00824025
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T43RMRZC5ZJ7MFSFMA3DYD",
+    "firstAnyDeltaS": 1.81,
+    "firstTokenS": 1.81,
+    "firstStatementS": 1.9,
+    "firstMapNodeS": 3.35,
+    "totalS": 12.07,
+    "costUsdFromListPrice": 0.01253325,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 29
+    },
+    "nodes": 10,
+    "links": 6,
+    "solidLinks": 6,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "Explainer",
+      "FilingCard",
+      "FilingPart"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 3,
+    "req": "3-deeper",
+    "usage": {
+      "prompt_tokens": 10264,
+      "completion_tokens": 1432,
+      "total_tokens": 11696,
+      "cost": 0.007564725,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 8153,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.007564725,
+      "gateway_cost": 0.007564725
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T444EAZ85S3K1NV9HQHNWK",
+    "firstAnyDeltaS": 1.48,
+    "firstTokenS": 1.48,
+    "firstStatementS": 1.98,
+    "firstMapNodeS": 2.54,
+    "totalS": 9.05,
+    "costUsdFromListPrice": 0.013068,
+    "tappedNode": {
+      "id": "reg_314237",
+      "kind": "lobbying_firm",
+      "label": "INVARIANT LLC",
+      "recordId": "4da58b8c-df89-42ce-b69e-20fcfc1544d0"
+    },
+    "patchStatements": 28,
+    "patchValidAlone": false,
+    "mergedValid": true,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 41
+    },
+    "nodes": 11,
+    "links": 7,
+    "solidLinks": 7,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "FilingCard",
+      "FilingPart"
+    ],
+    "patchUnknownRecordIds": []
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 3,
+    "req": "4-watch",
+    "usage": {
+      "prompt_tokens": 8408,
+      "completion_tokens": 1023,
+      "total_tokens": 9431,
+      "cost": 0.0058479,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6362,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.0058479,
+      "gateway_cost": 0.0058479
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T44DBF92THE93CZKT4K3XB",
+    "firstAnyDeltaS": 1.64,
+    "firstTokenS": 1.64,
+    "firstStatementS": 1.74,
+    "firstMapNodeS": 2.56,
+    "totalS": 7.63,
+    "costUsdFromListPrice": 0.01014225,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 22
+    },
+    "nodes": 4,
+    "links": 3,
+    "solidLinks": 3,
+    "unknownRecordIds": [],
+    "noRecords": 0,
+    "watchForms": [
+      {
+        "subject": "FIVETRAN, INC.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly",
+        "clientId": 73516
+      }
+    ],
+    "leads": 1,
+    "checkSteps": 1,
+    "components": [
+      "Stack",
+      "MapCanvas",
+      "MapNode",
+      "MapLink",
+      "Panel",
+      "LeadCard",
+      "CheckSteps",
+      "CheckStep",
+      "WatchForm",
+      "FilingCard",
+      "FilingPart",
+      "TextBlock"
+    ]
+  },
+  {
+    "model": "google/gemini-3.8-flash",
+    "run": 3,
+    "req": "5-no-records",
+    "usage": {
+      "prompt_tokens": 8409,
+      "completion_tokens": 107,
+      "total_tokens": 8516,
+      "cost": 0.002412975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 6363,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": null,
+        "upstream_inference_prompt_cost": 0,
+        "upstream_inference_completions_cost": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "market_cost": 0.002412975,
+      "gateway_cost": 0.002412975
+    },
+    "finish": "stop",
+    "genId": "gen_01M9T44MQEHMR8TT01258SYVA0",
+    "firstAnyDeltaS": 2.01,
+    "firstTokenS": 2.01,
+    "firstStatementS": 2.2,
+    "firstMapNodeS": null,
+    "totalS": 2.92,
+    "costUsdFromListPrice": 0.0067079999999999996,
+    "valid": true,
+    "meta": {
+      "incomplete": false,
+      "errors": [],
+      "unresolved": [],
+      "orphaned": [],
+      "statementCount": 5
+    },
+    "nodes": 0,
+    "links": 0,
+    "solidLinks": 0,
+    "unknownRecordIds": [],
+    "noRecords": 1,
+    "watchForms": [
+      {
+        "subject": "Hasbro, Inc.",
+        "recordKind": "lobbying_filings",
+        "cadence": "weekly"
+      }
+    ],
+    "leads": 0,
+    "checkSteps": 0,
+    "components": [
+      "Stack",
+      "Panel",
+      "NoRecords",
+      "WatchForm",
+      "TextBlock"
+    ]
+  }
+]
