@@ -42,3 +42,9 @@ export function leadOf(
 
 /** Rule 4 and ruling R6: word-boundary, case-insensitive. */
 export const BANNED = /\b(improper|illegal|corrupt|bribe|influence peddling|for|against|motive|intent|wrongdoing|suspicious)\b/i;
+
+/** A headline with every filed value of its row removed, leaving the words our templates wrote. */
+export function templateWords(lead: { headline: string; row: Readonly<Record<string, string>> }): string {
+  const values = [...new Set(Object.values(lead.row).filter((v) => v.trim() !== ""))].sort((a, b) => b.length - a.length);
+  return values.reduce((text, v) => text.split(v).join(" "), lead.headline);
+}

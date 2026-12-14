@@ -24,7 +24,7 @@ describe("peer_anomaly checks", () => {
     expect(checksFor("peer_anomaly").map((c) => [c.id, c.settledBy])).toEqual([
       ["pa_ytd", "code"], ["pa_amend", "code"], ["pa_merge", "person"],
     ]);
-    expect(checksFor("peer_anomaly")[0].question).toBe("Is this a year-to-date figure set against quarterly ones?");
+    expect(checksFor("peer_anomaly")[0].question).toBe("Is this a year-to-date total rather than one quarter's figure?");
     expect(checksFor("peer_anomaly")[1].question).toBe("Was this filing amended?");
     expect(checksFor("peer_anomaly")[2].question).toBe("Did two registrants merge?");
   });
@@ -88,6 +88,18 @@ describe("peer_anomaly checks", () => {
       ];
       const lead = leadOf("peer_anomaly", { filing_uuid: "L", measure: "income", measure_value: "45000" }, filings);
       expect((await run(lead, "pa_ytd", { filings })).state).toBe("rules_it_out");
+    });
+    it("period order: a year-end lead counts an earlier mid-year report, and a mid-year lead ignores a year-end one", async () => {
+      const yy = [q("M1", "MM", "mid_year", "1000"), q("L", "YY", "year_end", "2000")];
+      const yyLead = leadOf("peer_anomaly", { filing_uuid: "L", measure: "income", measure_value: "2000" }, yy);
+      const a = await run(yyLead, "pa_ytd", { filings: yy });
+      expect(a.state).toBe("rules_it_out"); // 1000 + median 1000
+      expect(a.evidenceRefs).toContain("lda:M1");
+      const mm = [q("L", "MM", "mid_year", "1000"), q("Y1", "YY", "year_end", "2000")];
+      const mmLead = leadOf("peer_anomaly", { filing_uuid: "L", measure: "income", measure_value: "1000" }, mm);
+      const b = await run(mmLead, "pa_ytd", { filings: mm });
+      expect(b.resultText).toBe("No earlier report this year to compare with.");
+      expect(b.evidenceRefs).not.toContain("lda:Y1");
     });
     it("reads expenses when the measure is expenses", async () => {
       const e = (u: string, t: string, p: string, v: string) => filing({ ...base, filing_uuid: u, filing_type: t, filing_period: p, expenses: v });

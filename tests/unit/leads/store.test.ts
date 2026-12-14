@@ -43,6 +43,14 @@ describe("lead store (PGlite, real migrations)", () => {
     expect((await getLead(db, l.id))?.status).toBe("holds");
   });
 
+  it("status is earned only through checks: a lead object claiming holds is stored as open", async () => {
+    const l = { ...raise(radiusRow), id: "11111111-1111-5111-8111-111111111111", status: "holds" as const };
+    await saveLeads(db, [l]);
+    const [stored] = await db.select().from(leadsTable).where(eq(leadsTable.id, l.id));
+    expect(stored.status).toBe("open");
+    expect((await getLead(db, l.id))?.status).toBe("open");
+  });
+
   it("a dropped lead reads back as dropped with its reason and stays listed (rule 6)", async () => {
     const l = raise(radiusRow);
     await saveLeads(db, [l]);
@@ -72,6 +80,16 @@ describe("lead store (PGlite, real migrations)", () => {
     const o = (await runCheck(db, fx, l.id, "fp_fara")).outcome;
     expect(o.state).toBe("needs_you");
     expect(o.resultText).toContain("legal research");
+  });
+
+  it("re-running a person check with no answer resets it to needs_you, on purpose", async () => {
+    const l = raise(fanucRow);
+    await saveLeads(db, [l]);
+    await runCheck(db, fx, l.id, "fp_fara", "does_not_rule_it_out");
+    const again = await runCheck(db, fx, l.id, "fp_fara");
+    expect(again.outcome.state).toBe("needs_you");
+    const [row] = (await db.select().from(checks).where(eq(checks.leadId, l.id))).filter((c) => c.checkId === "fp_fara");
+    expect(row.result).toBe("needs_you");
   });
 
   it("a person's answer is stored as the check's state and decides the verdict", async () => {

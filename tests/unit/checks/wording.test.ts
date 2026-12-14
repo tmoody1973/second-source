@@ -48,6 +48,12 @@ describe("wording (rule 4): records and dates only", () => {
     }
     expect(BANNED.test("Former official information formal")).toBe(false);
   });
+  it("no check question and no plain name uses a banned word", () => {
+    for (const p of PATTERNS) {
+      expect(BANNED.test(PLAIN_NAMES[p]), PLAIN_NAMES[p]).toBe(false);
+      for (const d of checksFor(p)) expect(BANNED.test(d.question), d.question).toBe(false);
+    }
+  });
   it("no headline and no check result text, with or without a person's answer, uses a banned word", async () => {
     const texts: string[] = [];
     for (const p of PATTERNS) {

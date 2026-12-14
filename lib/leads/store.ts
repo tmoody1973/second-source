@@ -26,14 +26,15 @@ function toLead(r: LeadRow, checkRows: readonly CheckRow[]): Lead {
   };
 }
 
-/** Upsert on the deterministic id. Re-raising refreshes the lead's text and row but keeps the status its checks earned. */
+/** Status is never taken from the lead object: it is earned only through runCheck and verdict(), so a new row is always open.
+ * Upsert on the deterministic id. Re-raising refreshes the lead's text and row but keeps the status its checks earned. */
 export async function saveLeads(db: Db, items: readonly Lead[]): Promise<void> {
   const unique = [...new Map(items.map((l) => [l.id, l])).values()];
   for (let i = 0; i < unique.length; i += CHUNK) {
     await db
       .insert(leads)
       .values(unique.slice(i, i + CHUNK).map((l) => ({
-        id: l.id, patternId: l.patternId, subjectNode: l.subjectNodeId, evidenceRefs: [...l.evidenceRefs], status: l.status, headline: l.headline, row: { ...l.row },
+        id: l.id, patternId: l.patternId, subjectNode: l.subjectNodeId, evidenceRefs: [...l.evidenceRefs], status: "open", headline: l.headline, row: { ...l.row },
       })))
       .onConflictDoUpdate({
         target: leads.id,
@@ -75,6 +76,7 @@ export async function runCheck(
   if (personAnswer !== undefined && def.settledBy !== "person") {
     throw new Error(`Check ${checkId} is settled by code; only a person check accepts a person's answer`);
   }
+  // Re-running a person check without an answer resets it to needs_you, on purpose: an answer is only kept when given again.
   const shown = await def.run(lead, ctx);
   const result = personAnswer !== undefined ? withPersonAnswer(shown, personAnswer) : shown;
   const row = { leadId, checkId, result: result.state, resultText: result.resultText, evidenceRefs: [...result.evidenceRefs], runAt: new Date() };

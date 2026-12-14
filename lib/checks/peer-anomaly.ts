@@ -18,7 +18,7 @@ function measureOf(lead: Lead): "income" | "expenses" | CheckOutcome {
 
 export const paYtd: CheckDef = {
   id: "pa_ytd",
-  question: "Is this a year-to-date figure set against quarterly ones?",
+  question: "Is this a year-to-date total rather than one quarter's figure?",
   settledBy: "code",
   async run(lead, ctx) {
     const measure = measureOf(lead);

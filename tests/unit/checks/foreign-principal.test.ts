@@ -41,6 +41,8 @@ describe("foreign_principal checks", () => {
   it("fp_line needs you when the percentage is empty or unparseable, and could_not_check when the field is absent", async () => {
     expect((await run(at(""), "fp_line", { filings })).state).toBe("needs_you");
     expect((await run(at("n/a"), "fp_line", { filings })).state).toBe("needs_you");
+    for (const odd of ["0x10", "1e2", "-5", "5%", ".5", "1,000"]) expect((await run(at(odd), "fp_line", { filings })).state, odd).toBe("needs_you");
+    expect((await run(at(" 7.5 "), "fp_line", { filings })).state).toBe("rules_it_out");
     const o = await run(at(undefined), "fp_line", { filings });
     expect(o.state).toBe("could_not_check");
     expect(o.resultText).toContain("ownership_percentage");

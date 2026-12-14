@@ -1,3 +1,4 @@
+import { pyStrip } from "@/lib/hunts/common";
 import { filingMissing, leadFiling, missingField, outcome, ref, rowField, typeOf } from "./shared";
 import type { CheckDef } from "./types";
 
@@ -13,7 +14,9 @@ export const fpLine: CheckDef = {
     if (raw === undefined) return missingField("ownership_percentage");
     const who = rowField(lead, "foreign_entity") || "the foreign entity";
     const refs = lead.evidenceRefs;
-    const pct = raw.trim() === "" ? NaN : Number(raw.replace("%", "").trim());
+    // Plain decimals only: no hex, exponent, sign, percent sign or thousands separator.
+    const clean = pyStrip(raw);
+    const pct = /^\d+(\.\d+)?$/.test(clean) ? Number(clean) : NaN;
     if (!Number.isFinite(pct)) return outcome("needs_you", `The filing gives no readable ownership percentage next to ${who} (${raw === "" ? "blank" : raw}).`, refs);
     return pct < LINE
       ? outcome("rules_it_out", `The filing lists ${who} at ${pct} percent, below the ${LINE} percent line.`, refs)

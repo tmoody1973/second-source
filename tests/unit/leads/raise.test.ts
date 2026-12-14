@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { raiseLeads, leadIdFor } from "@/lib/leads/raise";
 import type { HuntRow } from "@/lib/hunts";
-import { activity, BANNED, filing, huntRows, loadFixture, type Fixture } from "../checks/fixture";
+import { activity, BANNED, filing, huntRows, loadFixture, templateWords, type Fixture } from "../checks/fixture";
 
 let fx: Fixture;
 let all: readonly HuntRow[];
@@ -21,9 +21,25 @@ describe("raiseLeads", { timeout: 60_000 }, () => {
       expect(l.droppedBy).toBeUndefined();
       expect(l.evidenceRefs[0]).toBe(`lda:${all[i].filingUuid}`);
       expect(l.headline.length).toBeGreaterThan(10);
-      expect(BANNED.test(l.headline), l.headline).toBe(false);
+      expect(BANNED.test(templateWords(l)), l.headline).toBe(false);
       expect(l.row).toEqual(all[i].row);
     });
+  });
+
+  it("the scan ignores filed record text and still catches a banned word in template text", () => {
+    const entity = "CENTER FOR TRADE AGAINST WASTE";
+    const filings = [filing({ filing_uuid: "L", registrant_id: "R1", client_id: "C1" })];
+    const fp: HuntRow = { patternId: "foreign_principal", filingUuid: "L", row: { filing_uuid: "L", foreign_entity: entity, ownership_percentage: "30", country: "JP" } };
+    const rd: HuntRow = { patternId: "revolving_door", filingUuid: "L", row: { filing_uuid: "L", lobbyist: "ANN ONE", covered_position: "x", government_entity: entity, match_kind: "chamber" } };
+    for (const lead of raiseLeads([fp, rd], { filings })) {
+      expect(lead.headline).toContain(entity);
+      expect(BANNED.test(lead.headline)).toBe(true); // the record text itself trips the ban
+      expect(BANNED.test(templateWords(lead))).toBe(false); // our words do not
+    }
+    // A stub headline whose template text, not record text, holds a banned word is still caught.
+    const stub = { headline: `This is improper: ${entity}`, row: { foreign_entity: entity } };
+    expect(templateWords(stub)).not.toContain("CENTER");
+    expect(BANNED.test(templateWords(stub))).toBe(true);
   });
 
   it("gives each lead its pattern's plain name", () => {
