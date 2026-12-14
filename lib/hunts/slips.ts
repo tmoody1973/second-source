@@ -16,7 +16,8 @@
  * Upstream: https://github.com/latentrace/toolkit
  * Path:     wt/sources/lda/lda_hunts.py  (_base_type and slips, lines 270-354)
  * Commit:   622899bf3c22ae4e3961e939b617001694156d44
- * Changed: ported from Python to TypeScript by Second Source.
+ * Changed: ported from Python to TypeScript by Second Source. The default amendmentBase "lda" also
+ *          pairs amendments 1A-4A (and 1AY-4AY) with Q1-Q4 (decision 018); "upstream" keeps the original rule.
  */
 
 import { PyFloat, ldaPrintUrl, median, pyCollapse, pyHead, pyLen, pyStrip, q, text, url, urls, type Row } from "./common";
@@ -55,6 +56,7 @@ export function baseType(ftype: unknown): string | null {
 export function originalTypes(ftype: unknown, mode: "lda" | "upstream"): string[] {
   const t = pyStrip(text(ftype)).toUpperCase();
   if (mode === "lda") {
+    // Only the quarterly digits are added; MAY, YAY, MMY, YYY and other no-activity variants stay on the original rule on purpose.
     const m = /^([1-4])AY?$/.exec(t);
     if (m) return [`Q${m[1]}`, `Q${m[1]}Y`];
   }
@@ -150,7 +152,8 @@ function amendmentPairs(rows: readonly Row[], base: Base, mode: "lda" | "upstrea
     for (const amend of members) {
       const wanted = originalTypes(amend.filing_type, mode);
       if (wanted.length === 0) continue;
-      const orig = members.find((m) => wanted.includes(pyStrip(text(m.filing_type)).toUpperCase()));
+      // Candidates are listed in preference order (Q1 before Q1Y), whatever the input order.
+      const orig = wanted.flatMap((w) => members.filter((m) => pyStrip(text(m.filing_type)).toUpperCase() === w))[0];
       if (orig === undefined) continue;
       const changes = ["income", "expenses", "n_activities"]
         .filter((c) => String(orig[c] ?? "") !== String(amend[c] ?? ""))

@@ -145,7 +145,6 @@ describe("slips amendment_pair path (the answer key has no such rows)", () => {
   });
 });
 
-
 // Decision 018: "lda" (default) pairs 1A-4A with Q1-Q4; "upstream" keeps Latent Trace's rule.
 describe("slips amendmentBase (decision 018)", () => {
   const PRINT = (u: string) => `https://lda.senate.gov/filings/public/filing/${u}/print/`;
@@ -189,6 +188,16 @@ describe("slips amendmentBase (decision 018)", () => {
       ["am", "om", "income 110000 -> 1", "MA amends MM for the same client and period"],
       ["ay", "oy", "income 110000 -> 2", "YA amends YY for the same client and period"],
     ]);
+  });
+  it("lda: when Q1 and Q1Y both exist, Q1 wins even if Q1Y comes first in the input", () => {
+    const out = pairs([f("o8y", "c9", "Q1Y", "first_quarter"), f("o8", "c9", "Q1", "first_quarter"), f("a8", "c9", "1AY", "first_quarter", { income: "5" })]);
+    expect(out.map((r) => [r[0], r[1]])).toEqual([["a8", "o8"]]);
+  });
+  it.each([
+    ["Q2A", "Q2", true], ["1A", "Q1", false], ["1AY", "Q1", false], ["1AA", "Q1", false], ["A", "Q1", false], [" 2a ", "Q2", false],
+  ] as const)("upstream: amendment %j with original %j pairs = %s", (amType, origType, paired) => {
+    const rows = [f("o9", "c10", origType, "p"), f("a9", "c10", amType, "p", { income: "5" })];
+    expect(pairs(rows, { amendmentBase: "upstream" }).map((r) => r[1])).toEqual(paired ? ["o9"] : []);
   });
   it("the quarterly pairing carries the amendment's own print URL", () => {
     const r = slips([...q1, ...filler], []).find((x) => x.kind === "amendment_pair");
