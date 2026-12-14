@@ -1,0 +1,19 @@
+map = MapCanvas(nodes, links)
+
+nodes = [n_dla, n_fanuc, n_fivetran, n_path, n_sick, n_inv, n_lightspped, n_chrobinson, n_sage, n_secureai, n_bgr, n_arena, n_lob_osullivan, n_lob_nemetz, n_lob_fery, n_lob_richard, n_lob_craig, n_lob_montano]
+
+links = [l_fanuc, l_fivetran, l_path, l_sick, l_lightspeed, l_chrobinson, l_sage, l_secureai, l_arena, l_twilio, l_airspace, l_inv_osullivan, l_inv_nemetz, l_inv_fery, l_inv_richard, l_inv_craig, l_inv_montano]
+
+n_lob_osullivan = MapNode("lobbyist:139073", "lobbyist", "ASHLEY O'SULLIVAN", null, "ground_truth")
+n_lob_nemetz = MapNode("lobbyist:143330", "lobbyist", "PAUL NEMETZ", null, "ground_truth")
+n_lob_fery = MapNode("lobbyist:146497", "lobbyist", "MATTHEW FERY", null, "ground_truth")
+n_lob_richard = MapNode("lobbyist:139666", "lobbyist", "JOEL RICHARD", null, "ground_truth")
+n_lob_craig = MapNode("lobbyist:154255", "lobbyist", "HALIE CRAIG", null, "ground_truth")
+n_lob_montano = MapNode("lobbyist:141267", "lobbyist", "JONATHAN MONTANO", null, "ground_truth")
+
+l_inv_osullivan = MapLink("registrant:314237", "lobbyist:139073", "lists_lobbyist", "lda:2280fc65-a4cc-4736-9acb-dc61c127742a", "ground_truth")
+l_inv_nemetz = MapLink("registrant:314237", "lobbyist:143330", "lists_lobbyist", "lda:2280fc65-a4cc-4736-9acb-dc61c127742a", "ground_truth")
+l_inv_fery = MapLink("registrant:314237", "lobbyist:146497", "lists_lobbyist", "lda:f044035a-7b05-4273-8858-84f372a3ca40", "ground_truth")
+l_inv_richard = MapLink("registrant:314237", "lobbyist:139666", "lists_lobbyist", "lda:4da58b8c-df89-42ce-b69e-20fcfc1544d0", "ground_truth")
+l_inv_craig = MapLink("registrant:314237", "lobbyist:154255", "lists_lobbyist", "lda:4da58b8c-df89-42ce-b69e-20fcfc1544d0", "ground_truth")
+l_inv_montano = MapLink("registrant:314237", "lobbyist:141267", "lists_lobbyist", "lda:4da58b8c-df89-42ce-b69e-20fcfc1544d0", "ground_truth")

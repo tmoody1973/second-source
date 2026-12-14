@@ -1,0 +1,93 @@
+// Between the model and the browser: passes on only complete map statements, decides for itself whether each
+// MapLink is solid, and enforces the new-node cap (decisions 001, 015, 017).
+import { RELATIONSHIPS, type NodeId, type RecordRef, type Relationship } from "@/lib/domain";
+import type { SourceRecord } from "@/lib/records/cache";
+import type { StreamEvent } from "@/lib/stream/events";
+import { checkLink, isRecordRef } from "./check-link";
+import { canvasRefs, completeStatements, parseStatement, routeOf, stringArg, type ParsedStatement } from "./statements";
+
+export type CheckDeps = {
+  lookup: (refs: readonly RecordRef[]) => Promise<ReadonlyMap<RecordRef, SourceRecord>>;
+  maxNewNodes: number;
+  existingNodeIds: ReadonlySet<string>;
+};
+
+const TIER_ARG = 4;
+
+const asStatement = (p: ParsedStatement, args: readonly string[] = p.args): string => `${p.name} = ${p.component}(${args.join(", ")})\n`;
+
+const isRelationship = (v: string | null): v is Relationship => v !== null && (RELATIONSHIPS as readonly string[]).includes(v);
+
+export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {
+  const known = new Set(deps.existingNodeIds);
+  const capped = new Set<string>();
+  let added = 0;
+  let waiting: ParsedStatement[] = []; // links whose boxes are not complete yet (data rule 10)
+  const refs = new Set<string>();
+  let buffer = "";
+
+  async function* judge(p: ParsedStatement): AsyncGenerator<StreamEvent> {
+    const [from, to, relationship, recordRef] = [0, 1, 2, 3].map((i) => stringArg(p.args[i]));
+    if (from === null || to === null || recordRef === null || !isRelationship(relationship ?? null)) {
+      yield { type: "link_dropped", from: from ?? "", to: to ?? "", recordRef: recordRef ?? "", reason: "record_does_not_show_link" };
+      return;
+    }
+    const ref = recordRef as RecordRef;
+    const record = isRecordRef(recordRef) ? ((await deps.lookup([ref])).get(ref) ?? null) : null;
+    const v = checkLink({ from: from as NodeId, to: to as NodeId, recordRef, relationship: relationship as Relationship }, record);
+    if (v.verdict === "dropped") {
+      yield { type: "link_dropped", from, to, recordRef, reason: v.reason };
+      return;
+    }
+    const args = [...p.args];
+    args[TIER_ARG] = v.verdict === "solid" ? '"ground_truth"' : '"tentative"'; // the model's own claim is overwritten
+    yield { type: "statements", target: "map", text: asStatement(p, args) };
+  }
+
+  async function* settle(finalPass: boolean): AsyncGenerator<StreamEvent> {
+    const stillWaiting: ParsedStatement[] = [];
+    for (const link of waiting) {
+      const [from, to] = [stringArg(link.args[0]) ?? "", stringArg(link.args[1]) ?? ""];
+      if (capped.has(from) || capped.has(to)) continue;
+      if (known.has(from) && known.has(to)) yield* judge(link);
+      else if (finalPass) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: "record_does_not_show_link" };
+      else stillWaiting.push(link);
+    }
+    waiting = stillWaiting;
+  }
+
+  async function* take(statements: readonly string[]): AsyncGenerator<StreamEvent> {
+    for (const s of statements) {
+      for (const r of canvasRefs([s])) refs.add(r);
+      const route = routeOf(s, refs);
+      if (route === "skip") continue;
+      const p = parseStatement(s);
+      if (route === "panel" || !p) {
+        yield { type: "statements", target: "panel", text: `${s}\n` };
+      } else if (p.component === "MapNode") {
+        const id = stringArg(p.args[0]);
+        if (id === null || known.has(id)) continue;
+        if (added >= deps.maxNewNodes) {
+          capped.add(id);
+          yield { type: "node_capped", nodeId: id };
+          continue;
+        }
+        added++;
+        known.add(id);
+        yield { type: "statements", target: "map", text: asStatement(p) };
+      } else if (p.component === "MapLink") {
+        waiting.push(p);
+      }
+    }
+    yield* settle(false);
+  }
+
+  for await (const chunk of source) {
+    buffer += chunk;
+    const { complete, rest } = completeStatements(buffer);
+    buffer = rest;
+    yield* take(complete);
+  }
+  yield* take(completeStatements(`${buffer}\n`).complete);
+  yield* settle(true);
+}

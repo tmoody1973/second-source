@@ -1,0 +1,70 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { CONVERSIONS, convertAll, convertReply, DROP_REASON, syntheticTap8 } from "@/scripts/fixtures/convert-lib";
+import type { LdaFiling } from "@/lib/sources/lda";
+import { reply, REPORTER, SYNTHETIC_TAP_8 } from "./helpers";
+
+const DIR = "tests/fixtures/replies";
+const cache = JSON.parse(readFileSync(`${DIR}/record-cache.json`, "utf8")) as LdaFiling[];
+const converted = convertAll(cache, (name) => readFileSync(`${DIR}/${name}`, "utf8"));
+
+describe("Phase 0 reply conversion (decision 019)", () => {
+  it("the record cache holds the 15 full filings", () => {
+    expect(cache).toHaveLength(15);
+    expect(cache.every((f) => Array.isArray(f.lobbying_activities) && f.client?.id && f.registrant?.id)).toBe(true);
+  });
+
+  it.each(CONVERSIONS.map((c) => c.name))("output for %s equals the committed files byte for byte", (name) => {
+    const out = converted.get(name);
+    expect(out).toBeDefined();
+    expect(out?.text).toBe(readFileSync(`${DIR}/${name.replace(/\.txt$/, ".phase1.txt")}`, "utf8"));
+    const sidecar = `${DIR}/${name.replace(/\.txt$/, ".phase1.dropped.json")}`;
+    if (out && out.dropped.length > 0) expect(`${JSON.stringify(out.dropped, null, 2)}\n`).toBe(readFileSync(sidecar, "utf8"));
+    else expect(existsSync(sidecar)).toBe(false);
+  });
+
+  it("the synthetic 8-new-node tap equals its committed file", () => {
+    expect(syntheticTap8(converted.get("anthropic_claude-sonnet-5.5_effort-low_tap-nodesOnly_r1.txt")?.text ?? "")).toBe(reply(SYNTHETIC_TAP_8));
+  });
+
+  it("types ids from the filings and keeps statement names and order", () => {
+    const text = reply(REPORTER);
+    expect(text).toContain('n1 = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)", null, "ground_truth")');
+    expect(text).toContain('n2 = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "ground_truth")');
+    expect(text).toContain(
+      'l1 = MapLink("registrant:76855", "client:70592", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth", null, null, "2026-01-15")',
+    );
+    expect(text.startsWith("root = Stack([map, panel])\nmap = MapCanvas([n1, n2,")).toBe(true);
+  });
+
+  it("drops model-drawn leads and their links, lists them, and rebuilds the canvas without them (rule 6)", () => {
+    const out = converted.get("anthropic_claude-sonnet-5.5_effort-low_r1_1-reporter.txt");
+    expect(out?.text).not.toMatch(/"lead"|MapNode\("x"/);
+    expect(out?.text).toContain("map = MapCanvas([n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12], [l1, l2, l3, l4, l5, l6, l7, l8])");
+    expect(out?.dropped.map((d) => d.statement)).toEqual(["n13", "l9", "l10", "l11", "l12"]);
+    expect(out?.dropped.every((d) => d.reason === DROP_REASON && d.line.includes("Map"))).toBe(true);
+  });
+
+  it("types lobbyists by exact name on the cited filings, and an undefined tap node from its context", () => {
+    const sonnet = converted.get("anthropic_claude-sonnet-5.5_effort-low_tap-nodesOnly_r1.txt")?.text ?? "";
+    expect(sonnet).toContain('MapNode("lobbyist:143330", "lobbyist", "PAUL NEMETZ"');
+    expect(sonnet).toContain('MapLink("lobbyist:143330", "client:71744", "lists_lobbyist", "lda:2280fc65-a4cc-4736-9acb-dc61c127742a"');
+    const gemini = converted.get("google_gemini-3.8-flash_effort-low_tap-nodesOnly_r1.txt")?.text ?? "";
+    expect(gemini).toContain('MapLink("registrant:314237", "lobbyist:139073", "lists_lobbyist"');
+  });
+
+  it("fails loudly and lists every node it cannot trace to a filed id", () => {
+    const text = [
+      'n1 = MapNode("firm", "lobbying_firm", "X LLP")',
+      'n2 = MapNode("nobody", "lobbyist", "NOBODY AT ALL", "2280fc65-a4cc-4736-9acb-dc61c127742a")',
+      'n3 = MapNode("house", "committee", "HOUSE OF REPRESENTATIVES", "5e482f9b-018d-4823-a4c8-9ca11c77bf4e")',
+      'l1 = MapLink("firm", "nobody", "2280fc65-a4cc-4736-9acb-dc61c127742a", true, "listed lobbyist")',
+      "",
+    ].join("\n");
+    expect(() => convertReply(text, cache)).toThrow(/nobody[\s\S]*house/);
+  });
+
+  it("refuses the OpenAI tap reply (committees have no filed id), rather than guess", () => {
+    expect(() => convertReply(readFileSync(`${DIR}/openai_gpt-6-luna-fast_effort-low_tap-nodesOnly_r1.txt`, "utf8"), cache)).toThrow(/house/);
+  });
+});

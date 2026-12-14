@@ -1,0 +1,5 @@
+map = MapCanvas([client, firm, cybil, aaron, tucker, house, senate], [clientFirm, clientCybil, clientAaron, clientTucker, clientHouse, clientSenate])
+house = MapNode("house_of_representatives", "committee", "HOUSE OF REPRESENTATIVES", "5e482f9b-018d-4823-a4c8-9ca11c77bf4e")
+senate = MapNode("senate", "committee", "SENATE", "5e482f9b-018d-4823-a4c8-9ca11c77bf4e")
+clientHouse = MapLink("character_ai", "house_of_representatives", "5e482f9b-018d-4823-a4c8-9ca11c77bf4e", true, "entity listed")
+clientSenate = MapLink("character_ai", "senate", "5e482f9b-018d-4823-a4c8-9ca11c77bf4e", true, "entity listed")

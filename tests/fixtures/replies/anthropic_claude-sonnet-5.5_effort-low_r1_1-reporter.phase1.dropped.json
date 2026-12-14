@@ -1,0 +1,27 @@
+[
+  {
+    "statement": "n13",
+    "line": "n13 = MapNode(\"x\", \"lead\", \"Shared lobbyists at DLA Piper\")",
+    "reason": "rule 6: leads come only from the hunts, with their checks"
+  },
+  {
+    "statement": "l9",
+    "line": "l9 = MapLink(\"x\", \"dla\", \"dd1167c8-bdd9-4b20-970d-a5c0523e07fc\", false, \"same lobbyists on several registrations\")",
+    "reason": "rule 6: leads come only from the hunts, with their checks"
+  },
+  {
+    "statement": "l10",
+    "line": "l10 = MapLink(\"x\", \"path\", \"dd1167c8-bdd9-4b20-970d-a5c0523e07fc\", false, \"inferred\")",
+    "reason": "rule 6: leads come only from the hunts, with their checks"
+  },
+  {
+    "statement": "l11",
+    "line": "l11 = MapLink(\"x\", \"fanuc\", \"0200656a-c22b-464c-a506-6fe1932e4dde\", false, \"inferred\")",
+    "reason": "rule 6: leads come only from the hunts, with their checks"
+  },
+  {
+    "statement": "l12",
+    "line": "l12 = MapLink(\"x\", \"sick\", \"e196497f-8d18-42a9-ae4a-186d8f0733ec\", false, \"inferred\")",
+    "reason": "rule 6: leads come only from the hunts, with their checks"
+  }
+]

@@ -1,0 +1,5 @@
+root = Stack([map, panel])
+map = MapCanvas([], [])
+panel = Panel("Hasbro, Inc. — AI lobbying filings, 2026", [none, note])
+none = NoRecords("Hasbro, Inc.", "Lobbying Disclosure Act filings in the record cache")
+note = TextBlock("The cached 2026 filings name other clients, including Fanuc America, Fivetran, Path Robotics, Character.AI, Twilio and Secure AI Project. None names Hasbro, Inc. Names are not matched on similarity, so nothing is drawn.")

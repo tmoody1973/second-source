@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { checkStream } from "@/lib/map/check-stream";
+import type { StreamEvent } from "@/lib/stream/events";
+import { chunked, GEMINI_TAP, lookupFromCache, nodeIdsOf, REPORTER, reply, SONNET_TAP, SYNTHETIC_TAP_8 } from "./helpers";
+
+const run = async (text: string, o: { max?: number; existing?: readonly string[]; chunk?: number } = {}): Promise<StreamEvent[]> => {
+  const out: StreamEvent[] = [];
+  const deps = { lookup: lookupFromCache, maxNewNodes: o.max ?? 12, existingNodeIds: new Set(o.existing ?? []) };
+  for await (const e of checkStream(chunked(text, o.chunk ?? 9999), deps)) out.push(e);
+  return out;
+};
+const statementText = (es: StreamEvent[], target: "map" | "panel") =>
+  es.flatMap((e) => (e.type === "statements" && e.target === target ? [e.text] : []));
+const existingForTaps = nodeIdsOf(reply(REPORTER));
+
+describe("checkStream", () => {
+  it("passes a first answer: 12 nodes, 8 solid links, panel statements on the panel target", async () => {
+    const es = await run(reply(REPORTER));
+    const map = statementText(es, "map");
+    expect(map.filter((s) => s.includes("MapNode(")).length).toBe(12);
+    const links = map.filter((s) => s.includes("MapLink("));
+    expect(links).toHaveLength(8);
+    expect(links.every((l) => l.includes('"ground_truth"'))).toBe(true);
+    expect(es.filter((e) => e.type === "link_dropped")).toEqual([]);
+    expect(statementText(es, "panel").some((s) => s.startsWith("panel = Panel("))).toBe(true);
+  });
+
+  it("gives the same events however the text is cut into chunks (timing of a link's turn may differ, its content may not)", async () => {
+    const key = (es: StreamEvent[]) => es.map((e) => JSON.stringify(e)).sort();
+    const whole = key(await run(reply(REPORTER)));
+    expect(key(await run(reply(REPORTER), { chunk: 1 }))).toEqual(whole);
+    expect(key(await run(reply(REPORTER), { chunk: 37 }))).toEqual(whole);
+  });
+
+  it("holds a link until the node it names is complete (forward reference, data rule 10)", async () => {
+    const lines = reply(SONNET_TAP).split("\n");
+    const links = lines.filter((l) => l.includes("= MapLink("));
+    const rest = lines.filter((l) => !l.includes("= MapLink("));
+    const text = [...links, ...rest].join("\n");
+    const es = await run(text, { existing: existingForTaps });
+    const order = es.flatMap((e) => (e.type === "statements" ? [e.text] : []));
+    const last = (id: string) => order.findIndex((s) => s.includes(`MapNode("${id}"`));
+    const linkAt = order.findIndex((s) => s.includes('MapLink("lobbyist:') && s.includes('"client:71744"'));
+    expect(last("lobbyist:143330")).toBeGreaterThan(-1);
+    expect(linkAt).toBeGreaterThan(last("lobbyist:143330"));
+    expect(order.filter((s) => s.includes("MapLink(")).length).toBe(6);
+  });
+
+  it("reads the Gemini tap, whose links start at the registrant already on the map", async () => {
+    const es = await run(reply(GEMINI_TAP), { max: 6, existing: [...existingForTaps, "registrant:314237"] });
+    expect(statementText(es, "map").filter((s) => s.includes("MapLink(")).length).toBe(6);
+    expect(es.filter((e) => e.type === "node_capped")).toEqual([]);
+  });
+
+  it("caps new nodes at maxNewNodes and drops links that touch a capped node", async () => {
+    const es = await run(reply(SYNTHETIC_TAP_8), { max: 6, existing: existingForTaps });
+    const capped = es.flatMap((e) => (e.type === "node_capped" ? [e.nodeId] : []));
+    const map = statementText(es, "map");
+    expect(map.filter((s) => s.includes("MapNode(")).length).toBe(6);
+    expect(capped).toHaveLength(2);
+    for (const id of capped) expect(map.some((s) => s.includes("MapLink(") && s.includes(`"${id}"`))).toBe(false);
+  });
+
+  it("existing nodes are not counted against the cap", async () => {
+    const text = reply(REPORTER);
+    const es = await run(text, { max: 12 });
+    const again = await run(`${text}\n`, { max: 12, existing: nodeIdsOf(text) });
+    expect(statementText(again, "map").filter((s) => s.includes("MapNode(")).length).toBe(0);
+    expect(es.length).toBeGreaterThan(0);
+  });
+
+  it("ignores the model's own solid claim: a link its record does not show comes out dropped", async () => {
+    const text = [
+      'a = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)", null, "ground_truth")',
+      'b = MapNode("client:74403", "organization", "PATH ROBOTICS", null, "ground_truth")',
+      // FANUC's filing (client 70592) does not show PATH (74403) although the model says ground_truth
+      'l1 = MapLink("registrant:76855", "client:74403", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth")',
+      "",
+    ].join("\n");
+    const es = await run(text);
+    expect(es.filter((e) => e.type === "link_dropped")).toEqual([
+      { type: "link_dropped", from: "registrant:76855", to: "client:74403", recordRef: "lda:0200656a-c22b-464c-a506-6fe1932e4dde", reason: "record_does_not_show_link" },
+    ]);
+    expect(statementText(es, "map").some((s) => s.includes("MapLink("))).toBe(false);
+  });
+
+  it("rewrites a tentative claim to ground_truth when the record shows both ends", async () => {
+    const text = [
+      'a = MapNode("registrant:76855", "lobbying_firm", "DLA", null, "tentative")',
+      'b = MapNode("client:70592", "organization", "FANUC", null, "tentative")',
+      'l1 = MapLink("registrant:76855", "client:70592", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "tentative", null, null, "2026-01-15")',
+      "",
+    ].join("\n");
+    const links = statementText(await run(text), "map").filter((s) => s.includes("MapLink("));
+    expect(links).toEqual([
+      'l1 = MapLink("registrant:76855", "client:70592", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth", null, null, "2026-01-15")\n',
+    ]);
+  });
+
+  it("a web result (Exa) never becomes a solid line (rule 2), and a missing record is not on file", async () => {
+    const text = [
+      'a = MapNode("registrant:76855", "lobbying_firm", "DLA", null, "ground_truth")',
+      'b = MapNode("client:70592", "organization", "FANUC", null, "ground_truth")',
+      'l1 = MapLink("registrant:76855", "client:70592", "hired", "https://example.com/story", "ground_truth")',
+      'l2 = MapLink("registrant:76855", "client:70592", "hired", "lda:00000000-0000-0000-0000-000000000000", "ground_truth")',
+      "",
+    ].join("\n");
+    const es = await run(text);
+    expect(es.flatMap((e) => (e.type === "link_dropped" ? [e.reason] : []))).toEqual(["record_not_on_file", "record_not_on_file"]);
+    expect(statementText(es, "map").some((s) => s.includes("MapLink("))).toBe(false);
+  });
+});

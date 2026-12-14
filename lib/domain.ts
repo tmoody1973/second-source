@@ -24,6 +24,7 @@ export const RELATIONSHIPS = [
   "sponsored",
   "voted_on",
   "same_as",
+  "lists_lobbyist",
 ] as const;
 export type Relationship = (typeof RELATIONSHIPS)[number];
 
@@ -89,6 +90,7 @@ const LABELS: Record<Relationship, string> = {
   sponsored: "sponsored",
   voted_on: "voted on",
   same_as: "confirmed same as",
+  lists_lobbyist: "lists as lobbyist", // a filing names a lobbyist; "hired" would say more than it does
 };
 
 /** Records-and-dates wording only. Never "for" or "against" (rule 4). */

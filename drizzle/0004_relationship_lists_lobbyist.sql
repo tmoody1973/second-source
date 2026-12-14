@@ -1,0 +1,2 @@
+ALTER TABLE "edges" DROP CONSTRAINT "edges_relationship_ok";--> statement-breakpoint
+ALTER TABLE "edges" ADD CONSTRAINT "edges_relationship_ok" CHECK ("edges"."relationship" in ('donated_to', 'hired', 'lobbied_on', 'holds_position', 'held_position_at', 'sits_on', 'sponsored', 'voted_on', 'same_as', 'lists_lobbyist'));
