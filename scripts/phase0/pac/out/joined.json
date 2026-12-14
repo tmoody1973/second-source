@@ -1,0 +1,3225 @@
+{
+ "rows": [
+  {
+   "client": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+   "client_ids": [
+    126370,
+    65537
+   ],
+   "own_self_select": [
+    true,
+    false
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     19571,
+     "ENTERTAINMENT SOFTWARE ASSOCIATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "303e3695-024f-426b-849e-c64c534f2d0b",
+    "ca302cb4-956a-45bb-a253-250b02a23f15",
+    "579f75c5-cd84-4a1d-b53a-5f3e7c159fd8"
+   ],
+   "pacs_filed": [
+    "Entertainment Software Association PAC (ESA PAC)"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Entertainment Software Association PAC (ESA PAC)",
+     "fec": [
+      {
+       "id": "C00439216",
+       "name": "ENTERTAINMENT SOFTWARE ASSOCIATION PAC (ESA PAC)",
+       "connected": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00439216",
+     "ENTERTAINMENT SOFTWARE ASSOCIATION PAC (ESA PAC)",
+     "ENTERTAINMENT SOFTWARE ASSOCIATION"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00439216"
+   ],
+   "api_affiliated": {
+    "C00439216": "ENTERTAINMENT SOFTWARE ASSOCIATION"
+   }
+  },
+  {
+   "client": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+   "client_ids": [
+    103583
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     2673,
+     "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "f2f34b01-9d0f-464f-b45e-37bb05c16c29",
+    "bc8b816c-e38c-4e71-8665-25ddebaa653a",
+    "6979d889-52c3-4d89-8bc9-39bb42cec810"
+   ],
+   "pacs_filed": [
+    "American Intellectual Property Law Association (AIPLA) PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "American Intellectual Property Law Association (AIPLA) PAC",
+     "fec": [
+      {
+       "id": "C00156935",
+       "name": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA) PAC",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "U"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00156935",
+    "C00676361",
+    "C00336131",
+    "C00741363"
+   ],
+   "api_affiliated": {
+    "C00156935": null
+   }
+  },
+  {
+   "client": "GOOGLE CLIENT SERVICES LLC",
+   "client_ids": [
+    186593
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     320510,
+     "GOOGLE CLIENT SERVICES LLC"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "bd034571-ccfd-4eaf-a175-f5d1a1e37d1e",
+    "51d47cd4-b8aa-4dec-8888-dbc24f116371",
+    "54604807-5719-4e2f-b41a-b60b60020459"
+   ],
+   "pacs_filed": [
+    "Google LLC NetPAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Google LLC NetPAC",
+     "fec": [
+      {
+       "id": "C00428623",
+       "name": "GOOGLE LLC NETPAC",
+       "connected": "GOOGLE LLC",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [
+    [
+     "C00428623",
+     "GOOGLE LLC NETPAC",
+     "GOOGLE LLC"
+    ]
+   ],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00428623"
+   ],
+   "api_affiliated": {
+    "C00428623": "GOOGLE LLC"
+   }
+  },
+  {
+   "client": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+   "client_ids": [
+    126409
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     19877,
+     "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "55702a4b-954e-43be-bd64-3c18d282b515",
+    "44de796f-d2f5-48f5-a490-ce2f013bf875",
+    "61b6defb-1b98-47d9-9a58-05b1878bf3ca"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00899393",
+    "C00416685",
+    "C00483040",
+    "C00923458",
+    "C00035204",
+    "C00632075",
+    "C00373910",
+    "C00830547",
+    "C00844704",
+    "C00959676",
+    "C00199463",
+    "C00319723",
+    "C00101105",
+    "C00946947",
+    "C00163212",
+    "C00460618",
+    "C00149948",
+    "C00620468",
+    "C00109991",
+    "C00874727",
+    "C00427195",
+    "C00564807",
+    "C00505818"
+   ],
+   "api_affiliated": {
+    "C00899393": "NONE"
+   }
+  },
+  {
+   "client": "CONSERVATIVES FOR PROPERTY RIGHTS",
+   "client_ids": [
+    61568
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00156935",
+    "C00692806",
+    "C00066472",
+    "C00911560",
+    "C00357160",
+    "C00336131",
+    "C00567792",
+    "C00450429"
+   ],
+   "api_affiliated": {
+    "C00156935": null
+   }
+  },
+  {
+   "client": "AMERICAN BAR ASSOCIATION",
+   "client_ids": [
+    208144
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     1808,
+     "AMERICAN BAR ASSOCIATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "44ac3c37-2547-4f8c-b440-c527a68696a6",
+    "6c10f2c8-117d-40f7-b73a-2395a8aa131b",
+    "fc7baa4a-3b91-4650-a90d-3467e7fd2f82"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "BROADCAST MUSIC, INC.",
+   "client_ids": [
+    109643
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     7086,
+     "BROADCAST MUSIC, INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "c82ad7e1-5b40-4510-8009-83f6ea1e14d3",
+    "cc295116-3af8-424e-8ab8-933753404281",
+    "0fe764c8-b8b6-4a3f-8fb0-91d16222ba34"
+   ],
+   "pacs_filed": [
+    "BMI Political Action Committee (BMI PAC)"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "BMI Political Action Committee (BMI PAC)",
+     "fec": [
+      {
+       "id": "C00653188",
+       "name": "BMI POLITICAL ACTION COMMITTEE (BMI PAC)",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "U"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00808931",
+    "C00340018",
+    "C00540153",
+    "C00412619",
+    "C00680561",
+    "C00392464",
+    "C00666933"
+   ],
+   "api_affiliated": {
+    "C00653188": "NONE",
+    "C00808931": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC."
+   }
+  },
+  {
+   "client": "TNC (US) HOLDINGS INC",
+   "client_ids": [
+    177668
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     290718,
+     "TNC (US) HOLDINGS, INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "5eac51a4-ae60-4f05-a53c-175dda89b08d",
+    "5c1aa72a-7952-4ed5-8b4d-09c90fd0de9c",
+    "0f9f443b-79ec-45f3-bce7-80f9b70d6828"
+   ],
+   "pacs_filed": [
+    "The Nielsen Company (US), LLC Federal Political Action Committee (Nielsen PAC)"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "The Nielsen Company (US), LLC Federal Political Action Committee (Nielsen PAC)",
+     "fec": [
+      {
+       "id": "C00521328",
+       "name": "THE NIELSEN COMPANY (US), LLC FEDERAL POLITICAL ACTION COMMITTEE (NIELSEN PAC)",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [
+    [
+     "C00546473",
+     "BOMBARDIER AEROSPACE (HOLDINGS) USA INC. PAC (BOMBARDIER PAC)",
+     "BOMBARDIER AEROSPACE (HOLDINGS) USA INC."
+    ]
+   ],
+   "connected_org_api_only": [
+    [
+     "C00521328",
+     "THE NIELSEN COMPANY (US), LLC FEDERAL POLITICAL ACTION COMMITTEE (NIELSEN PAC)",
+     "TNC (US) HOLDINGS, INC."
+    ]
+   ],
+   "outcome": "both agree",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {
+    "C00521328": "TNC (US) HOLDINGS, INC."
+   }
+  },
+  {
+   "client": "DISNEY WORLDWIDE SERVICES INC",
+   "client_ids": [
+    117067
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     12378,
+     "DISNEY WORLDWIDE SERVICES, INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "ebc128d7-ac8d-4474-9c1c-4ed25cfbed41",
+    "b1bf86c1-32bb-484a-b890-a3350abd883b",
+    "e74ada5a-7ef5-4137-b2cb-fbc3031473de"
+   ],
+   "pacs_filed": [
+    "TWDC Enterprises 18 Corp. Employees PAC aka 'The Walt Disney Company Employees PAC' or 'Disney PAC'"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "TWDC Enterprises 18 Corp. Employees PAC aka 'The Walt Disney Company Employees PAC' or 'Disney PAC'",
+     "fec": [
+      {
+       "id": "C00197749",
+       "name": "TWDC ENTERPRISES 18 CORP. EMPLOYEES PAC AKA 'THE WALT DISNEY COMPANY EMPLOYEES PAC' OR 'DISNEY PAC'",
+       "connected": "TWDC ENTERPRISES 18 CORP.",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00197749"
+   ],
+   "api_affiliated": {
+    "C00197749": "TWDC ENTERPRISES 18 CORP."
+   }
+  },
+  {
+   "client": "DIGITAL MEDIA ASSN",
+   "client_ids": [
+    162349
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     64018,
+     "DIGITAL MEDIA ASSN"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "4fd6e562-4bfd-40d2-87d2-1b409f50c654",
+    "e950f557-05a1-415b-a4b1-1d333dafbb75",
+    "5590adee-8a08-481b-b684-fe0f49356c10"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "PINTEREST, INC.",
+   "client_ids": [
+    61226
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401108841,
+     "PINTEREST, INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "25a68749-350a-4241-b206-72840343bcfe",
+    "26a1c0e6-015c-4fbb-8f0f-7d28fef4a551",
+    "26bbce17-05cf-4be4-98a7-092077481bab"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "INTERNET WORKS",
+   "client_ids": [
+    65690
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401109334,
+     "INTERNET WORKS"
+    ]
+   ],
+   "ld203_reports": 4,
+   "ld203_uuid_sample": [
+    "4dd30e76-4734-40ef-9c2c-e40a3bfdddfe",
+    "ce5e3636-889d-4c35-bd89-bd6a9cf4a941",
+    "4c2155ed-e11b-4cc7-88b8-7ba7d48b8b68"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC",
+   "client_ids": [
+    155665
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     32874,
+     "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "4e21f2ed-79ad-44a6-a293-3ab6e77cdbeb",
+    "91e1ad20-edc8-434c-987e-d223d0f70169",
+    "22627cd1-b049-4523-9193-b96014596d00"
+   ],
+   "pacs_filed": [
+    "Recording Industry Association of America PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Recording Industry Association of America PAC",
+     "fec": [
+      {
+       "id": "C00009357",
+       "name": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+       "connected": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC.",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00009357",
+     "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+     "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC."
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00009357"
+   ],
+   "api_affiliated": {
+    "C00009357": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC."
+   }
+  },
+  {
+   "client": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC",
+   "client_ids": [
+    204666
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [
+    [
+     "C00808931",
+     "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC. POLITICAL ACTION COMMITTEE (INDEPENDENT MUSIC PAC)",
+     "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC."
+    ]
+   ],
+   "outcome": "connected org only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00808931"
+   ],
+   "api_affiliated": {
+    "C00808931": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC."
+   }
+  },
+  {
+   "client": "GETTY IMAGES INC.",
+   "client_ids": [
+    61382
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "INTERNATIONAL TRADEMARK ASSOCIATION",
+   "client_ids": [
+    193446,
+    207209
+   ],
+   "own_self_select": [
+    null,
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401105802,
+     "INTERNATIONAL TRADEMARK ASSOCIATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "ba42612c-5132-4571-a2a3-d3c8dc0a858b",
+    "67d3f118-d5cd-47ed-a0b5-4394c5197d4d",
+    "f7c5e351-522a-40ff-92aa-d7a547ee3d2d"
+   ],
+   "pacs_filed": [
+    "INTA PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "INTA PAC",
+     "fec": [
+      {
+       "id": "C00348243",
+       "name": "INTERNATIONAL TRADEMARK ASSOCIATION POLITICAL ACTION COMMITTEE (INTA PAC)",
+       "connected": "INTERNATIONAL TRADEMARK ASSOCIATION",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00348243",
+     "INTERNATIONAL TRADEMARK ASSOCIATION POLITICAL ACTION COMMITTEE (INTA PAC)",
+     "INTERNATIONAL TRADEMARK ASSOCIATION"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00348243"
+   ],
+   "api_affiliated": {
+    "C00348243": "INTERNATIONAL TRADEMARK ASSOCIATION"
+   }
+  },
+  {
+   "client": "ADOBE, INC.",
+   "client_ids": [
+    58007
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     288635,
+     "ADOBE INC"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "8b514b3d-5376-4b7f-93ca-8e66315dd9af",
+    "44afb0ed-ab56-432c-bc66-2ec0673ec3af",
+    "692a36c0-f0d7-42d4-a91f-3da9ad7e0940"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+   "client_ids": [
+    55994
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401107530,
+     "COUNCIL FOR INNOVATION PROMOTION (C4IP)"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "bb44e12c-ecb9-4cb4-9670-c752610b43b7",
+    "a7e26d8d-6e48-47f8-823f-2e877c2e7d4b",
+    "e25662e9-17c6-4761-ba16-bebbefd88754"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00516526",
+    "C00777326",
+    "C00540062",
+    "C00561779",
+    "C00893883",
+    "C00861179",
+    "C00355677",
+    "C00942318",
+    "C00804179",
+    "C00692921",
+    "C00814376",
+    "C00830901",
+    "C00892901",
+    "C00704650",
+    "C00540187",
+    "C00835785",
+    "C00545137",
+    "C00964783",
+    "C00951137",
+    "C00961789",
+    "C00827352",
+    "C00958314",
+    "C00664961",
+    "C00474122",
+    "C00878462"
+   ],
+   "api_affiliated": {
+    "C00516526": "ALLIANCE FOR AUTOMOTIVE INNOVATION"
+   }
+  },
+  {
+   "client": "ELECTRONIC FRONTIER FOUNDATION",
+   "client_ids": [
+    51928
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401106664,
+     "ELECTRONIC FRONTIER FOUNDATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "588a6d2f-89a7-46b0-a9ee-e1cd247acf6b",
+    "c827a0de-6349-4684-a5da-a9910d6efd55",
+    "59b4c8bb-11ce-4d90-85fa-e2fd943af740"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "single match, wrong organization (by eye)",
+   "b9_ids": [
+    "C00761528"
+   ],
+   "api_affiliated": {
+    "C00761528": "BENTZ"
+   }
+  },
+  {
+   "client": "AMERICAN ASSOCIATION FOR JUSTICE",
+   "client_ids": [
+    104895
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     4733,
+     "AMERICAN ASSOCIATION FOR JUSTICE"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "7f1125d2-3cbc-460e-922f-64305fe10355",
+    "46f61aad-250e-4f9e-8a6e-4ecf43452f16",
+    "bcdf4fec-03ed-4dcd-8b0d-a4f15725107d"
+   ],
+   "pacs_filed": [
+    "American Association for Justice Political Action Committee"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "American Association for Justice Political Action Committee",
+     "fec": [
+      {
+       "id": "C00024521",
+       "name": "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)",
+       "connected": "AMERICAN ASSOCIATION FOR JUSTICE (AAJ)",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": [
+      [
+       "C00965103",
+       "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE",
+       "P"
+      ]
+     ]
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00024521",
+     "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)",
+     "AMERICAN ASSOCIATION FOR JUSTICE (AAJ)"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00024521"
+   ],
+   "api_affiliated": {
+    "C00024521": "AMERICAN ASSOCIATION FOR JUSTICE (AAJ)"
+   }
+  },
+  {
+   "client": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+   "client_ids": [
+    57790
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     10332,
+     "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "511c36b4-53c5-4d6e-9337-46706739c7d5",
+    "dd23bca7-e8fb-4c0e-88ae-0bfa264a2335",
+    "76c0fb4f-5d5c-4f70-aab1-3cb183e3e8d9"
+   ],
+   "pacs_filed": [
+    "Computer and Communications Industry Association PAC",
+    "Computer and Communications industry Association PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Computer and Communications Industry Association PAC",
+     "fec": [
+      {
+       "id": "C00094185",
+       "name": "COMPUTER AND COMMUNICATIONS INDUSTRY ASSOCIATION PAC",
+       "connected": "NONE",
+       "type": "Q",
+       "dsgn": "U"
+      }
+     ],
+     "dropped_not_pac_type": []
+    },
+    {
+     "pac_name_filed": "Computer and Communications industry Association PAC",
+     "fec": [
+      {
+       "id": "C00094185",
+       "name": "COMPUTER AND COMMUNICATIONS INDUSTRY ASSOCIATION PAC",
+       "connected": "NONE",
+       "type": "Q",
+       "dsgn": "U"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00094185"
+   ],
+   "api_affiliated": {
+    "C00094185": "NONE"
+   }
+  },
+  {
+   "client": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+   "client_ids": [
+    156026
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     48873,
+     "SIIA"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "7fe54453-3a6d-4e47-9c39-aa184092e5f0",
+    "5746a0e2-5b40-4a64-ba0c-d5c0db89022f",
+    "9daf2fe4-4fd9-4bdc-8c25-f8d573cde012"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00113803",
+    "C00462127",
+    "C00561647",
+    "C00419036",
+    "C00672204",
+    "C00004101"
+   ],
+   "api_affiliated": {
+    "C00113803": "AMERICAN OSTEOPATHIC INFORMATION ASSOCIATION"
+   }
+  },
+  {
+   "client": "INDEPENDENT FILM & TELEVISION ALLIANCE",
+   "client_ids": [
+    202325
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "CHAMBER OF COMMERCE OF THE U.S.A.",
+   "client_ids": [
+    146969
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     38756,
+     "CHAMBER OF COMMERCE OF THE U.S.A."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "cfc4472c-cbe0-42d9-9517-029b9ee2cfa3",
+    "030e7be7-56f8-4763-b6a6-7b9649d314bc",
+    "679a124b-6c65-4cc3-9f45-3f7e221b07d1"
+   ],
+   "pacs_filed": [
+    "U.S. Chamber of Commerce",
+    "U.S. Chamber PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "U.S. Chamber of Commerce",
+     "fec": [],
+     "dropped_not_pac_type": [
+      [
+       "C30001101",
+       "US CHAMBER OF COMMERCE",
+       "E"
+      ],
+      [
+       "C90013145",
+       "US CHAMBER OF COMMERCE",
+       "I"
+      ]
+     ]
+    },
+    {
+     "pac_name_filed": "U.S. Chamber PAC",
+     "fec": [
+      {
+       "id": "C00082040",
+       "name": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA PAC (US CHAMBER PAC)",
+       "connected": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00082040",
+     "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA PAC (US CHAMBER PAC)",
+     "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00082040"
+   ],
+   "api_affiliated": {
+    "C00082040": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA"
+   }
+  },
+  {
+   "client": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+   "client_ids": [
+    191116
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     400458207,
+     "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "d57e2849-4535-4af7-b8f4-fedfcca976d3",
+    "2a08fabf-607f-4c21-a4d9-4f945fb27108",
+    "0d662b5e-1e62-4383-8d04-be5e78261676"
+   ],
+   "pacs_filed": [
+    "Meta Platforms Inc PAC",
+    "Meta Platforms, Inc. PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Meta Platforms Inc PAC",
+     "fec": [
+      {
+       "id": "C00502906",
+       "name": "META PLATFORMS, INC. PAC",
+       "connected": "META PLATFORMS, INC.",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    },
+    {
+     "pac_name_filed": "Meta Platforms, Inc. PAC",
+     "fec": [
+      {
+       "id": "C00502906",
+       "name": "META PLATFORMS, INC. PAC",
+       "connected": "META PLATFORMS, INC.",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00502906",
+     "META PLATFORMS, INC. PAC",
+     "META PLATFORMS, INC."
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00502906"
+   ],
+   "api_affiliated": {
+    "C00502906": "META PLATFORMS, INC."
+   }
+  },
+  {
+   "client": "PARAMOUNT SKYDANCE CORPORATION",
+   "client_ids": [
+    149483
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     40032,
+     "PARAMOUNT SKYDANCE CORPORATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "c5932fc8-02ba-4be5-bb1d-384bbf28caf9",
+    "55972b3a-1ec0-4bf9-b0c1-2620bad8b92b",
+    "35b57b1a-ab32-49ed-9962-f446649bf723"
+   ],
+   "pacs_filed": [
+    "Paramount Global PAC",
+    "Paramount Global Political Action Committee"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Paramount Global PAC",
+     "fec": [],
+     "dropped_not_pac_type": []
+    },
+    {
+     "pac_name_filed": "Paramount Global Political Action Committee",
+     "fec": [],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [
+    [
+     "C00167759",
+     "SKYDANCE CORPORATION POLITICAL ACTION COMMITTEE (SKYCORP PAC)",
+     "SKYDANCE CORPORATION"
+    ]
+   ],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 names a PAC, no FEC committee matched",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+   "client_ids": [
+    180360
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     300297,
+     "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "f3015954-bea1-4b24-8905-d43214067553",
+    "40d0a99c-8f25-4585-8f3a-18e4c9603d80",
+    "154c03c8-414e-40cb-b7ff-8c9717bc7c46"
+   ],
+   "pacs_filed": [
+    "Sony Music Entertainment Employee Action Fund"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Sony Music Entertainment Employee Action Fund",
+     "fec": [
+      {
+       "id": "C00680561",
+       "name": "SONY MUSIC ENTERTAINMENT EMPLOYEE ACTION FUND",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "U"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00680561"
+   ],
+   "api_affiliated": {
+    "C00680561": "SONY PICTURES ENTERTAINMENT, INC. PAC"
+   }
+  },
+  {
+   "client": "UNIVERSAL MUSIC GROUP",
+   "client_ids": [
+    147169
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     39586,
+     "UNIVERSAL MUSIC GROUP"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "bb6eb37e-d739-4ce4-98f4-257b40af62a8",
+    "2da598d9-4f29-48c6-833d-b26d62092719",
+    "78184876-c68d-474d-a7a2-510063d83984"
+   ],
+   "pacs_filed": [
+    "Universal Music Group Employee Action Fund"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Universal Music Group Employee Action Fund",
+     "fec": [
+      {
+       "id": "C00392464",
+       "name": "UNIVERSAL MUSIC GROUP EMPLOYEE ACTION FUND",
+       "connected": "UNIVERSAL MUSIC GROUP",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00392464",
+     "UNIVERSAL MUSIC GROUP EMPLOYEE ACTION FUND",
+     "UNIVERSAL MUSIC GROUP"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00392464"
+   ],
+   "api_affiliated": {
+    "C00392464": "UNIVERSAL MUSIC GROUP"
+   }
+  },
+  {
+   "client": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+   "client_ids": [
+    107489
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     5836,
+     "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "eafe69a4-6c73-4587-a839-7b84c839f8a3",
+    "70bd5f66-0131-4aeb-82d1-b2b575309c65",
+    "68c0bcb6-9b34-45bd-abb4-72fe3cdaa512"
+   ],
+   "pacs_filed": [
+    "Verizon Communications, Inc. Political Action Committee (Verizon PAC)"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Verizon Communications, Inc. Political Action Committee (Verizon PAC)",
+     "fec": [
+      {
+       "id": "C00186288",
+       "name": "VERIZON COMMUNICATIONS, INC. POLITICAL ACTION COMMITTEE (VERIZON PAC)",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [
+    [
+     "C00186288",
+     "VERIZON COMMUNICATIONS, INC. POLITICAL ACTION COMMITTEE (VERIZON PAC)",
+     "VERIZON COMMUNICATIONS INC."
+    ]
+   ],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00186288"
+   ],
+   "api_affiliated": {
+    "C00186288": "VERIZON COMMUNICATIONS INC."
+   }
+  },
+  {
+   "client": "RECORDING ACADEMY",
+   "client_ids": [
+    172888,
+    122234
+   ],
+   "own_self_select": [
+    true,
+    null
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     85594,
+     "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "49ef6807-b8cb-4b99-9d6c-89b06e5a9d95",
+    "a5650e82-13b9-4051-a45a-d4baf879ffee",
+    "4f0ae815-5fa7-47ae-aac7-84bdc0dd613b"
+   ],
+   "pacs_filed": [
+    "National Academy of Recording Arts and Sciences, Inc. PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "National Academy of Recording Arts and Sciences, Inc. PAC",
+     "fec": [
+      {
+       "id": "C00607861",
+       "name": "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC. POLITICAL ACTION COMMITTEE (A.K.A. GRAMMY FUND FOR MUSIC CREATORS)",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [
+    [
+     "C00607861",
+     "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC. POLITICAL ACTION COMMITTEE (A.K.A. GRAMMY FUND FOR MUSIC CREATORS)",
+     "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC."
+    ]
+   ],
+   "outcome": "both agree",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00351015",
+    "C00891697",
+    "C00143560",
+    "C00636753",
+    "C00342972",
+    "C00359539",
+    "C00324780",
+    "C00411553",
+    "C00435933",
+    "C00196246",
+    "C00306449",
+    "C00365965",
+    "C00122499",
+    "C00331462",
+    "C00607861"
+   ],
+   "api_affiliated": {
+    "C00351015": "ACADEMY OF DOCTORS OF AUDIOLOGY",
+    "C00607861": "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC."
+   }
+  },
+  {
+   "client": "SPOTIFY USA INC.",
+   "client_ids": [
+    200564,
+    61115
+   ],
+   "own_self_select": [
+    true,
+    false
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401103981,
+     "SPOTIFY USA INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "5e57d274-2fe3-452a-ba5a-5c79f6592030",
+    "c0e9ec66-f41f-4c60-92f9-fb4e741debef",
+    "27c26035-f199-40d0-b77e-ffda09c9937f"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "SAG-AFTRA",
+   "client_ids": [
+    213667
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     400932696,
+     "SAG-AFTRA"
+    ]
+   ],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "AMAZON.COM SERVICES LLC",
+   "client_ids": [
+    158902
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     54494,
+     "AMAZON.COM SERVICES LLC"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "4aeb0fb5-80e0-445f-b9c6-77da72d2840a",
+    "2c970fc6-d190-4a53-8302-d4ae5d9540cd",
+    "d698e526-b9cb-469d-95b6-aa1e8db26cb6"
+   ],
+   "pacs_filed": [
+    "Amazon.com Services LLC Separate Segregated Fund (Amazon PAC)"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Amazon.com Services LLC Separate Segregated Fund (Amazon PAC)",
+     "fec": [
+      {
+       "id": "C00360354",
+       "name": "AMAZON.COM SERVICES LLC SEPARATE SEGREGATED FUND (AMAZON PAC)",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [
+    [
+     "C00360354",
+     "AMAZON.COM SERVICES LLC SEPARATE SEGREGATED FUND (AMAZON PAC)",
+     "AMAZON.COM SERVICES LLC"
+    ]
+   ],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00360354"
+   ],
+   "api_affiliated": {
+    "C00360354": "AMAZON.COM SERVICES LLC"
+   }
+  },
+  {
+   "client": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+   "client_ids": [
+    116720
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     12094,
+     "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "66c3412b-3647-42e2-aa37-811f1f5c489f",
+    "1346304a-bb7d-48ee-b1c1-cb80eb729287",
+    "afc4e740-9891-4af9-a8ad-a041a0fa58a2"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00382424",
+    "C00246421",
+    "C00890558",
+    "C00406124",
+    "C00164509",
+    "C00319319",
+    "C00447284",
+    "C00004994",
+    "C00090415",
+    "C00152892",
+    "C00007898",
+    "C00135707",
+    "C00638213",
+    "C00919357",
+    "C00286807",
+    "C00558452",
+    "C00459800",
+    "C00132456",
+    "C00939850"
+   ],
+   "api_affiliated": {
+    "C00382424": "AMERICAN COLLEGE OF SURGEONS PROFESSIONAL ASSOCIATION"
+   }
+  },
+  {
+   "client": "VERIZON COMMUNICATIONS INC AND ITS SUBSIDIARIES",
+   "client_ids": [
+    164472
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     5836,
+     "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "eafe69a4-6c73-4587-a839-7b84c839f8a3",
+    "70bd5f66-0131-4aeb-82d1-b2b575309c65",
+    "68c0bcb6-9b34-45bd-abb4-72fe3cdaa512"
+   ],
+   "pacs_filed": [
+    "Verizon Communications, Inc. Political Action Committee (Verizon PAC)"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Verizon Communications, Inc. Political Action Committee (Verizon PAC)",
+     "fec": [
+      {
+       "id": "C00186288",
+       "name": "VERIZON COMMUNICATIONS, INC. POLITICAL ACTION COMMITTEE (VERIZON PAC)",
+       "connected": "",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [
+    [
+     "C00186288",
+     "VERIZON COMMUNICATIONS, INC. POLITICAL ACTION COMMITTEE (VERIZON PAC)",
+     "VERIZON COMMUNICATIONS INC."
+    ]
+   ],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00186288"
+   ],
+   "api_affiliated": {
+    "C00186288": "VERIZON COMMUNICATIONS INC."
+   }
+  },
+  {
+   "client": "ACADEMY OF TELEVISION ART & SCIENCES",
+   "client_ids": [
+    61054
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00351015",
+    "C00891697",
+    "C00143560",
+    "C00636753",
+    "C00342972",
+    "C00359539",
+    "C00324780",
+    "C00411553",
+    "C00435933",
+    "C00196246",
+    "C00306449",
+    "C00365965",
+    "C00122499",
+    "C00331462",
+    "C00607861"
+   ],
+   "api_affiliated": {
+    "C00351015": "ACADEMY OF DOCTORS OF AUDIOLOGY"
+   }
+  },
+  {
+   "client": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+   "client_ids": [
+    101939,
+    140853
+   ],
+   "own_self_select": [
+    null,
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     32874,
+     "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "4e21f2ed-79ad-44a6-a293-3ab6e77cdbeb",
+    "91e1ad20-edc8-434c-987e-d223d0f70169",
+    "22627cd1-b049-4523-9193-b96014596d00"
+   ],
+   "pacs_filed": [
+    "Recording Industry Association of America PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Recording Industry Association of America PAC",
+     "fec": [
+      {
+       "id": "C00009357",
+       "name": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+       "connected": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC.",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00009357",
+     "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+     "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC."
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00009357"
+   ],
+   "api_affiliated": {
+    "C00009357": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC."
+   }
+  },
+  {
+   "client": "SESAC RIGHTS MANAGEMENT INC",
+   "client_ids": [
+    122243
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "IHEARTMEDIA INC",
+   "client_ids": [
+    171780
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     82751,
+     "IHEARTMEDIA, INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "5e52c16b-0f01-4201-9ec2-8114a57b0f8d",
+    "190451d8-4020-4c88-91d7-c099dd68ec4a",
+    "95b8105e-f8d2-465a-b38b-f496a5acb348"
+   ],
+   "pacs_filed": [
+    "iHeartMedia, Inc. PAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "iHeartMedia, Inc. PAC",
+     "fec": [
+      {
+       "id": "C00279216",
+       "name": "IHEARTMEDIA, INC. PAC",
+       "connected": "IHEARTMEDIA, INC.",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00279216",
+     "IHEARTMEDIA, INC. PAC",
+     "IHEARTMEDIA, INC."
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00279216"
+   ],
+   "api_affiliated": {
+    "C00279216": "IHEARTMEDIA, INC."
+   }
+  },
+  {
+   "client": "MICROSOFT CORPORATION",
+   "client_ids": [
+    132779
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     25204,
+     "MICROSOFT CORPORATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "2b9a30d6-b087-4bb6-b45f-4cde199697dd",
+    "be0d7968-7e86-412c-b3dd-f86e91dc2695",
+    "292c4e39-7b4b-417f-9fbf-f942bb8b36ae"
+   ],
+   "pacs_filed": [
+    "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+    "Microsoft Corporation Stakeholders Voluntary PAC - MSVPAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+     "fec": [
+      {
+       "id": "C00227546",
+       "name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+       "connected": "MICROSOFT CORPORATION",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    },
+    {
+     "pac_name_filed": "Microsoft Corporation Stakeholders Voluntary PAC - MSVPAC",
+     "fec": [
+      {
+       "id": "C00227546",
+       "name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+       "connected": "MICROSOFT CORPORATION",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00227546",
+     "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+     "MICROSOFT CORPORATION"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00227546"
+   ],
+   "api_affiliated": {
+    "C00227546": "MICROSOFT CORPORATION"
+   }
+  },
+  {
+   "client": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+   "client_ids": [
+    196034
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     400894611,
+     "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "3390faa1-ab19-419e-8610-39961b4832cc",
+    "cfe35b88-2ce3-42ec-a88d-11b6753ae613",
+    "74621386-4c44-495a-9bfc-a5b1f3bc683e"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00163048",
+    "C00176420",
+    "C00570721",
+    "C00298356",
+    "C00111237",
+    "C00480863",
+    "C00891986",
+    "C00390237",
+    "C00914572"
+   ],
+   "api_affiliated": {
+    "C00163048": "NATIONAL COMMUNITY ACTION FOUNDATION"
+   }
+  },
+  {
+   "client": "BYTEDANCE INC.",
+   "client_ids": [
+    203505
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401105294,
+     "BYTEDANCE INC."
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "4f2617db-5384-4773-af32-9e949345c4bb",
+    "711d7a01-aa5e-4388-9c44-9ab1e9e79ea0",
+    "2170591d-5c3d-4feb-affa-6d0402e9bb15"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "GOOGLE CLIENT SERVICES",
+   "client_ids": [
+    175069
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [
+    "registrant found by name"
+   ],
+   "inhouse_registrants": [
+    [
+     320510,
+     "GOOGLE CLIENT SERVICES LLC"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "bd034571-ccfd-4eaf-a175-f5d1a1e37d1e",
+    "51d47cd4-b8aa-4dec-8888-dbc24f116371",
+    "54604807-5719-4e2f-b41a-b60b60020459"
+   ],
+   "pacs_filed": [
+    "Google LLC NetPAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "Google LLC NetPAC",
+     "fec": [
+      {
+       "id": "C00428623",
+       "name": "GOOGLE LLC NETPAC",
+       "connected": "GOOGLE LLC",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [
+    [
+     "C00428623",
+     "GOOGLE LLC NETPAC",
+     "GOOGLE LLC"
+    ]
+   ],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00428623"
+   ],
+   "api_affiliated": {
+    "C00428623": "GOOGLE LLC"
+   }
+  },
+  {
+   "client": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+   "client_ids": [
+    103680
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     3583,
+     "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "d4b08934-c42f-41e6-a610-804ba03a1843",
+    "8a1e2c82-4e95-4213-ab1f-dfe5178cfdad",
+    "03b6ffb6-423d-4b96-8df0-c7bed708a497"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "OPERA AMERICA",
+   "client_ids": [
+    135736
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     30234,
+     "OPERA AMERICA"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "60331773-40ea-44d8-888f-4375aa2d1358",
+    "0578a9ed-db1d-403d-97a8-10a833d15d86",
+    "c69249c9-1a2e-4d24-9c57-0d0466c064a1"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "CLOUDFACTORS LLC",
+   "client_ids": [
+    200343
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     401103892,
+     "CLOUDFACTORS LLC"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "4b39f8ad-df2a-4376-8f9d-80a575788736",
+    "f0a77acc-5d2c-45b7-8ba6-306a1ec0671b",
+    "ff5bef4b-4f9e-49b5-839a-a43fe8acb25a"
+   ],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: own LD-203 lists no PAC",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "MAJOR LEAGUE BASEBALL PLAYERS ASSOCIATION",
+   "client_ids": [
+    209512
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00688721",
+    "C00081414",
+    "C00235929",
+    "C00059907",
+    "C00234682",
+    "C00154641",
+    "C00012328",
+    "C00659672",
+    "C00007542",
+    "C00272468",
+    "C00823773",
+    "C00130831",
+    "C00249086",
+    "C00252940",
+    "C00139600",
+    "C00002469",
+    "C00139279",
+    "C00342907",
+    "C00619429",
+    "C00565259",
+    "C00172858",
+    "C00368142",
+    "C00074799",
+    "C00349902",
+    "C00949958",
+    "C00287748",
+    "C00373050",
+    "C00429159",
+    "C00608174"
+   ],
+   "api_affiliated": {
+    "C00688721": "ALASKA WILDERNESS LEAGUE ACTION, INC"
+   }
+  },
+  {
+   "client": "NATIONAL BASKETBALL PLAYERS ASSOCIATION",
+   "client_ids": [
+    213721
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION",
+   "client_ids": [
+    213722
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [
+    [
+     "C00619429",
+     "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION ONE TEAM PAC",
+     "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "connected org only",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00619429"
+   ],
+   "api_affiliated": {
+    "C00619429": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION"
+   }
+  },
+  {
+   "client": "NATIONAL HOCKEY LEAGUE PLAYERS ASSOCIATION",
+   "client_ids": [
+    213720
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "MAJOR LEAGUE SOCCER PLAYERS ASSOCIATION",
+   "client_ids": [
+    213714
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00688721",
+    "C00081414",
+    "C00235929",
+    "C00059907",
+    "C00234682",
+    "C00154641",
+    "C00012328",
+    "C00659672",
+    "C00007542",
+    "C00272468",
+    "C00823773",
+    "C00130831",
+    "C00249086",
+    "C00252940",
+    "C00139600",
+    "C00002469",
+    "C00139279",
+    "C00342907",
+    "C00619429",
+    "C00565259",
+    "C00172858",
+    "C00368142",
+    "C00074799",
+    "C00349902",
+    "C00949958",
+    "C00287748",
+    "C00373050",
+    "C00429159",
+    "C00608174"
+   ],
+   "api_affiliated": {
+    "C00688721": "ALASKA WILDERNESS LEAGUE ACTION, INC"
+   }
+  },
+  {
+   "client": "UNITED STATES TELECOM ASSN",
+   "client_ids": [
+    147037
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     38847,
+     "UNITED STATES TELECOM ASSN"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "693fc0a1-37e7-4e39-9b4b-805d12fab4aa",
+    "202a07fa-10d6-4df0-8633-56ead94efe7b",
+    "a4ce173a-25fd-40d5-8fcf-6ecd4403a312"
+   ],
+   "pacs_filed": [
+    "United States Telecom Association Political Action Committee TELECOMPAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "United States Telecom Association Political Action Committee TELECOMPAC",
+     "fec": [
+      {
+       "id": "C00000984",
+       "name": "UNITED STATES TELECOM ASSOCIATION POLITICAL ACTION COMMITTEE (TELECOMPAC)",
+       "connected": "UNITED STATES TELECOM ASSOCIATION",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00000984",
+     "UNITED STATES TELECOM ASSOCIATION POLITICAL ACTION COMMITTEE (TELECOMPAC)",
+     "UNITED STATES TELECOM ASSOCIATION"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00000984"
+   ],
+   "api_affiliated": {
+    "C00000984": "UNITED STATES TELECOM ASSOCIATION"
+   }
+  },
+  {
+   "client": "AMERICAN SOCIETY OF COMPOSERS, AUTHORS AND PUBLISHERS (ASCAP)",
+   "client_ids": [
+    192569
+   ],
+   "own_self_select": [
+    null
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00941278",
+    "C00034645",
+    "C00587923",
+    "C00384602",
+    "C00255752",
+    "C00430439",
+    "C00041566",
+    "C00199547",
+    "C00245530",
+    "C00383786",
+    "C00351197",
+    "C00515049",
+    "C00249342",
+    "C00362327",
+    "C00114108",
+    "C00279836",
+    "C00002907",
+    "C00893727",
+    "C00666412",
+    "C00901819",
+    "C00171504",
+    "C00631820",
+    "C00001180",
+    "C00816165",
+    "C00090415",
+    "C00152892",
+    "C00012211",
+    "C00003152",
+    "C00097196",
+    "C00356295",
+    "C00865691",
+    "C00217323",
+    "C00467373",
+    "C00279505",
+    "C00494005",
+    "C00519371",
+    "C00240457",
+    "C00381459",
+    "C00111302",
+    "C00120030",
+    "C00408435",
+    "C00325936",
+    "C00333104",
+    "C00788992",
+    "C00155184",
+    "C00548438"
+   ],
+   "api_affiliated": {
+    "C00941278": "NONE"
+   }
+  },
+  {
+   "client": "AMERICAN MEDICAL ASSOCIATION",
+   "client_ids": [
+    103604
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     2877,
+     "AMERICAN MEDICAL ASSOCIATION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "265b68cb-d64f-43f6-a459-6e5b2f9b1621",
+    "bca86c79-d1ff-4c42-bd95-948c77e21c15",
+    "b31939ff-db5c-4a58-adca-c42430391c43"
+   ],
+   "pacs_filed": [
+    "American Medical Association Political Action Committee"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "American Medical Association Political Action Committee",
+     "fec": [
+      {
+       "id": "C00000422",
+       "name": "AMERICAN MEDICAL ASSOCIATION POLITICAL ACTION COMMITTEE",
+       "connected": "AMERICAN MEDICAL ASSOCIATION",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00000422",
+     "AMERICAN MEDICAL ASSOCIATION POLITICAL ACTION COMMITTEE",
+     "AMERICAN MEDICAL ASSOCIATION"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00000422",
+    "C00894089",
+    "C00898726",
+    "C00678722"
+   ],
+   "api_affiliated": {
+    "C00000422": "AMERICAN MEDICAL ASSOCIATION"
+   }
+  },
+  {
+   "client": "AMERICAN CIVIL LIBERTIES UNION",
+   "client_ids": [
+    102662
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     1901,
+     "AMERICAN CIVIL LIBERTIES UNION"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "50c1b1d3-e6ad-44c0-b8d1-1106d4c97b60",
+    "3e309cb1-c4dd-4722-8168-842480a3325c",
+    "2262ec57-da7a-4525-a5f7-a50e259e9d88"
+   ],
+   "pacs_filed": [
+    "ACLU Voter Education Fund"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "ACLU Voter Education Fund",
+     "fec": [
+      {
+       "id": "C00872655",
+       "name": "ACLU VOTER EDUCATION FUND",
+       "connected": "",
+       "type": "O",
+       "dsgn": "U"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [
+    [
+     "C00040741",
+     "UTILITY WORKERS UNION OF AMERICA COPE",
+     "UTILITY WORKERS UNION OF AMERICA (THE UNION)"
+    ]
+   ],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "single match, wrong organization (by eye)",
+   "b9_ids": [
+    "C00796821"
+   ],
+   "api_affiliated": {
+    "C00796821": "CIVIL & ENVIRONMENTAL CONSULTANTS, INC.",
+    "C00872655": "NONE"
+   }
+  },
+  {
+   "client": "AFL-CIO",
+   "client_ids": [
+    100404
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     363,
+     "AFL-CIO"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "8b3ac3b2-d0b1-47b6-a42b-299489b400a8",
+    "3e234996-8b48-47a7-b96c-aa20a73953ad",
+    "0a651935-ecd9-4f1e-97b5-fb52f92f59bb"
+   ],
+   "pacs_filed": [
+    "AFL-CIO COPE Political Contributions Committee"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "AFL-CIO COPE Political Contributions Committee",
+     "fec": [
+      {
+       "id": "C00003806",
+       "name": "AFL-CIO COPE POLITICAL CONTRIBUTIONS COMMITTEE",
+       "connected": "NORTH AMERICA'S BUILDING TRADES UNIONS POLITICAL EDUCATIONAL FUND",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [],
+   "connected_org_near": [
+    [
+     "C00011114",
+     "AMERICAN FEDERATION OF STATE COUNTY & MUNICIPAL EMPLOYEES  P E O P L E",
+     "AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES, AFL-CIO"
+    ],
+    [
+     "C00280909",
+     "TRANSPORTATION TRADES DEPARTMENT AFL-CIO POLITICAL ACTION COMMITTEE (TTD/PAC)",
+     "TRANSPORTATION TRADES DEPARTMENT AFL-CIO POLITICAL ACTION COMMITTEE (TTD/PAC)"
+    ],
+    [
+     "C00355818",
+     "COUNCIL OF SCHOOL SUPERVISORS AND ADMINISTRATORS LOCAL 1 AFSA AFL-CIO",
+     "COUNCIL OF SCHOOL SUPERVISORS AND ADMINISTRATORS LOCAL 1 AFSA AFL-CIO"
+    ],
+    [
+     "C00490524",
+     "SEAFARERS ENTERTAINMENT AND ALLIED TRADES UNION POLITICAL ACTION COMMITTEE",
+     "SEAFARERS ENTERTAINMENT AND ALLIED TRADES UNION, AFL-CIO"
+    ]
+   ],
+   "connected_org_api_only": [],
+   "outcome": "LD-203 only",
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00003806",
+    "C00279562",
+    "C00028860",
+    "C00355818",
+    "C00162891",
+    "C00225151",
+    "C00468801",
+    "C00280909"
+   ],
+   "api_affiliated": {
+    "C00003806": "NORTH AMERICA'S BUILDING TRADES UNIONS POLITICAL EDUCATIONAL FUND"
+   }
+  },
+  {
+   "client": "CAPITOL DOME ADVOCACY OBO AMERICAN SOCIETY OF COMPOSERS, AUTHORS, AND PUBLISHERS",
+   "client_ids": [
+    193416
+   ],
+   "own_self_select": [
+    false
+   ],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "none found",
+   "b9_ids": [],
+   "api_affiliated": {}
+  },
+  {
+   "client": "NATIONAL ASSOCIATION OF BROADCASTERS",
+   "client_ids": [
+    134214
+   ],
+   "own_self_select": [
+    true
+   ],
+   "inhouse_via": [
+    "own record"
+   ],
+   "inhouse_registrants": [
+    [
+     26650,
+     "NATIONAL ASSOCIATION OF BROADCASTERS"
+    ]
+   ],
+   "ld203_reports": 3,
+   "ld203_uuid_sample": [
+    "42a4a1c9-e696-4c07-b7b4-dcb4ab837e10",
+    "37febbfc-0253-45d7-8fb1-608f35ddcb1c",
+    "46a130cb-9325-4054-9358-a8bff98887e1"
+   ],
+   "pacs_filed": [
+    "National Association of Broadcasters Political Action Committee NABPAC"
+   ],
+   "pacs_to_fec": [
+    {
+     "pac_name_filed": "National Association of Broadcasters Political Action Committee NABPAC",
+     "fec": [
+      {
+       "id": "C00009985",
+       "name": "NATIONAL ASSOCIATION OF BROADCASTERS POLITICAL ACTION COMMITTEE (NABPAC)",
+       "connected": "NATIONAL ASSOCIATION OF BROADCASTERS",
+       "type": "Q",
+       "dsgn": "B"
+      }
+     ],
+     "dropped_not_pac_type": []
+    }
+   ],
+   "connected_org_exact": [
+    [
+     "C00009985",
+     "NATIONAL ASSOCIATION OF BROADCASTERS POLITICAL ACTION COMMITTEE (NABPAC)",
+     "NATIONAL ASSOCIATION OF BROADCASTERS"
+    ]
+   ],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "both agree",
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00009985"
+   ],
+   "api_affiliated": {
+    "C00009985": "NATIONAL ASSOCIATION OF BROADCASTERS"
+   }
+  },
+  {
+   "client": "ASCAP",
+   "client_ids": [],
+   "own_self_select": [],
+   "inhouse_via": [],
+   "inhouse_registrants": [],
+   "ld203_reports": 0,
+   "ld203_uuid_sample": [],
+   "pacs_filed": [],
+   "pacs_to_fec": [],
+   "connected_org_exact": [],
+   "connected_org_near": [],
+   "connected_org_api_only": [],
+   "outcome": "nothing: not an in-house filer",
+   "b9_status": "added: abbreviation",
+   "b9_ids": [],
+   "api_affiliated": {}
+  }
+ ],
+ "api_vs_bulk": {
+  "same": 160,
+  "differ": 69
+ },
+ "api_vs_bulk_diffs": [
+  [
+   "C00416685",
+   "BSA BUSINESS SOFTWARE ALLIANCE, INC.",
+   "BUSINESS SOFTWARE ALLIANCE"
+  ],
+  [
+   "C00483040",
+   "",
+   "NONE"
+  ],
+  [
+   "C00741363",
+   "PENNSYLVANIA ADVOCATES AND RESOURCES FOR AUTISM AND INTELLECTUAL DISABILITIES",
+   "NONE"
+  ],
+  [
+   "C00844704",
+   "",
+   "INTERNATIONAL SALON SPA BUSINESS NETWORK INC"
+  ],
+  [
+   "C00460618",
+   "",
+   "SMALLBIZPROS INC"
+  ],
+  [
+   "C00149948",
+   "",
+   "SMALL BUSINESS COUNCIL OF AMERICA"
+  ],
+  [
+   "C00109991",
+   "",
+   "SMALL BUSINESS INVESTOR ALLIANCE"
+  ],
+  [
+   "C00874727",
+   "",
+   "SMALL BUSINESS RICHMOND, INC."
+  ],
+  [
+   "C00427195",
+   "",
+   "SOUTHWEST BUSINESS CORPORATION"
+  ],
+  [
+   "C00505818",
+   "TXBIZ LEADERSHIP FUND",
+   "TEXAS ASSOCIATION OF BUSINESS"
+  ],
+  [
+   "C00808931",
+   "",
+   "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC."
+  ],
+  [
+   "C00680561",
+   "",
+   "SONY PICTURES ENTERTAINMENT, INC. PAC"
+  ],
+  [
+   "C00450429",
+   "",
+   "SOUTH TEXANS' PROPERTY RIGHTS ASSOCIATION"
+  ],
+  [
+   "C00777326",
+   "",
+   "ALLIANCE FOR PHYSICAL THERAPY QUALITY AND INNOVATION INC"
+  ],
+  [
+   "C00540062",
+   "",
+   "KUSTER"
+  ],
+  [
+   "C00561779",
+   "",
+   "BERA"
+  ],
+  [
+   "C00893883",
+   "",
+   "AMERICANS FOR RESPONSIBLE INNOVATION LTD."
+  ],
+  [
+   "C00942318",
+   "",
+   "CRYPTO COUNCIL FOR INNOVATION INC"
+  ],
+  [
+   "C00814376",
+   "",
+   "NONE"
+  ],
+  [
+   "C00892901",
+   "",
+   "LICCARDO"
+  ],
+  [
+   "C00835785",
+   "",
+   "INTEGRATION INNOVATION, INC. PAC"
+  ],
+  [
+   "C00878462",
+   "",
+   "TELNYX, LLC"
+  ],
+  [
+   "C00462127",
+   "",
+   "NONE"
+  ],
+  [
+   "C00419036",
+   "",
+   "INFORMATION TECHNOLOGY INDUSTRY COUNCIL"
+  ],
+  [
+   "C00351015",
+   "",
+   "ACADEMY OF DOCTORS OF AUDIOLOGY"
+  ],
+  [
+   "C00636753",
+   "",
+   "ACADEMY OF RAIL LABOR ATTORNEYS"
+  ],
+  [
+   "C00186288",
+   "",
+   "VERIZON COMMUNICATIONS INC."
+  ],
+  [
+   "C00360354",
+   "",
+   "AMAZON.COM SERVICES LLC"
+  ],
+  [
+   "C00607861",
+   "",
+   "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC."
+  ],
+  [
+   "C00890558",
+   "",
+   "COAST PROFESSIONAL"
+  ],
+  [
+   "C00164509",
+   "",
+   "NONE"
+  ],
+  [
+   "C00152892",
+   "NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS INC",
+   "NONE"
+  ],
+  [
+   "C00007898",
+   "",
+   "OFFICE AND PROFESSIONAL EMPLOYEES INTERNATIONAL UNION (OPEIU)"
+  ],
+  [
+   "C00558452",
+   "",
+   "PROFESSIONAL COMPOUNDING CENTERS OF AMERICA"
+  ],
+  [
+   "C00939850",
+   "",
+   "RIPON PROFESSIONAL FIREFIGHTERS LOCAL 3880"
+  ],
+  [
+   "C00688721",
+   "",
+   "ALASKA WILDERNESS LEAGUE ACTION, INC"
+  ],
+  [
+   "C00176420",
+   "",
+   "NONE"
+  ],
+  [
+   "C00111237",
+   "LABORERS INTERNATIONAL UNION OF NORTH AMERICA LOCAL 147",
+   "NONE"
+  ],
+  [
+   "C00891986",
+   "",
+   "CLERVRAIN, MANETIRONY"
+  ],
+  [
+   "C00914572",
+   "",
+   "WILD SHEEP FOUNDATION"
+  ],
+  [
+   "C00234682",
+   "",
+   "NONE"
+  ],
+  [
+   "C00823773",
+   "",
+   "GARCIA"
+  ],
+  [
+   "C00034645",
+   "",
+   "AMERICAN SOCIETY FOR CLINICAL LABORATORY SCIENCE"
+  ],
+  [
+   "C00949958",
+   "",
+   "NONE"
+  ],
+  [
+   "C00373050",
+   "",
+   "INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL AND TRANSPORTATION WORKERS LOCAL UNION 137"
+  ],
+  [
+   "C00608174",
+   "",
+   "NONE"
+  ],
+  [
+   "C00384602",
+   "",
+   "AMERICAN SOCIETY FOR RADIATION ONCOLOGY"
+  ],
+  [
+   "C00430439",
+   "",
+   "NONE"
+  ],
+  [
+   "C00351197",
+   "",
+   "AMERICAN SOCIETY OF INTERNATIONAL PAIN PHYSICIANS"
+  ],
+  [
+   "C00279836",
+   "",
+   "NONE"
+  ],
+  [
+   "C00893727",
+   "",
+   "ARRHYTHMIA INTERVENTION SOCIETY, INC."
+  ],
+  [
+   "C00666412",
+   "",
+   "NONE"
+  ],
+  [
+   "C00631820",
+   "",
+   "NONE"
+  ],
+  [
+   "C00097196",
+   "",
+   "NONE"
+  ],
+  [
+   "C00865691",
+   "",
+   "OUTPATIENT ENDOVASCULAR AND INTERVENTIONAL SOCIETY"
+  ],
+  [
+   "C00467373",
+   "",
+   "NONE"
+  ],
+  [
+   "C00279505",
+   "",
+   "RAIN AND HAIL INSURANCE SOCIETY"
+  ],
+  [
+   "C00240457",
+   "",
+   "THE SOCIETY FOR RELIEF OF DISTRESSED AND DECAYED PILOTS"
+  ],
+  [
+   "C00111302",
+   "",
+   "SOCIETY OF AMERICAN FLORISTS"
+  ],
+  [
+   "C00408435",
+   "",
+   "SOCIETY OF INTERVENTIONAL RADIOLOGY"
+  ],
+  [
+   "C00333104",
+   "",
+   "AMERICAN SOCIETY OF PENSION PROFESSIONALS AND ACTUARIES"
+  ],
+  [
+   "C00028860",
+   "",
+   "NONE"
+  ],
+  [
+   "C00894089",
+   "",
+   "NONE"
+  ],
+  [
+   "C00796821",
+   "",
+   "CIVIL & ENVIRONMENTAL CONSULTANTS, INC."
+  ],
+  [
+   "C00280909",
+   "TRANSPORTATION TRADES DEPARTMENT AFL-CIO POLITICAL ACTION COMMITTEE (TTD/PAC)",
+   "NONE"
+  ],
+  [
+   "C00424788",
+   "",
+   "AMBULATORY SURGERY CENTER ASSOCIATION"
+  ],
+  [
+   "C00872655",
+   "",
+   "NONE"
+  ],
+  [
+   "C00653188",
+   "",
+   "NONE"
+  ],
+  [
+   "C00521328",
+   "",
+   "TNC (US) HOLDINGS, INC."
+  ]
+ ]
+}

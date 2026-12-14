@@ -1,0 +1,3699 @@
+{
+  "results": [
+    {
+      "client": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+      "q": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+      "own": [
+        {
+          "id": 126370,
+          "name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 19571,
+          "registrant": "ENTERTAINMENT SOFTWARE ASSOCIATION"
+        },
+        {
+          "id": 65537,
+          "name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+          "self_select": false,
+          "registrant_id": 401105417,
+          "registrant": "ELEVATE GOVERNMENT AFFAIRS, LLC"
+        }
+      ],
+      "byName_count": 19,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 126370,
+          "name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 19571,
+          "registrant": "ENTERTAINMENT SOFTWARE ASSOCIATION"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 126370,
+          "name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 19571,
+          "registrant": "ENTERTAINMENT SOFTWARE ASSOCIATION"
+        }
+      ]
+    },
+    {
+      "client": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+      "q": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION",
+      "own": [
+        {
+          "id": 103583,
+          "name": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+          "self_select": true,
+          "registrant_id": 2673,
+          "registrant": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)"
+        }
+      ],
+      "byName_count": 2,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 103583,
+          "name": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+          "self_select": true,
+          "registrant_id": 2673,
+          "registrant": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 103583,
+          "name": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+          "self_select": true,
+          "registrant_id": 2673,
+          "registrant": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)"
+        }
+      ]
+    },
+    {
+      "client": "GOOGLE CLIENT SERVICES LLC",
+      "q": "GOOGLE CLIENT SERVICES",
+      "own": [
+        {
+          "id": 186593,
+          "name": "GOOGLE CLIENT SERVICES LLC",
+          "self_select": true,
+          "registrant_id": 320510,
+          "registrant": "GOOGLE CLIENT SERVICES LLC"
+        }
+      ],
+      "byName_count": 26,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 186593,
+          "name": "GOOGLE CLIENT SERVICES LLC",
+          "self_select": true,
+          "registrant_id": 320510,
+          "registrant": "GOOGLE CLIENT SERVICES LLC"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 186593,
+          "name": "GOOGLE CLIENT SERVICES LLC",
+          "self_select": true,
+          "registrant_id": 320510,
+          "registrant": "GOOGLE CLIENT SERVICES LLC"
+        }
+      ]
+    },
+    {
+      "client": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+      "q": "INTERNATIONAL BUSINESS MACHINES",
+      "own": [
+        {
+          "id": 126409,
+          "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+          "self_select": true,
+          "registrant_id": 19877,
+          "registrant": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)"
+        }
+      ],
+      "byName_count": 8,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 126409,
+          "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+          "self_select": true,
+          "registrant_id": 19877,
+          "registrant": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 126409,
+          "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+          "self_select": true,
+          "registrant_id": 19877,
+          "registrant": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)"
+        }
+      ]
+    },
+    {
+      "client": "CONSERVATIVES FOR PROPERTY RIGHTS",
+      "q": "CONSERVATIVES FOR PROPERTY RIGHTS",
+      "own": [
+        {
+          "id": 61568,
+          "name": "CONSERVATIVES FOR PROPERTY RIGHTS",
+          "self_select": false,
+          "registrant_id": 401108852,
+          "registrant": "ELITE STRATEGIC SERVICES"
+        }
+      ],
+      "byName_count": 2,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "AMERICAN BAR ASSOCIATION",
+      "q": "AMERICAN BAR ASSOCIATION",
+      "own": [
+        {
+          "id": 208144,
+          "name": "AMERICAN BAR ASSOCIATION",
+          "self_select": null,
+          "registrant_id": 401105883,
+          "registrant": "CHRIS KATOPIS"
+        }
+      ],
+      "byName_count": 10,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 102654,
+          "name": "AMERICAN BAR ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 1808,
+          "registrant": "AMERICAN BAR ASSOCIATION"
+        },
+        {
+          "id": 103601,
+          "name": "AMERICAN MALTING BARLEY ASSOCIATION, INC.",
+          "self_select": true,
+          "registrant_id": 2822,
+          "registrant": "AMERICAN MALTING BARLEY ASSOCIATION, INC."
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "BROADCAST MUSIC, INC.",
+      "q": "BROADCAST MUSIC",
+      "own": [
+        {
+          "id": 109643,
+          "name": "BROADCAST MUSIC, INC.",
+          "self_select": true,
+          "registrant_id": 7086,
+          "registrant": "BROADCAST MUSIC, INC."
+        }
+      ],
+      "byName_count": 14,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 109643,
+          "name": "BROADCAST MUSIC, INC.",
+          "self_select": true,
+          "registrant_id": 7086,
+          "registrant": "BROADCAST MUSIC, INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 109643,
+          "name": "BROADCAST MUSIC, INC.",
+          "self_select": true,
+          "registrant_id": 7086,
+          "registrant": "BROADCAST MUSIC, INC."
+        }
+      ]
+    },
+    {
+      "client": "TNC (US) HOLDINGS INC",
+      "q": "TNC HOLDINGS",
+      "own": [
+        {
+          "id": 177668,
+          "name": "TNC (US) HOLDINGS INC",
+          "self_select": true,
+          "registrant_id": 290718,
+          "registrant": "TNC (US) HOLDINGS, INC."
+        }
+      ],
+      "byName_count": 2,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 177668,
+          "name": "TNC (US) HOLDINGS INC",
+          "self_select": true,
+          "registrant_id": 290718,
+          "registrant": "TNC (US) HOLDINGS, INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 177668,
+          "name": "TNC (US) HOLDINGS INC",
+          "self_select": true,
+          "registrant_id": 290718,
+          "registrant": "TNC (US) HOLDINGS, INC."
+        }
+      ]
+    },
+    {
+      "client": "DISNEY WORLDWIDE SERVICES INC",
+      "q": "DISNEY WORLDWIDE SERVICES",
+      "own": [
+        {
+          "id": 117067,
+          "name": "DISNEY WORLDWIDE SERVICES INC",
+          "self_select": true,
+          "registrant_id": 12378,
+          "registrant": "DISNEY WORLDWIDE SERVICES, INC."
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 117067,
+          "name": "DISNEY WORLDWIDE SERVICES INC",
+          "self_select": true,
+          "registrant_id": 12378,
+          "registrant": "DISNEY WORLDWIDE SERVICES, INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 117067,
+          "name": "DISNEY WORLDWIDE SERVICES INC",
+          "self_select": true,
+          "registrant_id": 12378,
+          "registrant": "DISNEY WORLDWIDE SERVICES, INC."
+        }
+      ]
+    },
+    {
+      "client": "DIGITAL MEDIA ASSN",
+      "q": "DIGITAL MEDIA ASSN",
+      "own": [
+        {
+          "id": 162349,
+          "name": "DIGITAL MEDIA ASSN",
+          "self_select": true,
+          "registrant_id": 64018,
+          "registrant": "DIGITAL MEDIA ASSN"
+        }
+      ],
+      "byName_count": 5,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 162349,
+          "name": "DIGITAL MEDIA ASSN",
+          "self_select": true,
+          "registrant_id": 64018,
+          "registrant": "DIGITAL MEDIA ASSN"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 162349,
+          "name": "DIGITAL MEDIA ASSN",
+          "self_select": true,
+          "registrant_id": 64018,
+          "registrant": "DIGITAL MEDIA ASSN"
+        }
+      ]
+    },
+    {
+      "client": "PINTEREST, INC.",
+      "q": "PINTEREST",
+      "own": [
+        {
+          "id": 61226,
+          "name": "PINTEREST, INC.",
+          "self_select": true,
+          "registrant_id": 401108841,
+          "registrant": "PINTEREST, INC."
+        }
+      ],
+      "byName_count": 7,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 61226,
+          "name": "PINTEREST, INC.",
+          "self_select": true,
+          "registrant_id": 401108841,
+          "registrant": "PINTEREST, INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 61226,
+          "name": "PINTEREST, INC.",
+          "self_select": true,
+          "registrant_id": 401108841,
+          "registrant": "PINTEREST, INC."
+        }
+      ]
+    },
+    {
+      "client": "INTERNET WORKS",
+      "q": "INTERNET WORKS",
+      "own": [
+        {
+          "id": 65690,
+          "name": "INTERNET WORKS",
+          "self_select": true,
+          "registrant_id": 401109334,
+          "registrant": "INTERNET WORKS"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 65690,
+          "name": "INTERNET WORKS",
+          "self_select": true,
+          "registrant_id": 401109334,
+          "registrant": "INTERNET WORKS"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 65690,
+          "name": "INTERNET WORKS",
+          "self_select": true,
+          "registrant_id": 401109334,
+          "registrant": "INTERNET WORKS"
+        }
+      ]
+    },
+    {
+      "client": "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC",
+      "q": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+      "own": [
+        {
+          "id": 155665,
+          "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC",
+          "self_select": null,
+          "registrant_id": 48827,
+          "registrant": "OGR"
+        }
+      ],
+      "byName_count": 24,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 140853,
+          "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+          "self_select": true,
+          "registrant_id": 32874,
+          "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC",
+      "q": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC",
+      "own": [
+        {
+          "id": 204666,
+          "name": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC",
+          "self_select": null,
+          "registrant_id": 76833,
+          "registrant": "NVG, LLC"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "GETTY IMAGES INC.",
+      "q": "GETTY IMAGES",
+      "own": [
+        {
+          "id": 61382,
+          "name": "GETTY IMAGES INC.",
+          "self_select": false,
+          "registrant_id": 76833,
+          "registrant": "NVG, LLC"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "INTERNATIONAL TRADEMARK ASSOCIATION",
+      "q": "INTERNATIONAL TRADEMARK ASSOCIATION",
+      "own": [
+        {
+          "id": 193446,
+          "name": "INTERNATIONAL TRADEMARK ASSOCIATION",
+          "self_select": null,
+          "registrant_id": 400599826,
+          "registrant": "RADIUS ADVOCACY, LLC"
+        },
+        {
+          "id": 207209,
+          "name": "INTERNATIONAL TRADEMARK ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 401105802,
+          "registrant": "INTERNATIONAL TRADEMARK ASSOCIATION"
+        }
+      ],
+      "byName_count": 4,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 207209,
+          "name": "INTERNATIONAL TRADEMARK ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 401105802,
+          "registrant": "INTERNATIONAL TRADEMARK ASSOCIATION"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 207209,
+          "name": "INTERNATIONAL TRADEMARK ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 401105802,
+          "registrant": "INTERNATIONAL TRADEMARK ASSOCIATION"
+        }
+      ]
+    },
+    {
+      "client": "ADOBE, INC.",
+      "q": "ADOBE",
+      "own": [
+        {
+          "id": 58007,
+          "name": "ADOBE, INC.",
+          "self_select": false,
+          "registrant_id": 682,
+          "registrant": "AKIN GUMP STRAUSS HAUER & FELD"
+        }
+      ],
+      "byName_count": 16,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 177222,
+          "name": "ADOBE INC",
+          "self_select": true,
+          "registrant_id": 288635,
+          "registrant": "ADOBE INC"
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+      "q": "COUNCIL FOR INNOVATION PROMOTION",
+      "own": [
+        {
+          "id": 55994,
+          "name": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+          "self_select": true,
+          "registrant_id": 401107530,
+          "registrant": "COUNCIL FOR INNOVATION PROMOTION (C4IP)"
+        }
+      ],
+      "byName_count": 4,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 55994,
+          "name": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+          "self_select": true,
+          "registrant_id": 401107530,
+          "registrant": "COUNCIL FOR INNOVATION PROMOTION (C4IP)"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 55994,
+          "name": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+          "self_select": true,
+          "registrant_id": 401107530,
+          "registrant": "COUNCIL FOR INNOVATION PROMOTION (C4IP)"
+        }
+      ]
+    },
+    {
+      "client": "ELECTRONIC FRONTIER FOUNDATION",
+      "q": "ELECTRONIC FRONTIER FOUNDATION",
+      "own": [
+        {
+          "id": 51928,
+          "name": "ELECTRONIC FRONTIER FOUNDATION",
+          "self_select": true,
+          "registrant_id": 401106664,
+          "registrant": "ELECTRONIC FRONTIER FOUNDATION"
+        }
+      ],
+      "byName_count": 4,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 51928,
+          "name": "ELECTRONIC FRONTIER FOUNDATION",
+          "self_select": true,
+          "registrant_id": 401106664,
+          "registrant": "ELECTRONIC FRONTIER FOUNDATION"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 51928,
+          "name": "ELECTRONIC FRONTIER FOUNDATION",
+          "self_select": true,
+          "registrant_id": 401106664,
+          "registrant": "ELECTRONIC FRONTIER FOUNDATION"
+        }
+      ]
+    },
+    {
+      "client": "AMERICAN ASSOCIATION FOR JUSTICE",
+      "q": "AMERICAN ASSOCIATION FOR JUSTICE",
+      "own": [
+        {
+          "id": 104895,
+          "name": "AMERICAN ASSOCIATION FOR JUSTICE",
+          "self_select": true,
+          "registrant_id": 4733,
+          "registrant": "AMERICAN ASSOCIATION FOR JUSTICE"
+        }
+      ],
+      "byName_count": 15,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 104895,
+          "name": "AMERICAN ASSOCIATION FOR JUSTICE",
+          "self_select": true,
+          "registrant_id": 4733,
+          "registrant": "AMERICAN ASSOCIATION FOR JUSTICE"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 104895,
+          "name": "AMERICAN ASSOCIATION FOR JUSTICE",
+          "self_select": true,
+          "registrant_id": 4733,
+          "registrant": "AMERICAN ASSOCIATION FOR JUSTICE"
+        }
+      ]
+    },
+    {
+      "client": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+      "q": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+      "own": [
+        {
+          "id": 57790,
+          "name": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+          "self_select": false,
+          "registrant_id": 401104837,
+          "registrant": "KELSAY STRATEGIES LLC"
+        }
+      ],
+      "byName_count": 13,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 114215,
+          "name": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 10332,
+          "registrant": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION"
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+      "q": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+      "own": [
+        {
+          "id": 156026,
+          "name": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 48873,
+          "registrant": "SIIA"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 156026,
+          "name": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 48873,
+          "registrant": "SIIA"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 156026,
+          "name": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 48873,
+          "registrant": "SIIA"
+        }
+      ]
+    },
+    {
+      "client": "INDEPENDENT FILM & TELEVISION ALLIANCE",
+      "q": "INDEPENDENT FILM & TELEVISION ALLIANCE",
+      "own": [
+        {
+          "id": 202325,
+          "name": "INDEPENDENT FILM & TELEVISION ALLIANCE",
+          "self_select": null,
+          "registrant_id": 401104684,
+          "registrant": "COGENT STRATEGIES LLC"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "CHAMBER OF COMMERCE OF THE U.S.A.",
+      "q": "CHAMBER OF COMMERCE OF THE U S A",
+      "own": [
+        {
+          "id": 146969,
+          "name": "CHAMBER OF COMMERCE OF THE U.S.A.",
+          "self_select": true,
+          "registrant_id": 38756,
+          "registrant": "CHAMBER OF COMMERCE OF THE U.S.A."
+        }
+      ],
+      "byName_count": 0,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": [
+        {
+          "id": 146969,
+          "name": "CHAMBER OF COMMERCE OF THE U.S.A.",
+          "self_select": true,
+          "registrant_id": 38756,
+          "registrant": "CHAMBER OF COMMERCE OF THE U.S.A."
+        }
+      ]
+    },
+    {
+      "client": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+      "q": "META PLATFORMS",
+      "own": [
+        {
+          "id": 191116,
+          "name": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 400458207,
+          "registrant": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ],
+      "byName_count": 33,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 191116,
+          "name": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 400458207,
+          "registrant": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 191116,
+          "name": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 400458207,
+          "registrant": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ]
+    },
+    {
+      "client": "PARAMOUNT SKYDANCE CORPORATION",
+      "q": "PARAMOUNT SKYDANCE",
+      "own": [
+        {
+          "id": 149483,
+          "name": "PARAMOUNT SKYDANCE CORPORATION",
+          "self_select": true,
+          "registrant_id": 40032,
+          "registrant": "PARAMOUNT SKYDANCE CORPORATION"
+        }
+      ],
+      "byName_count": 5,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 149483,
+          "name": "PARAMOUNT SKYDANCE CORPORATION",
+          "self_select": true,
+          "registrant_id": 40032,
+          "registrant": "PARAMOUNT SKYDANCE CORPORATION"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 149483,
+          "name": "PARAMOUNT SKYDANCE CORPORATION",
+          "self_select": true,
+          "registrant_id": 40032,
+          "registrant": "PARAMOUNT SKYDANCE CORPORATION"
+        }
+      ]
+    },
+    {
+      "client": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+      "q": "SONY MUSIC ENTERTAINMENT",
+      "own": [
+        {
+          "id": 180360,
+          "name": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+          "self_select": true,
+          "registrant_id": 300297,
+          "registrant": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)"
+        }
+      ],
+      "byName_count": 10,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 180360,
+          "name": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+          "self_select": true,
+          "registrant_id": 300297,
+          "registrant": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 180360,
+          "name": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+          "self_select": true,
+          "registrant_id": 300297,
+          "registrant": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)"
+        }
+      ]
+    },
+    {
+      "client": "UNIVERSAL MUSIC GROUP",
+      "q": "UNIVERSAL MUSIC GROUP",
+      "own": [
+        {
+          "id": 147169,
+          "name": "UNIVERSAL MUSIC GROUP",
+          "self_select": true,
+          "registrant_id": 39586,
+          "registrant": "UNIVERSAL MUSIC GROUP"
+        }
+      ],
+      "byName_count": 8,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 147169,
+          "name": "UNIVERSAL MUSIC GROUP",
+          "self_select": true,
+          "registrant_id": 39586,
+          "registrant": "UNIVERSAL MUSIC GROUP"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 147169,
+          "name": "UNIVERSAL MUSIC GROUP",
+          "self_select": true,
+          "registrant_id": 39586,
+          "registrant": "UNIVERSAL MUSIC GROUP"
+        }
+      ]
+    },
+    {
+      "client": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+      "q": "VERIZON COMMUNICATIONS",
+      "own": [
+        {
+          "id": 107489,
+          "name": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 5836,
+          "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ],
+      "byName_count": 79,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 107489,
+          "name": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 5836,
+          "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 107489,
+          "name": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 5836,
+          "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ]
+    },
+    {
+      "client": "RECORDING ACADEMY",
+      "q": "RECORDING ACADEMY",
+      "own": [
+        {
+          "id": 172888,
+          "name": "RECORDING ACADEMY",
+          "self_select": true,
+          "registrant_id": 85594,
+          "registrant": "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)"
+        },
+        {
+          "id": 122234,
+          "name": "RECORDING ACADEMY",
+          "self_select": null,
+          "registrant_id": 16896,
+          "registrant": "GREENBERG TRAURIG, LLP"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 172888,
+          "name": "RECORDING ACADEMY",
+          "self_select": true,
+          "registrant_id": 85594,
+          "registrant": "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 172888,
+          "name": "RECORDING ACADEMY",
+          "self_select": true,
+          "registrant_id": 85594,
+          "registrant": "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)"
+        }
+      ]
+    },
+    {
+      "client": "SPOTIFY USA INC.",
+      "q": "SPOTIFY USA",
+      "own": [
+        {
+          "id": 200564,
+          "name": "SPOTIFY USA INC.",
+          "self_select": true,
+          "registrant_id": 401103981,
+          "registrant": "SPOTIFY USA INC."
+        },
+        {
+          "id": 61115,
+          "name": "SPOTIFY USA INC.",
+          "self_select": false,
+          "registrant_id": 401108772,
+          "registrant": "KEELEY LAW AND POLICY"
+        }
+      ],
+      "byName_count": 9,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 200564,
+          "name": "SPOTIFY USA INC.",
+          "self_select": true,
+          "registrant_id": 401103981,
+          "registrant": "SPOTIFY USA INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 200564,
+          "name": "SPOTIFY USA INC.",
+          "self_select": true,
+          "registrant_id": 401103981,
+          "registrant": "SPOTIFY USA INC."
+        }
+      ]
+    },
+    {
+      "client": "SAG-AFTRA",
+      "q": "SAG-AFTRA",
+      "own": [
+        {
+          "id": 213667,
+          "name": "SAG-AFTRA",
+          "self_select": false,
+          "registrant_id": 401105259,
+          "registrant": "PLATINUM ADVISORS DC, LLC"
+        }
+      ],
+      "byName_count": 4,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 196269,
+          "name": "SAG-AFTRA",
+          "self_select": true,
+          "registrant_id": 400932696,
+          "registrant": "SAG-AFTRA"
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "AMAZON.COM SERVICES LLC",
+      "q": "AMAZON COM SERVICES",
+      "own": [
+        {
+          "id": 158902,
+          "name": "AMAZON.COM SERVICES LLC",
+          "self_select": true,
+          "registrant_id": 54494,
+          "registrant": "AMAZON.COM SERVICES LLC"
+        }
+      ],
+      "byName_count": 0,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": [
+        {
+          "id": 158902,
+          "name": "AMAZON.COM SERVICES LLC",
+          "self_select": true,
+          "registrant_id": 54494,
+          "registrant": "AMAZON.COM SERVICES LLC"
+        }
+      ]
+    },
+    {
+      "client": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+      "q": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+      "own": [
+        {
+          "id": 116720,
+          "name": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+          "self_select": true,
+          "registrant_id": 12094,
+          "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO"
+        }
+      ],
+      "byName_count": 2,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 116720,
+          "name": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+          "self_select": true,
+          "registrant_id": 12094,
+          "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 116720,
+          "name": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+          "self_select": true,
+          "registrant_id": 12094,
+          "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO"
+        }
+      ]
+    },
+    {
+      "client": "VERIZON COMMUNICATIONS INC AND ITS SUBSIDIARIES",
+      "q": "VERIZON COMMUNICATIONS",
+      "own": [
+        {
+          "id": 164472,
+          "name": "VERIZON COMMUNICATIONS INC AND ITS SUBSIDIARIES",
+          "self_select": null,
+          "registrant_id": 70131,
+          "registrant": "MERCURY STRATEGIES, LLC"
+        }
+      ],
+      "byName_count": 79,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 107489,
+          "name": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+          "self_select": true,
+          "registrant_id": 5836,
+          "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES"
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "ACADEMY OF TELEVISION ART & SCIENCES",
+      "q": "ACADEMY OF TELEVISION ART & SCIENCES",
+      "own": [
+        {
+          "id": 61054,
+          "name": "ACADEMY OF TELEVISION ART & SCIENCES",
+          "self_select": false,
+          "registrant_id": 39941,
+          "registrant": "VENABLE LLP"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+      "q": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+      "own": [
+        {
+          "id": 101939,
+          "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+          "self_select": null,
+          "registrant_id": 1171,
+          "registrant": "ALPINE GROUP PARTNERS, LLC."
+        },
+        {
+          "id": 140853,
+          "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+          "self_select": true,
+          "registrant_id": 32874,
+          "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+        }
+      ],
+      "byName_count": 24,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 140853,
+          "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+          "self_select": true,
+          "registrant_id": 32874,
+          "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 140853,
+          "name": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+          "self_select": true,
+          "registrant_id": 32874,
+          "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+        }
+      ]
+    },
+    {
+      "client": "SESAC RIGHTS MANAGEMENT INC",
+      "q": "SESAC RIGHTS MANAGEMENT",
+      "own": [
+        {
+          "id": 122243,
+          "name": "SESAC RIGHTS MANAGEMENT INC",
+          "self_select": null,
+          "registrant_id": 16896,
+          "registrant": "GREENBERG TRAURIG, LLP"
+        }
+      ],
+      "byName_count": 3,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "IHEARTMEDIA INC",
+      "q": "IHEARTMEDIA",
+      "own": [
+        {
+          "id": 171780,
+          "name": "IHEARTMEDIA INC",
+          "self_select": true,
+          "registrant_id": 82751,
+          "registrant": "IHEARTMEDIA, INC."
+        }
+      ],
+      "byName_count": 16,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 171780,
+          "name": "IHEARTMEDIA INC",
+          "self_select": true,
+          "registrant_id": 82751,
+          "registrant": "IHEARTMEDIA, INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 171780,
+          "name": "IHEARTMEDIA INC",
+          "self_select": true,
+          "registrant_id": 82751,
+          "registrant": "IHEARTMEDIA, INC."
+        }
+      ]
+    },
+    {
+      "client": "MICROSOFT CORPORATION",
+      "q": "MICROSOFT",
+      "own": [
+        {
+          "id": 132779,
+          "name": "MICROSOFT CORPORATION",
+          "self_select": true,
+          "registrant_id": 25204,
+          "registrant": "MICROSOFT CORPORATION"
+        }
+      ],
+      "byName_count": 113,
+      "byName_truncated": true,
+      "byName_inhouse": [],
+      "own_inhouse": [
+        {
+          "id": 132779,
+          "name": "MICROSOFT CORPORATION",
+          "self_select": true,
+          "registrant_id": 25204,
+          "registrant": "MICROSOFT CORPORATION"
+        }
+      ]
+    },
+    {
+      "client": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+      "q": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION",
+      "own": [
+        {
+          "id": 196034,
+          "name": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+          "self_select": true,
+          "registrant_id": 400894611,
+          "registrant": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 196034,
+          "name": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+          "self_select": true,
+          "registrant_id": 400894611,
+          "registrant": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 196034,
+          "name": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+          "self_select": true,
+          "registrant_id": 400894611,
+          "registrant": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)"
+        }
+      ]
+    },
+    {
+      "client": "BYTEDANCE INC.",
+      "q": "BYTEDANCE",
+      "own": [
+        {
+          "id": 203505,
+          "name": "BYTEDANCE INC.",
+          "self_select": true,
+          "registrant_id": 401105294,
+          "registrant": "BYTEDANCE INC."
+        }
+      ],
+      "byName_count": 6,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 203505,
+          "name": "BYTEDANCE INC.",
+          "self_select": true,
+          "registrant_id": 401105294,
+          "registrant": "BYTEDANCE INC."
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 203505,
+          "name": "BYTEDANCE INC.",
+          "self_select": true,
+          "registrant_id": 401105294,
+          "registrant": "BYTEDANCE INC."
+        }
+      ]
+    },
+    {
+      "client": "GOOGLE CLIENT SERVICES",
+      "q": "GOOGLE CLIENT SERVICES",
+      "own": [
+        {
+          "id": 175069,
+          "name": "GOOGLE CLIENT SERVICES",
+          "self_select": false,
+          "registrant_id": 284050,
+          "registrant": "THE MADISON GROUP"
+        }
+      ],
+      "byName_count": 26,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 186593,
+          "name": "GOOGLE CLIENT SERVICES LLC",
+          "self_select": true,
+          "registrant_id": 320510,
+          "registrant": "GOOGLE CLIENT SERVICES LLC"
+        }
+      ],
+      "own_inhouse": []
+    },
+    {
+      "client": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+      "q": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+      "own": [
+        {
+          "id": 103680,
+          "name": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+          "self_select": true,
+          "registrant_id": 3583,
+          "registrant": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 103680,
+          "name": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+          "self_select": true,
+          "registrant_id": 3583,
+          "registrant": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 103680,
+          "name": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+          "self_select": true,
+          "registrant_id": 3583,
+          "registrant": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS"
+        }
+      ]
+    },
+    {
+      "client": "OPERA AMERICA",
+      "q": "OPERA AMERICA",
+      "own": [
+        {
+          "id": 135736,
+          "name": "OPERA AMERICA",
+          "self_select": true,
+          "registrant_id": 30234,
+          "registrant": "OPERA AMERICA"
+        }
+      ],
+      "byName_count": 13,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 103687,
+          "name": "THE AMERICAN WATERWAYS OPERATORS",
+          "self_select": true,
+          "registrant_id": 3674,
+          "registrant": "THE AMERICAN WATERWAYS OPERATORS"
+        },
+        {
+          "id": 131491,
+          "name": "MAZDA MOTOR OF AMERICA DBA MAZDA NORTH AMERICAN OPERATIONS",
+          "self_select": true,
+          "registrant_id": 24167,
+          "registrant": "MAZDA MOTOR OF AMERICA DBA MAZDA NORTH AMERICAN OPERATIONS"
+        },
+        {
+          "id": 135736,
+          "name": "OPERA AMERICA",
+          "self_select": true,
+          "registrant_id": 30234,
+          "registrant": "OPERA AMERICA"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 135736,
+          "name": "OPERA AMERICA",
+          "self_select": true,
+          "registrant_id": 30234,
+          "registrant": "OPERA AMERICA"
+        }
+      ]
+    },
+    {
+      "client": "CLOUDFACTORS LLC",
+      "q": "CLOUDFACTORS",
+      "own": [
+        {
+          "id": 200343,
+          "name": "CLOUDFACTORS LLC",
+          "self_select": true,
+          "registrant_id": 401103892,
+          "registrant": "CLOUDFACTORS LLC"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 200343,
+          "name": "CLOUDFACTORS LLC",
+          "self_select": true,
+          "registrant_id": 401103892,
+          "registrant": "CLOUDFACTORS LLC"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 200343,
+          "name": "CLOUDFACTORS LLC",
+          "self_select": true,
+          "registrant_id": 401103892,
+          "registrant": "CLOUDFACTORS LLC"
+        }
+      ]
+    },
+    {
+      "client": "MAJOR LEAGUE BASEBALL PLAYERS ASSOCIATION",
+      "q": "MAJOR LEAGUE BASEBALL PLAYERS ASSOCIATION",
+      "own": [
+        {
+          "id": 209512,
+          "name": "MAJOR LEAGUE BASEBALL PLAYERS ASSOCIATION",
+          "self_select": null,
+          "registrant_id": 401105417,
+          "registrant": "ELEVATE GOVERNMENT AFFAIRS, LLC"
+        }
+      ],
+      "byName_count": 6,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "NATIONAL BASKETBALL PLAYERS ASSOCIATION",
+      "q": "NATIONAL BASKETBALL PLAYERS ASSOCIATION",
+      "own": [
+        {
+          "id": 213721,
+          "name": "NATIONAL BASKETBALL PLAYERS ASSOCIATION",
+          "self_select": false,
+          "registrant_id": 401105417,
+          "registrant": "ELEVATE GOVERNMENT AFFAIRS, LLC"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION",
+      "q": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION",
+      "own": [
+        {
+          "id": 213722,
+          "name": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION",
+          "self_select": false,
+          "registrant_id": 401105417,
+          "registrant": "ELEVATE GOVERNMENT AFFAIRS, LLC"
+        }
+      ],
+      "byName_count": 8,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "NATIONAL HOCKEY LEAGUE PLAYERS ASSOCIATION",
+      "q": "NATIONAL HOCKEY LEAGUE PLAYERS ASSOCIATION",
+      "own": [
+        {
+          "id": 213720,
+          "name": "NATIONAL HOCKEY LEAGUE PLAYERS ASSOCIATION",
+          "self_select": false,
+          "registrant_id": 401105417,
+          "registrant": "ELEVATE GOVERNMENT AFFAIRS, LLC"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "MAJOR LEAGUE SOCCER PLAYERS ASSOCIATION",
+      "q": "MAJOR LEAGUE SOCCER PLAYERS ASSOCIATION",
+      "own": [
+        {
+          "id": 213714,
+          "name": "MAJOR LEAGUE SOCCER PLAYERS ASSOCIATION",
+          "self_select": false,
+          "registrant_id": 401105417,
+          "registrant": "ELEVATE GOVERNMENT AFFAIRS, LLC"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "UNITED STATES TELECOM ASSN",
+      "q": "UNITED STATES TELECOM ASSN",
+      "own": [
+        {
+          "id": 147037,
+          "name": "UNITED STATES TELECOM ASSN",
+          "self_select": true,
+          "registrant_id": 38847,
+          "registrant": "UNITED STATES TELECOM ASSN"
+        }
+      ],
+      "byName_count": 6,
+      "byName_truncated": false,
+      "byName_inhouse": [
+        {
+          "id": 147037,
+          "name": "UNITED STATES TELECOM ASSN",
+          "self_select": true,
+          "registrant_id": 38847,
+          "registrant": "UNITED STATES TELECOM ASSN"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 147037,
+          "name": "UNITED STATES TELECOM ASSN",
+          "self_select": true,
+          "registrant_id": 38847,
+          "registrant": "UNITED STATES TELECOM ASSN"
+        }
+      ]
+    },
+    {
+      "client": "AMERICAN SOCIETY OF COMPOSERS, AUTHORS AND PUBLISHERS (ASCAP)",
+      "q": "AMERICAN SOCIETY OF COMPOSERS AUTHORS AND PUBLISHERS",
+      "own": [
+        {
+          "id": 192569,
+          "name": "AMERICAN SOCIETY OF COMPOSERS, AUTHORS AND PUBLISHERS (ASCAP)",
+          "self_select": null,
+          "registrant_id": 400534596,
+          "registrant": "THORN RUN PARTNERS"
+        }
+      ],
+      "byName_count": 7,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "AMERICAN MEDICAL ASSOCIATION",
+      "q": "AMERICAN MEDICAL ASSOCIATION",
+      "own": [
+        {
+          "id": 103604,
+          "name": "AMERICAN MEDICAL ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 2877,
+          "registrant": "AMERICAN MEDICAL ASSOCIATION"
+        }
+      ],
+      "byName_count": 62,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 103603,
+          "name": "AMERICAN MEDICAL GROUP ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 2888,
+          "registrant": "AMERICAN MEDICAL GROUP ASSOCIATION"
+        },
+        {
+          "id": 103604,
+          "name": "AMERICAN MEDICAL ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 2877,
+          "registrant": "AMERICAN MEDICAL ASSOCIATION"
+        },
+        {
+          "id": 103629,
+          "name": "AMERICAN PODIATRIC MEDICAL ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 3116,
+          "registrant": "AMERICAN PODIATRIC MEDICAL ASSOCIATION"
+        },
+        {
+          "id": 103686,
+          "name": "AMERICAN VETERINARY MEDICAL ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 3630,
+          "registrant": "AMERICAN VETERINARY MEDICAL ASSOCIATION"
+        },
+        {
+          "id": 104867,
+          "name": "ASSOCIATION OF AMERICAN MEDICAL COLLEGES",
+          "self_select": true,
+          "registrant_id": 4493,
+          "registrant": "ASSOCIATION OF AMERICAN MEDICAL COLLEGES"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 103604,
+          "name": "AMERICAN MEDICAL ASSOCIATION",
+          "self_select": true,
+          "registrant_id": 2877,
+          "registrant": "AMERICAN MEDICAL ASSOCIATION"
+        }
+      ]
+    },
+    {
+      "client": "AMERICAN CIVIL LIBERTIES UNION",
+      "q": "AMERICAN CIVIL LIBERTIES UNION",
+      "own": [
+        {
+          "id": 102662,
+          "name": "AMERICAN CIVIL LIBERTIES UNION",
+          "self_select": true,
+          "registrant_id": 1901,
+          "registrant": "AMERICAN CIVIL LIBERTIES UNION"
+        }
+      ],
+      "byName_count": 28,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 102662,
+          "name": "AMERICAN CIVIL LIBERTIES UNION",
+          "self_select": true,
+          "registrant_id": 1901,
+          "registrant": "AMERICAN CIVIL LIBERTIES UNION"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 102662,
+          "name": "AMERICAN CIVIL LIBERTIES UNION",
+          "self_select": true,
+          "registrant_id": 1901,
+          "registrant": "AMERICAN CIVIL LIBERTIES UNION"
+        }
+      ]
+    },
+    {
+      "client": "AFL-CIO",
+      "q": "AFL-CIO",
+      "own": [
+        {
+          "id": 100404,
+          "name": "AFL-CIO",
+          "self_select": true,
+          "registrant_id": 363,
+          "registrant": "AFL-CIO"
+        }
+      ],
+      "byName_count": 56,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 100404,
+          "name": "AFL-CIO",
+          "self_select": true,
+          "registrant_id": 363,
+          "registrant": "AFL-CIO"
+        },
+        {
+          "id": 103632,
+          "name": "AMERICAN POSTAL WORKERS UNION AFL-CIO",
+          "self_select": true,
+          "registrant_id": 3138,
+          "registrant": "AMERICAN POSTAL WORKERS UNION, AFL-CIO"
+        },
+        {
+          "id": 110731,
+          "name": "BUILDING AND CONSTRUCTION TRADES DEPT AFL-CIO",
+          "self_select": true,
+          "registrant_id": 7383,
+          "registrant": "BUILDING AND CONSTRUCTION TRADES DEPT., AFL-CIO"
+        },
+        {
+          "id": 116720,
+          "name": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+          "self_select": true,
+          "registrant_id": 12094,
+          "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 100404,
+          "name": "AFL-CIO",
+          "self_select": true,
+          "registrant_id": 363,
+          "registrant": "AFL-CIO"
+        }
+      ]
+    },
+    {
+      "client": "CAPITOL DOME ADVOCACY OBO AMERICAN SOCIETY OF COMPOSERS, AUTHORS, AND PUBLISHERS",
+      "q": "CAPITOL DOME ADVOCACY OBO AMERICAN SOCIETY OF COMPOSERS AUTHORS AND PUBLISHERS",
+      "own": [
+        {
+          "id": 193416,
+          "name": "CAPITOL DOME ADVOCACY OBO AMERICAN SOCIETY OF COMPOSERS, AUTHORS, AND PUBLISHERS",
+          "self_select": false,
+          "registrant_id": 400599826,
+          "registrant": "RADIUS ADVOCACY, LLC"
+        }
+      ],
+      "byName_count": 1,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    },
+    {
+      "client": "NATIONAL ASSOCIATION OF BROADCASTERS",
+      "q": "NATIONAL ASSOCIATION OF BROADCASTERS",
+      "own": [
+        {
+          "id": 134214,
+          "name": "NATIONAL ASSOCIATION OF BROADCASTERS",
+          "self_select": true,
+          "registrant_id": 26650,
+          "registrant": "NATIONAL ASSOCIATION OF BROADCASTERS"
+        }
+      ],
+      "byName_count": 48,
+      "byName_truncated": true,
+      "byName_inhouse": [
+        {
+          "id": 134214,
+          "name": "NATIONAL ASSOCIATION OF BROADCASTERS",
+          "self_select": true,
+          "registrant_id": 26650,
+          "registrant": "NATIONAL ASSOCIATION OF BROADCASTERS"
+        }
+      ],
+      "own_inhouse": [
+        {
+          "id": 134214,
+          "name": "NATIONAL ASSOCIATION OF BROADCASTERS",
+          "self_select": true,
+          "registrant_id": 26650,
+          "registrant": "NATIONAL ASSOCIATION OF BROADCASTERS"
+        }
+      ]
+    },
+    {
+      "client": "ASCAP",
+      "q": "ASCAP",
+      "own": [],
+      "byName_count": 5,
+      "byName_truncated": false,
+      "byName_inhouse": [],
+      "own_inhouse": []
+    }
+  ],
+  "lda203": {
+    "363": [
+      {
+        "year": 2025,
+        "filing_uuid": "8b3ac3b2-d0b1-47b6-a42b-299489b400a8",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T19:52:12-04:00",
+        "registrant": "AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "AFL-CIO COPE Political Contributions Committee"
+        ],
+        "items": 1
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "3e234996-8b48-47a7-b96c-aa20a73953ad",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T16:02:50-05:00",
+        "registrant": "AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "AFL-CIO COPE Political Contributions Committee"
+        ],
+        "items": 1
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "0a651935-ecd9-4f1e-97b5-fb52f92f59bb",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-29T12:57:43-04:00",
+        "registrant": "AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [
+          "AFL-CIO COPE Political Contributions Committee"
+        ],
+        "items": 0
+      }
+    ],
+    "1808": [
+      {
+        "year": 2025,
+        "filing_uuid": "44ac3c37-2547-4f8c-b440-c527a68696a6",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T16:45:42-04:00",
+        "registrant": "AMERICAN BAR ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 1
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "6c10f2c8-117d-40f7-b73a-2395a8aa131b",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T15:25:05-05:00",
+        "registrant": "AMERICAN BAR ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "fc7baa4a-3b91-4650-a90d-3467e7fd2f82",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T15:40:30-04:00",
+        "registrant": "AMERICAN BAR ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 2
+      }
+    ],
+    "1901": [
+      {
+        "year": 2025,
+        "filing_uuid": "50c1b1d3-e6ad-44c0-b8d1-1106d4c97b60",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-29T14:38:53-04:00",
+        "registrant": "AMERICAN CIVIL LIBERTIES UNION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [
+          "ACLU Voter Education Fund"
+        ],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "3e309cb1-c4dd-4722-8168-842480a3325c",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T10:30:40-05:00",
+        "registrant": "AMERICAN CIVIL LIBERTIES UNION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "ACLU Voter Education Fund"
+        ],
+        "items": 2
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "2262ec57-da7a-4525-a5f7-a50e259e9d88",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T14:19:55-04:00",
+        "registrant": "AMERICAN CIVIL LIBERTIES UNION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "ACLU Voter Education Fund"
+        ],
+        "items": 1
+      }
+    ],
+    "2673": [
+      {
+        "year": 2025,
+        "filing_uuid": "f2f34b01-9d0f-464f-b45e-37bb05c16c29",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T09:55:03-04:00",
+        "registrant": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Intellectual Property Law Association (AIPLA) PAC"
+        ],
+        "items": 10
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "bc8b816c-e38c-4e71-8665-25ddebaa653a",
+        "filing_type": "YY",
+        "dt_posted": "2026-02-05T17:33:44-05:00",
+        "registrant": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Intellectual Property Law Association (AIPLA) PAC"
+        ],
+        "items": 9
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "6979d889-52c3-4d89-8bc9-39bb42cec810",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T16:51:30-04:00",
+        "registrant": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Intellectual Property Law Association (AIPLA) PAC"
+        ],
+        "items": 2
+      }
+    ],
+    "2822": [
+      {
+        "year": 2025,
+        "filing_uuid": "d159fdc0-dbaa-4705-84ec-1475c1d49185",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-15T09:06:56-04:00",
+        "registrant": "AMERICAN MALTING BARLEY ASSOCIATION, INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "f74c5a16-1cfb-41e6-853c-856804dcb5a3",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-14T08:06:54-05:00",
+        "registrant": "AMERICAN MALTING BARLEY ASSOCIATION, INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "9e1669ab-0c3d-4b4d-84aa-881e7e61b6b4",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-12T08:06:01-04:00",
+        "registrant": "AMERICAN MALTING BARLEY ASSOCIATION, INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "2877": [
+      {
+        "year": 2025,
+        "filing_uuid": "265b68cb-d64f-43f6-a459-6e5b2f9b1621",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-29T08:19:12-04:00",
+        "registrant": "AMERICAN MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Medical Association Political Action Committee"
+        ],
+        "items": 51
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "bca86c79-d1ff-4c42-bd95-948c77e21c15",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T15:31:53-05:00",
+        "registrant": "AMERICAN MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Medical Association Political Action Committee"
+        ],
+        "items": 56
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "b31939ff-db5c-4a58-adca-c42430391c43",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-28T13:35:20-04:00",
+        "registrant": "AMERICAN MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Medical Association Political Action Committee"
+        ],
+        "items": 149
+      }
+    ],
+    "2888": [
+      {
+        "year": 2025,
+        "filing_uuid": "007cb07a-3e9e-4170-845f-d170d94ac126",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-29T14:12:41-04:00",
+        "registrant": "AMERICAN MEDICAL GROUP ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "104ef009-8d4a-44f9-b26a-1b01e46e73c9",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-28T13:51:48-05:00",
+        "registrant": "AMERICAN MEDICAL GROUP ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "fd314aed-a3b1-4265-9e5e-8c1dca58ad2b",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-09T13:18:48-04:00",
+        "registrant": "AMERICAN MEDICAL GROUP ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "3116": [
+      {
+        "year": 2025,
+        "filing_uuid": "7bf43d2d-7111-47cf-9747-91e22f6b962e",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-18T11:45:59-04:00",
+        "registrant": "AMERICAN PODIATRIC MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Podiatric Medical Association PAC"
+        ],
+        "items": 3
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "b6da3418-3807-44b4-bbdb-986d7a402a2a",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-20T10:13:08-05:00",
+        "registrant": "AMERICAN PODIATRIC MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Podiatric Medical Association PAC"
+        ],
+        "items": 65
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "595dfa04-2e84-4152-8fad-951cc898d9d9",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-20T15:25:08-04:00",
+        "registrant": "AMERICAN PODIATRIC MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Podiatric Medical Association PAC"
+        ],
+        "items": 89
+      }
+    ],
+    "3138": [
+      {
+        "year": 2025,
+        "filing_uuid": "4e2b1cc3-be10-4f0f-baa0-cd3304c67359",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T13:52:59-04:00",
+        "registrant": "AMERICAN POSTAL WORKERS UNION, AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Postal Workers Union Committee on Political Action"
+        ],
+        "items": 66
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "12e5e238-9dcf-45fb-a7c2-fee4e3859af3",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T11:09:30-05:00",
+        "registrant": "AMERICAN POSTAL WORKERS UNION, AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Postal Workers Union Committee on Political Action"
+        ],
+        "items": 58
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "99748652-5857-4673-af9a-e9b7509047cf",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-27T09:44:22-04:00",
+        "registrant": "AMERICAN POSTAL WORKERS UNION, AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Postal Workers Union Committee on Political Action"
+        ],
+        "items": 87
+      }
+    ],
+    "3583": [
+      {
+        "year": 2025,
+        "filing_uuid": "d4b08934-c42f-41e6-a610-804ba03a1843",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T20:19:32-04:00",
+        "registrant": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "8a1e2c82-4e95-4213-ab1f-dfe5178cfdad",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T11:29:00-05:00",
+        "registrant": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "03b6ffb6-423d-4b96-8df0-c7bed708a497",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T11:00:06-04:00",
+        "registrant": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "3630": [
+      {
+        "year": 2025,
+        "filing_uuid": "01920f6d-d3cd-4da0-ae33-b7536b33b326",
+        "filing_type": "MM",
+        "dt_posted": "2025-08-12T11:39:31-04:00",
+        "registrant": "AMERICAN VETERINARY MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 87
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "48e330eb-f4c3-4352-8c8d-f0bef60d6997",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T14:39:59-05:00",
+        "registrant": "AMERICAN VETERINARY MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "AVMA PAC"
+        ],
+        "items": 42
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "29d29775-04d9-465a-8ce7-301e169dffd5",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-29T11:20:25-04:00",
+        "registrant": "AMERICAN VETERINARY MEDICAL ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "AVMA PAC"
+        ],
+        "items": 144
+      }
+    ],
+    "3674": [
+      {
+        "year": 2025,
+        "filing_uuid": "eaccea62-f802-4733-8156-0302bc46892f",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T11:45:40-04:00",
+        "registrant": "THE AMERICAN WATERWAYS OPERATORS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Waterways Operators PAC"
+        ],
+        "items": 19
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "80e4faf2-b4d4-4a9e-a48a-f3db98e90b81",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T15:24:59-05:00",
+        "registrant": "THE AMERICAN WATERWAYS OPERATORS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Waterways Operators PAC"
+        ],
+        "items": 35
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "1d9c512f-e73c-438c-bc9f-752a6eebe35f",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T16:56:09-04:00",
+        "registrant": "THE AMERICAN WATERWAYS OPERATORS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Waterways Operators PAC"
+        ],
+        "items": 48
+      }
+    ],
+    "4493": [
+      {
+        "year": 2025,
+        "filing_uuid": "8f519004-608b-455a-9287-1ce62129e567",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-02T09:16:50-04:00",
+        "registrant": "ASSOCIATION OF AMERICAN MEDICAL COLLEGES",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "b28acc42-7468-446d-a6f1-33e0c815741e",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-12T09:53:43-05:00",
+        "registrant": "ASSOCIATION OF AMERICAN MEDICAL COLLEGES",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "6c1af63b-8b70-49ac-b23b-8949501b18ca",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-06T11:14:34-04:00",
+        "registrant": "ASSOCIATION OF AMERICAN MEDICAL COLLEGES",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "4733": [
+      {
+        "year": 2025,
+        "filing_uuid": "7f1125d2-3cbc-460e-922f-64305fe10355",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T13:41:38-04:00",
+        "registrant": "AMERICAN ASSOCIATION FOR JUSTICE",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Association for Justice Political Action Committee"
+        ],
+        "items": 280
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "46f61aad-250e-4f9e-8a6e-4ecf43452f16",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T09:49:33-05:00",
+        "registrant": "AMERICAN ASSOCIATION FOR JUSTICE",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Association for Justice Political Action Committee"
+        ],
+        "items": 198
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "bcdf4fec-03ed-4dcd-8b0d-a4f15725107d",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T17:19:28-04:00",
+        "registrant": "AMERICAN ASSOCIATION FOR JUSTICE",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "American Association for Justice Political Action Committee"
+        ],
+        "items": 322
+      }
+    ],
+    "5836": [
+      {
+        "year": 2025,
+        "filing_uuid": "eafe69a4-6c73-4587-a839-7b84c839f8a3",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T20:29:45-04:00",
+        "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Verizon Communications, Inc. Political Action Committee (Verizon PAC)"
+        ],
+        "items": 223
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "70bd5f66-0131-4aeb-82d1-b2b575309c65",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T20:47:31-05:00",
+        "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Verizon Communications, Inc. Political Action Committee (Verizon PAC)"
+        ],
+        "items": 230
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "68c0bcb6-9b34-45bd-abb4-72fe3cdaa512",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T20:36:46-04:00",
+        "registrant": "VERIZON COMMUNICATIONS INC. AND VARIOUS SUBSIDIARIES",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Verizon Communications, Inc. Political Action Committee (Verizon PAC)"
+        ],
+        "items": 202
+      }
+    ],
+    "7086": [
+      {
+        "year": 2025,
+        "filing_uuid": "c82ad7e1-5b40-4510-8009-83f6ea1e14d3",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-16T11:53:18-04:00",
+        "registrant": "BROADCAST MUSIC, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "BMI Political Action Committee (BMI PAC)"
+        ],
+        "items": 15
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "cc295116-3af8-424e-8ab8-933753404281",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-12T13:01:31-05:00",
+        "registrant": "BROADCAST MUSIC, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "BMI Political Action Committee (BMI PAC)"
+        ],
+        "items": 12
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "0fe764c8-b8b6-4a3f-8fb0-91d16222ba34",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-21T13:47:36-04:00",
+        "registrant": "BROADCAST MUSIC, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "BMI Political Action Committee (BMI PAC)"
+        ],
+        "items": 21
+      }
+    ],
+    "7383": [
+      {
+        "year": 2025,
+        "filing_uuid": "ea704561-a248-4d98-971e-1fa39a081a47",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-02T10:33:45-04:00",
+        "registrant": "BUILDING AND CONSTRUCTION TRADES DEPT., AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "North America's Building Political Educational Fund"
+        ],
+        "items": 7
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "94b0f320-0eb6-4d47-b8ad-0e0e5a39f17f",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-14T09:21:54-05:00",
+        "registrant": "BUILDING AND CONSTRUCTION TRADES DEPT., AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "North America's Building Politcal Educational Fund"
+        ],
+        "items": 2
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "cd27c0a8-d7ad-4807-a15c-982c429ba1d7",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-06T13:18:12-04:00",
+        "registrant": "BUILDING AND CONSTRUCTION TRADES DEPT., AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "North America's Building Politcal Educational Fund"
+        ],
+        "items": 78
+      }
+    ],
+    "10332": [
+      {
+        "year": 2025,
+        "filing_uuid": "511c36b4-53c5-4d6e-9337-46706739c7d5",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-21T18:12:29-04:00",
+        "registrant": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Computer and Communications industry Association PAC"
+        ],
+        "items": 2
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "dd23bca7-e8fb-4c0e-88ae-0bfa264a2335",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-20T17:52:35-05:00",
+        "registrant": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Computer and Communications Industry Association PAC"
+        ],
+        "items": 4
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "76c0fb4f-5d5c-4f70-aab1-3cb183e3e8d9",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-18T23:07:32-04:00",
+        "registrant": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Computer and Communications Industry Association PAC"
+        ],
+        "items": 4
+      }
+    ],
+    "12094": [
+      {
+        "year": 2025,
+        "filing_uuid": "66c3412b-3647-42e2-aa37-811f1f5c489f",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T10:22:18-04:00",
+        "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "1346304a-bb7d-48ee-b1c1-cb80eb729287",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-20T09:49:46-05:00",
+        "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "afc4e740-9891-4af9-a8ad-a041a0fa58a2",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T15:26:44-04:00",
+        "registrant": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES, AFL-CIO",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "12378": [
+      {
+        "year": 2025,
+        "filing_uuid": "ebc128d7-ac8d-4474-9c1c-4ed25cfbed41",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T12:36:34-04:00",
+        "registrant": "DISNEY WORLDWIDE SERVICES, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "TWDC Enterprises 18 Corp. Employees PAC aka 'The Walt Disney Company Employees PAC' or 'Disney PAC'"
+        ],
+        "items": 52
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "b1bf86c1-32bb-484a-b890-a3350abd883b",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-28T17:49:27-05:00",
+        "registrant": "DISNEY WORLDWIDE SERVICES, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "TWDC Enterprises 18 Corp. Employees PAC aka 'The Walt Disney Company Employees PAC' or 'Disney PAC'"
+        ],
+        "items": 44
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "e74ada5a-7ef5-4137-b2cb-fbc3031473de",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T10:56:37-04:00",
+        "registrant": "DISNEY WORLDWIDE SERVICES, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "TWDC Enterprises 18 Corp. Employees PAC aka 'The Walt Disney Company Employees PAC' or 'Disney PAC'"
+        ],
+        "items": 48
+      }
+    ],
+    "19571": [
+      {
+        "year": 2025,
+        "filing_uuid": "303e3695-024f-426b-849e-c64c534f2d0b",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-29T20:06:54-04:00",
+        "registrant": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Entertainment Software Association PAC (ESA PAC)"
+        ],
+        "items": 6
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "ca302cb4-956a-45bb-a253-250b02a23f15",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-27T17:51:17-05:00",
+        "registrant": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Entertainment Software Association PAC (ESA PAC)"
+        ],
+        "items": 10
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "579f75c5-cd84-4a1d-b53a-5f3e7c159fd8",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-28T15:21:14-04:00",
+        "registrant": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Entertainment Software Association PAC (ESA PAC)"
+        ],
+        "items": 12
+      }
+    ],
+    "19877": [
+      {
+        "year": 2025,
+        "filing_uuid": "55702a4b-954e-43be-bd64-3c18d282b515",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T16:33:53-04:00",
+        "registrant": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 1
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "44de796f-d2f5-48f5-a490-ce2f013bf875",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-31T20:30:15-05:00",
+        "registrant": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "61b6defb-1b98-47d9-9a58-05b1878bf3ca",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T16:12:38-04:00",
+        "registrant": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "24167": [
+      {
+        "year": 2025,
+        "filing_uuid": "314fc4b6-b043-45dd-8f70-f7fe77d4dc6b",
+        "filing_type": "MM",
+        "dt_posted": "2025-08-05T14:58:56-04:00",
+        "registrant": "MAZDA MOTOR OF AMERICA DBA MAZDA NORTH AMERICAN OPERATIONS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "23894d4e-accd-4ce6-8b9a-f39bf55e191c",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-08T13:51:58-05:00",
+        "registrant": "MAZDA MOTOR OF AMERICA DBA MAZDA NORTH AMERICAN OPERATIONS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 1
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "4dc18c2a-5c95-475b-b443-75fe268c0c4c",
+        "filing_type": "YA",
+        "dt_posted": "2026-01-08T13:54:06-05:00",
+        "registrant": "MAZDA MOTOR OF AMERICA DBA MAZDA NORTH AMERICAN OPERATIONS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "bfd92e29-dbec-4864-9c66-3e59c4958518",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-28T11:35:06-04:00",
+        "registrant": "MAZDA MOTOR OF AMERICA DBA MAZDA NORTH AMERICAN OPERATIONS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "25204": [
+      {
+        "year": 2025,
+        "filing_uuid": "2b9a30d6-b087-4bb6-b45f-4cde199697dd",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T13:42:19-04:00",
+        "registrant": "MICROSOFT CORPORATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC"
+        ],
+        "items": 69
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "be0d7968-7e86-412c-b3dd-f86e91dc2695",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T18:11:01-05:00",
+        "registrant": "MICROSOFT CORPORATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Microsoft Corporation Stakeholders Voluntary PAC - MSVPAC"
+        ],
+        "items": 175
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "292c4e39-7b4b-417f-9fbf-f942bb8b36ae",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T13:21:26-04:00",
+        "registrant": "MICROSOFT CORPORATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Microsoft Corporation Stakeholders Voluntary PAC - MSVPAC"
+        ],
+        "items": 99
+      }
+    ],
+    "26650": [
+      {
+        "year": 2025,
+        "filing_uuid": "42a4a1c9-e696-4c07-b7b4-dcb4ab837e10",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T15:55:52-04:00",
+        "registrant": "NATIONAL ASSOCIATION OF BROADCASTERS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "National Association of Broadcasters Political Action Committee NABPAC"
+        ],
+        "items": 124
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "37febbfc-0253-45d7-8fb1-608f35ddcb1c",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T08:00:18-05:00",
+        "registrant": "NATIONAL ASSOCIATION OF BROADCASTERS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "National Association of Broadcasters Political Action Committee NABPAC"
+        ],
+        "items": 125
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "46a130cb-9325-4054-9358-a8bff98887e1",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T10:12:58-04:00",
+        "registrant": "NATIONAL ASSOCIATION OF BROADCASTERS",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "National Association of Broadcasters Political Action Committee NABPAC"
+        ],
+        "items": 134
+      }
+    ],
+    "30234": [
+      {
+        "year": 2025,
+        "filing_uuid": "60331773-40ea-44d8-888f-4375aa2d1358",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-17T12:21:31-04:00",
+        "registrant": "OPERA AMERICA",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "0578a9ed-db1d-403d-97a8-10a833d15d86",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-13T13:17:46-05:00",
+        "registrant": "OPERA AMERICA",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "c69249c9-1a2e-4d24-9c57-0d0466c064a1",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-28T15:25:22-04:00",
+        "registrant": "OPERA AMERICA",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "32874": [
+      {
+        "year": 2025,
+        "filing_uuid": "4e21f2ed-79ad-44a6-a293-3ab6e77cdbeb",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-14T09:55:15-04:00",
+        "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Recording Industry Association of America PAC"
+        ],
+        "items": 5
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "91e1ad20-edc8-434c-987e-d223d0f70169",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-21T11:33:44-05:00",
+        "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Recording Industry Association of America PAC"
+        ],
+        "items": 8
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "22627cd1-b049-4523-9193-b96014596d00",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-13T12:39:21-04:00",
+        "registrant": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Recording Industry Association of America PAC"
+        ],
+        "items": 13
+      }
+    ],
+    "38756": [
+      {
+        "year": 2025,
+        "filing_uuid": "cfc4472c-cbe0-42d9-9517-029b9ee2cfa3",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T10:39:02-04:00",
+        "registrant": "CHAMBER OF COMMERCE OF THE U.S.A.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "U.S. Chamber PAC"
+        ],
+        "items": 52
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "030e7be7-56f8-4763-b6a6-7b9649d314bc",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T14:04:14-05:00",
+        "registrant": "CHAMBER OF COMMERCE OF THE U.S.A.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "U.S. Chamber PAC",
+          "U.S. Chamber of Commerce"
+        ],
+        "items": 81
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "679a124b-6c65-4cc3-9f45-3f7e221b07d1",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T16:08:45-04:00",
+        "registrant": "CHAMBER OF COMMERCE OF THE U.S.A.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "U.S. Chamber PAC"
+        ],
+        "items": 56
+      }
+    ],
+    "38847": [
+      {
+        "year": 2025,
+        "filing_uuid": "693fc0a1-37e7-4e39-9b4b-805d12fab4aa",
+        "filing_type": "MM",
+        "dt_posted": "2026-02-05T18:38:47-05:00",
+        "registrant": "UNITED STATES TELECOM ASSN",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "United States Telecom Association Political Action Committee TELECOMPAC"
+        ],
+        "items": 19
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "202a07fa-10d6-4df0-8633-56ead94efe7b",
+        "filing_type": "YY",
+        "dt_posted": "2026-02-05T18:40:32-05:00",
+        "registrant": "UNITED STATES TELECOM ASSN",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "United States Telecom Association Political Action Committee TELECOMPAC"
+        ],
+        "items": 26
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "a4ce173a-25fd-40d5-8fcf-6ecd4403a312",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-17T11:25:16-04:00",
+        "registrant": "UNITED STATES TELECOM ASSN",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "United States Telecom Association Political Action Committee TELECOMPAC"
+        ],
+        "items": 20
+      }
+    ],
+    "39586": [
+      {
+        "year": 2025,
+        "filing_uuid": "bb6eb37e-d739-4ce4-98f4-257b40af62a8",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T13:59:40-04:00",
+        "registrant": "UNIVERSAL MUSIC GROUP",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Universal Music Group Employee Action Fund"
+        ],
+        "items": 20
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "2da598d9-4f29-48c6-833d-b26d62092719",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T13:15:31-05:00",
+        "registrant": "UNIVERSAL MUSIC GROUP",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Universal Music Group Employee Action Fund"
+        ],
+        "items": 21
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "78184876-c68d-474d-a7a2-510063d83984",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T17:59:22-04:00",
+        "registrant": "UNIVERSAL MUSIC GROUP",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Universal Music Group Employee Action Fund"
+        ],
+        "items": 28
+      }
+    ],
+    "40032": [
+      {
+        "year": 2025,
+        "filing_uuid": "c5932fc8-02ba-4be5-bb1d-384bbf28caf9",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-24T17:28:41-04:00",
+        "registrant": "PARAMOUNT SKYDANCE CORPORATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Paramount Global PAC"
+        ],
+        "items": 29
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "55972b3a-1ec0-4bf9-b0c1-2620bad8b92b",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T15:23:29-05:00",
+        "registrant": "PARAMOUNT SKYDANCE CORPORATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Paramount Global Political Action Committee"
+        ],
+        "items": 17
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "35b57b1a-ab32-49ed-9962-f446649bf723",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-29T18:41:53-04:00",
+        "registrant": "PARAMOUNT SKYDANCE CORPORATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Paramount Global PAC"
+        ],
+        "items": 30
+      }
+    ],
+    "48873": [
+      {
+        "year": 2025,
+        "filing_uuid": "7fe54453-3a6d-4e47-9c39-aa184092e5f0",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-29T12:10:36-04:00",
+        "registrant": "SIIA",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "5746a0e2-5b40-4a64-ba0c-d5c0db89022f",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-28T10:02:15-05:00",
+        "registrant": "SIIA",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "9daf2fe4-4fd9-4bdc-8c25-f8d573cde012",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-29T09:55:40-04:00",
+        "registrant": "SIIA",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "54494": [
+      {
+        "year": 2025,
+        "filing_uuid": "4aeb0fb5-80e0-445f-b9c6-77da72d2840a",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T18:43:09-04:00",
+        "registrant": "AMAZON.COM SERVICES LLC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Amazon.com Services LLC Separate Segregated Fund (Amazon PAC)"
+        ],
+        "items": 182
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "2c970fc6-d190-4a53-8302-d4ae5d9540cd",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T16:46:27-05:00",
+        "registrant": "AMAZON.COM SERVICES LLC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Amazon.com Services LLC Separate Segregated Fund (Amazon PAC)"
+        ],
+        "items": 144
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "d698e526-b9cb-469d-95b6-aa1e8db26cb6",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T18:03:25-04:00",
+        "registrant": "AMAZON.COM SERVICES LLC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Amazon.com Services LLC Separate Segregated Fund (Amazon PAC)"
+        ],
+        "items": 222
+      }
+    ],
+    "64018": [
+      {
+        "year": 2025,
+        "filing_uuid": "4fd6e562-4bfd-40d2-87d2-1b409f50c654",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-18T10:25:22-04:00",
+        "registrant": "DIGITAL MEDIA ASSN",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "e950f557-05a1-415b-a4b1-1d333dafbb75",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-20T13:37:49-05:00",
+        "registrant": "DIGITAL MEDIA ASSN",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "5590adee-8a08-481b-b684-fe0f49356c10",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-20T14:45:45-04:00",
+        "registrant": "DIGITAL MEDIA ASSN",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "82751": [
+      {
+        "year": 2025,
+        "filing_uuid": "5e52c16b-0f01-4201-9ec2-8114a57b0f8d",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-25T15:09:48-04:00",
+        "registrant": "IHEARTMEDIA, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "iHeartMedia, Inc. PAC"
+        ],
+        "items": 45
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "190451d8-4020-4c88-91d7-c099dd68ec4a",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T15:01:50-05:00",
+        "registrant": "IHEARTMEDIA, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "iHeartMedia, Inc. PAC"
+        ],
+        "items": 63
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "95b8105e-f8d2-465a-b38b-f496a5acb348",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-29T17:14:12-04:00",
+        "registrant": "IHEARTMEDIA, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "iHeartMedia, Inc. PAC"
+        ],
+        "items": 39
+      }
+    ],
+    "85594": [
+      {
+        "year": 2025,
+        "filing_uuid": "49ef6807-b8cb-4b99-9d6c-89b06e5a9d95",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T14:57:05-04:00",
+        "registrant": "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [
+          "National Academy of Recording Arts and Sciences, Inc. PAC"
+        ],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "a5650e82-13b9-4051-a45a-d4baf879ffee",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T17:50:09-05:00",
+        "registrant": "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [
+          "National Academy of Recording Arts and Sciences, Inc. PAC"
+        ],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "4f0ae815-5fa7-47ae-aac7-84bdc0dd613b",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T17:19:35-04:00",
+        "registrant": "RECORDING ACADEMY (FKA NATIONAL ACADEMY OF RECORDING ARTS AND SCIENCES)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "National Academy of Recording Arts and Sciences, Inc. PAC"
+        ],
+        "items": 7
+      }
+    ],
+    "288635": [
+      {
+        "year": 2025,
+        "filing_uuid": "8b514b3d-5376-4b7f-93ca-8e66315dd9af",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-22T13:03:08-04:00",
+        "registrant": "ADOBE INC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 1
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "44afb0ed-ab56-432c-bc66-2ec0673ec3af",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-22T19:25:44-05:00",
+        "registrant": "ADOBE INC",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "692a36c0-f0d7-42d4-a91f-3da9ad7e0940",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-21T17:42:19-04:00",
+        "registrant": "ADOBE INC",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "290718": [
+      {
+        "year": 2025,
+        "filing_uuid": "5eac51a4-ae60-4f05-a53c-175dda89b08d",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-28T09:21:34-04:00",
+        "registrant": "TNC (US) HOLDINGS, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "The Nielsen Company (US), LLC Federal Political Action Committee (Nielsen PAC)"
+        ],
+        "items": 12
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "5c1aa72a-7952-4ed5-8b4d-09c90fd0de9c",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-29T12:37:20-05:00",
+        "registrant": "TNC (US) HOLDINGS, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "The Nielsen Company (US), LLC Federal Political Action Committee (Nielsen PAC)"
+        ],
+        "items": 9
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "0f9f443b-79ec-45f3-bce7-80f9b70d6828",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T08:35:05-04:00",
+        "registrant": "TNC (US) HOLDINGS, INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "The Nielsen Company (US), LLC Federal Political Action Committee (Nielsen PAC)"
+        ],
+        "items": 8
+      }
+    ],
+    "300297": [
+      {
+        "year": 2025,
+        "filing_uuid": "f3015954-bea1-4b24-8905-d43214067553",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T17:34:05-04:00",
+        "registrant": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Sony Music Entertainment Employee Action Fund"
+        ],
+        "items": 13
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "40d0a99c-8f25-4585-8f3a-18e4c9603d80",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T17:43:48-05:00",
+        "registrant": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Sony Music Entertainment Employee Action Fund"
+        ],
+        "items": 5
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "154c03c8-414e-40cb-b7ff-8c9717bc7c46",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T17:50:41-04:00",
+        "registrant": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Sony Music Entertainment Employee Action Fund"
+        ],
+        "items": 17
+      }
+    ],
+    "320510": [
+      {
+        "year": 2025,
+        "filing_uuid": "bd034571-ccfd-4eaf-a175-f5d1a1e37d1e",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T15:42:33-04:00",
+        "registrant": "GOOGLE CLIENT SERVICES LLC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Google LLC NetPAC"
+        ],
+        "items": 223
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "51d47cd4-b8aa-4dec-8888-dbc24f116371",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T16:32:12-05:00",
+        "registrant": "GOOGLE CLIENT SERVICES LLC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Google LLC NetPAC"
+        ],
+        "items": 147
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "54604807-5719-4e2f-b41a-b60b60020459",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T16:35:22-04:00",
+        "registrant": "GOOGLE CLIENT SERVICES LLC",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Google LLC NetPAC"
+        ],
+        "items": 194
+      }
+    ],
+    "400458207": [
+      {
+        "year": 2025,
+        "filing_uuid": "d57e2849-4535-4af7-b8f4-fedfcca976d3",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T17:00:16-04:00",
+        "registrant": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Meta Platforms, Inc. PAC"
+        ],
+        "items": 54
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "2a08fabf-607f-4c21-a4d9-4f945fb27108",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T17:00:09-05:00",
+        "registrant": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Meta Platforms, Inc. PAC"
+        ],
+        "items": 83
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "0d662b5e-1e62-4383-8d04-be5e78261676",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T18:00:40-04:00",
+        "registrant": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Meta Platforms Inc PAC"
+        ],
+        "items": 56
+      }
+    ],
+    "400894611": [
+      {
+        "year": 2025,
+        "filing_uuid": "3390faa1-ab19-419e-8610-39961b4832cc",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-18T11:46:52-04:00",
+        "registrant": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "cfe35b88-2ce3-42ec-a88d-11b6753ae613",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-20T18:26:15-05:00",
+        "registrant": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "74621386-4c44-495a-9bfc-a5b1f3bc683e",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T23:00:59-04:00",
+        "registrant": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "400932696": [],
+    "401103892": [
+      {
+        "year": 2025,
+        "filing_uuid": "4b39f8ad-df2a-4376-8f9d-80a575788736",
+        "filing_type": "MM",
+        "dt_posted": "2025-08-31T15:50:12-04:00",
+        "registrant": "CLOUDFACTORS LLC",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "f0a77acc-5d2c-45b7-8ba6-306a1ec0671b",
+        "filing_type": "YY",
+        "dt_posted": "2026-03-04T16:14:28-05:00",
+        "registrant": "CLOUDFACTORS LLC",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "ff5bef4b-4f9e-49b5-839a-a43fe8acb25a",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-18T11:22:55-04:00",
+        "registrant": "CLOUDFACTORS LLC",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "401103981": [
+      {
+        "year": 2025,
+        "filing_uuid": "5e57d274-2fe3-452a-ba5a-5c79f6592030",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T19:46:44-04:00",
+        "registrant": "SPOTIFY USA INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 1
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "c0e9ec66-f41f-4c60-92f9-fb4e741debef",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T18:34:36-05:00",
+        "registrant": "SPOTIFY USA INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "27c26035-f199-40d0-b77e-ffda09c9937f",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-28T11:38:51-04:00",
+        "registrant": "SPOTIFY USA INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "401105294": [
+      {
+        "year": 2025,
+        "filing_uuid": "4f2617db-5384-4773-af32-9e949345c4bb",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T17:01:54-04:00",
+        "registrant": "BYTEDANCE INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 2
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "711d7a01-aa5e-4388-9c44-9ab1e9e79ea0",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T17:02:20-05:00",
+        "registrant": "BYTEDANCE INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 6
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "2170591d-5c3d-4feb-affa-6d0402e9bb15",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-30T20:05:56-04:00",
+        "registrant": "BYTEDANCE INC.",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [],
+        "items": 1
+      }
+    ],
+    "401105802": [
+      {
+        "year": 2025,
+        "filing_uuid": "ba42612c-5132-4571-a2a3-d3c8dc0a858b",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-10T14:54:08-04:00",
+        "registrant": "INTERNATIONAL TRADEMARK ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "INTA PAC"
+        ],
+        "items": 7
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "67d3f118-d5cd-47ed-a0b5-4394c5197d4d",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-13T15:23:06-05:00",
+        "registrant": "INTERNATIONAL TRADEMARK ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "INTA PAC"
+        ],
+        "items": 5
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "f7c5e351-522a-40ff-92aa-d7a547ee3d2d",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-20T09:31:14-04:00",
+        "registrant": "INTERNATIONAL TRADEMARK ASSOCIATION",
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "INTA PAC"
+        ],
+        "items": 29
+      }
+    ],
+    "401106664": [
+      {
+        "year": 2025,
+        "filing_uuid": "588a6d2f-89a7-46b0-a9ee-e1cd247acf6b",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-21T13:28:30-04:00",
+        "registrant": "ELECTRONIC FRONTIER FOUNDATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "c827a0de-6349-4684-a5da-a9910d6efd55",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-20T14:21:43-05:00",
+        "registrant": "ELECTRONIC FRONTIER FOUNDATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "59b4c8bb-11ce-4d90-85fa-e2fd943af740",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-14T16:15:15-04:00",
+        "registrant": "ELECTRONIC FRONTIER FOUNDATION",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "401107530": [
+      {
+        "year": 2025,
+        "filing_uuid": "bb44e12c-ecb9-4cb4-9670-c752610b43b7",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-30T11:18:49-04:00",
+        "registrant": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "a7e26d8d-6e48-47f8-823f-2e877c2e7d4b",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-30T15:23:31-05:00",
+        "registrant": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "e25662e9-17c6-4761-ba16-bebbefd88754",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-28T16:57:37-04:00",
+        "registrant": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "401108841": [
+      {
+        "year": 2025,
+        "filing_uuid": "25a68749-350a-4241-b206-72840343bcfe",
+        "filing_type": "MM",
+        "dt_posted": "2025-07-29T18:20:15-04:00",
+        "registrant": "PINTEREST, INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "26a1c0e6-015c-4fbb-8f0f-7d28fef4a551",
+        "filing_type": "YY",
+        "dt_posted": "2026-01-27T19:45:14-05:00",
+        "registrant": "PINTEREST, INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "26bbce17-05cf-4be4-98a7-092077481bab",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-24T13:55:25-04:00",
+        "registrant": "PINTEREST, INC.",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ],
+    "401109334": [
+      {
+        "year": 2025,
+        "filing_uuid": "4dd30e76-4734-40ef-9c2c-e40a3bfdddfe",
+        "filing_type": "MM",
+        "dt_posted": "2025-08-12T13:09:41-04:00",
+        "registrant": "INTERNET WORKS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "ce5e3636-889d-4c35-bd89-bd6a9cf4a941",
+        "filing_type": "MA",
+        "dt_posted": "2025-09-29T15:14:40-04:00",
+        "registrant": "INTERNET WORKS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2025,
+        "filing_uuid": "4c2155ed-e11b-4cc7-88b8-7ba7d48b8b68",
+        "filing_type": "YY",
+        "dt_posted": "2026-02-25T14:02:42-05:00",
+        "registrant": "INTERNET WORKS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      },
+      {
+        "year": 2026,
+        "filing_uuid": "968b3807-d78f-40f6-9a37-94e347b0c8d5",
+        "filing_type": "MM",
+        "dt_posted": "2026-07-29T12:58:29-04:00",
+        "registrant": "INTERNET WORKS",
+        "lobbyist": null,
+        "no_contributions": true,
+        "pacs": [],
+        "items": 0
+      }
+    ]
+  },
+  "errors": []
+}

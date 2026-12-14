@@ -1,0 +1,2147 @@
+{
+  "api": {
+    "C00156935": {
+      "name": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA) PAC",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00899393": {
+      "name": "AMERICAS BUSINESS COMPETITIVENESS POLITICAL ACTION COMMITTEE (ABC-PAC)",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00416685": {
+      "name": "BSA BUSINESS SOFTWARE ALLIANCE, INC. PAC (BSA PAC)",
+      "affiliated_committee_name": "BUSINESS SOFTWARE ALLIANCE",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00483040": {
+      "name": "BUSINESS LEADERS FOR THE ADVANCEMENT OF SPACE TECHNOLOGY PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00923458": {
+      "name": "DELTA AGRICULTURE AND BUSINESS PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00439216": {
+      "name": "ENTERTAINMENT SOFTWARE ASSOCIATION PAC (ESA PAC)",
+      "affiliated_committee_name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00676361": {
+      "name": "GOODWIN INTELLECTUAL SERVICE FUND",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00428623": {
+      "name": "GOOGLE LLC NETPAC",
+      "affiliated_committee_name": "GOOGLE LLC",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00336131": {
+      "name": "INTELLECTUAL PROPERTY OWNERS ASSOCIATION POLITICAL ACTION FUND",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00741363": {
+      "name": "PENNSYLVANIA ADVOCATES AND RESOURCES FOR AUTISM AND INTELLECTUAL DISABILITIES PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00035204": {
+      "name": "ENERGY MARKETERS OF AMERICA SMALL BUSINESS COMMITTEE PAC (EMA SBC PAC)",
+      "affiliated_committee_name": "ENERGY MARKETERS OF AMERICA SMALL BUSINESS COMMITTEE PAC (EMA SBC PAC)",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00632075": {
+      "name": "GLOBAL BUSINESS ALLIANCE PAC AKA GBA PAC",
+      "affiliated_committee_name": "GLOBAL BUSINESS ALLIANCE",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00373910": {
+      "name": "GLOBAL BUSINESS TRAVEL ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "GLOBAL BUSINESS TRAVEL ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00830547": {
+      "name": "ILLINOIS BLACK BUSINESS POLITICAL ACTION FUND, INC.",
+      "affiliated_committee_name": "ILLINOIS STATE BLACK CHAMBER OF COMMERCE, INC.",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00844704": {
+      "name": "INTERNATIONAL SALON SPA BUSINESS NETWORK INC PAC (ISBN PAC)",
+      "affiliated_committee_name": "INTERNATIONAL SALON SPA BUSINESS NETWORK INC",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00959676": {
+      "name": "KOREAN AMERICAN REPUBLICAN BUSINESS COUNCIL PAC",
+      "affiliated_committee_name": "KOREAN AMERICAN REPUBLICAN BUSINESS COUNCIL",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00199463": {
+      "name": "MANUFACTURER AND BUSINESS ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "MANUFACTURER & BUSINESS ASSOCIATION",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00319723": {
+      "name": "NATIONAL BUSINESS AVIATION ASSOCIATION INC POLITICAL ACTION COMMITTEE (NBAA-PAC)",
+      "affiliated_committee_name": "NATIONAL BUSINESS AVIATION ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00101105": {
+      "name": "NATIONAL FEDERATION OF INDEPENDENT BUSINESS FEDERAL POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NATIONAL FEDERATION OF INDEPENDENT BUSINESS",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00946947": {
+      "name": "NATIONAL SMALL BUSINESS UNITED POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NATIONAL SMALL BUSINESS ASSOCIATION",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00692806": {
+      "name": "AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION FEDERAL ONLY POLITICAL ACTION COMMITTEE (INSURING AMERICA FOPAC)",
+      "affiliated_committee_name": "AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00163212": {
+      "name": "OUTDOOR AMUSEMENT BUSINESS ASSOCIATION INC POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00460618": {
+      "name": "SMALLBIZPROS INC-PADGETT BUSINESS SERVICES PAC (OR) SBP INC-PADGETT BUSINESS SERVICES PAC",
+      "affiliated_committee_name": "SMALLBIZPROS INC",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00149948": {
+      "name": "SMALL BUSINESS COUNCIL OF AMERICA-PAC, INC.",
+      "affiliated_committee_name": "SMALL BUSINESS COUNCIL OF AMERICA",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00620468": {
+      "name": "SMALL BUSINESS FINANCE ASSOCIATION PAC",
+      "affiliated_committee_name": "SMALL BUSINESS FINANCE ASSOCIATION",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00109991": {
+      "name": "SMALL BUSINESS INVESTOR ALLIANCE PAC",
+      "affiliated_committee_name": "SMALL BUSINESS INVESTOR ALLIANCE",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00874727": {
+      "name": "SMALL BUSINESS RICHMOND PAC",
+      "affiliated_committee_name": "SMALL BUSINESS RICHMOND, INC.",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00427195": {
+      "name": "SOUTHWEST BUSINESS CORPORATION PAC (SWBCPAC)",
+      "affiliated_committee_name": "SOUTHWEST BUSINESS CORPORATION",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00564807": {
+      "name": "TAYLOR MORRISON, INC. BUILDING STRONG BUSINESS PAC",
+      "affiliated_committee_name": "TAYLOR MORRISON, INC.",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00505818": {
+      "name": "TEXAS ASSOCIATION OF BUSINESS FEDPAC (TXBIZ FEDPAC)",
+      "affiliated_committee_name": "TEXAS ASSOCIATION OF BUSINESS",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00808931": {
+      "name": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC. POLITICAL ACTION COMMITTEE (INDEPENDENT MUSIC PAC)",
+      "affiliated_committee_name": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC, INC.",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00066472": {
+      "name": "AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION POLITICAL ACTION COMMITTEE (INSURING AMERICA PAC)",
+      "affiliated_committee_name": "AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00340018": {
+      "name": "AMUSEMENT & MUSIC OPERATORS ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "AMUSEMENT & MUSIC OPERATORS ASSOCIATION",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00911560": {
+      "name": "CONCERNED PROPERTY OWNERS OF CAPE CORAL",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00357160": {
+      "name": "FIRE ISLAND PINES PROPERTY OWNERS ASSOCIATION INC POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00540153": {
+      "name": "MUSIC SPEAKS:  THE SOUNDEXCHANGE, INC. LEGISLATIVE FUND",
+      "affiliated_committee_name": "SOUNDEXCHANGE, INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00567792": {
+      "name": "NATIONAL ASSOCIATION OF RESIDENTIAL PROPERTY MANGERS, INC. POLITICAL ACTION COMMITTEE (NARPM PAC)",
+      "affiliated_committee_name": "NATIONAL ASSOCIATION OF RESIDENTIAL PROPERTY MANGERS, INC. POLITICAL ACTION COMMITTEE (NARPM PAC)",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00412619": {
+      "name": "NATIONAL MUSIC PUBLISHERS' ASSOCIATION, INC. POLITICAL ACTION COMMITTEE (NMPAC)",
+      "affiliated_committee_name": "NATIONAL MUSIC PUBLISHERS' ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00680561": {
+      "name": "SONY MUSIC ENTERTAINMENT EMPLOYEE ACTION FUND",
+      "affiliated_committee_name": "SONY PICTURES ENTERTAINMENT, INC. PAC",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00450429": {
+      "name": "SOUTH TEXANS' PROPERTY RIGHTS ASSOCIATION FEDPAC",
+      "affiliated_committee_name": "SOUTH TEXANS' PROPERTY RIGHTS ASSOCIATION",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00516526": {
+      "name": "ALLIANCE FOR AUTOMOTIVE INNOVATION POLITICAL ACTION COMMITTEE (AUTO PAC)",
+      "affiliated_committee_name": "ALLIANCE FOR AUTOMOTIVE INNOVATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00777326": {
+      "name": "ALLIANCE FOR PHYSICAL THERAPY QUALITY AND INNOVATION INC PAC",
+      "affiliated_committee_name": "ALLIANCE FOR PHYSICAL THERAPY QUALITY AND INNOVATION INC",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00540062": {
+      "name": "AMERICA NEEDS NEW INNOVATION AND ENERGY PAC",
+      "affiliated_committee_name": "KUSTER",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00561779": {
+      "name": "AMERICAN INNOVATION POLITICAL ACTION COMMITTEE (AMI PAC)",
+      "affiliated_committee_name": "BERA",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00893883": {
+      "name": "AMERICANS FOR RESPONSIBLE INNOVATION LTD. POLITICAL ACTION COMMITTEE (ARI PAC)",
+      "affiliated_committee_name": "AMERICANS FOR RESPONSIBLE INNOVATION LTD.",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00348243": {
+      "name": "INTERNATIONAL TRADEMARK ASSOCIATION POLITICAL ACTION COMMITTEE (INTA PAC)",
+      "affiliated_committee_name": "INTERNATIONAL TRADEMARK ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00009357": {
+      "name": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00197749": {
+      "name": "TWDC ENTERPRISES 18 CORP. EMPLOYEES PAC AKA 'THE WALT DISNEY COMPANY EMPLOYEES PAC' OR 'DISNEY PAC'",
+      "affiliated_committee_name": "TWDC ENTERPRISES 18 CORP.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00392464": {
+      "name": "UNIVERSAL MUSIC GROUP EMPLOYEE ACTION FUND",
+      "affiliated_committee_name": "UNIVERSAL MUSIC GROUP",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00666933": {
+      "name": "WARNER MUSIC INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "WARNER MUSIC INC.",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00861179": {
+      "name": "BE FOR INNOVATION PROMOTION PAC (B4IP PAC)",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00355677": {
+      "name": "BIOTECHNOLOGY INNOVATION ORGANIZATION PAC (BIO PAC)",
+      "affiliated_committee_name": "BIOTECHNOLOGY INNOVATION ORGANIZATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00942318": {
+      "name": "CCI PAC - CRYPTO COUNCIL FOR INNOVATION INC",
+      "affiliated_committee_name": "CRYPTO COUNCIL FOR INNOVATION INC",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00804179": {
+      "name": "COINBASE, INC. INNOVATION PAC (COINBASE INNOVATION PAC)",
+      "affiliated_committee_name": "COINBASE INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00692921": {
+      "name": "ENERGY INNOVATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00814376": {
+      "name": "FINANCIAL INNOVATION VICTORY COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "J",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00830901": {
+      "name": "IGNITE FUELING INNOVATION, INC. FEDERAL POLITICAL ACTION COMMITTEE (IGNITE PAC)",
+      "affiliated_committee_name": "IGNITE FUELING INNOVATION, INC.",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00892901": {
+      "name": "INNOVATION FOR GOOD PAC",
+      "affiliated_committee_name": "LICCARDO",
+      "designation": "D",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": [
+        "H4CA16197"
+      ]
+    },
+    "C00704650": {
+      "name": "INNOVATION NATION PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00540187": {
+      "name": "INNOVATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "MCHENRY FOR CONGRESS",
+      "designation": "D",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": [
+        "H4NC10047"
+      ]
+    },
+    "C00835785": {
+      "name": "INTEGRATION INNOVATION, INC. PAC",
+      "affiliated_committee_name": "INTEGRATION INNOVATION, INC. PAC",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00545137": {
+      "name": "LEADERSHIP OPPORTUNITY INNOVATION SERVICE PAC",
+      "affiliated_committee_name": "FRANKEL",
+      "designation": "D",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": [
+        "H2FL14053"
+      ]
+    },
+    "C00964783": {
+      "name": "MISSION READY INNOVATION PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00951137": {
+      "name": "MOVEMENT FOR INNOVATION, CONSERVATISM, HONOR, AND EMERGING LEADERSHIP FUND",
+      "affiliated_committee_name": "ALFONSO",
+      "designation": "D",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": [
+        "H6WI07223"
+      ]
+    },
+    "C00961789": {
+      "name": "NATIONAL PARTNERSHIP FOR HEALTHCARE AND HOSPICE INNOVATION PAC DBA NPHI ACTION FUND",
+      "affiliated_committee_name": "NATIONAL PARTNERSHIP FOR HEALTHCARE AND HOSPICE INNOVATION",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00827352": {
+      "name": "NATIONAL SECURITY INNOVATION BASE PAC (NSIB PAC)",
+      "affiliated_committee_name": "NONE",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00958314": {
+      "name": "NJ HEALTH INNOVATION FEDERAL PAC INC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00664961": {
+      "name": "PRIMARY CARE INNOVATION ALLIANCE INC. PAC (PCIA PAC)",
+      "affiliated_committee_name": "PRIMARY CARE INNOVATION ALLIANCE INC.",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00474122": {
+      "name": "TECHNOLOGY RESEARCH AND INNOVATION PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00878462": {
+      "name": "TELNYX LLC VOICE OF INNOVATION PAC",
+      "affiliated_committee_name": "TELNYX, LLC",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00024521": {
+      "name": "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)",
+      "affiliated_committee_name": "AMERICAN ASSOCIATION FOR JUSTICE (AAJ)",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00113803": {
+      "name": "AMERICAN OSTEOPATHIC INFORMATION ASSOCIATION - OSTEOPATHIC POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "AMERICAN OSTEOPATHIC INFORMATION ASSOCIATION",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00082040": {
+      "name": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA PAC (US CHAMBER PAC)",
+      "affiliated_committee_name": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00094185": {
+      "name": "COMPUTER AND COMMUNICATIONS INDUSTRY ASSOCIATION PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00462127": {
+      "name": "ELECTION INFORMATION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00561647": {
+      "name": "FIDELITY NATIONAL INFORMATION SYSTEMS, INC. GOOD GOVERNMENT FUND (FIS GOOD GOVERNMENT FUND)",
+      "affiliated_committee_name": "FIDELITY NATIONAL INFORMATION SYSTEMS, INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00419036": {
+      "name": "INFORMATION TECHNOLOGY INDUSTRY COUNCIL POLITICAL ACTION COMMITTEE  (ITI PAC)",
+      "affiliated_committee_name": "INFORMATION TECHNOLOGY INDUSTRY COUNCIL",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00672204": {
+      "name": "MS VOTERS INFORMATION PROVIDERS PAC",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "W",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00004101": {
+      "name": "NATIONAL UTILITY CONTRACTORS ASSOCIATION LEGISLATIVE INFORMATION AND ACTION COMMITTEE",
+      "affiliated_committee_name": "NATIONAL UTILITY CONTRACTORS ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00761528": {
+      "name": "OREGON FRONTIER PAC",
+      "affiliated_committee_name": "BENTZ",
+      "designation": "D",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": [
+        "H0OR02127"
+      ]
+    },
+    "C00351015": {
+      "name": "ACADEMY OF DOCTORS OF AUDIOLOGY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "ACADEMY OF DOCTORS OF AUDIOLOGY",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00891697": {
+      "name": "ACADEMY OF MANAGED CARE PHARMACY A NEW JERSEY NONPROFIT CORPORATION POLITICAL ACTION COMMITTEE (AMCP PAC)",
+      "affiliated_committee_name": "ACADEMY OF MANAGED CARE PHARMACY A NEW JERSEY NONPROFIT ORGANIZATION (AMCP)",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00143560": {
+      "name": "ACADEMY OF NUTRITION AND DIETETICS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "ACADEMY OF NURITION AND DIETETICS",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00636753": {
+      "name": "ACADEMY OF RAIL LABOR ATTORNEYS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "ACADEMY OF RAIL LABOR ATTORNEYS",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00342972": {
+      "name": "AMERICAN ACADEMY OF AUDIOLOGY, INC. PAC",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF AUDIOLOGY",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00359539": {
+      "name": "AMERICAN ACADEMY OF DERMATOLOGY ASSOCIATION POLITICAL ACTION COMMITTEE (SKINPAC)",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF DERMATOLOGY ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00324780": {
+      "name": "AMERICAN ACADEMY OF EMERGENCY MEDICINE POLITICAL ACTION COMMITTEE AAEM PAC",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF EMERGENCY MEDICINE POLITICAL ACTION COMMITTEE AAEM PAC",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00411553": {
+      "name": "AMERICAN ACADEMY OF FAMILY PHYSICIANS POLITICAL ACTION COMMITTEE (FAMMEDPAC)",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF FAMILY PHYSICIANS",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00502906": {
+      "name": "META PLATFORMS, INC. PAC",
+      "affiliated_committee_name": "META PLATFORMS, INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00186288": {
+      "name": "VERIZON COMMUNICATIONS, INC. POLITICAL ACTION COMMITTEE (VERIZON PAC)",
+      "affiliated_committee_name": "VERIZON COMMUNICATIONS INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00360354": {
+      "name": "AMAZON.COM SERVICES LLC SEPARATE SEGREGATED FUND (AMAZON PAC)",
+      "affiliated_committee_name": "AMAZON.COM SERVICES LLC",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00435933": {
+      "name": "AMERICAN ACADEMY OF NEUROLOGY BRAINPAC",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF NEUROLOGY",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00196246": {
+      "name": "AMERICAN ACADEMY OF OPHTHALMOLOGY INC POLITICAL COMMITTEE (OPHTHPAC)",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF OPHTHALMOLOGY",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00306449": {
+      "name": "AMERICAN ACADEMY OF OTOLARYNGOLOGY-HEAD AND NECK SURGERY ENT PAC",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF OTOLARYNGOLOGY - HEAD AND NECK SURGERY ENT PAC",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00365965": {
+      "name": "AMERICAN ACADEMY OF PEDIATRIC DENTISTRY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF PEDIATRIC DENTISTRY",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00122499": {
+      "name": "AMERICAN ACADEMY OF PHYSICIAN ASSOCIATES POLITICAL ACTION COMMITTEE (PA PAC)",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF PHYSICIAN ASSOCIATES",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00331462": {
+      "name": "AMERICAN ACADEMY OF SLEEP MEDICINE POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "AMERICAN ACADEMY OF SLEEP MEDICINE POLITICAL ACTION COMMITTEE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00382424": {
+      "name": "AMERICAN COLLEGE OF SURGEONS PROFESSIONAL ASSOCIATION PAC",
+      "affiliated_committee_name": "AMERICAN COLLEGE OF SURGEONS PROFESSIONAL ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00246421": {
+      "name": "ASSOCIATION OF PROFESSIONAL FLIGHT ATTENDANTS (APFA PAC) POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "ASSOCIATION OF PROFESSIONAL FLIGHT ATTENDANTS (APFA PAC) POLITICAL ACTION COMMITTEE",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00607861": {
+      "name": "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC. POLITICAL ACTION COMMITTEE (A.K.A. GRAMMY FUND FOR MUSIC CREATORS)",
+      "affiliated_committee_name": "NATIONAL ACADEMY OF RECORDING ARTS & SCIENCES, INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00890558": {
+      "name": "COAST PROFESSIONAL, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "COAST PROFESSIONAL",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00406124": {
+      "name": "HANSON PROFESSIONAL SERVICES INC PAC",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00164509": {
+      "name": "INTERNATIONAL FEDERATION OF PROFESSIONAL AND TECHNICAL ENGINEERS LEGISLATIVE EDUCATION ACTION PROGRAM-POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00319319": {
+      "name": "MEDICAL PROFESSIONAL LIABILITY ASSOCIATION POLITICAL ACTION COMMITTEE (MPL PAC)",
+      "affiliated_committee_name": "MEDICAL PROFESSIONAL LIABILITY ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00447284": {
+      "name": "NATIONAL ASSOCIATION OF PROFESSIONAL EMPLOYER ORGANIZATIONS (NAPEO PAC)",
+      "affiliated_committee_name": "NATIONAL ASSOCIATION OF PROFESSIONAL EMPLOYER ORGANIZATIONS (NAPEO PAC)",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00004994": {
+      "name": "NATIONAL ASSOCIATION OF PROFESSIONAL INSURANCE AGENTS POLITICAL ACTION COMMITTEE (PIAPAC)",
+      "affiliated_committee_name": "NATIONAL ASSOCIATION OF PROFESSIONAL INSURANCE AGENTS",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00090415": {
+      "name": "NATIONAL SOCIETY OF PROFESSIONAL ENGINEERS POLITICAL ACTION COMMITTEE (NSPE-PAC)",
+      "affiliated_committee_name": "NATIONAL SOCIETY OF PROFESSIONAL ENGINEERS",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00152892": {
+      "name": "NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS INC NSPS PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00007898": {
+      "name": "OFFICE AND PROFESSIONAL EMPLOYEES INTERNATIONAL UNION (OPEIU) JB MOSS VOICE OF THE ELECTORATE (VOTE)",
+      "affiliated_committee_name": "OFFICE AND PROFESSIONAL EMPLOYEES INTERNATIONAL UNION (OPEIU)",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00135707": {
+      "name": "OFFICE & PROFESSIONAL EMPLOYEES INTERNATIONAL UNION (OPEIU) LOCAL 2 COPE",
+      "affiliated_committee_name": "OFFICE & PROFESSIONAL EMPLOYEES INTERNATIONAL UNION (OPEIU) LOCAL 2 COPE",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00163048": {
+      "name": "CAP-PAC SEPARATE SEGREGATED FUND OF THE NATIONAL COMMUNITY ACTION FOUNDATION INC",
+      "affiliated_committee_name": "NATIONAL COMMUNITY ACTION FOUNDATION",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00279216": {
+      "name": "IHEARTMEDIA, INC. PAC",
+      "affiliated_committee_name": "IHEARTMEDIA, INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00227546": {
+      "name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+      "affiliated_committee_name": "MICROSOFT CORPORATION",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00638213": {
+      "name": "PATENT OFFICE PROFESSIONAL ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "PATENT OFFICE PROFESSIONAL ASSOCIATION",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00919357": {
+      "name": "PEARLAND PROFESSIONAL FIREFIGHTERS ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "PEARLAND PROFESSIONAL FIREFIGHTERS ASSOCIATION",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00286807": {
+      "name": "PROFESSIONAL AVIATION SAFETY SPECIALISTS PAC",
+      "affiliated_committee_name": "PROFESSIONAL AVIATION SAFETY SPECIALISTS",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00558452": {
+      "name": "PROFESSIONAL COMPOUNDING CENTERS OF AMERICA POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "PROFESSIONAL COMPOUNDING CENTERS OF AMERICA",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00459800": {
+      "name": "PROFESSIONAL ENGINEERS IN CALIFORNIA GOVERNMENT FEDERAL PAC (PECG FED-PAC)",
+      "affiliated_committee_name": "PROFESSIONAL ENGINEERS IN CALIFORNIA GOVERNMENT",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00132456": {
+      "name": "PROFESSIONAL SERVICES COUNCIL POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "PROFESSIONAL SERVICES COUNCIL",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00939850": {
+      "name": "RIPON PROFESSIONAL FIREFIGHTERS LOCAL 3880",
+      "affiliated_committee_name": "RIPON PROFESSIONAL FIREFIGHTERS LOCAL 3880",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00688721": {
+      "name": "ALASKA WILDERNESS LEAGUE ACTION FUND",
+      "affiliated_committee_name": "ALASKA WILDERNESS LEAGUE ACTION, INC",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00081414": {
+      "name": "AMERICAN SUGAR CANE LEAGUE OF USA, INC PAC",
+      "affiliated_committee_name": "AMERICAN SUGAR CANE LEAGUE OF USA, INC",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00176420": {
+      "name": "DEMOCRATIC FOUNDATION OF ORANGE COUNTY",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00570721": {
+      "name": "LONG ISLAND LAW ENFORCEMENT FOUNDATION",
+      "affiliated_committee_name": "NONE",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00298356": {
+      "name": "MOTORCYCLE RIDERS FOUNDATION-POLITICAL ACTIVE CYCLISTS (MRF PAC)",
+      "affiliated_committee_name": "MOTORCYCLE RIDERS FOUNDATION",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00111237": {
+      "name": "MY COMMITTEE COMPRESSED AIR FREE AIR FOUNDATION TUNNEL CAISSON SUBWAY WORKERS POLITICAL ACTION FUND LABORERS INTERNATIONAL UNION OF NORTH AMERA LOCAL 147 PAC FUND",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00480863": {
+      "name": "NATIONAL SHOOTING SPORTS FOUNDATION, INC. POLITICAL ACTION COMMITTEE (NSSF PAC)",
+      "affiliated_committee_name": "NATIONAL SHOOTING SPORTS FOUNDATION, INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00891986": {
+      "name": "STANDARD ITERNATIONAL ARBITRATION FOUNDATION ORG, INC",
+      "affiliated_committee_name": "CLERVRAIN, MANETIRONY",
+      "designation": "J",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00390237": {
+      "name": "THE FARR FOUNDATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00914572": {
+      "name": "WILD SHEEP FOUNDATION PAC",
+      "affiliated_committee_name": "WILD SHEEP FOUNDATION",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00235929": {
+      "name": "CALIFORNIA'S CREDIT UNIONS POLITICAL ACTION COMMITTEE - FEDERAL, SPONSORED BY CALIFORNIA CREDIT UNION LEAGUE",
+      "affiliated_committee_name": "AMERICA'S CREDIT UNIONS PAC OF CREDIT UNION NATIONAL ASSOCIATION, INC.",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00059907": {
+      "name": "CAROLINAS CREDIT UNION LEAGUE CREDIT UNION DEFENSE FUND",
+      "affiliated_committee_name": "CAROLINAS CREDIT UNION LEAGUE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00234682": {
+      "name": "COMMERCIAL LAW LEAGUE OF AMERICA POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00154641": {
+      "name": "DESERT GRAPE GROWERS LEAGUE OF CALIFORNIA POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "DESERT GRAPE GROWERS LEAGUE/CALIFORNIA",
+      "designation": "U",
+      "organization_type": "W",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00012328": {
+      "name": "FLORIDA SUGAR CANE LEAGUE PAC",
+      "affiliated_committee_name": "FLORIDA SUGAR CANE LEAGUE",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00659672": {
+      "name": "INDIANA CREDIT UNION LEAGUE POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "INDIANA CREDIT UNION LEAGUE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00007542": {
+      "name": "INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL AND TRANSPORTATION WORKERS POLITICAL ACTION LEAGUE",
+      "affiliated_committee_name": "INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL AND TRANSPORTATION WORKERS",
+      "designation": "B",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00272468": {
+      "name": "IRON WORKERS LOCAL 167 POLITICAL ACTION LEAGUE",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00823773": {
+      "name": "JUSTICE LEAGUE PAC",
+      "affiliated_committee_name": "GARCIA",
+      "designation": "D",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": [
+        "H2CA47188"
+      ]
+    },
+    "C00130831": {
+      "name": "KENTUCKY CREDIT UNION LEAGUE INC. MEMBERS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "KENTUCKY CREDIT UNION LEAGUE INC.",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00249086": {
+      "name": "LABORERS' POLITICAL LEAGUE OF LABORERS LOCAL 113",
+      "affiliated_committee_name": "LIUNA PAC",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00252940": {
+      "name": "LEAGUE OF CONSERVATION VOTERS ACTION FUND",
+      "affiliated_committee_name": "LEAGUE OF CONSERVATION VOTERS, INC",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00139600": {
+      "name": "LEAGUE OF SOUTHEASTERN CREDIT UNIONS FEDERAL PAC",
+      "affiliated_committee_name": "LEAGUE OF SOUTHEASTERN CREDIT UNIONS",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00002469": {
+      "name": "MACHINISTS NON PARTISAN POLITICAL LEAGUE OF THE INTERNATIONAL ASSOCIATION OF MACHINISTS & AEROSPACE WORKERS",
+      "affiliated_committee_name": "INTERNATIONAL ASSOCIATION OF MACHINISTS AND AEROSPACE WORKERS",
+      "designation": "B",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00139279": {
+      "name": "MICHIGAN CREDIT UNION LEAGUE LEGISLATIVE ACTION FUND",
+      "affiliated_committee_name": "AMERICA'S CREDIT UNIONS PAC",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00342907": {
+      "name": "MIDWEST REGION LABORERS' POLITICAL LEAGUE",
+      "affiliated_committee_name": "LABORERS' INTERNATIONAL UNION, MIDWEST REGION",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00619429": {
+      "name": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION ONE TEAM PAC",
+      "affiliated_committee_name": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00565259": {
+      "name": "NATIONAL LEAGUE OF TAXPAYERS PAC",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00172858": {
+      "name": "NEBRASKA CREDIT UNION LEAGUE POLITICAL ACTION COMMITTEE--(NCULPAC)",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00368142": {
+      "name": "OFFICE OF THE COMMISSIONER OF MAJOR LEAGUE BASEBALL POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "OFFICE OF THE COMMISSIONER OF MAJOR LEAGUE BASEBALL",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00941278": {
+      "name": "ACTIVE SOCIETY",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00034645": {
+      "name": "AMERICAN SOCIETY FOR CLINICAL LABORATORY SCIENCE POLITICAL ACTION COMMITTEE (FKA ASMT/PAC)",
+      "affiliated_committee_name": "AMERICAN SOCIETY FOR CLINICAL LABORATORY SCIENCE",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00074799": {
+      "name": "OHIO BANKERS LEAGUE POLITICAL ACTION COMMITTEE (FEDERAL)",
+      "affiliated_committee_name": "AMERICAN BANKERS ASSOCIATION PAC (BANKPAC)",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00349902": {
+      "name": "OHIO CREDIT UNION LEAGUE POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "OHIO CREDIT UNION LEAGUE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00949958": {
+      "name": "PALESTINE AMERICAN LEAGUE - PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00287748": {
+      "name": "POLITICAL LEAGUE OF THE AMERICAN TRAIN DISPATCHERS ASSOCIATION",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00373050": {
+      "name": "SMART POLITICAL ACTION LEAGUE LOCAL 137",
+      "affiliated_committee_name": "INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL AND TRANSPORTATION WORKERS LOCAL UNION 137",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00429159": {
+      "name": "TAVERN LEAGUE OF WISCONSIN INC FEDERAL PAC (WIS TAV PAC)",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00608174": {
+      "name": "THE ANTICORRUPTION LEAGUE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00000984": {
+      "name": "UNITED STATES TELECOM ASSOCIATION POLITICAL ACTION COMMITTEE (TELECOMPAC)",
+      "affiliated_committee_name": "UNITED STATES TELECOM ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00587923": {
+      "name": "AMERICAN SOCIETY FOR METABOLIC AND BARIATRIC SURGERY POLITICAL ACTION COMMITTEE, INC.",
+      "affiliated_committee_name": "AMERICAN SOCIETY FOR METABOLIC AND BARIATRIC SURGERY",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00384602": {
+      "name": "AMERICAN SOCIETY FOR RADIATION ONCOLOGY PAC (''ASTRO-PAC'')",
+      "affiliated_committee_name": "AMERICAN SOCIETY FOR RADIATION ONCOLOGY",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00255752": {
+      "name": "AMERICAN SOCIETY OF ANESTHESIOLOGISTS POLITICAL ACTION COMMITTEE (ASA PAC)",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF ANESTHESIOLOGISTS",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00430439": {
+      "name": "AMERICAN SOCIETY OF APPRAISERS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00041566": {
+      "name": "AMERICAN SOCIETY OF ASSOCIATION EXECUTIVES (ASAE) PAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF ASSOCIATION EXECUTIVES",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00199547": {
+      "name": "AMERICAN SOCIETY OF CONSULTANT PHARMACISTS POLITICAL ACTION COMMITTEE (ASCP PAC)",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF CONSULTANT PHARMACISTS POLITICAL ACTION COMMITTEE (ASCP PAC)",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00245530": {
+      "name": "AMERICAN SOCIETY OF HEALTH SYSTEM PHARMACIST - PAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF HELATH SYSTEM PHARMACISTS",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00383786": {
+      "name": "AMERICAN SOCIETY OF HOME INSPECTORS ASHI INSPECTPAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF HOME INSPECTORS",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00351197": {
+      "name": "AMERICAN SOCIETY OF INTERVENTIONAL PAIN PHYSICIAN PAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF INTERNATIONAL PAIN PHYSICIANS",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00515049": {
+      "name": "AMERICAN SOCIETY OF PENSION PROFESSIONALS & ACTUARIES NTSA PAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF PENSION PROFESSIONALS & ACTUARIES",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00249342": {
+      "name": "AMERICAN SOCIETY OF PLASTIC SURGEONS PLASTYPAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF PLASTIC SURGEONS",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00362327": {
+      "name": "AMERICAN SOCIETY OF RADIOLOGIC TECHNOLOGISTS PAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF RADIOLOGIC TECHNOLOGISTS PAC",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00114108": {
+      "name": "AMERICAN SOCIETY OF TRAVEL ADVISORS, INC. PAC",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF TRAVEL ADVISORS, INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00279836": {
+      "name": "ARIZONA ORTHOPAEDIC SOCIETY POLITIAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00002907": {
+      "name": "ARKANSAS MEDICAL SOCIETY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00893727": {
+      "name": "ARRHYTHMIA INTERVENTION SOCIETY, INC. POLITICAL ACTION COMMITTEE (AIS PAC)",
+      "affiliated_committee_name": "ARRHYTHMIA INTERVENTION SOCIETY, INC.",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00666412": {
+      "name": "ASIAN AMERICAN WOMEN FOR SOCIETY PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00901819": {
+      "name": "BAUMGARTNER VANGUARD SOCIETY",
+      "affiliated_committee_name": "NONE",
+      "designation": "J",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00171504": {
+      "name": "EYEPAC POLITICAL ACTION COMMITTEE FOR AMERICAN SOCIETY OF CATARACT AND REFRACTIVE SURGERY",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF CATARACT & REFRACTIVE SURGERY",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00631820": {
+      "name": "JEFFERSON''S PREAMBLE SOCIETY INC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00001180": {
+      "name": "MICHIGAN DOCTORS POLITICAL ACTION COMMITTEE - MICHIGAN STATE MEDICAL SOCIETY",
+      "affiliated_committee_name": "MICHIGAN STATE MEDICAL SOCIETY",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00816165": {
+      "name": "NATIONAL AUDUBON SOCIETY ACTION FUND POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NATIONAL AUDUBON SOCIETY ACTION FUND",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00012211": {
+      "name": "NORTH CAROLINA DENTAL SOCIETY PAC",
+      "affiliated_committee_name": "AMERICAN DENTAL ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00003152": {
+      "name": "NORTH CAROLINA MEDICAL SOCIETY FEDERAL POLITICAL EDUCATION AND ACTION COMMITTEE",
+      "affiliated_committee_name": "NORTH CAROLINA MEDICAL SOCIETY",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00097196": {
+      "name": "OHIO RIGHT TO LIFE SOCIETY, INC. PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00356295": {
+      "name": "OHIO SOCIETY OF ORAL AND MAXILLOFACIAL SURGEONS",
+      "affiliated_committee_name": "OHIO SOCIETY OF ORAL AND MAXILLOFACIAL SURGEONS",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00865691": {
+      "name": "OUTPATIENT ENDOVASCULAR AND INTERVENTIONAL SOCIETY PAC (OEIS PAC)",
+      "affiliated_committee_name": "OUTPATIENT ENDOVASCULAR AND INTERVENTIONAL SOCIETY",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00217323": {
+      "name": "OUTPATIENT OPHTHALMIC SURGERY SOCIETY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "OUTPATIENT OPTHALMIC SURGERY SOCIETY",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00467373": {
+      "name": "RADIOLOGICAL SOCIETY OF CONNECTICUT FEDERAL PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00279505": {
+      "name": "RAIN AND HAIL INSURANCE SOCIETY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "RAIN AND HAIL INSURANCE SOCIETY",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00494005": {
+      "name": "RISK AND INSURANCE MANAGEMENT SOCIETY, INC. PAC",
+      "affiliated_committee_name": "RISK AND INSURANCE MANAGEMENT SOCIETY, INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00519371": {
+      "name": "SOCIETY FOR CARDIOVASCULAR ANGIOGRAPHY AND INTERVENTIONS ASSOCIATION PAC",
+      "affiliated_committee_name": "SOCIETY FOR CARDIOVASCULAR ANGIOGRAPHY AND INTERVENTIONS ASSOCIATION",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00240457": {
+      "name": "SOCIETY FOR RELIEF OF DISTRESSED AND DECAYED PILOTS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "THE SOCIETY FOR RELIEF OF DISTRESSED AND DECAYED PILOTS",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00381459": {
+      "name": "SOCIETY FOR VASCULAR SURGERY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "SOCIETY FOR VASCULAR SURGERY",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00111302": {
+      "name": "SOCIETY OF AMERICAN FLORISTS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "SOCIETY OF AMERICAN FLORISTS",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00120030": {
+      "name": "SOCIETY OF INDEPENDENT GASOLINE MARKETERS OF AMERICA PAC (SIGMA: AMERICA'S LEADING FUEL MARKETERS PAC)",
+      "affiliated_committee_name": "SOCIETY OF INDEPENDENT GASOLINE MARKETERS OF AMERICA",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00408435": {
+      "name": "SOCIETY OF INTERVENTIONAL RADIOLOGY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "SOCIETY OF INTERVENTIONAL RADIOLOGY",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00325936": {
+      "name": "SOCIETY OF THORACIC SURGEONS POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "THE SOCIETY OF THORACIC SURGEONS",
+      "designation": "B",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00333104": {
+      "name": "THE AMERICAN SOCIETY OF PENSION PROFESSIONALS AND ACTUARIES POLITICAL ACTION COMMITTEE (ASPPA-NAPA PAC) A/K/A AMERICAN RETIREMENT ASSOCIATION POLITICAL ACTION COMMITTEE (ARA PAC)",
+      "affiliated_committee_name": "AMERICAN SOCIETY OF PENSION PROFESSIONALS AND ACTUARIES",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00788992": {
+      "name": "THE WILDERNESS SOCIETY ACTION FUND POLITICAL ACTION COMMITTEE (PAC)",
+      "affiliated_committee_name": "THE WILDERNESS SOCIETY ACTION FUND",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00003806": {
+      "name": "AFL-CIO COPE POLITICAL CONTRIBUTIONS COMMITTEE",
+      "affiliated_committee_name": "NORTH AMERICA'S BUILDING TRADES UNIONS POLITICAL EDUCATIONAL FUND",
+      "designation": "B",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00279562": {
+      "name": "AMERICAN FEDERATION OF SCHOOL ADMINISTRATORS AFL-CIO PAC",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00028860": {
+      "name": "AMERICAN FEDERATION OF TEACHERS, AFL-CIO COMMITTEE ON POLITICAL EDUCATION",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00000422": {
+      "name": "AMERICAN MEDICAL ASSOCIATION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "AMERICAN MEDICAL ASSOCIATION",
+      "designation": "B",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00894089": {
+      "name": "AMERICAN MEDICAL FREEDOM PAC",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00898726": {
+      "name": "AMERICAN MEDICAL MANUFACTURERS ASSOCIATION PAC (AMMA PAC)",
+      "affiliated_committee_name": "AMERICAN MEDICAL MANUFACTURERS ASSOCIATION",
+      "designation": "U",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00678722": {
+      "name": "AMERICAN MEDICAL REHABILITATION PROVIDERS ASSOCIATION INC. PAC (AMRPA PAC)",
+      "affiliated_committee_name": "AMERICAN MEDICAL REHABILITATION PROVIDERS ASSOCIATION INC.",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00796821": {
+      "name": "CIVIL & ENVIRONMENTAL CONSULTANTS, INC. - PAC",
+      "affiliated_committee_name": "CIVIL & ENVIRONMENTAL CONSULTANTS, INC.",
+      "designation": "U",
+      "organization_type": "C",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00155184": {
+      "name": "VIRGINIA SOCIETY FOR HUMAN LIFE INC-POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": "W",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00548438": {
+      "name": "WISCONSIN MEDICAL SOCIETY POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "WISCONSIN MEDICAL SOCIETY",
+      "designation": "U",
+      "organization_type": "M",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00011114": {
+      "name": "AMERICAN FEDERATION OF STATE COUNTY & MUNICIPAL EMPLOYEES  P E O P L E",
+      "affiliated_committee_name": "AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES, AFL-CIO",
+      "designation": "B",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00546473": {
+      "name": "BOMBARDIER AEROSPACE (HOLDINGS) USA INC. PAC (BOMBARDIER PAC)",
+      "affiliated_committee_name": "BOMBARDIER AEROSPACE (HOLDINGS) USA INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00355818": {
+      "name": "COUNCIL OF SCHOOL SUPERVISORS AND ADMINISTRATORS LOCAL 1 AFSA AFL-CIO",
+      "affiliated_committee_name": "COUNCIL OF SCHOOL SUPERVISORS AND ADMINISTRATORS LOCAL 1 AFSA AFL-CIO",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00009985": {
+      "name": "NATIONAL ASSOCIATION OF BROADCASTERS POLITICAL ACTION COMMITTEE (NABPAC)",
+      "affiliated_committee_name": "NATIONAL ASSOCIATION OF BROADCASTERS",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00162891": {
+      "name": "PAF COMMITTEE THE ST PAUL MN AREA LOCAL AMERICAN POSTAL WORKERS UNION AFL-CIO",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00225151": {
+      "name": "PLUMBERS & PIPEFITTERS UNION LOCAL 675 AFL-CIO POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "UA UNION PLUMBERS & PIPEFITTERS VOTE! PAC (UNITED ASSOCIATION OF JOURNEYMEN AND APPRENTICES OF THE PLUMBING & PIPEFITTING INDUSTRY OF THE UNITED STATES AND CANADA)",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00468801": {
+      "name": "ROAD SPRINKLER FITTERS LOCAL UNION NO. 669, UA, AFL-CIO PAC",
+      "affiliated_committee_name": "UNITED ASSOCIATION POLITICAL EDUCATION COMMITTEE",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00167759": {
+      "name": "SKYDANCE CORPORATION POLITICAL ACTION COMMITTEE (SKYCORP PAC)",
+      "affiliated_committee_name": "SKYDANCE CORPORATION",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00280909": {
+      "name": "TRANSPORTATION TRADES DEPARTMENT AFL-CIO POLITICAL ACTION COMMITTEE (TTD/PAC)",
+      "affiliated_committee_name": "NONE",
+      "designation": "B",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00040741": {
+      "name": "UTILITY WORKERS UNION OF AMERICA COPE",
+      "affiliated_committee_name": "UTILITY WORKERS UNION OF AMERICA (THE UNION)",
+      "designation": "U",
+      "organization_type": "L",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00424788": {
+      "name": "AMBULATORY SURGERY CENTER ASSOCIATION PAC (ASCAPAC)",
+      "affiliated_committee_name": "AMBULATORY SURGERY CENTER ASSOCIATION",
+      "designation": "B",
+      "organization_type": "T",
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    },
+    "C00490524": {
+      "name": "SEAFARERS ENTERTAINMENT AND ALLIED TRADES UNION POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "SEAFARERS ENTERTAINMENT AND ALLIED TRADES UNION, AFL-CIO",
+      "designation": "B",
+      "organization_type": "L",
+      "committee_type": "N",
+      "sponsor_candidate_ids": null
+    },
+    "C00228296": {
+      "name": "THE ASCAP LEGISLATIVE FUND FOR THE ARTS",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q",
+      "sponsor_candidate_ids": null
+    }
+  },
+  "form1": {
+    "C00227546": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2026-03-23T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/491/202603239856783491/202603239856783491.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1955896
+        },
+        {
+          "receipt_date": "2025-07-29T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/837/202507299764335837/202507299764335837.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1907037
+        },
+        {
+          "receipt_date": "2025-02-07T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/594/202502079753339594/202502079753339594.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1875193
+        },
+        {
+          "receipt_date": "2024-04-29T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/885/202404299636861885/202404299636861885.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1780170
+        },
+        {
+          "receipt_date": "2021-10-14T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/379/202110149467276379/202110149467276379.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1542509
+        }
+      ],
+      "filings_count": 23,
+      "detail": {
+        "name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+        "affiliated_committee_name": "MICROSOFT CORPORATION",
+        "lobbyist_registrant_pac": "E",
+        "designation": "B",
+        "organization_type": "C"
+      }
+    },
+    "C00502906": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2024-04-16T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/592/202404169633414592/202404169633414592.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1776728
+        },
+        {
+          "receipt_date": "2023-06-02T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/691/202306029581700691/202306029581700691.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1706374
+        },
+        {
+          "receipt_date": "2021-11-05T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/221/202111059468420221/202111059468420221.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1547309
+        },
+        {
+          "receipt_date": "2021-07-26T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/642/202107269451988642/202107269451988642.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1530471
+        },
+        {
+          "receipt_date": "2019-02-26T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/976/201902269145585976/201902269145585976.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1317795
+        }
+      ],
+      "filings_count": 15,
+      "detail": {
+        "name": "META PLATFORMS, INC. PAC",
+        "affiliated_committee_name": "META PLATFORMS, INC.",
+        "lobbyist_registrant_pac": "E",
+        "designation": "B",
+        "organization_type": "C"
+      }
+    },
+    "C00186288": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2026-01-22T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/093/202601229794121093/202601229794121093.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1934524
+        },
+        {
+          "receipt_date": "2023-11-18T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/369/202311189599162369/202311189599162369.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1736128
+        },
+        {
+          "receipt_date": "2021-09-07T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/948/202109079466619948/202109079466619948.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1537141
+        },
+        {
+          "receipt_date": "2018-06-01T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/352/201806019113637352/201806019113637352.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1235815
+        },
+        {
+          "receipt_date": "2018-02-20T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/174/201802209094618174/201802209094618174.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1210167
+        }
+      ],
+      "filings_count": 35,
+      "detail": {
+        "name": "VERIZON COMMUNICATIONS, INC. POLITICAL ACTION COMMITTEE (VERIZON PAC)",
+        "affiliated_committee_name": "VERIZON COMMUNICATIONS INC.",
+        "lobbyist_registrant_pac": "E",
+        "designation": "B",
+        "organization_type": "C"
+      }
+    },
+    "C00360354": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2025-07-16T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/755/202507169763558755/202507169763558755.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1903855
+        },
+        {
+          "receipt_date": "2023-03-31T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/550/202303319579693550/202303319579693550.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1695392
+        },
+        {
+          "receipt_date": "2020-01-16T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/968/202001169167203968/202001169167203968.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1370911
+        },
+        {
+          "receipt_date": "2018-08-29T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/507/201808299121536507/201808299121536507.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1259545
+        },
+        {
+          "receipt_date": "2015-01-07T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/219/15970003219/15970003219.pdf",
+          "amendment_indicator": "A",
+          "file_number": 982516
+        }
+      ],
+      "filings_count": 23,
+      "detail": {
+        "name": "AMAZON.COM SERVICES LLC SEPARATE SEGREGATED FUND (AMAZON PAC)",
+        "affiliated_committee_name": "AMAZON.COM SERVICES LLC",
+        "lobbyist_registrant_pac": "E",
+        "designation": "B",
+        "organization_type": "C"
+      }
+    },
+    "C00094185": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2020-01-07T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/930/202001079167026930/202001079167026930.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1368969
+        },
+        {
+          "receipt_date": "2007-03-20T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/119/27039404119/27039404119.pdf",
+          "amendment_indicator": "A",
+          "file_number": null
+        },
+        {
+          "receipt_date": "2007-01-25T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/988/27039362988/27039362988.pdf",
+          "amendment_indicator": "A",
+          "file_number": null
+        },
+        {
+          "receipt_date": "1994-01-24T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/407/94038740407/94038740407.pdf",
+          "amendment_indicator": "A",
+          "file_number": null
+        },
+        {
+          "receipt_date": "1980-12-03T00:00:00",
+          "form_type": "F1",
+          "pdf_url": null,
+          "amendment_indicator": "A",
+          "file_number": null
+        }
+      ],
+      "filings_count": 5,
+      "detail": {
+        "name": "COMPUTER AND COMMUNICATIONS INDUSTRY ASSOCIATION PAC",
+        "affiliated_committee_name": "NONE",
+        "lobbyist_registrant_pac": null,
+        "designation": "U",
+        "organization_type": "T"
+      }
+    },
+    "C00228296": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2024-01-25T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/167/202401259600297167/202401259600297167.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1745886
+        },
+        {
+          "receipt_date": "2021-05-20T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/134/202105209447002134/202105209447002134.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1517189
+        },
+        {
+          "receipt_date": "2018-11-05T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/804/201811059133587804/201811059133587804.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1290261
+        },
+        {
+          "receipt_date": "2015-01-14T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/802/15950029802/15950029802.pdf",
+          "amendment_indicator": "A",
+          "file_number": 983604
+        },
+        {
+          "receipt_date": "2007-01-18T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/469/27980016469/27980016469.pdf",
+          "amendment_indicator": "A",
+          "file_number": 269915
+        }
+      ],
+      "filings_count": 8,
+      "detail": {
+        "name": "THE ASCAP LEGISLATIVE FUND FOR THE ARTS",
+        "affiliated_committee_name": "NONE",
+        "lobbyist_registrant_pac": null,
+        "designation": "U",
+        "organization_type": null
+      }
+    },
+    "C00424788": {
+      "efile": [],
+      "efile_count": 0,
+      "filings": [
+        {
+          "receipt_date": "2022-10-26T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/047/202210269541655047/202210269541655047.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1649724
+        },
+        {
+          "receipt_date": "2019-07-31T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/593/201907319161281593/201907319161281593.pdf",
+          "amendment_indicator": "A",
+          "file_number": 1345739
+        },
+        {
+          "receipt_date": "2013-10-01T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/576/13941674576/13941674576.pdf",
+          "amendment_indicator": "A",
+          "file_number": 889533
+        },
+        {
+          "receipt_date": "2012-02-10T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/703/12950504703/12950504703.pdf",
+          "amendment_indicator": "A",
+          "file_number": 765302
+        },
+        {
+          "receipt_date": "2010-03-23T00:00:00",
+          "form_type": "F1",
+          "pdf_url": "https://docquery.fec.gov/pdf/770/10030272770/10030272770.pdf",
+          "amendment_indicator": "A",
+          "file_number": -290874
+        }
+      ],
+      "filings_count": 12,
+      "detail": {
+        "name": "AMBULATORY SURGERY CENTER ASSOCIATION PAC (ASCAPAC)",
+        "affiliated_committee_name": "AMBULATORY SURGERY CENTER ASSOCIATION",
+        "lobbyist_registrant_pac": "E",
+        "designation": "B",
+        "organization_type": "T"
+      }
+    }
+  },
+  "fecErr": [],
+  "asked": 223
+}

@@ -1,0 +1,174 @@
+{
+  "asked": [
+    "C00653188",
+    "C00521328",
+    "C00965103",
+    "C30001101",
+    "C90013145",
+    "C00872655"
+  ],
+  "api": {
+    "C00872655": {
+      "name": "ACLU VOTER EDUCATION FUND",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "O"
+    },
+    "C00965103": {
+      "name": "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)",
+      "designation": "P",
+      "organization_type": null,
+      "committee_type": "P"
+    },
+    "C00653188": {
+      "name": "BMI POLITICAL ACTION COMMITTEE (BMI PAC)",
+      "affiliated_committee_name": "NONE",
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "Q"
+    },
+    "C00521328": {
+      "name": "THE NIELSEN COMPANY (US), LLC FEDERAL POLITICAL ACTION COMMITTEE (NIELSEN PAC)",
+      "affiliated_committee_name": "TNC (US) HOLDINGS, INC.",
+      "designation": "B",
+      "organization_type": "C",
+      "committee_type": "Q"
+    },
+    "C30001101": {
+      "name": "US CHAMBER OF COMMERCE",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "E"
+    },
+    "C90013145": {
+      "name": "US CHAMBER OF COMMERCE",
+      "affiliated_committee_name": null,
+      "designation": "U",
+      "organization_type": null,
+      "committee_type": "I"
+    }
+  },
+  "missing": [],
+  "errs": [],
+  "skydance_history": [
+    {
+      "cycle": 2026,
+      "name": "SKYDANCE CORPORATION POLITICAL ACTION COMMITTEE (SKYCORP PAC)",
+      "affiliated_committee_name": "SKYDANCE CORPORATION"
+    },
+    {
+      "cycle": 2024,
+      "name": "PARAMOUNT GLOBAL POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "PARAMOUNT GLOBAL"
+    },
+    {
+      "cycle": 2022,
+      "name": "PARAMOUNT GLOBAL POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "PARAMOUNT GLOBAL"
+    },
+    {
+      "cycle": 2020,
+      "name": "VIACOMCBS INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOMCBS INC."
+    },
+    {
+      "cycle": 2018,
+      "name": "VIACOM INTERNATIONAL, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL, INC."
+    },
+    {
+      "cycle": 2016,
+      "name": "VIACOM INTERNATIONAL, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL, INC."
+    },
+    {
+      "cycle": 2014,
+      "name": "VIACOM INTERNATIONAL, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL, INC."
+    },
+    {
+      "cycle": 2012,
+      "name": "VIACOM INTERNATIONAL, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC."
+    },
+    {
+      "cycle": 2010,
+      "name": "VIACOM INTERNATIONAL, INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC."
+    },
+    {
+      "cycle": 2008,
+      "name": "VIACOM INTERNATIONAL INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC."
+    },
+    {
+      "cycle": 2006,
+      "name": "VIACOM INTERNATIONAL INC. POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC."
+    },
+    {
+      "cycle": 2004,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 2002,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 2000,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 1998,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE CORPORATION",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 1996,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE CORPORATION",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 1994,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE CORPORATION",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 1992,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE CORPORATION",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 1990,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE CORPORATION",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    },
+    {
+      "cycle": 1988,
+      "name": "VIACOM INTERNATIONAL INC POLITICAL ACTION COMMITTEE CORPORATION",
+      "affiliated_committee_name": "VIACOM INTERNATIONAL INC"
+    }
+  ],
+  "q_paramount": [
+    {
+      "id": "C00177998",
+      "name": "PARAMOUNT COMMUNICATIONS INC POLITICAL ACTION COMMITTEE",
+      "cycles": [
+        1984,
+        1986,
+        1988,
+        1990,
+        1992,
+        1994,
+        1996
+      ],
+      "affiliated": "PARAMOUNT COMMUNICATIONS INC"
+    }
+  ]
+}

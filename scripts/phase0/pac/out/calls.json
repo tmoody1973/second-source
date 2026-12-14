@@ -1,0 +1,1610 @@
+[
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/126370/",
+    "status": 200,
+    "ms": 455
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/65537/",
+    "status": 200,
+    "ms": 384
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=ENTERTAINMENT%20SOFTWARE%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 576
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=19571&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 348
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=19571&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 268
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/103583/",
+    "status": 200,
+    "ms": 202
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20INTELLECTUAL%20PROPERTY%20LAW%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 431
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2673&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 253
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2673&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 301
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/186593/",
+    "status": 200,
+    "ms": 198
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=GOOGLE%20CLIENT%20SERVICES&page_size=25",
+    "status": 200,
+    "ms": 671
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=320510&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 369
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=320510&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 278
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/126409/",
+    "status": 200,
+    "ms": 216
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=INTERNATIONAL%20BUSINESS%20MACHINES&page_size=25",
+    "status": 200,
+    "ms": 431
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=19877&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 317
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=19877&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 274
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/61568/",
+    "status": 200,
+    "ms": 250
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=CONSERVATIVES%20FOR%20PROPERTY%20RIGHTS&page_size=25",
+    "status": 200,
+    "ms": 404
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/208144/",
+    "status": 200,
+    "ms": 215
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20BAR%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 475
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=1808&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 422
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=1808&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 250
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2822&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 258
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2822&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 314
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/109643/",
+    "status": 200,
+    "ms": 185
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=BROADCAST%20MUSIC&page_size=25",
+    "status": 200,
+    "ms": 476
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=7086&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 306
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=7086&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 348
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/177668/",
+    "status": 200,
+    "ms": 223
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=TNC%20HOLDINGS&page_size=25",
+    "status": 200,
+    "ms": 444
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=290718&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 942
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=290718&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 221
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/117067/",
+    "status": 200,
+    "ms": 267
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=DISNEY%20WORLDWIDE%20SERVICES&page_size=25",
+    "status": 200,
+    "ms": 460
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=12378&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 298
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=12378&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 271
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/162349/",
+    "status": 200,
+    "ms": 174
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=DIGITAL%20MEDIA%20ASSN&page_size=25",
+    "status": 200,
+    "ms": 395
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=64018&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 313
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=64018&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 261
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/61226/",
+    "status": 200,
+    "ms": 199
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=PINTEREST&page_size=25",
+    "status": 200,
+    "ms": 659
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401108841&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 316
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401108841&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 289
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/65690/",
+    "status": 200,
+    "ms": 187
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=INTERNET%20WORKS&page_size=25",
+    "status": 200,
+    "ms": 462
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401109334&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 287
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401109334&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 229
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/155665/",
+    "status": 200,
+    "ms": 253
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=RECORDING%20INDUSTRY%20ASSOCIATION%20OF%20AMERICA&page_size=25",
+    "status": 200,
+    "ms": 854
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=32874&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 252
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=32874&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 292
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/204666/",
+    "status": 200,
+    "ms": 312
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20ASSOCIATION%20OF%20INDEPENDENT%20MUSIC&page_size=25",
+    "status": 200,
+    "ms": 421
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/61382/",
+    "status": 200,
+    "ms": 188
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=GETTY%20IMAGES&page_size=25",
+    "status": 200,
+    "ms": 356
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/193446/",
+    "status": 200,
+    "ms": 266
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/207209/",
+    "status": 200,
+    "ms": 257
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=INTERNATIONAL%20TRADEMARK%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 426
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401105802&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 303
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401105802&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 290
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/58007/",
+    "status": 200,
+    "ms": 186
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=ADOBE&page_size=25",
+    "status": 200,
+    "ms": 550
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=288635&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 341
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=288635&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 317
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/55994/",
+    "status": 200,
+    "ms": 296
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=COUNCIL%20FOR%20INNOVATION%20PROMOTION&page_size=25",
+    "status": 200,
+    "ms": 535
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401107530&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 283
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401107530&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 242
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/51928/",
+    "status": 200,
+    "ms": 239
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=ELECTRONIC%20FRONTIER%20FOUNDATION&page_size=25",
+    "status": 200,
+    "ms": 364
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401106664&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 252
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401106664&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 288
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/104895/",
+    "status": 200,
+    "ms": 254
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20ASSOCIATION%20FOR%20JUSTICE&page_size=25",
+    "status": 200,
+    "ms": 750
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=4733&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 327
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=4733&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 475
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/57790/",
+    "status": 200,
+    "ms": 200
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=COMPUTER%20%26%20COMMUNICATIONS%20INDUSTRY%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 779
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=10332&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 324
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=10332&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 261
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/156026/",
+    "status": 200,
+    "ms": 221
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=SOFTWARE%20%26%20INFORMATION%20INDUSTRY%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 425
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=48873&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 259
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=48873&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 361
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/202325/",
+    "status": 200,
+    "ms": 264
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=INDEPENDENT%20FILM%20%26%20TELEVISION%20ALLIANCE&page_size=25",
+    "status": 200,
+    "ms": 477
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/146969/",
+    "status": 200,
+    "ms": 229
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=CHAMBER%20OF%20COMMERCE%20OF%20THE%20U%20S%20A&page_size=25",
+    "status": 200,
+    "ms": 200
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=38756&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 450
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=38756&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 376
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/191116/",
+    "status": 200,
+    "ms": 209
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=META%20PLATFORMS&page_size=25",
+    "status": 200,
+    "ms": 626
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=400458207&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 351
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=400458207&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 251
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/149483/",
+    "status": 200,
+    "ms": 203
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=PARAMOUNT%20SKYDANCE&page_size=25",
+    "status": 200,
+    "ms": 438
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=40032&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 285
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=40032&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 236
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/180360/",
+    "status": 200,
+    "ms": 199
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=SONY%20MUSIC%20ENTERTAINMENT&page_size=25",
+    "status": 200,
+    "ms": 459
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=300297&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 306
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=300297&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 328
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/147169/",
+    "status": 200,
+    "ms": 214
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=UNIVERSAL%20MUSIC%20GROUP&page_size=25",
+    "status": 200,
+    "ms": 437
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=39586&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 266
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=39586&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 278
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/107489/",
+    "status": 200,
+    "ms": 221
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=VERIZON%20COMMUNICATIONS&page_size=25",
+    "status": 200,
+    "ms": 754
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=5836&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 328
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=5836&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 296
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/172888/",
+    "status": 200,
+    "ms": 224
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/122234/",
+    "status": 200,
+    "ms": 220
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=RECORDING%20ACADEMY&page_size=25",
+    "status": 200,
+    "ms": 318
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=85594&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 325
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=85594&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 269
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/200564/",
+    "status": 200,
+    "ms": 246
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/61115/",
+    "status": 200,
+    "ms": 276
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=SPOTIFY%20USA&page_size=25",
+    "status": 200,
+    "ms": 508
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401103981&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 279
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401103981&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 220
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/213667/",
+    "status": 200,
+    "ms": 189
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=SAG-AFTRA&page_size=25",
+    "status": 200,
+    "ms": 442
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=400932696&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 192
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=400932696&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 148
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/158902/",
+    "status": 200,
+    "ms": 216
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMAZON%20COM%20SERVICES&page_size=25",
+    "status": 200,
+    "ms": 201
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=54494&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 563
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=54494&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 296
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/116720/",
+    "status": 200,
+    "ms": 206
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=DEPARTMENT%20FOR%20PROFESSIONAL%20EMPLOYEES%20AFL-CIO&page_size=25",
+    "status": 200,
+    "ms": 505
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=12094&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 327
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=12094&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 252
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/164472/",
+    "status": 200,
+    "ms": 207
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=VERIZON%20COMMUNICATIONS&page_size=25",
+    "status": 200,
+    "ms": 689
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/61054/",
+    "status": 200,
+    "ms": 202
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=ACADEMY%20OF%20TELEVISION%20ART%20%26%20SCIENCES&page_size=25",
+    "status": 200,
+    "ms": 294
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/101939/",
+    "status": 200,
+    "ms": 209
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/140853/",
+    "status": 200,
+    "ms": 361
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=RECORDING%20INDUSTRY%20ASSOCIATION%20OF%20AMERICA&page_size=25",
+    "status": 200,
+    "ms": 595
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/122243/",
+    "status": 200,
+    "ms": 215
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=SESAC%20RIGHTS%20MANAGEMENT&page_size=25",
+    "status": 200,
+    "ms": 360
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/171780/",
+    "status": 200,
+    "ms": 233
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=IHEARTMEDIA&page_size=25",
+    "status": 200,
+    "ms": 665
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=82751&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 256
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=82751&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 237
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/132779/",
+    "status": 200,
+    "ms": 231
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=MICROSOFT&page_size=25",
+    "status": 200,
+    "ms": 520
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=25204&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 545
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=25204&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 259
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/196034/",
+    "status": 200,
+    "ms": 177
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=FOUNDATION%20FOR%20INDIVIDUAL%20RIGHTS%20AND%20EXPRESSION&page_size=25",
+    "status": 200,
+    "ms": 343
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=400894611&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 248
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=400894611&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 206
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/203505/",
+    "status": 200,
+    "ms": 192
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=BYTEDANCE&page_size=25",
+    "status": 200,
+    "ms": 374
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401105294&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 269
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401105294&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 255
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/175069/",
+    "status": 200,
+    "ms": 173
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=GOOGLE%20CLIENT%20SERVICES&page_size=25",
+    "status": 200,
+    "ms": 573
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/103680/",
+    "status": 200,
+    "ms": 221
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20SYMPHONY%20ORCHESTRA%20LEAGUE%20-%20DBA%20LEAGUE%20OF%20AMERICAN%20ORCHESTRAS&page_size=25",
+    "status": 200,
+    "ms": 310
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3583&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 281
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3583&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 333
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/135736/",
+    "status": 200,
+    "ms": 216
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=OPERA%20AMERICA&page_size=25",
+    "status": 200,
+    "ms": 452
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=30234&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 238
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=30234&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 219
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3674&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 523
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3674&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 278
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=24167&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 258
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=24167&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 290
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/200343/",
+    "status": 200,
+    "ms": 175
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=CLOUDFACTORS&page_size=25",
+    "status": 200,
+    "ms": 360
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401103892&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 390
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=401103892&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 298
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/209512/",
+    "status": 200,
+    "ms": 186
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=MAJOR%20LEAGUE%20BASEBALL%20PLAYERS%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 410
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/213721/",
+    "status": 200,
+    "ms": 213
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=NATIONAL%20BASKETBALL%20PLAYERS%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 397
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/213722/",
+    "status": 200,
+    "ms": 199
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=NATIONAL%20FOOTBALL%20LEAGUE%20PLAYERS%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 479
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/213720/",
+    "status": 200,
+    "ms": 208
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=NATIONAL%20HOCKEY%20LEAGUE%20PLAYERS%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 380
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/213714/",
+    "status": 200,
+    "ms": 167
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=MAJOR%20LEAGUE%20SOCCER%20PLAYERS%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 411
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/147037/",
+    "status": 200,
+    "ms": 193
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=UNITED%20STATES%20TELECOM%20ASSN&page_size=25",
+    "status": 200,
+    "ms": 385
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=38847&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 746
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=38847&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 309
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/192569/",
+    "status": 200,
+    "ms": 179
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20SOCIETY%20OF%20COMPOSERS%20AUTHORS%20AND%20PUBLISHERS&page_size=25",
+    "status": 200,
+    "ms": 463
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/103604/",
+    "status": 200,
+    "ms": 236
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20MEDICAL%20ASSOCIATION&page_size=25",
+    "status": 200,
+    "ms": 556
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2877&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 352
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2877&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 244
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2888&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 392
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=2888&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 298
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3116&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 259
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3116&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 229
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3630&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 374
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3630&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 373
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=4493&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 284
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=4493&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 403
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/102662/",
+    "status": 200,
+    "ms": 199
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AMERICAN%20CIVIL%20LIBERTIES%20UNION&page_size=25",
+    "status": 200,
+    "ms": 600
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=1901&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 320
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=1901&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 221
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/100404/",
+    "status": 200,
+    "ms": 227
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=AFL-CIO&page_size=25",
+    "status": 200,
+    "ms": 585
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=363&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 461
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=363&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 288
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3138&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 298
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=3138&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 320
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=7383&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 513
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=7383&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 272
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/193416/",
+    "status": 200,
+    "ms": 179
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=CAPITOL%20DOME%20ADVOCACY%20OBO%20AMERICAN%20SOCIETY%20OF%20COMPOSERS%20AUTHORS%20AND%20PUBLISHERS&page_size=25",
+    "status": 200,
+    "ms": 359
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/134214/",
+    "status": 200,
+    "ms": 172
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=NATIONAL%20ASSOCIATION%20OF%20BROADCASTERS&page_size=25",
+    "status": 200,
+    "ms": 604
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=26650&filing_year=2025&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 378
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/contributions/?registrant_id=26650&filing_year=2026&lobbyist_exclude=true&page_size=25",
+    "status": 200,
+    "ms": 431
+  },
+  {
+    "label": "lda",
+    "url": "https://lda.gov/api/v1/clients/?client_name=ASCAP&page_size=25",
+    "status": 200,
+    "ms": 431
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00439216&committee_id=C00156935&committee_id=C00676361&committee_id=C00336131&committee_id=C00741363&committee_id=C00428623&committee_id=C00899393&committee_id=C00416685&committee_id=C00483040&committee_id=C00923458&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 599
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00035204&committee_id=C00632075&committee_id=C00373910&committee_id=C00830547&committee_id=C00844704&committee_id=C00959676&committee_id=C00199463&committee_id=C00319723&committee_id=C00101105&committee_id=C00946947&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 140
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00163212&committee_id=C00460618&committee_id=C00149948&committee_id=C00620468&committee_id=C00109991&committee_id=C00874727&committee_id=C00427195&committee_id=C00564807&committee_id=C00505818&committee_id=C00692806&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 140
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00066472&committee_id=C00911560&committee_id=C00357160&committee_id=C00567792&committee_id=C00450429&committee_id=C00808931&committee_id=C00340018&committee_id=C00540153&committee_id=C00412619&committee_id=C00680561&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 148
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00392464&committee_id=C00666933&committee_id=C00197749&committee_id=C00009357&committee_id=C00348243&committee_id=C00516526&committee_id=C00777326&committee_id=C00540062&committee_id=C00561779&committee_id=C00893883&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 149
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00861179&committee_id=C00355677&committee_id=C00942318&committee_id=C00804179&committee_id=C00692921&committee_id=C00814376&committee_id=C00830901&committee_id=C00892901&committee_id=C00704650&committee_id=C00540187&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 140
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00835785&committee_id=C00545137&committee_id=C00964783&committee_id=C00951137&committee_id=C00961789&committee_id=C00827352&committee_id=C00958314&committee_id=C00664961&committee_id=C00474122&committee_id=C00878462&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 133
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00761528&committee_id=C00024521&committee_id=C00094185&committee_id=C00113803&committee_id=C00462127&committee_id=C00561647&committee_id=C00419036&committee_id=C00672204&committee_id=C00004101&committee_id=C00082040&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 149
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00502906&committee_id=C00186288&committee_id=C00351015&committee_id=C00891697&committee_id=C00143560&committee_id=C00636753&committee_id=C00342972&committee_id=C00359539&committee_id=C00324780&committee_id=C00411553&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 138
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00435933&committee_id=C00196246&committee_id=C00306449&committee_id=C00365965&committee_id=C00122499&committee_id=C00331462&committee_id=C00607861&committee_id=C00360354&committee_id=C00382424&committee_id=C00246421&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 141
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00890558&committee_id=C00406124&committee_id=C00164509&committee_id=C00319319&committee_id=C00447284&committee_id=C00004994&committee_id=C00090415&committee_id=C00152892&committee_id=C00007898&committee_id=C00135707&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 146
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00638213&committee_id=C00919357&committee_id=C00286807&committee_id=C00558452&committee_id=C00459800&committee_id=C00132456&committee_id=C00939850&committee_id=C00279216&committee_id=C00227546&committee_id=C00163048&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 147
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00176420&committee_id=C00570721&committee_id=C00298356&committee_id=C00111237&committee_id=C00480863&committee_id=C00891986&committee_id=C00390237&committee_id=C00914572&committee_id=C00688721&committee_id=C00081414&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 142
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00235929&committee_id=C00059907&committee_id=C00234682&committee_id=C00154641&committee_id=C00012328&committee_id=C00659672&committee_id=C00007542&committee_id=C00272468&committee_id=C00823773&committee_id=C00130831&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 140
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00249086&committee_id=C00252940&committee_id=C00139600&committee_id=C00002469&committee_id=C00139279&committee_id=C00342907&committee_id=C00619429&committee_id=C00565259&committee_id=C00172858&committee_id=C00368142&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 122
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00074799&committee_id=C00349902&committee_id=C00949958&committee_id=C00287748&committee_id=C00373050&committee_id=C00429159&committee_id=C00608174&committee_id=C00000984&committee_id=C00941278&committee_id=C00034645&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 150
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00587923&committee_id=C00384602&committee_id=C00255752&committee_id=C00430439&committee_id=C00041566&committee_id=C00199547&committee_id=C00245530&committee_id=C00383786&committee_id=C00351197&committee_id=C00515049&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 137
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00249342&committee_id=C00362327&committee_id=C00114108&committee_id=C00279836&committee_id=C00002907&committee_id=C00893727&committee_id=C00666412&committee_id=C00901819&committee_id=C00171504&committee_id=C00631820&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 135
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00001180&committee_id=C00816165&committee_id=C00012211&committee_id=C00003152&committee_id=C00097196&committee_id=C00356295&committee_id=C00865691&committee_id=C00217323&committee_id=C00467373&committee_id=C00279505&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 135
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00494005&committee_id=C00519371&committee_id=C00240457&committee_id=C00381459&committee_id=C00111302&committee_id=C00120030&committee_id=C00408435&committee_id=C00325936&committee_id=C00333104&committee_id=C00788992&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 149
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00155184&committee_id=C00548438&committee_id=C00000422&committee_id=C00894089&committee_id=C00898726&committee_id=C00678722&committee_id=C00796821&committee_id=C00003806&committee_id=C00279562&committee_id=C00028860&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 135
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00355818&committee_id=C00162891&committee_id=C00225151&committee_id=C00468801&committee_id=C00280909&committee_id=C00009985&committee_id=C00546473&committee_id=C00167759&committee_id=C00040741&committee_id=C00011114&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 140
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committees/?committee_id=C00490524&committee_id=C00228296&committee_id=C00424788&per_page=20&api_key=<KEY>",
+    "status": 200,
+    "ms": 141
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00227546&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 173
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00227546&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 122
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00227546/?api_key=<KEY>",
+    "status": 200,
+    "ms": 121
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00502906&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 118
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00502906&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 123
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00502906/?api_key=<KEY>",
+    "status": 200,
+    "ms": 114
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00186288&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 165
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00186288&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 122
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00186288/?api_key=<KEY>",
+    "status": 200,
+    "ms": 109
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00360354&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 122
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00360354&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 122
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00360354/?api_key=<KEY>",
+    "status": 200,
+    "ms": 107
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00094185&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 126
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00094185&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 126
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00094185/?api_key=<KEY>",
+    "status": 200,
+    "ms": 115
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00228296&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 123
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00228296&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 125
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00228296/?api_key=<KEY>",
+    "status": 200,
+    "ms": 110
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/efile/form1/?committee_id=C00424788&per_page=5&sort=-load_timestamp&api_key=<KEY>",
+    "status": 200,
+    "ms": 117
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/filings/?committee_id=C00424788&form_type=F1&per_page=5&sort=-receipt_date&api_key=<KEY>",
+    "status": 200,
+    "ms": 120
+  },
+  {
+    "label": "fec",
+    "url": "https://api.open.fec.gov/v1/committee/C00424788/?api_key=<KEY>",
+    "status": 200,
+    "ms": 107
+  }
+]

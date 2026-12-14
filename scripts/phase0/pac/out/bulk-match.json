@@ -1,0 +1,1523 @@
+{
+ "stats": {
+  "committees": 21199,
+  "connected_org_filled": 4080,
+  "connected_org_NONE": 8688,
+  "connected_org_blank": 8431,
+  "by_type_filled": {
+   "Q": 1844,
+   "Y": 154,
+   "W": 29,
+   "N": 916,
+   "H": 622,
+   "S": 162,
+   "X": 77,
+   "V": 64,
+   "O": 127,
+   "P": 83,
+   "U": 2
+  },
+  "by_type_all": {
+   "Q": 3304,
+   "N": 3748,
+   "Y": 234,
+   "W": 178,
+   "H": 5782,
+   "X": 396,
+   "S": 1125,
+   "P": 1518,
+   "V": 959,
+   "O": 2695,
+   "C": 114,
+   "U": 78,
+   "I": 929,
+   "": 11,
+   "E": 128
+  },
+  "QN_with_org_tp": 3173,
+  "QN_with_org_tp_and_connected": 2116
+ },
+ "results": [
+  {
+   "client": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+   "client_ids": [
+    126370,
+    65537
+   ],
+   "aliases": [
+    "ENTERTAINMENT SOFTWARE ASSOCIATION"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00439216"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00439216",
+     "CMTE_NM": "ENTERTAINMENT SOFTWARE ASSOCIATION PAC (ESA PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "ENTERTAINMENT SOFTWARE ASSOCIATION"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION (AIPLA)",
+   "client_ids": [
+    103583
+   ],
+   "aliases": [
+    "AIPLA",
+    "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION",
+    "AMERICAN INTELLECTUAL PROPERTY LAW ASSOCIATION AIPLA"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00156935",
+    "C00676361",
+    "C00336131",
+    "C00741363"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "GOOGLE CLIENT SERVICES LLC",
+   "client_ids": [
+    186593
+   ],
+   "aliases": [
+    "GOOGLE CLIENT SERVICES"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00428623"
+   ],
+   "exact": [],
+   "near": [
+    {
+     "CMTE_ID": "C00428623",
+     "CMTE_NM": "GOOGLE LLC NETPAC",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "GOOGLE LLC"
+    }
+   ],
+   "near_total": 1
+  },
+  {
+   "client": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+   "client_ids": [
+    126409
+   ],
+   "aliases": [
+    "IBM",
+    "INTERNATIONAL BUSINESS MACHINES",
+    "INTERNATIONAL BUSINESS MACHINES CORPORATION IBM"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00899393",
+    "C00416685",
+    "C00483040",
+    "C00923458",
+    "C00035204",
+    "C00632075",
+    "C00373910",
+    "C00830547",
+    "C00844704",
+    "C00959676",
+    "C00199463",
+    "C00319723",
+    "C00101105",
+    "C00946947",
+    "C00163212",
+    "C00460618",
+    "C00149948",
+    "C00620468",
+    "C00109991",
+    "C00874727",
+    "C00427195",
+    "C00564807",
+    "C00505818"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "CONSERVATIVES FOR PROPERTY RIGHTS",
+   "client_ids": [
+    61568
+   ],
+   "aliases": [
+    "CONSERVATIVES FOR PROPERTY RIGHTS"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00156935",
+    "C00692806",
+    "C00066472",
+    "C00911560",
+    "C00357160",
+    "C00336131",
+    "C00567792",
+    "C00450429"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN BAR ASSOCIATION",
+   "client_ids": [
+    208144
+   ],
+   "aliases": [
+    "AMERICAN BAR ASSOCIATION"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "BROADCAST MUSIC, INC.",
+   "client_ids": [
+    109643
+   ],
+   "aliases": [
+    "BROADCAST MUSIC"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00808931",
+    "C00340018",
+    "C00540153",
+    "C00412619",
+    "C00680561",
+    "C00392464",
+    "C00666933"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "TNC (US) HOLDINGS INC",
+   "client_ids": [
+    177668
+   ],
+   "aliases": [
+    "TNC HOLDINGS",
+    "TNC US HOLDINGS"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [
+    {
+     "CMTE_ID": "C00546473",
+     "CMTE_NM": "BOMBARDIER AEROSPACE (HOLDINGS) USA INC. PAC (BOMBARDIER PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "BOMBARDIER AEROSPACE (HOLDINGS) USA INC."
+    }
+   ],
+   "near_total": 1
+  },
+  {
+   "client": "DISNEY WORLDWIDE SERVICES INC",
+   "client_ids": [
+    117067
+   ],
+   "aliases": [
+    "DISNEY WORLDWIDE SERVICES"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00197749"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "DIGITAL MEDIA ASSN",
+   "client_ids": [
+    162349
+   ],
+   "aliases": [
+    "DIGITAL MEDIA ASSOCIATION"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "PINTEREST, INC.",
+   "client_ids": [
+    61226
+   ],
+   "aliases": [
+    "PINTEREST"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "INTERNET WORKS",
+   "client_ids": [
+    65690
+   ],
+   "aliases": [
+    "INTERNET WORKS"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC",
+   "client_ids": [
+    155665
+   ],
+   "aliases": [
+    "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00009357"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00009357",
+     "CMTE_NM": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC."
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC",
+   "client_ids": [
+    204666
+   ],
+   "aliases": [
+    "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00808931"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "GETTY IMAGES INC.",
+   "client_ids": [
+    61382
+   ],
+   "aliases": [
+    "GETTY IMAGES"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "INTERNATIONAL TRADEMARK ASSOCIATION",
+   "client_ids": [
+    193446,
+    207209
+   ],
+   "aliases": [
+    "INTERNATIONAL TRADEMARK ASSOCIATION"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00348243"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00348243",
+     "CMTE_NM": "INTERNATIONAL TRADEMARK ASSOCIATION POLITICAL ACTION COMMITTEE (INTA PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "INTERNATIONAL TRADEMARK ASSOCIATION"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "ADOBE, INC.",
+   "client_ids": [
+    58007
+   ],
+   "aliases": [
+    "ADOBE"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "COUNCIL FOR INNOVATION PROMOTION (C4IP)",
+   "client_ids": [
+    55994
+   ],
+   "aliases": [
+    "C4IP",
+    "COUNCIL FOR INNOVATION PROMOTION",
+    "COUNCIL FOR INNOVATION PROMOTION C4IP"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00516526",
+    "C00777326",
+    "C00540062",
+    "C00561779",
+    "C00893883",
+    "C00861179",
+    "C00355677",
+    "C00942318",
+    "C00804179",
+    "C00692921",
+    "C00814376",
+    "C00830901",
+    "C00892901",
+    "C00704650",
+    "C00540187",
+    "C00835785",
+    "C00545137",
+    "C00964783",
+    "C00951137",
+    "C00961789",
+    "C00827352",
+    "C00958314",
+    "C00664961",
+    "C00474122",
+    "C00878462"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "ELECTRONIC FRONTIER FOUNDATION",
+   "client_ids": [
+    51928
+   ],
+   "aliases": [
+    "ELECTRONIC FRONTIER FOUNDATION"
+   ],
+   "b9_status": "single match, wrong organization (by eye)",
+   "b9_ids": [
+    "C00761528"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN ASSOCIATION FOR JUSTICE",
+   "client_ids": [
+    104895
+   ],
+   "aliases": [
+    "AMERICAN ASSOCIATION FOR JUSTICE"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00024521"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00024521",
+     "CMTE_NM": "AMERICAN ASSOCIATION FOR JUSTICE POLITICAL ACTION COMMITTEE (AAJ PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "M",
+     "CONNECTED_ORG_NM": "AMERICAN ASSOCIATION FOR JUSTICE (AAJ)"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION",
+   "client_ids": [
+    57790
+   ],
+   "aliases": [
+    "COMPUTER AND COMMUNICATIONS INDUSTRY ASSOCIATION"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00094185"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "SOFTWARE & INFORMATION INDUSTRY ASSOCIATION",
+   "client_ids": [
+    156026
+   ],
+   "aliases": [
+    "SOFTWARE AND INFORMATION INDUSTRY ASSOCIATION"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00113803",
+    "C00462127",
+    "C00561647",
+    "C00419036",
+    "C00672204",
+    "C00004101"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "INDEPENDENT FILM & TELEVISION ALLIANCE",
+   "client_ids": [
+    202325
+   ],
+   "aliases": [
+    "INDEPENDENT FILM AND TELEVISION ALLIANCE"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "CHAMBER OF COMMERCE OF THE U.S.A.",
+   "client_ids": [
+    146969
+   ],
+   "aliases": [
+    "CHAMBER OF COMMERCE OF THE USA"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00082040"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00082040",
+     "CMTE_NM": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA PAC (US CHAMBER PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "CHAMBER OF COMMERCE OF THE UNITED STATES OF AMERICA"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "META PLATFORMS, INC. AND VARIOUS SUBSIDIARIES",
+   "client_ids": [
+    191116
+   ],
+   "aliases": [
+    "META PLATFORMS"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00502906"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00502906",
+     "CMTE_NM": "META PLATFORMS, INC. PAC",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "META PLATFORMS, INC."
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "PARAMOUNT SKYDANCE CORPORATION",
+   "client_ids": [
+    149483
+   ],
+   "aliases": [
+    "PARAMOUNT SKYDANCE"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [
+    {
+     "CMTE_ID": "C00167759",
+     "CMTE_NM": "SKYDANCE CORPORATION POLITICAL ACTION COMMITTEE (SKYCORP PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "SKYDANCE CORPORATION"
+    }
+   ],
+   "near_total": 1
+  },
+  {
+   "client": "SONY MUSIC ENTERTAINMENT (FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT)",
+   "client_ids": [
+    180360
+   ],
+   "aliases": [
+    "SONY BMG MUSIC ENTERTAINMENT",
+    "SONY MUSIC ENTERTAINMENT",
+    "SONY MUSIC ENTERTAINMENT FORMERLY KNOWN AS SONY BMG MUSIC ENTERTAINMENT"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00680561"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "UNIVERSAL MUSIC GROUP",
+   "client_ids": [
+    147169
+   ],
+   "aliases": [
+    "UNIVERSAL MUSIC GROUP"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00392464"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00392464",
+     "CMTE_NM": "UNIVERSAL MUSIC GROUP EMPLOYEE ACTION FUND",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "UNIVERSAL MUSIC GROUP"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES",
+   "client_ids": [
+    107489
+   ],
+   "aliases": [
+    "VERIZON COMMUNICATIONS"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00186288"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "RECORDING ACADEMY",
+   "client_ids": [
+    172888,
+    122234
+   ],
+   "aliases": [
+    "RECORDING ACADEMY"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00351015",
+    "C00891697",
+    "C00143560",
+    "C00636753",
+    "C00342972",
+    "C00359539",
+    "C00324780",
+    "C00411553",
+    "C00435933",
+    "C00196246",
+    "C00306449",
+    "C00365965",
+    "C00122499",
+    "C00331462",
+    "C00607861"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "SPOTIFY USA INC.",
+   "client_ids": [
+    200564,
+    61115
+   ],
+   "aliases": [
+    "SPOTIFY USA"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "SAG-AFTRA",
+   "client_ids": [
+    213667
+   ],
+   "aliases": [
+    "SAG AFTRA"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMAZON.COM SERVICES LLC",
+   "client_ids": [
+    158902
+   ],
+   "aliases": [
+    "AMAZON COM SERVICES"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00360354"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL-CIO",
+   "client_ids": [
+    116720
+   ],
+   "aliases": [
+    "DEPARTMENT FOR PROFESSIONAL EMPLOYEES AFL CIO"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00382424",
+    "C00246421",
+    "C00890558",
+    "C00406124",
+    "C00164509",
+    "C00319319",
+    "C00447284",
+    "C00004994",
+    "C00090415",
+    "C00152892",
+    "C00007898",
+    "C00135707",
+    "C00638213",
+    "C00919357",
+    "C00286807",
+    "C00558452",
+    "C00459800",
+    "C00132456",
+    "C00939850"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "VERIZON COMMUNICATIONS INC AND ITS SUBSIDIARIES",
+   "client_ids": [
+    164472
+   ],
+   "aliases": [
+    "VERIZON COMMUNICATIONS"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00186288"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "ACADEMY OF TELEVISION ART & SCIENCES",
+   "client_ids": [
+    61054
+   ],
+   "aliases": [
+    "ACADEMY OF TELEVISION ART AND SCIENCES"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00351015",
+    "C00891697",
+    "C00143560",
+    "C00636753",
+    "C00342972",
+    "C00359539",
+    "C00324780",
+    "C00411553",
+    "C00435933",
+    "C00196246",
+    "C00306449",
+    "C00365965",
+    "C00122499",
+    "C00331462",
+    "C00607861"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "RECORDING INDUSTRY ASSOCIATION OF AMERICA",
+   "client_ids": [
+    101939,
+    140853
+   ],
+   "aliases": [
+    "RECORDING INDUSTRY ASSOCIATION OF AMERICA"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00009357"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00009357",
+     "CMTE_NM": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC. POLITICAL ACTION COMMITTEE",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "THE RECORDING INDUSTRY ASSOCIATION OF AMERICA, INC."
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "SESAC RIGHTS MANAGEMENT INC",
+   "client_ids": [
+    122243
+   ],
+   "aliases": [
+    "SESAC RIGHTS MANAGEMENT"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "IHEARTMEDIA INC",
+   "client_ids": [
+    171780
+   ],
+   "aliases": [
+    "IHEARTMEDIA"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00279216"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00279216",
+     "CMTE_NM": "IHEARTMEDIA, INC. PAC",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "IHEARTMEDIA, INC."
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "MICROSOFT CORPORATION",
+   "client_ids": [
+    132779
+   ],
+   "aliases": [
+    "MICROSOFT"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00227546"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00227546",
+     "CMTE_NM": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "MICROSOFT CORPORATION"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION (FIRE)",
+   "client_ids": [
+    196034
+   ],
+   "aliases": [
+    "FIRE",
+    "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION",
+    "FOUNDATION FOR INDIVIDUAL RIGHTS AND EXPRESSION FIRE"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00163048",
+    "C00176420",
+    "C00570721",
+    "C00298356",
+    "C00111237",
+    "C00480863",
+    "C00891986",
+    "C00390237",
+    "C00914572"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "BYTEDANCE INC.",
+   "client_ids": [
+    203505
+   ],
+   "aliases": [
+    "BYTEDANCE"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "GOOGLE CLIENT SERVICES",
+   "client_ids": [
+    175069
+   ],
+   "aliases": [
+    "GOOGLE CLIENT SERVICES"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00428623"
+   ],
+   "exact": [],
+   "near": [
+    {
+     "CMTE_ID": "C00428623",
+     "CMTE_NM": "GOOGLE LLC NETPAC",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "C",
+     "CONNECTED_ORG_NM": "GOOGLE LLC"
+    }
+   ],
+   "near_total": 1
+  },
+  {
+   "client": "AMERICAN SYMPHONY ORCHESTRA LEAGUE - DBA LEAGUE OF AMERICAN ORCHESTRAS",
+   "client_ids": [
+    103680
+   ],
+   "aliases": [
+    "AMERICAN SYMPHONY ORCHESTRA LEAGUE",
+    "AMERICAN SYMPHONY ORCHESTRA LEAGUE DBA LEAGUE OF AMERICAN ORCHESTRAS",
+    "LEAGUE OF AMERICAN ORCHESTRAS"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "OPERA AMERICA",
+   "client_ids": [
+    135736
+   ],
+   "aliases": [
+    "OPERA AMERICA"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "CLOUDFACTORS LLC",
+   "client_ids": [
+    200343
+   ],
+   "aliases": [
+    "CLOUDFACTORS"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "MAJOR LEAGUE BASEBALL PLAYERS ASSOCIATION",
+   "client_ids": [
+    209512
+   ],
+   "aliases": [
+    "MAJOR LEAGUE BASEBALL PLAYERS ASSOCIATION"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00688721",
+    "C00081414",
+    "C00235929",
+    "C00059907",
+    "C00234682",
+    "C00154641",
+    "C00012328",
+    "C00659672",
+    "C00007542",
+    "C00272468",
+    "C00823773",
+    "C00130831",
+    "C00249086",
+    "C00252940",
+    "C00139600",
+    "C00002469",
+    "C00139279",
+    "C00342907",
+    "C00619429",
+    "C00565259",
+    "C00172858",
+    "C00368142",
+    "C00074799",
+    "C00349902",
+    "C00949958",
+    "C00287748",
+    "C00373050",
+    "C00429159",
+    "C00608174"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "NATIONAL BASKETBALL PLAYERS ASSOCIATION",
+   "client_ids": [
+    213721
+   ],
+   "aliases": [
+    "NATIONAL BASKETBALL PLAYERS ASSOCIATION"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION",
+   "client_ids": [
+    213722
+   ],
+   "aliases": [
+    "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00619429"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00619429",
+     "CMTE_NM": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION ONE TEAM PAC",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "U",
+     "ORG_TP": "L",
+     "CONNECTED_ORG_NM": "NATIONAL FOOTBALL LEAGUE PLAYERS ASSOCIATION"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "NATIONAL HOCKEY LEAGUE PLAYERS ASSOCIATION",
+   "client_ids": [
+    213720
+   ],
+   "aliases": [
+    "NATIONAL HOCKEY LEAGUE PLAYERS ASSOCIATION"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "MAJOR LEAGUE SOCCER PLAYERS ASSOCIATION",
+   "client_ids": [
+    213714
+   ],
+   "aliases": [
+    "MAJOR LEAGUE SOCCER PLAYERS ASSOCIATION"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00688721",
+    "C00081414",
+    "C00235929",
+    "C00059907",
+    "C00234682",
+    "C00154641",
+    "C00012328",
+    "C00659672",
+    "C00007542",
+    "C00272468",
+    "C00823773",
+    "C00130831",
+    "C00249086",
+    "C00252940",
+    "C00139600",
+    "C00002469",
+    "C00139279",
+    "C00342907",
+    "C00619429",
+    "C00565259",
+    "C00172858",
+    "C00368142",
+    "C00074799",
+    "C00349902",
+    "C00949958",
+    "C00287748",
+    "C00373050",
+    "C00429159",
+    "C00608174"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "UNITED STATES TELECOM ASSN",
+   "client_ids": [
+    147037
+   ],
+   "aliases": [
+    "UNITED STATES TELECOM ASSOCIATION"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00000984"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00000984",
+     "CMTE_NM": "UNITED STATES TELECOM ASSOCIATION POLITICAL ACTION COMMITTEE (TELECOMPAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "UNITED STATES TELECOM ASSOCIATION"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN SOCIETY OF COMPOSERS, AUTHORS AND PUBLISHERS (ASCAP)",
+   "client_ids": [
+    192569
+   ],
+   "aliases": [
+    "AMERICAN SOCIETY OF COMPOSERS AUTHORS AND PUBLISHERS",
+    "AMERICAN SOCIETY OF COMPOSERS AUTHORS AND PUBLISHERS ASCAP",
+    "ASCAP"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00941278",
+    "C00034645",
+    "C00587923",
+    "C00384602",
+    "C00255752",
+    "C00430439",
+    "C00041566",
+    "C00199547",
+    "C00245530",
+    "C00383786",
+    "C00351197",
+    "C00515049",
+    "C00249342",
+    "C00362327",
+    "C00114108",
+    "C00279836",
+    "C00002907",
+    "C00893727",
+    "C00666412",
+    "C00901819",
+    "C00171504",
+    "C00631820",
+    "C00001180",
+    "C00816165",
+    "C00090415",
+    "C00152892",
+    "C00012211",
+    "C00003152",
+    "C00097196",
+    "C00356295",
+    "C00865691",
+    "C00217323",
+    "C00467373",
+    "C00279505",
+    "C00494005",
+    "C00519371",
+    "C00240457",
+    "C00381459",
+    "C00111302",
+    "C00120030",
+    "C00408435",
+    "C00325936",
+    "C00333104",
+    "C00788992",
+    "C00155184",
+    "C00548438"
+   ],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN MEDICAL ASSOCIATION",
+   "client_ids": [
+    103604
+   ],
+   "aliases": [
+    "AMERICAN MEDICAL ASSOCIATION"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00000422",
+    "C00894089",
+    "C00898726",
+    "C00678722"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00000422",
+     "CMTE_NM": "AMERICAN MEDICAL ASSOCIATION POLITICAL ACTION COMMITTEE",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "",
+     "CONNECTED_ORG_NM": "AMERICAN MEDICAL ASSOCIATION"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "AMERICAN CIVIL LIBERTIES UNION",
+   "client_ids": [
+    102662
+   ],
+   "aliases": [
+    "AMERICAN CIVIL LIBERTIES UNION"
+   ],
+   "b9_status": "single match, wrong organization (by eye)",
+   "b9_ids": [
+    "C00796821"
+   ],
+   "exact": [],
+   "near": [
+    {
+     "CMTE_ID": "C00040741",
+     "CMTE_NM": "UTILITY WORKERS UNION OF AMERICA COPE",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "U",
+     "ORG_TP": "L",
+     "CONNECTED_ORG_NM": "UTILITY WORKERS UNION OF AMERICA (THE UNION)"
+    }
+   ],
+   "near_total": 1
+  },
+  {
+   "client": "AFL-CIO",
+   "client_ids": [
+    100404
+   ],
+   "aliases": [
+    "AFL CIO"
+   ],
+   "b9_status": "ambiguous",
+   "b9_ids": [
+    "C00003806",
+    "C00279562",
+    "C00028860",
+    "C00355818",
+    "C00162891",
+    "C00225151",
+    "C00468801",
+    "C00280909"
+   ],
+   "exact": [],
+   "near": [
+    {
+     "CMTE_ID": "C00011114",
+     "CMTE_NM": "AMERICAN FEDERATION OF STATE COUNTY & MUNICIPAL EMPLOYEES  P E O P L E",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "L",
+     "CONNECTED_ORG_NM": "AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES, AFL-CIO"
+    },
+    {
+     "CMTE_ID": "C00280909",
+     "CMTE_NM": "TRANSPORTATION TRADES DEPARTMENT AFL-CIO POLITICAL ACTION COMMITTEE (TTD/PAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "L",
+     "CONNECTED_ORG_NM": "TRANSPORTATION TRADES DEPARTMENT AFL-CIO POLITICAL ACTION COMMITTEE (TTD/PAC)"
+    },
+    {
+     "CMTE_ID": "C00355818",
+     "CMTE_NM": "COUNCIL OF SCHOOL SUPERVISORS AND ADMINISTRATORS LOCAL 1 AFSA AFL-CIO",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "U",
+     "ORG_TP": "L",
+     "CONNECTED_ORG_NM": "COUNCIL OF SCHOOL SUPERVISORS AND ADMINISTRATORS LOCAL 1 AFSA AFL-CIO"
+    },
+    {
+     "CMTE_ID": "C00490524",
+     "CMTE_NM": "SEAFARERS ENTERTAINMENT AND ALLIED TRADES UNION POLITICAL ACTION COMMITTEE",
+     "CMTE_TP": "N",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "L",
+     "CONNECTED_ORG_NM": "SEAFARERS ENTERTAINMENT AND ALLIED TRADES UNION, AFL-CIO"
+    }
+   ],
+   "near_total": 4
+  },
+  {
+   "client": "CAPITOL DOME ADVOCACY OBO AMERICAN SOCIETY OF COMPOSERS, AUTHORS, AND PUBLISHERS",
+   "client_ids": [
+    193416
+   ],
+   "aliases": [
+    "AMERICAN SOCIETY OF COMPOSERS AUTHORS AND PUBLISHERS",
+    "CAPITOL DOME ADVOCACY",
+    "CAPITOL DOME ADVOCACY OBO AMERICAN SOCIETY OF COMPOSERS AUTHORS AND PUBLISHERS"
+   ],
+   "b9_status": "none found",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "NATIONAL ASSOCIATION OF BROADCASTERS",
+   "client_ids": [
+    134214
+   ],
+   "aliases": [
+    "NATIONAL ASSOCIATION OF BROADCASTERS"
+   ],
+   "b9_status": "single name match (unconfirmed)",
+   "b9_ids": [
+    "C00009985"
+   ],
+   "exact": [
+    {
+     "CMTE_ID": "C00009985",
+     "CMTE_NM": "NATIONAL ASSOCIATION OF BROADCASTERS POLITICAL ACTION COMMITTEE (NABPAC)",
+     "CMTE_TP": "Q",
+     "CMTE_DSGN": "B",
+     "ORG_TP": "T",
+     "CONNECTED_ORG_NM": "NATIONAL ASSOCIATION OF BROADCASTERS"
+    }
+   ],
+   "near": [],
+   "near_total": 0
+  },
+  {
+   "client": "ASCAP",
+   "client_ids": [],
+   "aliases": [
+    "ASCAP"
+   ],
+   "b9_status": "added: abbreviation",
+   "b9_ids": [],
+   "exact": [],
+   "near": [],
+   "near_total": 0
+  }
+ ],
+ "known_wrong_rows": [
+  {
+   "CMTE_ID": "C00228296",
+   "CMTE_NM": "THE ASCAP LEGISLATIVE FUND FOR THE ARTS",
+   "TRES_NM": "ROBERTS, BRIAN",
+   "CMTE_ST1": "250 WEST 57TH STREET",
+   "CMTE_ST2": "",
+   "CMTE_CITY": "NEW YORK",
+   "CMTE_ST": "NY",
+   "CMTE_ZIP": "10107",
+   "CMTE_DSGN": "U",
+   "CMTE_TP": "Q",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "Q",
+   "ORG_TP": "",
+   "CONNECTED_ORG_NM": "NONE",
+   "CAND_ID": ""
+  },
+  {
+   "CMTE_ID": "C00342766",
+   "CMTE_NM": "HF SINCLAIR CORPORATION POLITICAL ACTION COMMITTEE (DINO PAC)",
+   "TRES_NM": "JEMENTE, JOSHUA",
+   "CMTE_ST1": "2323 VICTORY AVENUE",
+   "CMTE_ST2": "SUITE 1400",
+   "CMTE_CITY": "DALLAS",
+   "CMTE_ST": "TX",
+   "CMTE_ZIP": "752197695",
+   "CMTE_DSGN": "B",
+   "CMTE_TP": "Q",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "M",
+   "ORG_TP": "C",
+   "CONNECTED_ORG_NM": "HF SINCLAIR  CORPORATION",
+   "CAND_ID": ""
+  },
+  {
+   "CMTE_ID": "C00424788",
+   "CMTE_NM": "AMBULATORY SURGERY CENTER ASSOCIATION PAC (ASCAPAC)",
+   "TRES_NM": "GREENWICH, JOHN",
+   "CMTE_ST1": "277 S. WASHINGTON ST., SUITE #375",
+   "CMTE_ST2": "",
+   "CMTE_CITY": "ALEXANDRIA",
+   "CMTE_ST": "VA",
+   "CMTE_ZIP": "22314",
+   "CMTE_DSGN": "B",
+   "CMTE_TP": "Q",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "Q",
+   "ORG_TP": "T",
+   "CONNECTED_ORG_NM": "",
+   "CAND_ID": ""
+  },
+  {
+   "CMTE_ID": "C00562660",
+   "CMTE_NM": "SINCLAIR BROADCAST GROUP PAC",
+   "TRES_NM": "SMITH, JASON",
+   "CMTE_ST1": "10706 BEAVER DAM ROAD",
+   "CMTE_ST2": "",
+   "CMTE_CITY": "COCKEYSVILLE",
+   "CMTE_ST": "MD",
+   "CMTE_ZIP": "21030",
+   "CMTE_DSGN": "B",
+   "CMTE_TP": "Q",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "Q",
+   "ORG_TP": "C",
+   "CONNECTED_ORG_NM": "SINCLAIR BROADCAST GROUP",
+   "CAND_ID": ""
+  },
+  {
+   "CMTE_ID": "C00761528",
+   "CMTE_NM": "OREGON FRONTIER PAC",
+   "TRES_NM": "LISKER, LISA",
+   "CMTE_ST1": "228 S. WASHINGTON ST.",
+   "CMTE_ST2": "STE. 115",
+   "CMTE_CITY": "ALEXANDRIA",
+   "CMTE_ST": "VA",
+   "CMTE_ZIP": "22314",
+   "CMTE_DSGN": "D",
+   "CMTE_TP": "N",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "Q",
+   "ORG_TP": "",
+   "CONNECTED_ORG_NM": "BENTZ",
+   "CAND_ID": ""
+  },
+  {
+   "CMTE_ID": "C00796821",
+   "CMTE_NM": "CIVIL & ENVIRONMENTAL CONSULTANTS, INC. - PAC",
+   "TRES_NM": "RICHARDSON, FOREST D.",
+   "CMTE_ST1": "700 CHERRINGTON PARKWAY",
+   "CMTE_ST2": "",
+   "CMTE_CITY": "MOON TOWNSHIP",
+   "CMTE_ST": "PA",
+   "CMTE_ZIP": "15108",
+   "CMTE_DSGN": "U",
+   "CMTE_TP": "N",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "M",
+   "ORG_TP": "C",
+   "CONNECTED_ORG_NM": "",
+   "CAND_ID": ""
+  },
+  {
+   "CMTE_ID": "C00958694",
+   "CMTE_NM": "TENNESSEE CHAMBER OF COMMERCE AND INDUSTRY FEDERAL PAC (TNCHAMBER FED PAC)",
+   "TRES_NM": "DYKES, ROSIE",
+   "CMTE_ST1": "511 UNION STREET, SUITE 1550",
+   "CMTE_ST2": "",
+   "CMTE_CITY": "NASHVILLE",
+   "CMTE_ST": "TN",
+   "CMTE_ZIP": "37219",
+   "CMTE_DSGN": "U",
+   "CMTE_TP": "N",
+   "CMTE_PTY_AFFILIATION": "",
+   "CMTE_FILING_FREQ": "Q",
+   "ORG_TP": "M",
+   "CONNECTED_ORG_NM": "TENNESSEE CHAMBER OF COMMERCE AND INDUSTRY",
+   "CAND_ID": ""
+  }
+ ]
+}

@@ -1,0 +1,1033 @@
+{
+  "client_192569": {
+    "id": 192569,
+    "url": "https://lda.gov/api/v1/clients/192569/",
+    "client_id": 758,
+    "name": "AMERICAN SOCIETY OF COMPOSERS, AUTHORS AND PUBLISHERS (ASCAP)",
+    "general_description": "Membership association of U.S. Composers, Songwriters, Lyricists, and Music Publishers",
+    "client_government_entity": false,
+    "client_self_select": null,
+    "state": "NY",
+    "state_display": "New York",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "NY",
+    "ppb_state_display": "New York",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2015-02-01",
+    "registrant": {
+      "id": 400534596,
+      "url": "https://lda.gov/api/v1/registrants/400534596/",
+      "house_registrant_id": 41161,
+      "name": "THORN RUN PARTNERS",
+      "description": "Government Affairs Firm",
+      "address_1": "100 M Street, SE",
+      "address_2": "Suite 750",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20003",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "W. CHRISTOPHER LAMOND",
+      "contact_telephone": "+1 202-688-0225",
+      "dt_updated": "2026-07-09T09:06:40.882848-04:00"
+    }
+  },
+  "client_132779": {
+    "id": 132779,
+    "url": "https://lda.gov/api/v1/clients/132779/",
+    "client_id": 12,
+    "name": "MICROSOFT CORPORATION",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2007-08-14",
+    "registrant": {
+      "id": 25204,
+      "url": "https://lda.gov/api/v1/registrants/25204/",
+      "house_registrant_id": 31174,
+      "name": "MICROSOFT CORPORATION",
+      "description": null,
+      "address_1": "901 K Street, NW",
+      "address_2": "11th Floor",
+      "address_3": null,
+      "address_4": null,
+      "city": "WASHINGTON",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20001",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "CONOR MAGEE",
+      "contact_telephone": "+1 202-263-5937",
+      "dt_updated": "2026-07-30T13:22:38.484755-04:00"
+    }
+  },
+  "ld203_ms": {
+    "count": 1,
+    "next": null,
+    "previous": null,
+    "results": [
+      {
+        "url": "https://lda.gov/api/v1/contributions/292c4e39-7b4b-417f-9fbf-f942bb8b36ae/",
+        "filing_uuid": "292c4e39-7b4b-417f-9fbf-f942bb8b36ae",
+        "filing_type": "MM",
+        "filing_type_display": "Mid-Year Report",
+        "filing_year": 2026,
+        "filing_period": "mid_year",
+        "filing_period_display": "Mid-Year (Jan 1 - Jun 30)",
+        "filing_document_url": "https://lda.gov/filings/public/contribution/292c4e39-7b4b-417f-9fbf-f942bb8b36ae/print/",
+        "filing_document_content_type": "text/html",
+        "filer_type": "organization",
+        "filer_type_display": "Registrant",
+        "dt_posted": "2026-07-30T13:21:26-04:00",
+        "contact_name": "CONOR MAGEE",
+        "comments": null,
+        "address_1": "901 K Street, NW",
+        "address_2": "11th Floor",
+        "city": "WASHINGTON",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20001",
+        "country": "US",
+        "country_display": "United States of America",
+        "registrant": {
+          "id": 25204,
+          "url": "https://lda.gov/api/v1/registrants/25204/",
+          "house_registrant_id": 31174,
+          "name": "MICROSOFT CORPORATION",
+          "description": null,
+          "address_1": "901 K Street, NW",
+          "address_2": "11th Floor",
+          "address_3": null,
+          "address_4": null,
+          "city": "WASHINGTON",
+          "state": "DC",
+          "state_display": "District of Columbia",
+          "zip": "20001",
+          "country": "US",
+          "country_display": "United States of America",
+          "ppb_country": "US",
+          "ppb_country_display": "United States of America",
+          "contact_name": "CONOR MAGEE",
+          "contact_telephone": "+1 202-263-5937",
+          "dt_updated": "2026-07-30T13:22:38.484755-04:00"
+        },
+        "lobbyist": null,
+        "no_contributions": false,
+        "pacs": [
+          "Microsoft Corporation Stakeholders Voluntary PAC - MSVPAC"
+        ],
+        "contribution_items": [
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GABE VASQUEZ FOR CONGRESS",
+            "honoree_name": "Rep. Gabe Vasquez",
+            "amount": "1000.00",
+            "date": "2026-06-26"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ALL FOR OUR COUNTRY LEADERSHIP PAC",
+            "honoree_name": "Sen. Catherine Cortez Masto",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ARKANSAS FOR LEADERSHIP POLITICAL ACTION COMMITTEE (ARKPAC)",
+            "honoree_name": "Sen. John Boozman",
+            "amount": "3500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BLUE HEN FEDERAL PAC",
+            "honoree_name": "Sen. Chris Coons",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BUILDING UP DEMOCRACY'S DREAM",
+            "honoree_name": "Sen. Ted Budd",
+            "amount": "2500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "COLLINS FOR SENATOR",
+            "honoree_name": "Sen. Susan Collins",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "COMMON GROUND PAC",
+            "honoree_name": "Sen. Tim Kaine",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "CRAMER FOR SENATE",
+            "honoree_name": "Sen. Kevin Cramer",
+            "amount": "2500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DEFEND THE DREAM",
+            "honoree_name": "Sen. Alex Padilla",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DEMOCRATIC MAJORITY FUND",
+            "honoree_name": "Rep. Suzan DelBene",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DEREK TRAN FOR CONGRESS",
+            "honoree_name": "Rep. Derek Tran",
+            "amount": "1000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "FORWARD TOGETHER PAC",
+            "honoree_name": "Sen. Mark Warner",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "FRIENDS FOR GREGORY MEEKS",
+            "honoree_name": "Rep. Gregory Meeks",
+            "amount": "2500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GARY PALMER FOR CONGRESS",
+            "honoree_name": "Rep. Gary Palmer",
+            "amount": "1500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GRACE FOR NEW YORK",
+            "honoree_name": "Rep. Grace Meng",
+            "amount": "1500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "I GOT YOUR BACK PAC",
+            "honoree_name": "Sen. Lisa Blunt Rochester",
+            "amount": "2500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "JUNTOS PAC",
+            "honoree_name": "Sen. Ruben Gallego",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "LICCARDO FOR CONGRESS",
+            "honoree_name": "Rep. Sam Liccardo",
+            "amount": "1500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "MENENDEZ FOR CONGRESS",
+            "honoree_name": "Rep. Rob Menendez, Jr.",
+            "amount": "1000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "MOODY FOR FLORIDA",
+            "honoree_name": "Sen. Ashley Moody",
+            "amount": "3500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "MOODY FOR FLORIDA",
+            "honoree_name": "Sen. Ashley Moody",
+            "amount": "1500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "NEBRASKA SANDHILLS PAC",
+            "honoree_name": "Sen. Deb Fischer",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PEOPLE'S VOICE PAC",
+            "honoree_name": "Sen. Tammy Baldwin",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PERIMETER PAC",
+            "honoree_name": "Sen. Tammy Duckworth",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "REPUBLICAN MAJORITY FUND",
+            "honoree_name": "Sen. Tom Cotton",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "RESPONSIBILITY AND FREEDOM WORK PAC (RFWPAC)",
+            "honoree_name": "Sen. Roger Wicker",
+            "amount": "5000.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "SMART SOLUTIONS PAC",
+            "honoree_name": "Sen. Jacky Rosen",
+            "amount": "2500.00",
+            "date": "2026-06-25"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ADAM SMITH FOR CONGRESS COMMITTEE",
+            "honoree_name": "Rep. Adam Smith",
+            "amount": "2500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ADRIANO ESPAILLAT FOR CONGRESS",
+            "honoree_name": "Rep. Adriano Espaillat Cabral",
+            "amount": "1500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BONAMICI FOR CONGRESS",
+            "honoree_name": "Rep. Suzanne Bonamici",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BUILDING RELATIONSHIPS IN DIVERSE GEOGRAPHIC ENVIRONMENTS PAC (BRIDGE PAC)",
+            "honoree_name": "Rep. Jim Clyburn",
+            "amount": "5000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "CLARKE FOR CONGRESS",
+            "honoree_name": "Rep. Yvette Clarke",
+            "amount": "1500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "COMMITTEE TO RE-ELECT HENRY HANK JOHNSON",
+            "honoree_name": "Rep. Hank Johnson, Jr.",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DEBORAH ROSS FOR CONGRESS",
+            "honoree_name": "Rep. Deborah Ross",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GABE AMO FOR CONGRESS",
+            "honoree_name": "Rep. Gabe Amo, Jr.",
+            "amount": "2500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GEORGE WHITESIDES FOR CONGRESS",
+            "honoree_name": "Rep. George Whitesides",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GEORGIA FEDERAL ELECTIONS COMMITTEE",
+            "honoree_name": "Georgia Federal Elections Committee",
+            "amount": "5000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "JAY OBERNOLTE FOR CONGRESS",
+            "honoree_name": "Rep. Jay Obernolte",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "JEFFRIES FOR CONGRESS",
+            "honoree_name": "Rep. Hakeem Jeffries",
+            "amount": "5000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "JOSH FOR JERSEY",
+            "honoree_name": "Rep. Josh Gottheimer",
+            "amount": "2500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "KATHERINE CLARK VICTORY FUND",
+            "honoree_name": "Rep. Katherine Clark",
+            "amount": "10000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "LOFGREN FOR CONGRESS",
+            "honoree_name": "Rep. Zoe Lofgren",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "MAD 4 PA PAC",
+            "honoree_name": "Rep. Madeleine Dean Cunnane",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PALLONE FOR CONGRESS",
+            "honoree_name": "Rep. Frank Pallone, Jr.",
+            "amount": "5000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "SCANLON FOR CONGRESS",
+            "honoree_name": "Rep. Mary Gay Scanlon",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "SYDNEY KAMLAGER-DOVE FOR CONGRESS",
+            "honoree_name": "Rep. Sydney Kamlager-Dove",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "TEAM GRAHAM, INC.",
+            "honoree_name": "Lindsey Graham",
+            "amount": "5000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "TED LIEU FOR CONGRESS",
+            "honoree_name": "Rep. Ted Lieu",
+            "amount": "3500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "TED LIEU FOR CONGRESS",
+            "honoree_name": "Rep. Ted Lieu",
+            "amount": "1500.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "WALKINSHAW FOR CONGRESS",
+            "honoree_name": "Rep. James Walkinshaw",
+            "amount": "1000.00",
+            "date": "2026-05-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DNC SERVICES CORPORATION/DEMOCRATIC NATIONAL COMMITTEE",
+            "honoree_name": "DNC Services Corporation/Democratic National Committee",
+            "amount": "15000.00",
+            "date": "2026-04-09"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "REPUBLICAN NATIONAL COMMITTEE",
+            "honoree_name": "Republican National Committee",
+            "amount": "15000.00",
+            "date": "2026-04-09"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "MEUSER FOR CONGRESS",
+            "honoree_name": "Rep. Dan Meuser",
+            "amount": "5000.00",
+            "date": "2026-03-27"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "RON ESTES FOR CONGRESS",
+            "honoree_name": "Rep. Ron Estes",
+            "amount": "1000.00",
+            "date": "2026-03-27"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BARRAGAN FOR CONGRESS",
+            "honoree_name": "Rep. Nanette Barragan",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BILL FOSTER FOR CONGRESS",
+            "honoree_name": "Rep. Bill Foster",
+            "amount": "1000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "CHC BOLD PAC",
+            "honoree_name": "CHC BOLD PAC",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "COHEN FOR CONGRESS",
+            "honoree_name": "Rep. Steve Cohen",
+            "amount": "1000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DARREN SOTO FOR CONGRESS",
+            "honoree_name": "Rep. Darren Soto",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DCCC",
+            "honoree_name": "DCCC",
+            "amount": "15000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DSCC",
+            "honoree_name": "DSCC",
+            "amount": "15000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DSCC (BUILDING FUND)",
+            "honoree_name": "DSCC (Building Fund)",
+            "amount": "15000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "FOUSHEE FOR CONGRESS",
+            "honoree_name": "Rep. Valerie Foushee",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "FRY FOR CONGRESS",
+            "honoree_name": "Rep. Russell Fry",
+            "amount": "3500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "FRY FOR CONGRESS",
+            "honoree_name": "Rep. Russell Fry",
+            "amount": "1500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "GARBARINO FOR CONGRESS",
+            "honoree_name": "Rep. Andrew Garbarino",
+            "amount": "5000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "LISA MCCLAIN FOR CONGRESS",
+            "honoree_name": "Rep. Lisa McClain",
+            "amount": "5000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "NIKKI FOR CONGRESS",
+            "honoree_name": "Rep. Nikki Budzinski",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PAUL TONKO FOR CONGRESS",
+            "honoree_name": "Rep. Paul Tonko",
+            "amount": "1000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PEOPLE FOR BEN",
+            "honoree_name": "Sen. Ben Ray Lujan, Jr.",
+            "amount": "5000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "SHREVE FOR CONGRESS",
+            "honoree_name": "Rep. Jefferson Shreve",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "STAND WITH SANCHEZ",
+            "honoree_name": "Rep. Linda Sanchez",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "TROY CARTER FOR CONGRESS",
+            "honoree_name": "Rep. Troy Carter, Sr.",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "TURQUOISE PAC",
+            "honoree_name": "Sen. Ben Ray Lujan, Jr.",
+            "amount": "5000.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "VALADAO FOR CONGRESS",
+            "honoree_name": "Rep. David Valadao",
+            "amount": "2500.00",
+            "date": "2026-03-20"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ANDY OGLES FOR CONGRESS",
+            "honoree_name": "Rep. Andy Ogles, IV",
+            "amount": "-5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BEST AT BRINGING ENTREPRENEURIAL RESULTS NEVER IMAGINED OR ENVISIONED PAC",
+            "honoree_name": "Sen. Bernie Moreno Mejia",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BUILDING A NATIONAL KNOWLEDGEABLE SECURITY PAC",
+            "honoree_name": "Sen. Jim Banks",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "COMMON VALUES PAC",
+            "honoree_name": "Sen. John Barrasso, III",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DEFEND OUR CONSERVATIVE SENATE PAC (DOC'S PAC)",
+            "honoree_name": "Sen. Roger Marshall",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DIRIGO PAC",
+            "honoree_name": "Sen. Susan Collins",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PETE RICKETTS FOR SENATE",
+            "honoree_name": "Sen. Pete Ricketts",
+            "amount": "2500.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "PETE RICKETTS FOR SENATE",
+            "honoree_name": "Sen. Pete Ricketts",
+            "amount": "2500.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ROUNDS FOR SENATE",
+            "honoree_name": "Sen. Mike Rounds",
+            "amount": "2500.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "ROUNDS FOR SENATE",
+            "honoree_name": "Sen. Mike Rounds",
+            "amount": "2500.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "SEND IN THE SEAL PAC",
+            "honoree_name": "Sen. Tim Sheehy",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "SOCK IT TO 'EM PAC",
+            "honoree_name": "Sen. John Curtis",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "WILD AND WONDERFUL PAC",
+            "honoree_name": "Sen. Shelley Moore Capito",
+            "amount": "5000.00",
+            "date": "2026-03-12"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "HERN FOR CONGRESS",
+            "honoree_name": "Rep. Kevin Hern",
+            "amount": "4000.00",
+            "date": "2026-03-11"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "BIG SKY OPPORTUNITY PAC",
+            "honoree_name": "Sen. Steve Daines",
+            "amount": "-2500.00",
+            "date": "2026-02-23"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "CASTOR FOR CONGRESS",
+            "honoree_name": "Rep. Kathy Castor",
+            "amount": "1000.00",
+            "date": "2026-02-23"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "KANSANS FOR MARSHALL",
+            "honoree_name": "Sen. Roger Marshall",
+            "amount": "5000.00",
+            "date": "2026-02-23"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "KANSANS FOR MARSHALL",
+            "honoree_name": "Sen. Roger Marshall",
+            "amount": "-5000.00",
+            "date": "2026-02-23"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "STEVE DAINES FOR MONTANA",
+            "honoree_name": "Sen. Steve Daines",
+            "amount": "-2500.00",
+            "date": "2026-02-23"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "CASTOR FOR CONGRESS",
+            "honoree_name": "Rep. Kathy Castor",
+            "amount": "-1000.00",
+            "date": "2026-02-13"
+          },
+          {
+            "contribution_type": "feca",
+            "contribution_type_display": "FECA",
+            "contributor_name": "MICROSOFT CORPORATION STAKEHOLDERS VOLUNTARY PAC - MSVPAC",
+            "payee_name": "DEFEND THE DREAM",
+            "honoree_name": "Sen. Alex Padilla",
+            "amount": "-5000.00",
+            "date": "2026-02-13"
+          },
+          {
+            "contribution_type": "he",
+            "contribution_type_display": "Honorary Expenses",
+            "contributor_name": "SELF",
+            "payee_name": "CONGRESSIONAL BLACK CAUCUS FOUNDATION",
+            "honoree_name": "Rep. Terri Sewell; Rep. Joyce Beatty; Rep. Troy Carter; Rep. Steven Horsford; Rep. Glenn Ivey; Rep. Robin Kelly; Rep. Lucy McBath; Rep. Stacey E. Plaskett; Rep. Frederica S. Wilson",
+            "amount": "60000.00",
+            "date": "2026-05-29"
+          },
+          {
+            "contribution_type": "he",
+            "contribution_type_display": "Honorary Expenses",
+            "contributor_name": "SELF",
+            "payee_name": "JAMES E. CLYBURN SCHOLARSHIP & RESEARCH FOUNDATION",
+            "honoree_name": "Rep. Jim Clyburn",
+            "amount": "20000.00",
+            "date": "2026-06-11"
+          },
+          {
+            "contribution_type": "he",
+            "contribution_type_display": "Honorary Expenses",
+            "contributor_name": "SELF",
+            "payee_name": "THE CONGRESSIONAL CLUB & MUSEUM FOUNDATION",
+            "honoree_name": "First Lady Melania Trump",
+            "amount": "25000.00",
+            "date": "2026-02-25"
+          }
+        ]
+      }
+    ]
+  }
+}
