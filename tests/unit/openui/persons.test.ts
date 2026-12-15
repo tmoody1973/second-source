@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { isBuilt, libraryFor, PERSONS, PERSON_LABELS } from "@/lib/openui/persons";
+
+const names = (p: Parameters<typeof libraryFor>[0]) => Object.keys(libraryFor(p).components);
+
+describe("libraryFor", () => {
+  it("the reporter library has the map, evidence, testing, CallSheet and layout components", () => {
+    const n = names("reporter");
+    for (const c of ["MapNode", "MapLink", "MapCanvas", "StatTile", "Ledger", "LeadCard", "CheckSteps", "CallSheet", "Stack", "Panel", "TextBlock"]) expect(n).toContain(c);
+  });
+
+  it("the broadcast library has no input components and no editor", () => {
+    const n = names("broadcast");
+    for (const c of ["AskBox", "PersonSwitch", "EntityPicker", "NearMatch", "CheckSteps", "LeadCard", "CallSheet"]) expect(n).not.toContain(c);
+    for (const c of ["MapNode", "MapLink", "MapCanvas", "StatTile", "Stack", "Panel"]) expect(n).toContain(c);
+  });
+
+  it("the broadcast evidence entries are the large variants, not the reporter ones", () => {
+    const [r, b] = [libraryFor("reporter").components, libraryFor("broadcast").components];
+    for (const c of ["StatTile", "Ledger", "Timeline", "FilingCard", "NoRecords"]) {
+      expect(b[c]?.component).toBeDefined();
+      expect(b[c]?.component).not.toBe(r[c]?.component);
+    }
+  });
+
+  it("student, advocacy and company return the reporter library in Phase 1, and are marked not built", () => {
+    for (const p of ["student", "advocacy", "company"] as const) {
+      expect(libraryFor(p)).toBe(libraryFor("reporter"));
+      expect(isBuilt(p)).toBe(false);
+    }
+    expect(isBuilt("reporter")).toBe(true);
+    expect(isBuilt("broadcast")).toBe(true);
+  });
+
+  it("names the five people in the order the switch shows them", () => {
+    expect(PERSONS.map((p) => PERSON_LABELS[p])).toEqual(["Reporter", "Student", "Advocacy", "Company", "Broadcast"]);
+  });
+});

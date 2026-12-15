@@ -68,11 +68,11 @@ export const mapPrompt = (): string => mapUiLibrary.prompt({ additionalRules: [M
 // ---- Evidence group ----
 
 // The model writes `null` for a prop it leaves out, at any depth; the schemas say "absent".
-const dropNulls = (v: unknown): unknown =>
+export const dropNulls = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(dropNulls) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([k, x]) => [k, dropNulls(x)])) : v;
 
 /** One renderer for every evidence component: parse against the schema; props that do not fit show "Could not show this item" once the reply is complete. */
-function evidence<T extends object>(name: string, description: string, props: z.ZodType<T>, Component: (p: T) => ReactElement) {
+export function evidence<T extends object>(name: string, description: string, props: z.ZodType<T>, Component: (p: T) => ReactElement) {
   const Renderer = ({ props: raw }: ComponentRenderProps<Record<string, unknown>>) => {
     const streaming = useIsStreaming(); // react-lang 1.3.0: true while the Renderer's isStreaming prop is set
     const parsed = props.safeParse(dropNulls(raw));

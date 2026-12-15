@@ -1,0 +1,104 @@
+import { createParser } from "@openuidev/react-lang";
+import { describe, expect, it } from "vitest";
+import { checkStream } from "@/lib/map/check-stream";
+import { libraryForPrompt, PERSONS } from "@/lib/openui/persons";
+import { FIRST_ANSWER_EXAMPLE, promptFor } from "@/lib/openui/prompts";
+import type { StreamEvent } from "@/lib/stream/events";
+import { chunked, lookupFromCache } from "../map/helpers";
+
+const KINDS = ["first_answer", "panel", "tap_map"] as const;
+
+describe("promptFor", () => {
+  it("tap_map asks for at most 6 new nodes and describes no panel component", () => {
+    const p = promptFor("tap_map", "reporter");
+    expect(p).toContain("at most 6 new nodes");
+    expect(p).not.toContain("Panel");
+    expect(p).not.toContain("Stack");
+    expect(p).not.toContain("LeadCard");
+  });
+
+  it("first_answer asks for the map then the panel, with the 12-node sentence", () => {
+    const p = promptFor("first_answer", "reporter");
+    expect(p).toContain("At most 12 new nodes per reply");
+    expect(p).toContain("root = Stack(");
+    expect(p).toMatch(/Panel\(/);
+  });
+
+  it("panel writes only the panel: no map component signatures, one default per node kind", () => {
+    const p = promptFor("panel", "reporter");
+    expect(p).not.toContain("MapNode(");
+    expect(p).not.toContain("MapLink(");
+    for (const kind of ["Organization", "Member of Congress", "Lobbyist", "Lobbying firm", "Committee", "Bill"]) expect(p).toContain(kind);
+  });
+
+  for (const kind of KINDS) {
+    for (const person of PERSONS) {
+      it(`${kind} / ${person}: no sample names, says "lobbied on", names NoRecords`, () => {
+        const p = promptFor(kind, person);
+        expect(p).not.toMatch(/Acme|Sen\. Example|Harbor Street/);
+        expect(p).toContain("lobbied on");
+        expect(p).toContain("NoRecords");
+      });
+    }
+  }
+
+  it("teaches the typed id forms and says tentative, never a made-up tier", () => {
+    const p = promptFor("first_answer", "reporter");
+    for (const s of ["client:<", "registrant:<", "lobbyist:<", "bill:<", "lda:<filing_uuid>", '"tentative"', "lists_lobbyist"]) expect(p).toContain(s);
+  });
+
+  it("never lets the model write a lead, a LeadCard or CheckSteps of its own", () => {
+    const p = promptFor("first_answer", "reporter");
+    expect(p).toMatch(/never write a MapNode with kind "lead"/i);
+    expect(p).toMatch(/only for leads supplied in the records/i);
+  });
+
+  it("the broadcast panel prompt does not offer forms or editors", () => {
+    const p = promptFor("panel", "broadcast");
+    for (const c of ["EntityPicker", "NearMatch", "CheckSteps", "CallSheet"]) expect(p).not.toContain(c);
+  });
+});
+
+// The guard against prompt/checker drift (decision 019): the MapNode and MapLink lines the prompt itself shows
+// must pass the server's checker, and the link must come out solid.
+const shownLines = (prompt: string) => prompt.split("\n").filter((l) => /^\w+ = Map(Node|Link)\(/.test(l));
+const run = async (text: string, existing: string[]): Promise<StreamEvent[]> => {
+  const out: StreamEvent[] = [];
+  const deps = { lookup: lookupFromCache, maxNewNodes: 12, existingNodeIds: new Set(existing) };
+  for await (const e of checkStream(chunked(text, 9999), deps)) out.push(e);
+  return out;
+};
+
+describe("the prompt's own example lines go through checkStream", () => {
+  it("first_answer: every example link is accepted as ground_truth, none dropped", async () => {
+    const lines = shownLines(promptFor("first_answer", "reporter"));
+    expect(lines.some((l) => l.includes("MapNode("))).toBe(true);
+    expect(lines.some((l) => l.includes("MapLink("))).toBe(true);
+    const es = await run(lines.join("\n"), []);
+    expect(es.filter((e) => e.type === "link_dropped")).toEqual([]);
+    const links = es.flatMap((e) => (e.type === "statements" && e.text.includes("MapLink(") ? [e.text] : []));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((l) => l.includes('"ground_truth"'))).toBe(true);
+  });
+
+  it("tap_map: the example link to a node already on the map is accepted as ground_truth", async () => {
+    const lines = shownLines(promptFor("tap_map", "reporter"));
+    const es = await run(lines.join("\n"), ["client:71744"]);
+    expect(es.filter((e) => e.type === "link_dropped" || e.type === "node_capped")).toEqual([]);
+    const links = es.flatMap((e) => (e.type === "statements" && e.text.includes("MapLink(") ? [e.text] : []));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((l) => l.includes('"ground_truth"'))).toBe(true);
+  });
+});
+
+describe("the first-answer example", () => {
+  it("is shown in the prompt and parses against the library with nothing unresolved or orphaned", () => {
+    expect(promptFor("first_answer", "reporter")).toContain(FIRST_ANSWER_EXAMPLE);
+    const lib = libraryForPrompt("reporter", "full");
+    const { root, meta } = createParser(lib.toJSONSchema(), "Stack").parse(FIRST_ANSWER_EXAMPLE);
+    expect(meta.errors).toEqual([]);
+    expect(meta.unresolved).toEqual([]);
+    expect(meta.orphaned).toEqual([]);
+    expect(root).not.toBeNull();
+  });
+});
