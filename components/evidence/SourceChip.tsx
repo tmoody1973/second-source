@@ -15,23 +15,39 @@ export function openableUrl(stored: string | undefined): string | null {
   }
 }
 
+/**
+ * A raw ref is not a label: "lda:0200656a-c22b-…" shows as "LDA · 0200656a". The full ref stays in the title and the link's
+ * accessible name. A display call (Task 19 fix round 2), reversible, logged for Tarik.
+ */
+export const shortRef = (ref: string): string => {
+  const at = ref.indexOf(":");
+  return `${ref.slice(0, at).toUpperCase()} · ${ref.slice(at + 1, at + 9)}`;
+};
+
 const TIER_WORDS: Partial<Record<NonNullable<SourceChipProps["tier"]>, string>> = { tentative: "tentative", lead: "lead" };
 
 export function SourceChip({ sourceRef, label, date, tier }: SourceChipProps) {
   const { recordFor } = useRecordContext();
   const url = openableUrl(recordFor(sourceRef)?.url);
-  const text = date ? `${label}, ${date}` : label;
+  const shown = label === sourceRef ? shortRef(sourceRef) : label;
+  const text = date ? `${shown}, ${date}` : shown;
   const tierWord = tier ? TIER_WORDS[tier] : undefined;
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 text-xs">
       {url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="font-mono text-coral underline underline-offset-2">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={sourceRef}
+          aria-label={`${text} (${sourceRef}), opens the filing in a new tab`}
+          className="font-mono text-coral underline underline-offset-2"
+        >
           {text}
-          <span className="sr-only"> (opens the filing in a new tab)</span>
         </a>
       ) : (
         <>
-          <span className="font-mono text-bone">{text}</span>
+          <span className="font-mono text-bone" title={sourceRef}>{text}</span>
           <span className="text-mute">Record link not available</span>
         </>
       )}

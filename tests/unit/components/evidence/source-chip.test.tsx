@@ -35,6 +35,24 @@ describe("SourceChip", () => {
     expect(screen.getByText("Record link not available")).toBeTruthy();
   });
 
+  it("a raw ref as its label shows as LDA · <first 8 of the id>; the full ref stays in title and accessible name, the href unchanged", () => {
+    renderWith(<SourceChip sourceRef={LDA_REF} label={LDA_REF} />);
+    const a = screen.getByRole("link", { name: /^LDA · 0200656a.*lda:0200656a-c22b-464c-a506-6fe1932e4dde/ });
+    expect(a.textContent).toContain("LDA · 0200656a");
+    expect(a.textContent).not.toContain("c22b");
+    expect(a.getAttribute("title")).toBe(LDA_REF);
+    expect(a.getAttribute("href")).toBe(LDA_URL);
+    expect(a.className).toContain("font-mono");
+  });
+
+  it("the short form holds unlinked too, and for other sources; a written label is kept as written", () => {
+    renderWith(<SourceChip sourceRef={FEC_REF} label={FEC_REF} />, {});
+    expect(screen.getByText("FEC · 40110202").getAttribute("title")).toBe(FEC_REF);
+    cleanup();
+    renderWith(<SourceChip sourceRef={LDA_REF} label="LDA filing" />);
+    expect(screen.getByRole("link", { name: /LDA filing/ }).textContent).toContain("LDA filing");
+  });
+
   it("marks a tentative source in words", () => {
     renderWith(<SourceChip sourceRef={LDA_REF} label="LDA filing" tier="tentative" />);
     expect(screen.getByText("tentative")).toBeTruthy();
