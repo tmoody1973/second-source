@@ -15,28 +15,39 @@ function wireMessages(model: ChatModel, messages: readonly ChatMessage[]): reado
   return messages.map((m) => (m.role === "system" ? { role: m.role, content: [{ type: "text", text: m.content, cache_control: { type: "ephemeral" } }] } : m));
 }
 
-/** The content of one `data:` payload, or null when it carries none. Throws on a bad line: a cut-off reply must be visible. */
-function contentOf(payload: string): string | null {
-  let json: { choices?: { delta?: { content?: unknown } }[]; error?: unknown };
+/** Thrown after every received delta has been yielded, when the reply did not arrive whole. Carries no key and no body. */
+export class GatewayCutOffError extends Error {
+  readonly code = "reply_cut_off";
+  constructor(readonly reason: "no_done" | "length") {
+    super(`AI Gateway reply was cut off (${reason})`);
+    this.name = "GatewayCutOffError";
+  }
+}
+
+type Parsed = { content: string | null; finish: string | null };
+
+/** One `data:` payload. Throws on a bad line: a cut-off reply must be visible. */
+function parsePayload(payload: string): Parsed {
+  let json: { choices?: { delta?: { content?: unknown }; finish_reason?: unknown }[]; error?: unknown };
   try {
     json = JSON.parse(payload);
   } catch {
     throw new Error("AI Gateway sent a malformed stream line; the reply is cut off");
   }
   if (json.error !== undefined) throw new Error("AI Gateway reported an error in the stream");
-  const content = json.choices?.[0]?.delta?.content;
-  return typeof content === "string" && content !== "" ? content : null;
+  const choice = json.choices?.[0];
+  const content = choice?.delta?.content;
+  const finish = choice?.finish_reason;
+  return { content: typeof content === "string" && content !== "" ? content : null, finish: typeof finish === "string" ? finish : null };
 }
 
-/** What one SSE line means: a content delta, the end of the stream, or nothing (blank, comment, other field). */
-function readLine(raw: string): { content: string } | "done" | null {
+/** What one SSE line means: a parsed chunk, the end of the stream, or nothing (blank, comment, other field). */
+function readLine(raw: string): Parsed | "done" | null {
   const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
   if (!line.startsWith("data:")) return null;
   const payload = line.slice(5).trim();
   if (payload === "[DONE]") return "done";
-  if (payload === "") return null;
-  const content = contentOf(payload);
-  return content === null ? null : { content };
+  return payload === "" ? null : parsePayload(payload);
 }
 
 export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void, undefined> {
@@ -61,6 +72,7 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let finish: string | null = null;
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -69,10 +81,15 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void
       buffer = done ? "" : (lines.pop() ?? "");
       for (const raw of lines) {
         const item = readLine(raw);
-        if (item === "done") return;
-        if (item) yield item.content;
+        if (item === "done") {
+          if (finish === "length") throw new GatewayCutOffError("length"); // the token cap truncated the program
+          return;
+        }
+        if (!item) continue;
+        if (item.finish) finish = item.finish;
+        if (item.content) yield item.content;
       }
-      if (done) return;
+      if (done) throw new GatewayCutOffError("no_done");
     }
   } finally {
     await reader.cancel().catch(() => undefined);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { streamChat, type ChatMessage } from "@/lib/model/gateway";
+import { GatewayCutOffError, streamChat, type ChatMessage } from "@/lib/model/gateway";
 
 const KEY = "test-gateway-key-0123456789";
 const enc = new TextEncoder();
@@ -131,9 +131,14 @@ describe("streamChat SSE parsing", () => {
     expect(await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl }))).toEqual(["a", "b"]);
   });
 
-  it("reads a final data line that has no trailing newline", async () => {
+  it("reads a final data line that has no trailing newline (then reports the missing [DONE])", async () => {
     const f = fakeFetch([delta("a"), `data: ${JSON.stringify({ choices: [{ delta: { content: "z" } }] })}`]);
-    expect((await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl }))).join("")).toBe("az");
+    const seen: string[] = [];
+    const run = async () => {
+      for await (const s of streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl })) seen.push(s);
+    };
+    await expect(run()).rejects.toMatchObject({ reason: "no_done" });
+    expect(seen.join("")).toBe("az");
   });
 
   it("a final [DONE] with no trailing newline still ends cleanly", async () => {
@@ -156,5 +161,49 @@ describe("streamChat SSE parsing", () => {
     const err = await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl })).catch((e: Error) => e);
     expect((err as Error).message).toContain("AI Gateway");
     expect((err as Error).message).not.toContain(KEY);
+  });
+});
+
+const finish = (reason: string) => `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: reason }] })}\n\n`;
+async function drain(pieces: string[]) {
+  const seen: string[] = [];
+  let error: unknown;
+  try {
+    for await (const s of streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: fakeFetch(pieces).impl })) seen.push(s);
+  } catch (e) {
+    error = e;
+  }
+  return { seen, error };
+}
+
+describe("streamChat cut-off replies", () => {
+  it("a body that closes without [DONE] yields every delta, then throws GatewayCutOffError no_done", async () => {
+    const { seen, error } = await drain([delta("a"), delta("b")]);
+    expect(seen).toEqual(["a", "b"]);
+    expect(error).toBeInstanceOf(GatewayCutOffError);
+    expect(error).toMatchObject({ code: "reply_cut_off", reason: "no_done" });
+  });
+
+  it("finish_reason length then [DONE] yields every delta, then throws reason length", async () => {
+    const { seen, error } = await drain([delta("a"), delta("b"), finish("length"), "data: [DONE]\n\n"]);
+    expect(seen).toEqual(["a", "b"]);
+    expect(error).toBeInstanceOf(GatewayCutOffError);
+    expect(error).toMatchObject({ code: "reply_cut_off", reason: "length" });
+  });
+
+  it("finish_reason stop then [DONE] ends normally", async () => {
+    const { seen, error } = await drain([delta("a"), finish("stop"), "data: [DONE]\n\n"]);
+    expect(seen).toEqual(["a"]);
+    expect(error).toBeUndefined();
+  });
+
+  it("the error names the gateway and the reason, with no key, Bearer or body", async () => {
+    const { error } = await drain([delta(`secret body ${KEY}`)]);
+    const text = `${(error as Error).message} ${(error as Error).stack}`;
+    expect(text).toContain("AI Gateway");
+    expect(text).toContain("no_done");
+    expect(text).not.toContain("Bearer");
+    expect(text).not.toContain(KEY);
+    expect(text).not.toContain("secret body");
   });
 });

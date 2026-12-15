@@ -8,7 +8,7 @@ export type CookieReader = { get(name: string): { value: string } | undefined };
 /** The guest's id: the ss_guest cookie if it holds a UUID, else a new random one with the cookie to set. */
 export function guestId(cookies: CookieReader): { id: string; setCookie?: string } {
   const existing = cookies.get(COOKIE)?.value;
-  if (existing !== undefined && UUID.test(existing)) return { id: existing };
+  if (existing !== undefined && UUID.test(existing)) return { id: existing.toLowerCase() };
   const id = crypto.randomUUID();
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
   return { id, setCookie: `${COOKIE}=${id}; Path=/; Max-Age=${ONE_YEAR_SECONDS}; HttpOnly; SameSite=Lax${secure}` };

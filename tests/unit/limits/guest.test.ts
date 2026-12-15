@@ -10,6 +10,10 @@ describe("guestId", () => {
     expect(guestId(jar(UUID))).toEqual({ id: UUID });
   });
 
+  it("lowercases an accepted uppercase UUID and mints no new cookie", () => {
+    expect(guestId(jar(UUID.toUpperCase()))).toEqual({ id: UUID });
+  });
+
   it("mints a UUID and a cookie when there is none", () => {
     const g = guestId(jar());
     expect(g.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
