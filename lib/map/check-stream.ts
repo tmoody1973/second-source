@@ -119,12 +119,14 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
   for await (const chunk of source) {
     buffer += chunk;
     const { complete, rest } = completeStatements(buffer);
-    // lang-core may still continue the last statement (a next line starting "?") until a token follows it,
-    // so it waits for one; a lone "/" may yet become a comment. Chunking never changes what is accepted.
+    // lang-core may still continue a statement (a next line starting "?", even past comment lines) until a token follows
+    // it, so everything from the last token-bearing entry on waits; a lone "/" may yet become a comment. A comment-only
+    // entry is never the one held, so chunking never changes what is accepted (tests/unit/map/check-stream-chunks.test.ts).
     const settled = complete.length === 0 || (hasTokens(rest) && !rest.trimEnd().endsWith("/"));
-    const held = settled ? [] : complete.slice(-1);
-    buffer = settled ? rest : `${held.join("")}\n${rest}`;
-    yield* take(settled ? complete : complete.slice(0, -1));
+    const lastTokens = complete.findLastIndex(hasTokens);
+    const cut = settled || lastTokens < 0 ? complete.length : lastTokens;
+    buffer = cut === complete.length ? rest : `${complete.slice(cut).join("\n")}\n${rest}`;
+    yield* take(complete.slice(0, cut));
   }
   const last = completeStatements(`${buffer}\n`);
   yield* take(last.complete);

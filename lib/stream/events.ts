@@ -1,5 +1,6 @@
 import type { SourceName } from "@/lib/sources/result";
 
+export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
 
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
@@ -8,10 +9,14 @@ export type StreamEvent =
   | { type: "link_dropped"; from: string; to: string; recordRef: string; reason: LinkDropReason }
   // A map statement the server could not read in canonical form is dropped, never sent on.
   // A lead is raised only by the app's hunts, with its checks; one the model writes is dropped (rule 6).
-  | { type: "statement_dropped"; name: string; reason: "malformed" | "model_wrote_lead" }
+  // `component` names a panel component whose props failed the schema or whose lead the app never supplied, so the screen
+  // can say "Could not show this item (<Component>)" instead of letting it vanish.
+  | { type: "statement_dropped"; name: string; reason: StatementDropReason; component?: string }
   | { type: "node_capped"; nodeId: string }
   | { type: "could_not_check"; source: SourceName; retryAfterSec?: number }
   | { type: "limit"; reason: "person_cap" | "overall_ceiling"; message: string }
+  // The model's reply ended abnormally (token cap, or the stream stopped). Map statements already checked stay; nothing is repaired.
+  | { type: "reply_cut_off"; reason: "no_done" | "length" | "aborted" }
   | { type: "repaired" }
   | { type: "done" }
   | { type: "error"; message: string };

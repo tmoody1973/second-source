@@ -30,4 +30,11 @@ describe("stream events", () => {
       expect([...x.events, ...y.events]).toEqual([a, b, { type: "done" }]);
     }
   });
+
+  it("carries a cut-off reply and a dropped panel item with its component", () => {
+    const cut: StreamEvent = { type: "reply_cut_off", reason: "length" };
+    const dropped: StreamEvent = { type: "statement_dropped", name: "t1", reason: "invalid_props", component: "StatTile" };
+    const x = decodeEvents(encodeEvent(cut) + encodeEvent(dropped), "");
+    expect(x.events).toEqual([cut, dropped]);
+  });
 });
