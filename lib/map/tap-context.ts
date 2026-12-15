@@ -80,18 +80,22 @@ const postedOf = (r: SourceRecord): string => String((r.payload as LdaFiling).dt
 const byDateThenUuid = (a: SourceRecord, b: SourceRecord): number => postedOf(b).localeCompare(postedOf(a)) || a.nativeId.localeCompare(b.nativeId);
 
 export type TapDeps = { sources?: ToolSources };
-export type TapContext = {
-  /** ok: records found; none: the source answered with nothing; could_not_check: we did not look, or it did not answer. */
+/** A node's filings as the model is sent them. ok: records found; none: the source answered with nothing; could_not_check: we did not look, or it did not answer. */
+export type NodeRecords = {
   status: "ok" | "none" | "could_not_check";
   source: "lda";
   retryAfterSec?: number;
+  /** At most 40, newest first then by uuid. */
   records: readonly SourceRecord[];
-  messages: ChatMessage[];
+  /** The records as the model reads them (filingView JSON, with the cut note), or the "none found" line. */
+  text: string;
 };
+export type TapContext = Omit<NodeRecords, "text"> & { messages: ChatMessage[] };
 
-export async function tapContext(db: Db, node: string, existing: MapProgram, deps: TapDeps = {}): Promise<TapContext> {
+/** The node's filings: the record cache first, the source on a miss (verified queries only). Shared by the tap and the panel (decision 020). */
+export async function nodeRecords(db: Db, node: string, deps: TapDeps = {}): Promise<NodeRecords> {
   let records = await cachedFor(db, node);
-  let status: TapContext["status"] = "ok";
+  let status: NodeRecords["status"] = "ok";
   let retryAfterSec: number | undefined;
   if (records.length === 0) {
     const query = queryFor(node);
@@ -112,19 +116,21 @@ export async function tapContext(db: Db, node: string, existing: MapProgram, dep
   const sent = ordered.slice(0, MAX_RECORDS_SENT);
   const views = sent.map((r) => filingView(r.payload as LdaFiling, r.ref));
   const cut = ordered.length > sent.length ? `\nThe list was cut: showing the ${sent.length} most recent of ${ordered.length} records. Say nothing about the rest.` : "";
-  const recordsText = sent.length === 0
+  const text = sent.length === 0
     ? NO_RECORDS_TEXT
     : `Records for this node (the record cache, newest first, JSON; ref is each record's ID and is what a MapLink cites):\n${JSON.stringify(views)}${cut}`;
+  return { status, source: "lda", ...(retryAfterSec !== undefined ? { retryAfterSec } : {}), records: sent, text };
+}
+
+export async function tapContext(db: Db, node: string, existing: MapProgram, deps: TapDeps = {}): Promise<TapContext> {
+  const { text, ...found } = await nodeRecords(db, node, deps);
   const tap =
     `Action: go deeper. The person tapped node "${node}". Expand from this node: add the new nodes and links the records support. ` +
     `Output only new or changed statements, at most ${TAP_MAX_NEW_NODES} new nodes.`;
   return {
-    status,
-    source: "lda",
-    ...(retryAfterSec !== undefined ? { retryAfterSec } : {}),
-    records: sent,
+    ...found,
     messages: [
-      { role: "user", content: recordsText },
+      { role: "user", content: text },
       { role: "assistant", content: existing },
       { role: "user", content: tap },
     ],
