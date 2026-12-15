@@ -18,6 +18,7 @@ export type AskBody = z.infer<typeof shape>;
 export const askBody = shape.superRefine((b, ctx) => {
   if (b.kind === "first_answer" && (b.question ?? "").trim() === "") ctx.addIssue({ code: "custom", path: ["question"], message: "required for a first answer" });
   if (b.kind === "panel" && b.nodeId === undefined) ctx.addIssue({ code: "custom", path: ["nodeId"], message: "required for a panel" });
+  if (b.kind === "panel" && b.investigationId === undefined) ctx.addIssue({ code: "custom", path: ["investigationId"], message: "required for a panel" }); // the node must be on a saved map
 });
 
 export type ParsedBody = { ok: true; body: AskBody } | { ok: false; message: string };

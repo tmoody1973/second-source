@@ -1,0 +1,169 @@
+// The tap's panel (decision 020): written from the records the app already holds, with the hunts run in code and one model call.
+import { beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { leadHunts } from "@/lib/db/schema";
+import { leadIdsFor } from "@/lib/agent/lead-tools";
+import { panelSession, type PanelChat } from "@/lib/ask/panel-session";
+import { MODEL_FOR } from "@/lib/ask/models";
+import type { SessionFn, SessionRequest } from "@/lib/ask/session";
+import { COST_CENTS } from "@/lib/limits/config";
+import { nodeRecords } from "@/lib/map/tap-context";
+import { promptFor } from "@/lib/openui/prompts";
+import type { StreamEvent } from "@/lib/stream/events";
+import { chunked } from "../map/helpers";
+import { events, fakeSession, mapWith, post, seedCache, spentRow } from "./ask-helpers";
+
+let db: Db;
+beforeAll(async () => {
+  db = await createTestDb();
+  await seedCache(db);
+}, 240_000);
+
+let n = 0;
+const guest = () => `5b1d2c63-9e2f-4a5c-8b68-1e7d3c9f${String(++n).padStart(4, "0")}`;
+
+const NODE = "registrant:18422"; // 4 cached filings whose hunts raise leads
+const PANEL = 'panel = Panel("A firm", [t])\nt = TextBlock("A record-based sentence.")';
+const LEAD = (id: string) => `panel = Panel("P", [lead])\nlead = LeadCard("${id}", "Mine", "Pattern", [], "open", [])`;
+
+type Calls = Parameters<PanelChat>[0][];
+const fakeChat = (text: string, calls: Calls = []): PanelChat => (req) => {
+  calls.push(req);
+  return chunked(text, 40);
+};
+const panelText = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statements" && e.target === "panel" ? [e.text] : [])).join("\n");
+const uuidsOf = async (node: string) => (await nodeRecords(db, node)).records.map((r) => r.nativeId);
+const askPanel = async (g: string, node: string, panel: SessionFn, o: { sources?: never } = {}) =>
+  post(db, fakeSession(""), { kind: "panel", person: "reporter", investigationId: await mapWith(db, [node], g), nodeId: node }, { cookie: g, panelSession: panel, ...o });
+
+describe("panelSession", { timeout: 60_000 }, () => {
+  it("yields the reply, calls onHunts once with exactly the sent filings, and sends no tools", async () => {
+    const records = await nodeRecords(db, NODE);
+    const heard: [string, readonly string[] | null][] = [];
+    const calls: Calls = [];
+    const signal = new AbortController().signal;
+    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal, onHunts: (id, u) => heard.push([id, u]), records };
+    let out = "";
+    for await (const c of panelSession(db, fakeChat(PANEL, calls))(req)) out += c;
+    expect(out).toBe(PANEL);
+    expect(heard).toEqual([[expect.any(String), records.records.map((r) => r.nativeId)]]);
+    expect(records.records.length).toBe(4);
+    expect(calls).toHaveLength(1);
+    const call = calls[0] as Calls[number];
+    expect(Object.keys(call).sort()).toEqual(["messages", "model", "signal"]); // no tool definitions go to the gateway
+    expect(call.model).toBe(MODEL_FOR.panel);
+    expect(call.signal).toBe(signal);
+    expect(call.messages[0]).toEqual({ role: "system", content: promptFor("panel", "reporter") });
+    const user = call.messages.slice(1).map((m) => m.content).join("\n");
+    for (const r of records.records) expect(user).toContain(r.ref);
+    for (const id of await leadIdsFor(db, records.records.map((r) => r.nativeId))) expect(user).toContain(id);
+    expect(user).toContain(NODE);
+    expect(user).not.toMatch(/\btools?\b|run_hunts|search_lobbying|fetch the records/i);
+  });
+
+  it("refuses to run without records, so it never answers from nothing", async () => {
+    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: () => undefined };
+    const calls: Calls = [];
+    await expect((async () => { for await (const _ of panelSession(db, fakeChat(PANEL, calls))(req)) void _; })()).rejects.toThrow();
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("POST /api/ask kind panel", { timeout: 60_000 }, () => { // each panel runs the hunts and their checks: slow under load
+  it("uses the panel session; a first answer still uses the agent's session", async () => {
+    const used: string[] = [];
+    const tag = (name: string, text: string): SessionFn => async function* (req) {
+      used.push(`${name}:${req.kind}`);
+      yield* fakeSession(text)(req);
+    };
+    const g = guest();
+    await events(await post(db, tag("eve", ""), { kind: "panel", person: "reporter", investigationId: await mapWith(db, [NODE], g), nodeId: NODE }, { cookie: g, panelSession: tag("local", PANEL) }));
+    await events(await post(db, tag("eve", 'root = Stack([map, panel])\nmap = MapCanvas([], [])\n' + PANEL), { kind: "first_answer", person: "reporter", question: "q" }, { cookie: g, panelSession: tag("local", PANEL) }));
+    expect(used).toEqual(["local:panel", "eve:first_answer"]);
+  });
+
+  it("hands the session the node's records, and charges one panel", async () => {
+    const g = guest();
+    const calls: Calls = [];
+    const es = await events(await askPanel(g, NODE, panelSession(db, fakeChat(PANEL, calls))));
+    expect(panelText(es)).toContain("A record-based sentence.");
+    expect(calls).toHaveLength(1);
+    for (const u of await uuidsOf(NODE)) expect(calls[0]?.messages.map((m) => m.content).join("")).toContain(`lda:${u}`);
+    expect(await spentRow(db, `guest:${g}`)).toMatchObject({ replies: 1, cents: COST_CENTS.panel });
+  });
+
+  it("a node with no filings: one no_records event, then done; no model call, no charge", async () => {
+    const g = guest();
+    const calls: Calls = [];
+    const none = { searchFilings: async () => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }) } as never;
+    const es = await events(await askPanel(g, "client:5550007", panelSession(db, fakeChat(PANEL, calls)), { sources: none }));
+    expect(es).toEqual([{ type: "no_records", source: "lda" }, expect.objectContaining({ type: "done" })]);
+    expect(calls).toHaveLength(0);
+    expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
+  });
+
+  it("a source that is down: one could_not_check event, then done; no model call, no charge", async () => {
+    const g = guest();
+    const calls: Calls = [];
+    const down = { searchFilings: async () => ({ status: "could_not_check", source: "lda", reason: "rate limited", retryAfterSec: 30 }) } as never;
+    const es = await events(await askPanel(g, "client:5550008", panelSession(db, fakeChat(PANEL, calls)), { sources: down }));
+    expect(es).toEqual([{ type: "could_not_check", source: "lda", retryAfterSec: 30 }, expect.objectContaining({ type: "done" })]);
+    expect(calls).toHaveLength(0);
+    expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
+  });
+
+  it("a node with no verified lookup is could_not_check, not 'no records', and costs nothing", async () => {
+    const g = guest();
+    const calls: Calls = [];
+    const es = await events(await askPanel(g, "lobbyist:999999993", panelSession(db, fakeChat(PANEL, calls))));
+    expect(es.map((e) => e.type)).toEqual(["could_not_check", "done"]);
+    expect(calls).toHaveLength(0);
+    expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
+  });
+
+  it("the node must be on the saved map: 400, and nothing is charged", async () => {
+    const g = guest();
+    const res = await post(db, fakeSession(""), { kind: "panel", person: "reporter", investigationId: await mapWith(db, ["client:70592"], g), nodeId: NODE }, { cookie: g, panelSession: panelSession(db, fakeChat(PANEL)) });
+    expect(res.status).toBe(400);
+    expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
+  });
+
+  it("a LeadCard for a lead the in-process hunts raised is replaced by the server's; an id they did not raise is dropped", async () => {
+    const [raised] = [...(await leadIdsFor(db, await uuidsOf(NODE)))];
+    if (!raised) throw new Error("no lead raised");
+    const shown = await events(await askPanel(guest(), NODE, panelSession(db, fakeChat(LEAD(raised)))));
+    expect(panelText(shown)).toContain(raised);
+    expect(panelText(shown)).not.toContain('"Mine"');
+    expect(shown.some((e) => e.type === "statement_dropped" && e.reason === "unknown_lead")).toBe(false);
+    const other = await events(await askPanel(guest(), NODE, panelSession(db, fakeChat(LEAD("11111111-1111-4111-8111-111111111111")))));
+    expect(other).toContainEqual({ type: "statement_dropped", name: "lead", reason: "unknown_lead", component: "LeadCard" });
+  });
+
+  it("writes lead_hunts rows for the in-process hunt, as for an agent's run_hunts call", async () => {
+    const res = await askPanel(guest(), NODE, panelSession(db, fakeChat(PANEL)));
+    await events(res);
+    const inv = res.headers.get("x-investigation-id") as string;
+    const uuids = await uuidsOf(NODE);
+    const rows = await db.select().from(leadHunts).where(eq(leadHunts.investigationId, inv));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.map((r) => r.leadId).sort()).toEqual([...(await leadIdsFor(db, uuids))].sort());
+    for (const r of rows) expect(r.filingUuids).toEqual(uuids);
+  });
+
+  it("leaving the stream aborts the signal handed to the gateway call", async () => {
+    let signal: AbortSignal | undefined;
+    const slow: PanelChat = (req) => (async function* () {
+      signal = req.signal;
+      for (let i = 0; i < 100; i++) {
+        yield "// note\n";
+        await new Promise((r) => setTimeout(r, 5));
+      }
+    })();
+    const res = await askPanel(guest(), NODE, panelSession(db, slow));
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+    await reader.cancel();
+    expect(signal?.aborted).toBe(true);
+  });
+});

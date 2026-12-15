@@ -3,6 +3,8 @@ import type { Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
 import { handleAsk } from "@/lib/ask/handler";
 import type { SessionFn } from "@/lib/ask/session";
+import { createInvestigation, persistMap } from "@/lib/ask/persist";
+import type { ToolSources } from "@/lib/agent/tools";
 import { easternDay } from "@/lib/limits/spend";
 import { putRecords } from "@/lib/records/cache";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
@@ -25,11 +27,19 @@ export const fakeRepair = (text = VALID_REPAIR): Repairs => {
   return { calls, fn: async (r) => (calls.push(r), text) };
 };
 
-export const post = (db: Db, session: SessionFn, body: unknown, o: { repair?: Repairs; cookie?: string | undefined } = {}): Promise<Response> =>
+/** `session` answers both kinds unless `panelSession` is given (the route's real panel session is lib/ask/panel-session.ts). */
+export const post = (db: Db, session: SessionFn, body: unknown, o: { repair?: Repairs; cookie?: string | undefined; panelSession?: SessionFn; sources?: ToolSources } = {}): Promise<Response> =>
   handleAsk(
     new Request("http://localhost/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "content-type": "application/json" } }),
-    { db, cookies: jar("cookie" in o ? o.cookie : GUEST), session, repair: (o.repair ?? fakeRepair()).fn },
+    { db, cookies: jar("cookie" in o ? o.cookie : GUEST), session, panelSession: o.panelSession ?? session, sources: o.sources, repair: (o.repair ?? fakeRepair()).fn },
   );
+
+/** An investigation owned by `guest` whose saved map holds `ids`, for panel requests. */
+export async function mapWith(db: Db, ids: readonly string[], guest = GUEST): Promise<string> {
+  const id = await createInvestigation(db, `guest:${guest}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
+  await persistMap(db, id, ids.map((i) => ({ id: i, kind: "organization" as const, label: `Saved ${i}`, tier: "tentative" as const })), []);
+  return id;
+}
 
 export async function events(res: Response): Promise<StreamEvent[]> {
   const out: StreamEvent[] = [];

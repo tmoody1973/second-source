@@ -5,9 +5,10 @@ import type { RepairRequest } from "@/lib/model/autofix";
 import { encodeEvent, type StreamEvent } from "@/lib/stream/events";
 import { parseBody } from "./body";
 import { ask } from "./run";
+import type { ToolSources } from "@/lib/agent/tools";
 import type { SessionFn } from "./session";
 
-export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; repair: (req: RepairRequest) => Promise<string> };
+export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string> };
 
 export const json = (status: number, error: string, extra: HeadersInit = {}): Response =>
   new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
@@ -39,9 +40,10 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   if (!parsed.ok) return json(400, parsed.message);
   const guest = guestId(deps.cookies);
   const abort = new AbortController();
-  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id }, session: deps.session, repair: deps.repair, signal: abort.signal });
+  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal });
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
+  if (started.status === "bad_node") return json(400, "That box is not on this map.", cookie);
   return new Response(ndjson(started.events, abort), {
     status: 200,
     headers: {

@@ -7,7 +7,7 @@ import { persistMap } from "@/lib/ask/persist";
 import { leadIdsFor, runHuntsTool } from "@/lib/agent/lead-tools";
 import type { SessionFn } from "@/lib/ask/session";
 import { cachedRecords, REPORTER, NO_RECORDS, reply } from "../map/helpers";
-import { events, fakeRepair, fakeSession, GUEST, post, seedCache, spentRow, useUp, VALID_REPAIR } from "./ask-helpers";
+import { events, fakeRepair, fakeSession, GUEST, mapWith, post, seedCache, spentRow, useUp, VALID_REPAIR } from "./ask-helpers";
 
 let db: Db;
 beforeEach(async () => {
@@ -87,6 +87,7 @@ describe("POST /api/ask: the body", () => {
     ["a node id with no type", { kind: "panel", person: "reporter", nodeId: "70592" }],
     ["a node id of an unsupported type", { kind: "panel", person: "reporter", nodeId: "lead:abc" }],
     ["a panel with no node", { kind: "panel", person: "reporter" }],
+    ["a panel with no investigation", { kind: "panel", person: "reporter", nodeId: "client:70592" }],
     ["an investigation id that is not a uuid", { ...FIRST, investigationId: "abc" }],
   ])("%s is a 400", async (_n, body) => {
     const res = await post(db, fakeSession(""), body as never);
@@ -104,7 +105,7 @@ describe("POST /api/ask: the body", () => {
   });
 
   it("accepts a panel request for a typed node", async () => {
-    const res = await post(db, fakeSession(reply(NO_RECORDS)), { kind: "panel", person: "broadcast", nodeId: "client:70592" });
+    const res = await post(db, fakeSession(reply(NO_RECORDS)), { kind: "panel", person: "broadcast", investigationId: await mapWith(db, ["client:70592"]), nodeId: "client:70592" });
     expect(res.status).toBe(200);
     await events(res);
   });

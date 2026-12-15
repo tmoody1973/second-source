@@ -1,6 +1,7 @@
 // What the route needs from the agent: the reply's text as it arrives. The real one talks to the eve agent (eve-session.ts);
 // tests pass a fake. A reply that ends abnormally throws a cut-off error after every received chunk was yielded.
 import { GatewayCutOffError } from "@/lib/model/gateway";
+import type { NodeRecords } from "@/lib/map/tap-context";
 import type { HuntsListener } from "./eve-events";
 import type { AgentRequest } from "./message";
 
@@ -22,6 +23,8 @@ export type SessionRequest = AgentRequest & {
   signal: AbortSignal;
   /** Called with the filings of each run_hunts call the agent makes: the leads those hunts raise are the ones this request may show. */
   onHunts: HuntsListener;
+  /** A panel's node filings, gathered (and found) before the charge; the panel session writes from these (decision 020). */
+  records?: NodeRecords;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 

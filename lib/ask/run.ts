@@ -9,6 +9,8 @@ import { charge, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
 import { stripProse } from "@/lib/map/prose";
 import { getRecords } from "@/lib/records/cache";
+import type { ToolSources } from "@/lib/agent/tools";
+import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { AskBody } from "./body";
@@ -20,9 +22,11 @@ import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type M
 import { cutOffReason, type CutOffReason, type SessionFn } from "./session";
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
 
-export type AskDeps = { db: Db; who: Who; session: SessionFn; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal };
+/** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
+export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal };
 export type AskStart =
   | { status: "not_found" }
+  | { status: "bad_node" }
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
 
 type Clock = { t0: number; firstStatementsMs: number | null };
@@ -42,6 +46,12 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
     if (have === null) return { status: "not_found" };
     known = have;
   }
+  let records: NodeRecords | undefined;
+  if (body.kind === "panel") {
+    const gate = await panelRecords(body, deps, known, clock);
+    if ("start" in gate) return gate.start;
+    records = gate.records;
+  }
   const paid = await charge(deps.db, deps.who, body.kind);
   if (!paid.ok) return { status: "ok", investigationId: null, events: single({ type: "limit", reason: paid.reason, message: paid.message }, done(clock)) };
   let investigationId: string;
@@ -51,16 +61,37 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
     const q = (body.question ?? "").trim();
     investigationId = await createInvestigation(deps.db, owner(deps.who), { title: q.slice(0, 80) || "Untitled", startQuestion: q, personSetting: body.person });
   }
-  return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock) };
+  return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock, records) };
 }
 
 const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: Math.round(performance.now() - c.t0) } });
 
-async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+/** A panel's node and records, settled before the charge: a panel that cannot call the model costs nothing (as a tap, Task 18). */
+async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string[], clock: Clock): Promise<{ records: NodeRecords } | { start: AskStart }> {
+  const node = body.nodeId as string; // parseBody requires it, and an investigation, for a panel
+  if (!known.includes(node)) return { start: { status: "bad_node" } };
+  const now = (events: StreamEvent[]) => ({ start: { status: "ok" as const, investigationId: body.investigationId ?? null, events: single(...events, done(clock)) } });
+  const t = performance.now();
+  let records: NodeRecords;
+  try {
+    records = await nodeRecords(deps.db, node, { sources: deps.sources });
+  } catch (e) {
+    console.error(`ask: reading the panel's records failed (${errorClass(e)})`);
+    return now([{ type: "error", message: "The answer could not be completed. Try again." }]);
+  }
+  console.info(`panel: records ${Math.round(performance.now() - t)} ms (${records.status}, ${records.records.length} sent)`); // numbers only
+  if (records.status === "could_not_check") return now([{ type: "could_not_check", source: records.source, ...(records.retryAfterSec !== undefined ? { retryAfterSec: records.retryAfterSec } : {}) }]);
+  if (records.status === "none") return now([{ type: "no_records", source: records.source }]);
+  return { records };
+}
+
+async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined): AsyncGenerator<StreamEvent> {
   const tally: Tally = { hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   try {
-    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts: (id, uuids) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); } }), new Set(known), maxNew, clock);
+    const session = body.kind === "panel" ? deps.panelSession : deps.session;
+    const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records }), new Set(known), maxNew, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {

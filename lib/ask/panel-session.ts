@@ -1,0 +1,46 @@
+// The tapped box's side panel (decision 020): written from the node's filings the app already holds (ask() gathers them before
+// the charge), with the six hunts run here over those filings and one model call with no tools. The hunts are reported through
+// onHunts exactly as an agent's run_hunts call is, so lead vetting and lead_hunts work as on the agent path.
+import { runHuntsTool } from "@/lib/agent/lead-tools";
+import type { Db } from "@/lib/db/client";
+import type { ChatMessage, ChatModel } from "@/lib/model/gateway";
+import { promptFor } from "@/lib/openui/prompts";
+import { MODEL_FOR } from "./models";
+import { ReplyCutOff, type SessionFn } from "./session";
+
+export type PanelChat = (req: { model: ChatModel; messages: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<string>;
+
+/** The id the in-process hunt is reported under; one per request, as a single run_hunts call would be. */
+export const PANEL_HUNTS_CALL = "panel:run_hunts";
+
+export function panelSession(db: Db, chat: PanelChat): SessionFn {
+  return async function* (req) {
+    const found = req.records;
+    if (found?.status !== "ok" || found.records.length === 0) throw new Error("a panel is written only from the node's records");
+    const uuids = found.records.map((r) => r.nativeId);
+    const t0 = performance.now();
+    const hunts = await runHuntsTool(db, uuids);
+    req.onHunts(PANEL_HUNTS_CALL, uuids);
+    const huntsMs = Math.round(performance.now() - t0);
+    const leads = `Leads the app's hunts raised from these records (JSON):\n${JSON.stringify(hunts)}`;
+    const ask = [`Selected node: ${req.nodeId}`, `Question: ${(req.question ?? "").trim() || "Show what the records say about this node."}`, "Write the side panel for the selected node from these records and leads only, in OpenUI Lang and no other text."].join("\n");
+    const messages: ChatMessage[] = [
+      { role: "system", content: promptFor("panel", req.person) },
+      { role: "user", content: `${found.text}\n\n${leads}\n\n${ask}` },
+    ];
+    const t1 = performance.now();
+    let first: number | null = null;
+    try {
+      for await (const chunk of chat({ model: MODEL_FOR.panel, messages, signal: req.signal })) {
+        first ??= Math.round(performance.now() - t1);
+        yield chunk;
+      }
+    } catch (e) {
+      if (req.signal.aborted) throw new ReplyCutOff("aborted"); // the browser left; the gateway call was aborted with it
+      throw e;
+    } finally {
+      // Numbers only: the eve trace no longer covers the panel, so this line is its timing record.
+      console.info(`panel: hunts ${huntsMs} ms, model first chunk ${first ?? "none"} ms, model ${Math.round(performance.now() - t1)} ms`);
+    }
+  };
+}

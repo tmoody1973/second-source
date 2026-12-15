@@ -1,16 +1,21 @@
 import { cookies } from "next/headers";
-import { getDb } from "@/lib/db/client";
 import { handleAsk } from "@/lib/ask/handler";
 import { eveSession } from "@/lib/ask/eve-session";
+import { panelSession } from "@/lib/ask/panel-session";
 import { repair } from "@/lib/model/autofix";
+import { streamChat } from "@/lib/model/gateway";
+import { toolDeps } from "@/agent/lib/deps";
 
 export const maxDuration = 300;
 
 export async function POST(req: Request): Promise<Response> {
+  const { db, sources } = toolDeps();
   return handleAsk(req, {
-    db: getDb(),
+    db,
     cookies: await cookies(),
     session: eveSession(new URL(req.url).origin),
+    panelSession: panelSession(db, (r) => streamChat(r)),
+    sources,
     repair: (r) => repair(r),
   });
 }
