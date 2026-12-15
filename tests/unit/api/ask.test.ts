@@ -73,7 +73,7 @@ describe("POST /api/ask: the stream", () => {
 
   it("charges the guest one first answer", async () => {
     await events(await post(db, fakeSession(reply(NO_RECORDS)), FIRST));
-    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 5 });
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 25 });
   });
 });
 
@@ -175,7 +175,7 @@ describe("POST /api/ask: a reply cut off (ruling 2)", () => {
     expect(repairs.calls).toHaveLength(0);
     expect(es.some((e) => e.type === "repaired")).toBe(false);
     expect(es.at(-1)?.type).toBe("done");
-    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ cents: 5 }); // no repair was charged
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ cents: 25 }); // no repair was charged
   });
 
   it("a stream that stopped with no done is cut off the same way", async () => {
@@ -212,7 +212,7 @@ describe("POST /api/ask: repair (ruling 3)", () => {
   it("charges the repair, and a clean reply is not repaired", async () => {
     const repairs = fakeRepair();
     await events(await post(db, fakeSession(BROKEN), FIRST, { repair: repairs }));
-    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ cents: 7, replies: 1 });
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ cents: 27, replies: 1 });
     const clean = fakeRepair();
     await events(await post(db, fakeSession(reply(NO_RECORDS)), FIRST, { repair: clean }));
     expect(clean.calls).toHaveLength(0);

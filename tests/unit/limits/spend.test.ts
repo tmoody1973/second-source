@@ -24,7 +24,7 @@ const seed = (who: string, cents: number, replies: number, day = DAY) => db.inse
 describe("config", () => {
   it("holds the approved values", () => {
     expect([GUEST_DAILY_REPLIES, USER_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS]).toEqual([30, 150, 2500]);
-    expect(COST_CENTS).toEqual({ first_answer: 5, panel: 1, tap_map: 1, repair: 2, tool: 0 }); // tool: a panel tool call, no model (Task 19 finding 6)
+    expect(COST_CENTS).toEqual({ first_answer: 25, panel: 4, tap_map: 1, repair: 2, tool: 0 }); // tool: a panel tool call, no model (Task 19 finding 6)
   });
 });
 
@@ -40,8 +40,8 @@ describe("charge: person caps", () => {
   it("records replies and cents on the person's row and on guest:* for a guest", async () => {
     expect(await charge(db, G1, "first_answer", DAY)).toEqual({ ok: true });
     expect(await charge(db, G1, "tap_map", DAY)).toEqual({ ok: true });
-    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 6, replies: 2 });
-    expect(await row("guest:*")).toMatchObject({ cents: 6 });
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 26, replies: 2 });
+    expect(await row("guest:*")).toMatchObject({ cents: 26 });
   });
 
   it("the 31st guest reply of a day is person_cap with the exact message", async () => {
@@ -102,17 +102,25 @@ describe("charge: overall guest ceiling", () => {
   });
 
   it("the ceiling is exact: it takes a charge that lands on 2500 and refuses the next that would pass it", async () => {
-    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - 5, 0);
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - COST_CENTS.first_answer, 0);
     expect(await charge(db, G2, "first_answer", DAY)).toEqual({ ok: true });
     expect((await row("guest:*"))?.cents).toBe(2500);
     expect(await charge(db, G1, "tap_map", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
   });
 
+  it("the guest:* row takes first answers up to the ceiling and refuses the first one that would pass it", async () => {
+    const fits = Math.floor(GUEST_OVERALL_DAILY_CENTS / COST_CENTS.first_answer);
+    for (let i = 0; i < fits; i++) expect(await charge(db, { kind: "guest", id: `fill-${i}` }, "first_answer", DAY)).toEqual({ ok: true });
+    expect((await row("guest:*"))?.cents).toBe(fits * COST_CENTS.first_answer);
+    expect(await charge(db, G2, "first_answer", DAY)).toEqual({ ok: false, reason: "overall_ceiling", message: OVERALL });
+    expect((await row("guest:*"))?.cents).toBe(fits * COST_CENTS.first_answer);
+  });
+
   it("rolls back the person's row when the overall ceiling refuses: nothing is charged", async () => {
-    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - 4, 0); // room for 4, a first answer costs 5
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - (COST_CENTS.first_answer - 1), 0); // one cent short of a first answer
     expect(await charge(db, G2, "first_answer", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
     expect(await row(`guest:${G2.id}`)).toBeUndefined(); // the person row was not left behind
-    expect((await row("guest:*"))?.cents).toBe(2496);
+    expect((await row("guest:*"))?.cents).toBe(GUEST_OVERALL_DAILY_CENTS - (COST_CENTS.first_answer - 1));
     // an existing guest's counts also survive intact
     await seed(`guest:${G1.id}`, 10, 3);
     expect(await charge(db, G1, "first_answer", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
@@ -129,7 +137,7 @@ describe("charge: overall guest ceiling", () => {
     await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
     expect(await charge(db, U1, "first_answer", DAY)).toEqual({ ok: true });
     expect((await row("guest:*"))?.cents).toBe(2500);
-    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: 5, replies: 1 });
+    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: COST_CENTS.first_answer, replies: 1 });
   });
 
   it("a new day resets the ceiling", async () => {
