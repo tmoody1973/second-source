@@ -1,13 +1,24 @@
 "use client";
 
 // The map group of the OpenUI library: React renderers around the one set of props in lib/map/schema.ts.
-// Later tasks add the panel, evidence and testing groups to this file.
+// The evidence group (Task 13) follows the map group. Later tasks add the panel and testing groups.
 import { createLibrary, defineComponent, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import { CareerLine } from "@/components/evidence/CareerLine";
+import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
+import { FilingCard } from "@/components/evidence/FilingCard";
+import { Ledger } from "@/components/evidence/Ledger";
+import { MemberCard } from "@/components/evidence/MemberCard";
+import { NoRecords } from "@/components/evidence/NoRecords";
+import { PeerComparison } from "@/components/evidence/PeerComparison";
+import { SourceChip } from "@/components/evidence/SourceChip";
+import { StatTile } from "@/components/evidence/StatTile";
+import { Timeline } from "@/components/evidence/Timeline";
 import { MapCanvasView } from "@/components/map/MapCanvas";
+import * as ev from "@/lib/openui/evidence-schema";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { LAYOUTS, MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapLinkProps, mapNodeProps } from "@/lib/map/schema";
-import { useMemo } from "react";
+import { useMemo, type ReactElement } from "react";
 
 export const MAX_NEW_NODES_RULE = "At most 12 new nodes per reply";
 
@@ -46,3 +57,33 @@ export const mapUiLibrary = createLibrary({ components: [MapNode, MapLink, MapCa
 
 /** The system prompt for the map group. The cap is also enforced in code by checkStream. */
 export const mapPrompt = (): string => mapUiLibrary.prompt({ additionalRules: [MAX_NEW_NODES_RULE] });
+
+// ---- Evidence group ----
+
+// The model writes `null` for a prop it leaves out, at any depth; the schemas say "absent".
+const dropNulls = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(dropNulls) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([k, x]) => [k, dropNulls(x)])) : v;
+
+/** One renderer for every evidence component: parse against the schema, draw nothing for props that do not fit it. */
+function evidence<T extends object>(name: string, description: string, props: z.ZodType<T>, Component: (p: T) => ReactElement) {
+  const Renderer = ({ props: raw }: ComponentRenderProps<Record<string, unknown>>) => {
+    const parsed = props.safeParse(dropNulls(raw));
+    return parsed.success ? <Component {...parsed.data} /> : null;
+  };
+  return defineComponent({ name, description, props: props as unknown as z.ZodObject, component: Renderer });
+}
+
+export const evidenceComponents = [
+  evidence("SourceChip", "The filing behind a figure; opens that filing.", ev.sourceChipProps, SourceChip),
+  evidence("StatTile", "One figure with its unit, label and source.", ev.statTileProps, StatTile),
+  evidence("Ledger", 'Dated money rows with their source. Set onBehalfOf on "on behalf of" rows; they stay out of the total.', ev.ledgerProps, Ledger),
+  evidence("Timeline", "Dated events in one order, each with its source.", ev.timelineProps, Timeline),
+  evidence("FilingCard", "One filing broken into labelled parts.", ev.filingCardProps, FilingCard),
+  evidence("CareerLine", "A person's posts in order, as listed on filings.", ev.careerLineProps, CareerLine),
+  evidence("PeerComparison", "One subject against its peers on one named measure.", ev.peerComparisonProps, PeerComparison),
+  evidence("MemberCard", "A member of Congress: committees, bills, money received.", ev.memberCardProps, MemberCard),
+  evidence("NoRecords", "The source answered and had no records. Draws nothing on the map.", ev.noRecordsProps, NoRecords),
+  evidence("CouldNotCheck", "The source did not answer. Offers a Retry. Never use this for no records.", ev.couldNotCheckProps, CouldNotCheck),
+];
+
+export const evidenceUiLibrary = createLibrary({ components: evidenceComponents, root: "StatTile" });
