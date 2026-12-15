@@ -16,7 +16,7 @@
  * Upstream: https://github.com/latentrace/toolkit
  * Path:     wt/sources/lda/lda_hunts.py  (boilerplate, lines 226-267)
  * Commit:   622899bf3c22ae4e3961e939b617001694156d44
- * Changed: ported from Python to TypeScript by Second Source.
+ * Changed: ported from Python to TypeScript by Second Source; grouping loops rewritten for speed (same output, checked by the parity tests).
  */
 
 import { PyFloat, cmpStr, ldaPrintUrl, pyCollapse, pyFixed, pyInt, q, text, urls, type Row } from "./common";
