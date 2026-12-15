@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { checkStream } from "@/lib/map/check-stream";
 import type { StreamEvent } from "@/lib/stream/events";
+import { replyErrors } from "@/lib/ask/validate";
+import { stripProse } from "@/lib/map/prose";
+import { STATEMENT_START } from "@/lib/map/statement-start";
 import { chunked, lookupFromCache, NO_RECORDS, reply } from "./helpers";
 
 const run = async (text: string, size = 7): Promise<StreamEvent[]> => {
@@ -72,5 +75,40 @@ describe("checkStream: prose that would break the tokenizer", () => {
   });
   it("an empty reply says nothing here (the route reports it)", async () => {
     expect(await run("  \n", 5)).toEqual([]);
+  });
+});
+
+describe("one statement start for every reader (N1)", () => {
+  const FIXTURES = ["google_gemini-3.8-flash_effort-low_r1_3-deeper.phase1.txt", "google_gemini-3.8-flash_effort-low_tap-nodesOnly_r1.phase1.txt"];
+  it.each(FIXTURES)("%s: no statement is dropped as prose, at any chunk size", async (f) => {
+    const text = reply(f);
+    for (const size of [1, 7, 64, 100000]) {
+      expect((await run(text, size)).filter((e) => e.type === "statement_dropped" && e.reason === "prose")).toEqual([]);
+    }
+    expect(stripProse(text)).toBe(text);
+  });
+  it.each(FIXTURES)("%s: lang-core reports the same errors raw and stripped", (f) => {
+    const text = reply(f);
+    expect(replyErrors("first_answer", "reporter", stripProse(text))).toEqual(replyErrors("first_answer", "reporter", text));
+  });
+  it("data statements (array, string, number, object, $state) are statements, not prose", () => {
+    for (const s of ['items = [a, b]', 'title = "Hasbro"', "n = 42", "o = {a: 1}", '$selected = "x"']) expect(STATEMENT_START.test(s)).toBe(true);
+    for (const s of ["a == b", "Note this = that? no", "I'll go"]) expect(STATEMENT_START.test(s)).toBe(false);
+  });
+});
+
+describe("a ?/: line is a continuation only when it is one (N2)", () => {
+  const head = "root = Stack([map, panel])\nmap = MapCanvas([], [])\n";
+  const tail = 'panel = Panel("P", [t])\nt = TextBlock("one")\n';
+  it.each(["? What's next, I wonder.", ": here's a note (open", '? he said "hi'])("%s after a complete statement is prose and every statement is kept", async (line) => {
+    for (const size of [1, 5, 64]) {
+      const es = await run(head + tail.split("\n")[0] + "\n" + line + "\n" + tail.split("\n")[1] + "\n", size);
+      expect(es.filter((e) => e.type === "statement_dropped").map((e) => e.type === "statement_dropped" && e.reason)).toEqual(["prose"]);
+      expect(panelTexts(es).join("")).toContain('t = TextBlock("one")');
+    }
+  });
+  it("a real multi-line ternary continuation still passes", () => {
+    const text = "x = cond\n  ? a\n  : b\n";
+    expect(stripProse(text)).toBe(text);
   });
 });

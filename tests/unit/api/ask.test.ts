@@ -4,7 +4,7 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import { investigationNodes, investigations } from "@/lib/db/schema";
 import { GatewayCutOffError } from "@/lib/model/gateway";
 import { persistMap } from "@/lib/ask/persist";
-import { runHuntsTool } from "@/lib/agent/lead-tools";
+import { leadIdsFor, runHuntsTool } from "@/lib/agent/lead-tools";
 import type { SessionFn } from "@/lib/ask/session";
 import { cachedRecords, REPORTER, NO_RECORDS, reply } from "../map/helpers";
 import { events, fakeRepair, fakeSession, GUEST, post, seedCache, spentRow, useUp, VALID_REPAIR } from "./ask-helpers";
@@ -347,7 +347,7 @@ describe("POST /api/ask: leads are vetted per session", () => {
   };
   /** A session whose agent ran run_hunts over `uuids` (or nothing), then wrote `text`. */
   const withHunts = (uuids: readonly string[], text: string): SessionFn => async function* (req) {
-    if (uuids.length > 0) req.onHunts(uuids);
+    if (uuids.length > 0) req.onHunts("c1", uuids);
     yield* fakeSession(text)(req);
   };
 
@@ -364,6 +364,41 @@ describe("POST /api/ask: leads are vetted per session", () => {
     const id = await seed();
     const es = await events(await post(db, withHunts([], LEAD(id)), FIRST));
     expect(es).toContainEqual({ type: "statement_dropped", name: "lead", reason: "unknown_lead", component: "LeadCard" });
+  });
+
+  it("two run_hunts calls: each lead a call returned is accepted, none it did not return (the worst split of the fixtures)", async () => {
+    const all = ids();
+    const mask = 4103;
+    const [x, y] = [all.filter((_, i) => mask & (1 << i)), all.filter((_, i) => !(mask & (1 << i)))];
+    await seedCache(db);
+    for (const u of [all, x, y]) await runHuntsTool(db, u); // saves every lead, including ones only the union raises and ones only a split raises
+    const raised = async (u: string[]) => new Set((await leadIdsFor(db, u)));
+    const [a, b, u] = [await raised(x), await raised(y), await raised(all)];
+    const returned = new Set([...a, ...b]);
+    const unionOnly = [...u].filter((l) => !returned.has(l));
+    expect(unionOnly.length).toBeGreaterThan(0); // the split really differs from the union
+    const card = (i: number, id: string) => `c${i} = LeadCard("${id}", "H", "P", [], "open", [])`;
+    const pick = [...returned, ...unionOnly];
+    const text = `root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [${pick.map((_, i) => `c${i}`).join(", ")}])\n${pick.map((id, i) => card(i, id)).join("\n")}`;
+    const session: SessionFn = async function* (req) {
+      req.onHunts("call-1", x);
+      req.onHunts("call-2", y);
+      yield* fakeSession(text)(req);
+    };
+    const es = await events(await post(db, session, FIRST));
+    const shown = statements(es, "panel").join("");
+    for (const id of returned) expect(shown).toContain(id);
+    for (const id of unionOnly) expect(shown).not.toContain(id);
+  });
+
+  it("a run_hunts call that failed, or whose input was rejected, supplies nothing", async () => {
+    const id = await seed();
+    const failed: SessionFn = async function* (req) {
+      req.onHunts("c1", ids());
+      req.onHunts("c1", null);
+      yield* fakeSession(LEAD(id))(req);
+    };
+    expect((await events(await post(db, failed, FIRST))).some((e) => e.type === "statement_dropped" && e.reason === "unknown_lead")).toBe(true);
   });
 
   it("two guests hunting the same filings, interleaved, each keep their own LeadCard", async () => {

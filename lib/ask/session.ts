@@ -1,6 +1,7 @@
 // What the route needs from the agent: the reply's text as it arrives. The real one talks to the eve agent (eve-session.ts);
 // tests pass a fake. A reply that ends abnormally throws a cut-off error after every received chunk was yielded.
 import { GatewayCutOffError } from "@/lib/model/gateway";
+import type { HuntsListener } from "./eve-events";
 import type { AgentRequest } from "./message";
 
 export type CutOffReason = "no_done" | "length" | "aborted";
@@ -20,7 +21,7 @@ export type SessionRequest = AgentRequest & {
   /** Aborted when the browser leaves; the real session cancels the agent's turn. */
   signal: AbortSignal;
   /** Called with the filings of each run_hunts call the agent makes: the leads those hunts raise are the ones this request may show. */
-  onHunts: (filingUuids: readonly string[]) => void;
+  onHunts: HuntsListener;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 

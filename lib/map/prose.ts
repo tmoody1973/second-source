@@ -1,8 +1,8 @@
+import { STATEMENT_START } from "./statement-start";
 // Prose filter: runs on whole lines BEFORE lang-core sees anything, because a stray apostrophe or bracket in "I'll search first."
 // would open a string or group that swallows the rest of the reply. A line at depth 0, outside any statement, that is neither a
-// statement head (`name = Component`) nor a comment nor a continuation (`? :`) is the model talking: dropped. Depth is tracked only
+// statement start (`name =`, lib/map/statement-start.ts) nor a comment nor a continuation (`? :`) is the model talking: dropped. Depth is tracked only
 // from statement heads on, so a statement's own multi-line strings and brackets pass untouched. Line-based, so chunk size never matters.
-export const STATEMENT_HEAD = /^\s*[A-Za-z_$][\w$]*\s*=\s*[A-Z]/; // `name = Component`; what follows is lang-core's to judge
 const CONTINUATION = /^\s*[?:]/;
 const COMMENT = /^\s*\/\//;
 
@@ -34,21 +34,27 @@ export type ProseFilter = {
 export function createProseFilter(): ProseFilter {
   let held = ""; // the incomplete last line, until its newline or the end
   let state: State = { quote: null, depth: 0 };
-  let inStatement = false;
+  let open = false; // a statement is still open: its brackets or string are unclosed
+  let after = false; // the last line that counted was a statement or its continuation, so a `?`/`:` line may continue it
 
   const judge = (line: string): boolean => {
-    const open = inStatement && (state.quote !== null || state.depth > 0);
-    if (state.quote === null && STATEMENT_HEAD.test(line)) {
+    if (!(open && state.quote !== null) && STATEMENT_START.test(line)) {
       state = scan(line, { quote: null, depth: 0 });
-      inStatement = true;
+      open = state.quote !== null || state.depth > 0;
+      after = true;
       return true;
     }
     if (open) {
       state = scan(line, state);
+      open = state.quote !== null || state.depth > 0;
       return true;
     }
-    inStatement = false;
-    return line.trim() === "" || COMMENT.test(line) || CONTINUATION.test(line);
+    if (line.trim() === "" || COMMENT.test(line)) return true;
+    // A `?`/`:` line continues the statement before it only if it is balanced on its own; "? What's next" or ": here's (open" is prose.
+    const end = scan(line, { quote: null, depth: 0 });
+    if (CONTINUATION.test(line) && after && end.quote === null && end.depth === 0) return true;
+    after = false;
+    return false;
   };
 
   const run = (lines: string[], last: boolean): { text: string; dropped: number } => {

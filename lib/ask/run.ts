@@ -26,7 +26,7 @@ export type AskStart =
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
 
 type Clock = { t0: number; firstStatementsMs: number | null };
-type Tally = { hunted: Set<string>; supplied: { forCount: number; ids: ReadonlySet<string> }; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 const tierOf = (t: string | null): Tier => (t === "ground_truth" ? "ground_truth" : "tentative");
 
@@ -58,10 +58,10 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
 const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: Math.round(performance.now() - c.t0) } });
 
 async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
-  const tally: Tally = { hunted: new Set(), supplied: { forCount: -1, ids: new Set() }, nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+  const tally: Tally = { hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   try {
-    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts: (uuids) => uuids.forEach((u) => tally.hunted.add(u)) }), new Set(known), maxNew, clock);
+    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts: (id, uuids) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); } }), new Set(known), maxNew, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -87,10 +87,18 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   yield done(clock);
 }
 
-/** The lead ids this request's run_hunts calls raise, worked out again from the cache (deterministic) when the set of filings grew. */
+/** The lead ids this request's run_hunts calls raise: the union of each call over its own filings (the hunts compare filings within a call). */
 async function suppliedLeads(db: Db, t: Tally): Promise<ReadonlySet<string>> {
-  if (t.supplied.forCount !== t.hunted.size) t.supplied = { forCount: t.hunted.size, ids: t.hunted.size === 0 ? new Set() : await leadIdsFor(db, [...t.hunted]) };
-  return t.supplied.ids;
+  const out = new Set<string>();
+  for (const [id, uuids] of t.hunted) {
+    let ids = t.perCall.get(id);
+    if (ids === undefined) {
+      ids = await leadIdsFor(db, uuids);
+      t.perCall.set(id, ids);
+    }
+    ids.forEach((l) => out.add(l));
+  }
+  return out;
 }
 
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);

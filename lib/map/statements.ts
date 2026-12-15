@@ -1,4 +1,5 @@
 import { parseExpression, split, tokenize, walkAST, type ASTNode } from "@openuidev/lang-core";
+import { STATEMENT_START } from "./statement-start";
 
 // Cutting a streamed OpenUI Lang reply into complete statements, and sorting them into map and panel.
 // lang-core is the only lexer here: where a statement ends, what is a string or a comment, and what each
@@ -161,7 +162,7 @@ export type Route = "map" | "panel" | "skip";
 export function routeOf(statement: string, refs: ReadonlySet<string>): Route {
   const p = parseStatement(statement);
   if (p && MAP_COMPONENTS.has(p.component)) return "map";
-  const name = /^\s*([A-Za-z_$][\w$]*)\s*=/.exec(statement)?.[1];
+  const name = STATEMENT_START.exec(statement)?.[1];
   if (name !== undefined && refs.has(name)) return "skip";
   if (p?.component === "Stack") return "skip";
   return "panel";

@@ -46,12 +46,26 @@ describe("replyText: steps", () => {
   });
 });
 
-describe("replyText: run_hunts inputs", () => {
-  it("reports the filings each run_hunts call was asked about", async () => {
-    const seen: string[][] = [];
-    const call = { type: "call.requested", data: { callId: "c1", capability: { name: "run_hunts" }, input: { filing_uuids: ["u1", "u2"] } } };
-    const other = { type: "call.requested", data: { callId: "c2", capability: { name: "search_lobbying" }, input: { client_name: "x" } } };
-    await collect(replyText(of(call, other, settled("completed")), (uuids) => seen.push([...uuids])));
-    expect(seen).toEqual([["u1", "u2"]]);
+describe("replyText: run_hunts calls", () => {
+  const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const call = (callId: string, input: unknown, extra: Record<string, unknown> = {}) => ({ type: "call.requested", data: { callId, capability: { name: "run_hunts" }, input, ...extra } });
+  const listen = async (...es: { type: string; data?: Record<string, unknown> }[]) => {
+    const seen: [string, readonly string[] | null][] = [];
+    await collect(replyText(of(...es, settled("completed")), (id, u) => seen.push([id, u])));
+    return seen;
+  };
+  it("reports each call's filings separately, with its call id", async () => {
+    const seen = await listen(call("c1", { filing_uuids: [uuid(1)] }), call("c2", { filing_uuids: [uuid(2)] }), { type: "call.requested", data: { callId: "c3", capability: { name: "search_lobbying" }, input: { client_name: "x" } } });
+    expect(seen).toEqual([["c1", [uuid(1)]], ["c2", [uuid(2)]]]);
+  });
+  it("ignores a call whose input was rejected, or that is over the tool's own limit or not uuids", async () => {
+    expect(await listen(call("c1", { filing_uuids: [uuid(1)] }, { inputError: { message: "bad" } }))).toEqual([]);
+    expect(await listen(call("c2", { filing_uuids: Array.from({ length: 41 }, (_, i) => uuid(i + 1)) }))).toEqual([]);
+    expect(await listen(call("c3", { filing_uuids: ["not-a-uuid"] }))).toEqual([]);
+    expect(await listen(call("c4", { filing_uuids: [] }))).toEqual([]);
+  });
+  it("takes a call back when it settles failed", async () => {
+    const seen = await listen(call("c1", { filing_uuids: [uuid(1)] }), { type: "call.settled", data: { callId: "c1", outcome: "failed" } });
+    expect(seen).toEqual([["c1", [uuid(1)]], ["c1", null]]);
   });
 });
