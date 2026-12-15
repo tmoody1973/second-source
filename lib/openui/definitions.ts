@@ -1,0 +1,48 @@
+// What every component is called, says, and takes: no renderers, no React. The prompts are built from these on the server
+// (prompt-library.ts); library.tsx and panel-library.tsx add the renderers to the very same definitions.
+import { markReactive } from "@openuidev/lang-core";
+import { z } from "zod";
+import * as ev from "./evidence-schema";
+import { callSheetProps } from "./call-sheet-schema";
+import * as tt from "./testing-schema";
+
+export type Def<T extends object = object> = { readonly name: string; readonly description: string; readonly props: z.ZodType<T> };
+const def = <T extends object>(name: string, description: string, props: z.ZodType<T>): Def<T> => ({ name, description, props });
+
+/** Marks a prop as one a $variable can bind to (what react-lang's `reactive` does). */
+export const reactive = <S extends z.ZodType>(schema: S): S => {
+  markReactive(schema);
+  return schema;
+};
+
+export const sourceChip = def("SourceChip", "The filing behind a figure; opens that filing.", ev.sourceChipProps);
+export const statTile = def("StatTile", "One figure with its unit, label and source.", ev.statTileProps);
+export const ledger = def("Ledger", 'Dated money rows with their source. Set onBehalfOf on "on behalf of" rows; they stay out of the total.', ev.ledgerProps);
+export const timeline = def("Timeline", "Dated events in one order, each with its source.", ev.timelineProps);
+export const filingCard = def("FilingCard", "One filing broken into labelled parts.", ev.filingCardProps);
+export const careerLine = def("CareerLine", "A person's posts in order, as listed on filings.", ev.careerLineProps);
+export const peerComparison = def("PeerComparison", "One subject against its peers on one named measure.", ev.peerComparisonProps);
+export const memberCard = def("MemberCard", "A member of Congress: committees, bills, money received.", ev.memberCardProps);
+export const noRecords = def("NoRecords", "The source answered and had no records. Draws nothing on the map.", ev.noRecordsProps);
+export const couldNotCheck = def("CouldNotCheck", "The source did not answer. Offers a Retry. Never use this for no records.", ev.couldNotCheckProps);
+
+export const leadCard = def("LeadCard", "One lead with its evidence and the checks that could rule it out. Dropped leads stay visible.", tt.leadCardProps);
+export const checkSteps = def("CheckSteps", "The ordinary explanations to rule out; each step runs the run_check tool.", tt.checkStepsProps);
+export const verdictChip = def("VerdictChip", "Open, holds or dropped.", tt.verdictChipProps);
+export const tierChip = def("TierChip", "How firmly a fact is established. The server sets the tier.", tt.tierChipProps);
+export const nearMatch = def("NearMatch", "Two records that may be the same. Never merged on a name alone; the person confirms, rejects or leaves it open.", tt.nearMatchProps);
+export const entityPicker = def(
+  "EntityPicker",
+  "Several records answer to one name: the person picks one. Sets $selectedEntity. Never merges candidates.",
+  tt.entityPickerProps.extend({ selectedEntity: reactive(z.string().optional()) }),
+);
+
+export const callSheet = def("CallSheet", "For reporters: who to ask for comment, and what the records show about each. A contact with no record is left out. A phone number needs its record.", callSheetProps);
+export const textBlock = def("TextBlock", "A short plain sentence of records-and-dates text.", z.object({ text: z.string() }));
+
+export const evidenceDefs: readonly Def[] = [sourceChip, statTile, ledger, timeline, filingCard, careerLine, peerComparison, memberCard, noRecords, couldNotCheck];
+export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, tierChip, nearMatch, entityPicker];
+
+/** The children a Panel may hold, or the parts a Stack may hold: a union of those components' refs. */
+export const PANEL_DESCRIPTION = "The side panel for the selected node: a title, then the components that show its records. tag is the node kind in words.";
+export const STACK_DESCRIPTION = "Root: the map, then the side panel.";

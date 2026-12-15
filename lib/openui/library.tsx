@@ -2,7 +2,7 @@
 
 // The map group of the OpenUI library: React renderers around the one set of props in lib/map/schema.ts.
 // The evidence group (Task 13) follows the map group. Later tasks add the panel and testing groups.
-import { createLibrary, defineComponent, reactive, useIsStreaming, useStateField, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
+import { createLibrary, defineComponent, useIsStreaming, useStateField, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { EntityPicker } from "@/components/controls/EntityPicker";
 import { CareerLine } from "@/components/evidence/CareerLine";
@@ -21,13 +21,14 @@ import { LeadCard } from "@/components/testing/LeadCard";
 import { NearMatch } from "@/components/testing/NearMatch";
 import { TierChip } from "@/components/testing/TierChip";
 import { VerdictChip } from "@/components/testing/VerdictChip";
-import * as ev from "@/lib/openui/evidence-schema";
+import * as d from "@/lib/openui/definitions";
+import { MAX_NEW_NODES_RULE } from "@/lib/openui/caps";
 import * as tt from "@/lib/openui/testing-schema";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { LAYOUTS, MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapLinkProps, mapNodeProps } from "@/lib/map/schema";
 import { useMemo, type ReactElement } from "react";
 
-export const MAX_NEW_NODES_RULE = "At most 12 new nodes per reply";
+export { MAX_NEW_NODES_RULE };
 
 const NullRender = () => null; // MapCanvas draws its own nodes and links; these two are never rendered alone.
 
@@ -72,7 +73,7 @@ export const dropNulls = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(dropNulls) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([k, x]) => [k, dropNulls(x)])) : v;
 
 /** One renderer for every evidence component: parse against the schema; props that do not fit show "Could not show this item" once the reply is complete. */
-export function evidence<T extends object>(name: string, description: string, props: z.ZodType<T>, Component: (p: T) => ReactElement) {
+export function evidence<T extends object>({ name, description, props }: d.Def<T>, Component: (p: T) => ReactElement) {
   const Renderer = ({ props: raw }: ComponentRenderProps<Record<string, unknown>>) => {
     const streaming = useIsStreaming(); // react-lang 1.3.0: true while the Renderer's isStreaming prop is set
     const parsed = props.safeParse(dropNulls(raw));
@@ -84,16 +85,16 @@ export function evidence<T extends object>(name: string, description: string, pr
 }
 
 export const evidenceComponents = [
-  evidence("SourceChip", "The filing behind a figure; opens that filing.", ev.sourceChipProps, SourceChip),
-  evidence("StatTile", "One figure with its unit, label and source.", ev.statTileProps, StatTile),
-  evidence("Ledger", 'Dated money rows with their source. Set onBehalfOf on "on behalf of" rows; they stay out of the total.', ev.ledgerProps, Ledger),
-  evidence("Timeline", "Dated events in one order, each with its source.", ev.timelineProps, Timeline),
-  evidence("FilingCard", "One filing broken into labelled parts.", ev.filingCardProps, FilingCard),
-  evidence("CareerLine", "A person's posts in order, as listed on filings.", ev.careerLineProps, CareerLine),
-  evidence("PeerComparison", "One subject against its peers on one named measure.", ev.peerComparisonProps, PeerComparison),
-  evidence("MemberCard", "A member of Congress: committees, bills, money received.", ev.memberCardProps, MemberCard),
-  evidence("NoRecords", "The source answered and had no records. Draws nothing on the map.", ev.noRecordsProps, NoRecords),
-  evidence("CouldNotCheck", "The source did not answer. Offers a Retry. Never use this for no records.", ev.couldNotCheckProps, CouldNotCheck),
+  evidence(d.sourceChip, SourceChip),
+  evidence(d.statTile, StatTile),
+  evidence(d.ledger, Ledger),
+  evidence(d.timeline, Timeline),
+  evidence(d.filingCard, FilingCard),
+  evidence(d.careerLine, CareerLine),
+  evidence(d.peerComparison, PeerComparison),
+  evidence(d.memberCard, MemberCard),
+  evidence(d.noRecords, NoRecords),
+  evidence(d.couldNotCheck, CouldNotCheck),
 ];
 
 export const evidenceUiLibrary = createLibrary({ components: evidenceComponents, root: "StatTile" });
@@ -112,18 +113,18 @@ function EntityPickerRenderer({ props: raw }: ComponentRenderProps<Record<string
 }
 
 export const EntityPickerSpec = defineComponent({
-  name: "EntityPicker",
-  description: "Several records answer to one name: the person picks one. Sets $selectedEntity. Never merges candidates.",
-  props: tt.entityPickerProps.extend({ selectedEntity: reactive(z.string().optional()) }) as unknown as z.ZodObject,
+  name: d.entityPicker.name,
+  description: d.entityPicker.description,
+  props: d.entityPicker.props as unknown as z.ZodObject,
   component: EntityPickerRenderer,
 });
 
 export const testingComponents = [
-  evidence("LeadCard", "One lead with its evidence and the checks that could rule it out. Dropped leads stay visible.", tt.leadCardProps, LeadCard),
-  evidence("CheckSteps", "The ordinary explanations to rule out; each step runs the run_check tool.", tt.checkStepsProps, CheckSteps),
-  evidence("VerdictChip", "Open, holds or dropped.", tt.verdictChipProps, VerdictChip),
-  evidence("TierChip", "How firmly a fact is established. The server sets the tier.", tt.tierChipProps, TierChip),
-  evidence("NearMatch", "Two records that may be the same. Never merged on a name alone; the person confirms, rejects or leaves it open.", tt.nearMatchProps, NearMatch),
+  evidence(d.leadCard, LeadCard),
+  evidence(d.checkSteps, CheckSteps),
+  evidence(d.verdictChip, VerdictChip),
+  evidence(d.tierChip, TierChip),
+  evidence(d.nearMatch, NearMatch),
   EntityPickerSpec,
 ];
 

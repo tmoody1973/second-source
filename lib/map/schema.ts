@@ -7,6 +7,9 @@ import { NODE_KINDS, RELATIONSHIPS, TIERS } from "@/lib/domain";
 export const NODE_STATES = ["normal", "selected", "dropped"] as const;
 export const LAYOUTS = ["free", "path"] as const;
 
+/** What the model may write: every kind but "lead" (leads come from the app's hunts). A test keeps this in step with NODE_KINDS. */
+export const MODEL_NODE_KINDS = ["organization", "member", "lobbyist", "lobbying_firm", "committee", "bill"] as const;
+
 export const mapNodeProps = z.object({
   id: z.string().describe("Filed identifier: client:<id>, registrant:<id>, lobbyist:<id>, bill:<type><number>-<congress>, member:<bioguide>, fec_committee:<id>, committee:<id>"),
   kind: z.enum(NODE_KINDS),
@@ -15,6 +18,9 @@ export const mapNodeProps = z.object({
   tier: z.enum(TIERS),
   state: z.enum(NODE_STATES).optional(),
 });
+
+/** The MapNode props the prompts show: the same, with no "lead" kind. The renderer keeps "lead" for nodes the hunts inject. */
+export const modelMapNodeProps = mapNodeProps.extend({ kind: z.enum(MODEL_NODE_KINDS) });
 
 export const mapLinkProps = z.object({
   from: z.string(),

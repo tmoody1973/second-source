@@ -24,6 +24,7 @@ const isRelationship = (v: string | null): v is Relationship => v !== null && (R
 export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {
   const known = new Set(deps.existingNodeIds);
   const capped = new Set<string>();
+  const leads = new Set<string>(); // ids of MapNodes the model wrote with kind "lead"; they and their links are dropped
   let added = 0;
   let waiting: ParsedStatement[] = []; // links whose boxes are not complete yet (data rule 10)
   const refs = new Set<string>();
@@ -52,7 +53,8 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     for (const link of waiting) {
       const [from, to] = [stringArg(link.args[0]) ?? "", stringArg(link.args[1]) ?? ""];
       if (capped.has(from) || capped.has(to)) continue;
-      if (known.has(from) && known.has(to)) yield* judge(link);
+      if (leads.has(from) || leads.has(to)) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: "model_wrote_lead" };
+      else if (known.has(from) && known.has(to)) yield* judge(link);
       else if (finalPass) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: "record_does_not_show_link" };
       else stillWaiting.push(link);
     }
@@ -78,6 +80,11 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       } else if (p.component === "MapNode") {
         const id = stringArg(p.args[0]);
         if (id === null || known.has(id)) continue;
+        if (stringArg(p.args[1]) === "lead") {
+          leads.add(id);
+          yield { type: "statement_dropped", name: p.name, reason: "model_wrote_lead" };
+          continue;
+        }
         if (added >= deps.maxNewNodes) {
           capped.add(id);
           yield { type: "node_capped", nodeId: id };

@@ -5,14 +5,13 @@
 //
 // What these prompts teach is exactly what lib/map/check-stream.ts accepts. tests/unit/openui/prompts.test.ts runs the
 // example lines shown here through checkStream, so the prompt and the checker cannot drift apart unnoticed.
-import type { Library } from "@openuidev/react-lang";
+import type { Library } from "@openuidev/lang-core";
 import { relationshipLabel, type NodeKind } from "@/lib/domain";
-import { MAX_NEW_NODES_RULE } from "./library";
-import { isBuilt, libraryForPrompt, type Person } from "./persons";
+import { MAX_NEW_NODES_RULE, MAX_TAP_NODES_RULE } from "./caps";
+import { libraryForPrompt } from "./prompt-library";
+import { isBuilt, type Person } from "./persons-core";
 
 export type PromptKind = "first_answer" | "panel" | "tap_map";
-
-export const MAX_TAP_NODES_RULE = "at most 6 new nodes";
 
 const PREAMBLE = "You are Second Source, a map of public money-in-politics records. Output only OpenUI Lang, no prose.";
 

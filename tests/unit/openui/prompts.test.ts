@@ -1,7 +1,9 @@
 import { createParser } from "@openuidev/react-lang";
 import { describe, expect, it } from "vitest";
 import { checkStream } from "@/lib/map/check-stream";
-import { libraryForPrompt, PERSONS } from "@/lib/openui/persons";
+import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
+import { libraryForPrompt } from "@/lib/openui/prompt-library";
+import { PERSONS } from "@/lib/openui/persons-core";
 import { FIRST_ANSWER_EXAMPLE, promptFor } from "@/lib/openui/prompts";
 import type { StreamEvent } from "@/lib/stream/events";
 import { chunked, lookupFromCache } from "../map/helpers";
@@ -88,6 +90,23 @@ describe("the prompt's own example lines go through checkStream", () => {
     const links = es.flatMap((e) => (e.type === "statements" && e.text.includes("MapLink(") ? [e.text] : []));
     expect(links.length).toBeGreaterThan(0);
     expect(links.every((l) => l.includes('"ground_truth"'))).toBe(true);
+  });
+});
+
+describe("what the prompts promise matches the code", () => {
+  it("the numbers in the prompts are the caps checkStream is given", () => {
+    expect(Number(/at most (\d+) new nodes/.exec(promptFor("tap_map", "reporter"))?.[1])).toBe(TAP_MAX_NEW_NODES);
+    expect(Number(/At most (\d+) new nodes per reply/.exec(promptFor("first_answer", "reporter"))?.[1])).toBe(FIRST_ANSWER_MAX_NEW_NODES);
+  });
+
+  it('no prompt lists "lead" as a MapNode kind', () => {
+    for (const kind of KINDS) for (const person of PERSONS) {
+      const sig = promptFor(kind, person).split("\n").find((l) => l.startsWith("MapNode("));
+      if (kind !== "panel") expect(sig).toBeDefined();
+      const kinds = /kind: (.*?), label:/.exec(sig ?? "")?.[1] ?? "";
+      if (kind !== "panel") expect(kinds).toContain('"organization"');
+      expect(kinds).not.toContain('"lead"');
+    }
   });
 });
 
