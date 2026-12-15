@@ -10,6 +10,7 @@ import type { SessionFn, SessionRequest } from "@/lib/ask/session";
 import { COST_CENTS } from "@/lib/limits/config";
 import { nodeRecords } from "@/lib/map/tap-context";
 import { promptFor } from "@/lib/openui/prompts";
+import { putRecords } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
 import { chunked } from "../map/helpers";
 import { events, fakeSession, mapWith, post, seedCache, spentRow } from "./ask-helpers";
@@ -67,6 +68,20 @@ describe("panelSession", { timeout: 60_000 }, () => {
     const calls: Calls = [];
     await expect((async () => { for await (const _ of panelSession(db, fakeChat(PANEL, calls))(req)) void _; })()).rejects.toThrow();
     expect(calls).toHaveLength(0);
+  });
+
+  it("hunts that fail supply no leads, as a failed run_hunts call does, and the panel is still written", async () => {
+    const uuid = "22222222-2222-4222-8222-222222222222";
+    const broken = { ref: `lda:${uuid}` as never, source: "lda" as const, nativeId: uuid, url: "https://lda.gov/x", fetchedAt: "2026-12-14T00:00:00.000Z", payload: { filing_uuid: uuid } };
+    await putRecords(db, [broken]); // a filing the hunts cannot read: flatten throws
+    const heard: unknown[] = [];
+    const calls: Calls = [];
+    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: (id, u) => heard.push([id, u]), records: { status: "ok", source: "lda", records: [broken], text: "Records: one" } };
+    let out = "";
+    for await (const c of panelSession(db, fakeChat(PANEL, calls))(req)) out += c;
+    expect(out).toBe(PANEL);
+    expect(heard).toEqual([]);
+    expect(calls[0]?.messages.at(-1)?.content).toMatch(/hunts could not run/i);
   });
 });
 

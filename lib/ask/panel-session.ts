@@ -19,10 +19,17 @@ export function panelSession(db: Db, chat: PanelChat): SessionFn {
     if (found?.status !== "ok" || found.records.length === 0) throw new Error("a panel is written only from the node's records");
     const uuids = found.records.map((r) => r.nativeId);
     const t0 = performance.now();
-    const hunts = await runHuntsTool(db, uuids);
-    req.onHunts(PANEL_HUNTS_CALL, uuids);
+    let leads: string;
+    try {
+      const hunts = await runHuntsTool(db, uuids);
+      req.onHunts(PANEL_HUNTS_CALL, uuids);
+      leads = `Leads the app's hunts raised from these records (JSON):\n${JSON.stringify(hunts)}`;
+    } catch (e) {
+      // As a run_hunts call that failed on the agent path: it supplies no leads, and the panel is still written.
+      console.error(`panel: the hunts failed (${e instanceof Error ? e.constructor.name : typeof e})`);
+      leads = "Leads: the hunts could not run over these records, so there are no leads to show. Write no LeadCard or CheckSteps.";
+    }
     const huntsMs = Math.round(performance.now() - t0);
-    const leads = `Leads the app's hunts raised from these records (JSON):\n${JSON.stringify(hunts)}`;
     const ask = [`Selected node: ${req.nodeId}`, `Question: ${(req.question ?? "").trim() || "Show what the records say about this node."}`, "Write the side panel for the selected node from these records and leads only, in OpenUI Lang and no other text."].join("\n");
     const messages: ChatMessage[] = [
       { role: "system", content: promptFor("panel", req.person) },
