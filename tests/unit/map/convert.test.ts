@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CONVERSIONS, convertAll, convertReply, DROP_REASON, syntheticTap8 } from "@/scripts/fixtures/convert-lib";
 import type { LdaFiling } from "@/lib/sources/lda";
 import { GEMINI_DEEPER, reply, REPORTER, SYNTHETIC_TAP_8 } from "./helpers";
-import { citedUuids } from "@/scripts/fixtures/convert-panel";
+import { citedUuids, convertPanel } from "@/scripts/fixtures/convert-panel";
 
 const DIR = "tests/fixtures/replies";
 const cache = JSON.parse(readFileSync(`${DIR}/record-cache.json`, "utf8")) as LdaFiling[];
@@ -40,13 +40,38 @@ describe("Phase 0 reply conversion (decision 019)", () => {
 
   it("converts the panel half to the Phase 1 shapes, keeping every recorded string (finding 3, rule 8)", () => {
     const text = reply(REPORTER);
-    expect(text).toContain('f1 = FilingCard("lda:0200656a-c22b-464c-a506-6fe1932e4dde", [{label: "Posted", value: "2026-01-15"}, {label: "Issues", value: "MAN, TRD"}, {label: "Description", value: "Robotics industry and its intersection with AI"}])');
+    // The recorded title stays, as the card's first part (M2): Phase 1's FilingCard has no title of its own.
+    expect(text).toContain('f1 = FilingCard("lda:0200656a-c22b-464c-a506-6fe1932e4dde", [{label: "Filing", value: "FANUC America via DLA Piper, registration"}, {label: "Posted", value: "2026-01-15"}, {label: "Issues", value: "MAN, TRD"}, {label: "Description", value: "Robotics industry and its intersection with AI"}])');
     expect(text).toContain('c2 = {id: "c2", question: "Did these clients lobby on AI earlier under another registrant, so the registration is not a first start?", state: "needs_you", settledBy: "person"}');
     expect(text).not.toMatch(/FilingPart\(|CheckStep\(/);
     // The card names a lead the hunts raise over the reply's own filings; its steps are the CheckSteps list, in schema order.
     expect(text).toMatch(/^lead = LeadCard\("c44aaae7-576e-5d93-9e86-dbcb6db28fc4", "Four DLA Piper registrations[^"]*", "Repeated lobbyist team across clients", \["lda:0200656a-[^\]]*\], "open", \[c1, c2, c3\]\)$/m);
     expect(text).toContain('checks = CheckSteps("c44aaae7-576e-5d93-9e86-dbcb6db28fc4", [c1, c2, c3])');
     expect(citedUuids(text)).not.toContain("c44aaae7-576e-5d93-9e86-dbcb6db28fc4");
+  });
+
+  it("a FilingPart with an explanation keeps it (M1), and nothing in the old shapes is left anywhere", () => {
+    const deeper = converted.get("anthropic_claude-sonnet-5.5_effort-low_r1_3-deeper.txt")?.text ?? "";
+    expect(deeper).toContain('{label: "Lobbyists listed", value: "5, with covered positions", explain: "Covered positions are past government jobs the filer must disclose."}');
+    for (const [, out] of converted) expect(out.text).not.toMatch(/FilingPart\(|CheckStep\(/);
+  });
+
+  it("refuses a FilingPart or CheckStep it cannot convert, rather than pass it on", () => {
+    expect(() => convertPanel('p = FilingCard("0200656a-c22b-464c-a506-6fe1932e4dde", "T", [FilingPart("a")])', cache)).toThrow(/FilingPart/);
+    expect(() => convertPanel('s = CheckStep("c1", "Q?")', cache)).toThrow(/CheckStep/);
+  });
+
+  it("every FilingCard and record ref in the committed replies and streams is typed lda: (M3)", () => {
+    const files = [
+      ...readdirSync(DIR).filter((f) => f.endsWith(".phase1.txt")).map((f) => readFileSync(`${DIR}/${f}`, "utf8")),
+      ...readdirSync("tests/fixtures/streams").filter((f) => f.endsWith(".ndjson")).map((f) => readFileSync(`tests/fixtures/streams/${f}`, "utf8").replaceAll('\\"', '"')),
+    ];
+    for (const text of files) {
+      for (const m of text.matchAll(/FilingCard\("([^"]*)"/g)) expect(m[1]).toMatch(/^lda:/);
+      const leadIds = new Set([...text.matchAll(/(?:LeadCard|CheckSteps)\("([^"]+)"/g)].map((m) => m[1]));
+      // A bare uuid in quotes is only ever a lead's own id; every filing is named by its typed ref.
+      for (const m of text.matchAll(/"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/g)) expect(leadIds.has(m[1])).toBe(true);
+    }
   });
 
   it("leaves a lead id as recorded when the hunts raise no lead on its filings (the pipeline then drops it, rule 6)", () => {

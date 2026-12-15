@@ -1,13 +1,18 @@
 // Converts the panel half of a Phase 0 reply into the Phase 1 component shapes (Task 19 review, finding 3). Mechanical and
 // offline; the recorded strings are kept as written (rule 8). Only the shapes change:
-//   FilingCard("<uuid>", "<title>", parts)  -> FilingCard("lda:<uuid>", parts)          (Phase 1 has no title)
+//   FilingCard("<uuid>", "<title>", [parts]) -> FilingCard("lda:<uuid>", [{label: "Filing", value: "<title>"}, parts])
+//                                              (Phase 1's card has no title, so the recorded title is its first part)
 //   FilingPart("<label>", "<value>")        -> {label: "<label>", value: "<value>"}
+//   FilingPart("<label>", "<value>", "<e>") -> {label: "<label>", value: "<value>", explain: "<e>"}
 //   CheckStep("<id>", "<question>", "<s>")  -> {id, question, state, settledBy}         (needs_you is a person check; else code)
 //   LeadCard(id, headline, pattern, status, refs) -> LeadCard(lead, headline, pattern, ["lda:<uuid>", ...], status, steps)
 // A LeadCard and its CheckSteps name a lead the hunts raise over the filings the reply cites (the run_hunts call a Phase 1
 // agent makes; the fixture session makes the same call). The server replaces both with the saved lead, so the model's
 // lead text never reaches the screen. When the hunts raise no lead on the card's filings, the id is left as recorded and the
 // pipeline drops the card as unknown_lead, which is the honest outcome.
+// The pairing is this converter's tie-break, not the model's choice: on the reporter reply the card's 4 refs share 1 each
+// with three raised leads, and the first in hunt order (c44aaae7, a boilerplate lead) is taken. A FilingPart or CheckStep
+// left over in any other shape is an error, never passed on.
 import { runHunts } from "../../lib/hunts";
 import { flatten } from "../../lib/hunts/parse";
 import { raiseLeads } from "../../lib/leads/raise";
@@ -55,7 +60,9 @@ export function convertPanel(text: string, cache: readonly LdaFiling[]): string 
 
   const shaped = lines.map((line) =>
     line
-      .replace(new RegExp(String.raw`FilingCard\("([0-9a-f-]{36})",\s*${STR},\s*`, "g"), 'FilingCard("lda:$1", ')
+      .replace(new RegExp(String.raw`FilingCard\("([0-9a-f-]{36})",\s*(${STR}),\s*\[(\s*\]?)`, "g"), (_, uuid: string, title: string, close: string) =>
+        `FilingCard("lda:${uuid}", [{label: "Filing", value: ${title}}${close.trim() === "]" ? "]" : ", "}`)
+      .replace(new RegExp(String.raw`FilingPart\((${STR}),\s*(${STR}),\s*(${STR})\)`, "g"), "{label: $1, value: $2, explain: $3}")
       .replace(new RegExp(String.raw`FilingPart\((${STR}),\s*(${STR})\)`, "g"), "{label: $1, value: $2}")
       .replace(new RegExp(String.raw`CheckStep\((${STR}),\s*(${STR}),\s*"(\w+)"\)`, "g"), (_, id: string, q: string, state: string) =>
         `{id: ${id}, question: ${q}, state: "${state}", settledBy: "${state === "needs_you" ? "person" : "code"}"}`)
@@ -64,8 +71,11 @@ export function convertPanel(text: string, cache: readonly LdaFiling[]): string 
         return `LeadCard("${leadFor(id, refs)}", ${headline}, ${pattern}, ${refs.startsWith("[") ? lda(refs) : refs}, "${status}", ${stepsFor(id)})`;
       }),
   );
-  return shaped
+  const out = shaped
     .map((line) => line.replace(/CheckSteps\("([^"]+)",/, (m, id: string) => (ids.has(id) ? `CheckSteps("${ids.get(id)}",` : m)))
     .map((line) => ([...refNames].some((n) => line.startsWith(`${n} = [`)) ? lda(line) : line))
     .join("\n");
+  const left = /\b(FilingPart|CheckStep)\(/.exec(out);
+  if (left) throw new Error(`convertPanel: a ${left[1]}( in a shape it does not know is left in the reply`);
+  return out;
 }
