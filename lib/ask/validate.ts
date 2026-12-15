@@ -41,3 +41,6 @@ export function droppedForErrors(errors: readonly ValidationError[], already: Re
   }
   return [...out.values()];
 }
+
+/** Does any error sit in something other than the map? Map statements are checkStream's to judge, so they alone never justify a repair. */
+export const touchesPanel = (errors: readonly ValidationError[]): boolean => errors.some((e) => !MAP_COMPONENTS.has(e.component));

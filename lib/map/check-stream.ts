@@ -15,6 +15,7 @@ export type CheckDeps = {
   existingNodeIds: ReadonlySet<string>;
 };
 
+const STATEMENT_HEAD = /^\s*[A-Za-z_$][\w$]*\s*=\s*[A-Z][\w$]*\s*\(/;
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
 const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
 
@@ -78,6 +79,11 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       if (found.length > 0 && !(p && found.length === 1 && found[0] === p.component)) {
         if (found.includes("MapLink")) yield { type: "link_dropped", from: "", to: "", recordRef: "", reason: "malformed" };
         else yield { type: "statement_dropped", name: p?.name ?? statementName(s), reason: "malformed" };
+        continue;
+      }
+      // Text with no `name = Component(` head is the model talking, not a statement: dropped, never routed to the panel.
+      if (hasTokens(s) && !STATEMENT_HEAD.test(s)) {
+        yield { type: "statement_dropped", name: "prose", reason: "prose" };
         continue;
       }
       const route = routeOf(s, refs);

@@ -34,3 +34,14 @@ describe("replyText", () => {
     expect(cutOffReason((await collect(replyText(of(settled("failed"))))).err)).toBe("aborted");
   });
 });
+
+describe("replyText: steps", () => {
+  it("puts a newline between text parts, so narration cannot glue onto the first statement", async () => {
+    const r = await collect(replyText(of(d("a", "I will search first.", "text"), d("b", "root = Stack([])", "text"), settled("completed"))));
+    expect(r.out.join("")).toBe("I will search first.\nroot = Stack([])");
+  });
+  it("adds no newline inside one part", async () => {
+    const r = await collect(replyText(of(d("a", "ro", "text"), d("a", "ot"), settled("completed"))));
+    expect(r.out.join("")).toBe("root");
+  });
+});

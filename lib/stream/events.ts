@@ -1,6 +1,6 @@
 import type { SourceName } from "@/lib/sources/result";
 
-export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable";
+export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
 
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
@@ -18,7 +18,8 @@ export type StreamEvent =
   // The model's reply ended abnormally (token cap, or the stream stopped). Map statements already checked stay; nothing is repaired.
   | { type: "reply_cut_off"; reason: "no_done" | "length" | "aborted" }
   | { type: "repaired" }
-  | { type: "done" }
+  // timings: ms since the request began, for the first statements event and for the end. Readers may ignore them.
+  | { type: "done"; timings?: { firstStatementsMs: number | null; totalMs: number } }
   | { type: "error"; message: string };
 
 export function encodeEvent(e: StreamEvent): string {

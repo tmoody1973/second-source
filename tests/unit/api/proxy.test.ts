@@ -5,7 +5,7 @@ import { config, proxy } from "@/proxy";
 const req = (headers: Record<string, string> = {}) => new NextRequest("http://localhost/eve/v1/session", { method: "POST", headers });
 afterEach(() => vi.unstubAllEnvs());
 
-describe("proxy: /eve/* needs the internal token", () => {
+describe("proxy: a dev-time guard on /eve/* (production auth is agent/channels/eve.ts)", () => {
   it("only matches the agent's routes", () => expect(config.matcher).toEqual(["/eve/:path*"]));
 
   it("403 without the header", () => {

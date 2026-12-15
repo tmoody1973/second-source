@@ -3,6 +3,7 @@ import { z } from "zod";
 import { PERSONS } from "@/lib/openui/persons-core";
 
 export const MAX_QUESTION_CHARS = 6000; // matches AskBox
+export const MAX_NODE_ID_CHARS = 200;
 export const TYPED_NODE_ID = /^(client|registrant|lobbyist|bill):\S+$/;
 
 const shape = z.object({
@@ -10,7 +11,7 @@ const shape = z.object({
   person: z.enum(PERSONS),
   investigationId: z.uuid().optional(),
   question: z.string().max(MAX_QUESTION_CHARS).optional(),
-  nodeId: z.string().regex(TYPED_NODE_ID).optional(),
+  nodeId: z.string().max(MAX_NODE_ID_CHARS).regex(TYPED_NODE_ID).optional(),
 });
 export type AskBody = z.infer<typeof shape>;
 

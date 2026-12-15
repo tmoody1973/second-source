@@ -13,7 +13,7 @@ const json = (status: number, error: string, extra: HeadersInit = {}): Response 
   new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 
 /** One JSON line per event, pulled as the browser reads; if the browser leaves, the pipeline is closed. */
-function ndjson(events: AsyncGenerator<StreamEvent>): ReadableStream<Uint8Array> {
+function ndjson(events: AsyncGenerator<StreamEvent>, abort: AbortController): ReadableStream<Uint8Array> {
   const enc = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     async pull(c) {
@@ -22,6 +22,7 @@ function ndjson(events: AsyncGenerator<StreamEvent>): ReadableStream<Uint8Array>
       else c.enqueue(enc.encode(encodeEvent(n.value)));
     },
     async cancel() {
+      abort.abort();
       await events.return(undefined);
     },
   });
@@ -37,10 +38,11 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   const parsed = parseBody(raw);
   if (!parsed.ok) return json(400, parsed.message);
   const guest = guestId(deps.cookies);
-  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id }, session: deps.session, repair: deps.repair });
+  const abort = new AbortController();
+  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id }, session: deps.session, repair: deps.repair, signal: abort.signal });
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
-  return new Response(ndjson(started.events), {
+  return new Response(ndjson(started.events, abort), {
     status: 200,
     headers: {
       "content-type": "application/x-ndjson; charset=utf-8",

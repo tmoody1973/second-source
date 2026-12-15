@@ -1,13 +1,11 @@
 // The Second Source agent: typed tools over filed records, and a model chosen per request (first answer: Sonnet; panel: Gemini Flash).
-// The route's first message line says which (lib/ask/message.ts); the dynamic model reads it back from the turn's input.
+// defaultTools: false removes bash, file tools, web_fetch, web_search (rule 2: web text never reaches the panel unlabelled); agent/ is
+// disabled in agent/tools. The route's first message line says which request this is (lib/ask/message.ts).
 import { defineAgent, defineDynamic } from "eve";
-import { requestOf } from "../lib/ask/message";
-import { MODEL_FOR } from "../lib/ask/models";
-import type { UserPart } from "eve/events";
-
-const firstText = (parts: readonly UserPart[] | undefined): string => parts?.flatMap((p) => (p.kind === "text" ? [p.text] : [])).join("\n") ?? "";
+import { modelOf } from "../lib/ask/turn";
 
 export default defineAgent({
+  defaultTools: false,
   reasoning: "low",
-  model: defineDynamic((ctx) => MODEL_FOR[requestOf(firstText(ctx.turn?.input))?.kind ?? "first_answer"]),
+  model: defineDynamic((ctx) => modelOf(ctx)),
 });

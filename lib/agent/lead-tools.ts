@@ -57,12 +57,15 @@ export async function getLinks(db: Db, uuids: readonly string[]) {
 }
 
 /** Runs the six hunts over filings already fetched, saves what they raise, and runs each lead's checks. */
-export async function runHuntsTool(db: Db, uuids: readonly string[]) {
+export const SESSION_KEY = "_session";
+
+/** `sessionId` is the agent session that asked: the leads it raises carry it, so only that request may show them. */
+export async function runHuntsTool(db: Db, uuids: readonly string[], sessionId: string) {
   const { records, missing } = await cachedFilings(db, uuids);
   if (records.length === 0) return { status: "none" as const, notInCache: missing, leads: [] as readonly LeadWithSteps[] };
   const tables = flatten(records.map((r) => r.payload as LdaFiling));
   const { rows, notRun } = runHunts({ filings: tables.filings, activities: tables.activities, foreign: tables.foreign });
-  const raised = raiseLeads(rows, { filings: tables.filings, activities: tables.activities });
+  const raised = raiseLeads(rows, { filings: tables.filings, activities: tables.activities }).map((l) => ({ ...l, row: { ...l.row, [SESSION_KEY]: sessionId } }));
   await saveLeads(db, raised);
   const ctx = { filings: tables.filings, activities: tables.activities };
   const leads: LeadWithSteps[] = [];
@@ -78,7 +81,7 @@ export async function runHuntsTool(db: Db, uuids: readonly string[]) {
   };
 }
 
-export async function getLeadTool(db: Db, id: string) {
+export async function getLeadTool(db: Db, id: string, sessionId: string) {
   const l = await leadWithSteps(db, id);
-  return l ? { status: "ok" as const, ...l } : { status: "none" as const };
+  return l && l.lead.row[SESSION_KEY] === sessionId ? { status: "ok" as const, ...l } : { status: "none" as const };
 }

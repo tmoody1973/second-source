@@ -13,7 +13,15 @@ export class ReplyCutOff extends Error {
   }
 }
 
-export type SessionRequest = AgentRequest & { question?: string; nodeId?: string; existingNodeIds: readonly string[] };
+export type SessionRequest = AgentRequest & {
+  question?: string;
+  nodeId?: string;
+  existingNodeIds: readonly string[];
+  /** Aborted when the browser leaves; the real session cancels the agent's turn. */
+  signal: AbortSignal;
+  /** Called once with the agent session's id: leads the hunts raise in it are the ones this request may show. */
+  onSession: (id: string) => void;
+};
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 
 /** The reason when this error is a reply that ended abnormally (ours, or the gateway's); null for any other failure. */

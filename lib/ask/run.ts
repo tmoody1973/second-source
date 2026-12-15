@@ -16,14 +16,15 @@ import type { AskBody } from "./body";
 import { vetPanelStatement } from "./leads";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
 import { cutOffReason, type CutOffReason, type SessionFn } from "./session";
-import { droppedForErrors, panelErrors, replyErrors } from "./validate";
+import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
 
-export type AskDeps = { db: Db; who: Who; session: SessionFn; repair: (req: RepairRequest) => Promise<string> };
+export type AskDeps = { db: Db; who: Who; session: SessionFn; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal };
 export type AskStart =
   | { status: "not_found" }
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
 
-type Tally = { nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Clock = { t0: number; firstStatementsMs: number | null };
+type Tally = { sessionId: string | null; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 const tierOf = (t: string | null): Tier => (t === "ground_truth" ? "ground_truth" : "tentative");
 
@@ -32,26 +33,33 @@ async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
 }
 
 export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
-  const paid = await charge(deps.db, deps.who, body.kind);
-  if (!paid.ok) return { status: "ok", investigationId: null, events: single({ type: "limit", reason: paid.reason, message: paid.message }, { type: "done" }) };
-  let investigationId: string;
+  const clock: Clock = { t0: performance.now(), firstStatementsMs: null };
+  // Whose investigation this is is settled before anything is charged.
   let known: readonly string[] = [];
   if (body.investigationId) {
     const have = await existingNodes(deps.db, owner(deps.who), body.investigationId);
     if (have === null) return { status: "not_found" };
-    [investigationId, known] = [body.investigationId, have];
+    known = have;
+  }
+  const paid = await charge(deps.db, deps.who, body.kind);
+  if (!paid.ok) return { status: "ok", investigationId: null, events: single({ type: "limit", reason: paid.reason, message: paid.message }, done(clock)) };
+  let investigationId: string;
+  if (body.investigationId) {
+    investigationId = body.investigationId;
   } else {
     const q = (body.question ?? "").trim();
     investigationId = await createInvestigation(deps.db, owner(deps.who), { title: q.slice(0, 80) || "Untitled", startQuestion: q, personSetting: body.person });
   }
-  return { status: "ok", investigationId, events: stream(body, deps, investigationId, known) };
+  return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock) };
 }
 
-async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[]): AsyncGenerator<StreamEvent> {
-  const tally: Tally = { nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: Math.round(performance.now() - c.t0) } });
+
+async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+  const tally: Tally = { sessionId: null, nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   try {
-    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known }), new Set(known), maxNew);
+    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onSession: (id) => { tally.sessionId = id; } }), new Set(known), maxNew, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -59,26 +67,29 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     } else {
       const errors = replyErrors(body.kind, body.person, first.reply);
       let finalPanel = tally.panel;
-      if (errors.length > 0) finalPanel = yield* repairOnce(body, deps, tally, first.reply, known, maxNew);
+      if (touchesPanel(errors)) finalPanel = yield* repairOnce(body, deps, tally, first.reply, known, maxNew, clock);
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
     }
-  } catch {
+  } catch (e) {
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
+    console.error(`ask: stream failed (${errorClass(e)})`);
     yield { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     try {
       await persistMap(deps.db, investigationId, [...tally.nodes.values()], tally.links);
-    } catch {
-      /* the stream is already done; a failed save is reported by the next load, not mid-reply */
+    } catch (e) {
+      console.error(`ask: saving the map failed (${errorClass(e)})`); // the stream ends anyway; the next load shows what was saved
     }
   }
-  yield { type: "done" };
+  yield done(clock);
 }
+
+const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
 
 type PassResult = { reply: string; cutOff: CutOffReason | null };
 
 /** Pipes one reply through checkStream and vets what comes out. Notes in `t` what was let through. */
-async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, existing: ReadonlySet<string>, maxNew: number): AsyncGenerator<StreamEvent, PassResult> {
+async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, existing: ReadonlySet<string>, maxNew: number, clock: Clock): AsyncGenerator<StreamEvent, PassResult> {
   let reply = "";
   let cutOff: CutOffReason | null = null;
   async function* tee(): AsyncGenerator<string> {
@@ -94,8 +105,9 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
   for await (const e of checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing })) {
-    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text) : e;
+    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, t.sessionId) : e;
     note(t, out);
+    if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = Math.round(performance.now() - clock.t0);
     yield out;
   }
   return { reply, cutOff };
@@ -123,7 +135,7 @@ function note(t: Tally, e: StreamEvent): void {
 }
 
 /** One Autofix call, only if the day's cap allows it. Returns the panel statements the browser now holds. */
-async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: string, known: readonly string[], maxNew: number): AsyncGenerator<StreamEvent, string[]> {
+async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: string, known: readonly string[], maxNew: number, clock: Clock): AsyncGenerator<StreamEvent, string[]> {
   const paid = await charge(deps.db, deps.who, "repair");
   if (!paid.ok) {
     for (const e of droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped)) yield e;
@@ -141,6 +153,6 @@ async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: strin
   yield { type: "repaired" };
   t.panel = [];
   const have = new Set([...known, ...t.nodes.keys()]);
-  yield* pass(t, deps, (async function* () { yield fixed; })(), have, Math.max(0, maxNew - t.added));
+  yield* pass(t, deps, (async function* () { yield fixed; })(), have, Math.max(0, maxNew - t.added), clock);
   return t.panel;
 }

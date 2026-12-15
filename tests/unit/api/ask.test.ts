@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { investigationNodes, investigations } from "@/lib/db/schema";
 import { GatewayCutOffError } from "@/lib/model/gateway";
 import { persistMap } from "@/lib/ask/persist";
-import { REPORTER, NO_RECORDS, reply } from "../map/helpers";
+import { runHuntsTool } from "@/lib/agent/lead-tools";
+import type { SessionFn } from "@/lib/ask/session";
+import { cachedRecords, REPORTER, NO_RECORDS, reply } from "../map/helpers";
 import { events, fakeRepair, fakeSession, GUEST, post, seedCache, spentRow, useUp, VALID_REPAIR } from "./ask-helpers";
 
 let db: Db;
@@ -22,7 +24,7 @@ describe("POST /api/ask: the stream", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("application/x-ndjson");
     const es = await events(res);
-    expect(es.at(-1)).toEqual({ type: "done" });
+    expect(es.at(-1)?.type).toBe("done");
     expect(statements(es, "map").filter((s) => s.includes("MapNode(")).length).toBe(12);
     expect(statements(es, "map").filter((s) => s.includes("MapLink(")).every((s) => s.includes('"ground_truth"'))).toBe(true);
   });
@@ -172,7 +174,7 @@ describe("POST /api/ask: a reply cut off (ruling 2)", () => {
     expect(statements(es, "map").some((s) => s.includes("MapNode("))).toBe(true);
     expect(repairs.calls).toHaveLength(0);
     expect(es.some((e) => e.type === "repaired")).toBe(false);
-    expect(es.at(-1)).toEqual({ type: "done" });
+    expect(es.at(-1)?.type).toBe("done");
     expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ cents: 5 }); // no repair was charged
   });
 
@@ -189,7 +191,7 @@ describe("POST /api/ask: a reply cut off (ruling 2)", () => {
     const es = await events(await post(db, boom, FIRST));
     expect(es.filter((e) => e.type === "error")).toHaveLength(1);
     expect(JSON.stringify(es)).not.toContain("secret detail");
-    expect(es.at(-1)).toEqual({ type: "done" });
+    expect(es.at(-1)?.type).toBe("done");
   });
 });
 
@@ -236,7 +238,7 @@ describe("POST /api/ask: repair (ruling 3)", () => {
   it("when Autofix itself fails, the original errors are reported and the stream still ends with done", async () => {
     const es = await events(await post(db, fakeSession(BROKEN), FIRST, { repair: { calls: [], fn: async () => { throw new Error("Autofix returned 500"); } } }));
     expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "StatTile" });
-    expect(es.at(-1)).toEqual({ type: "done" });
+    expect(es.at(-1)?.type).toBe("done");
   });
 });
 
@@ -261,5 +263,96 @@ describe("POST /api/ask: invalid props and leads (rulings 4 and 5)", () => {
     const text = 'root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [LeadCard("x", "h", "p", [], "holds", [])])';
     const es = await events(await post(db, fakeSession(text), FIRST));
     expect(es).toContainEqual({ type: "statement_dropped", name: "panel", reason: "unknown_lead", component: "LeadCard" });
+  });
+});
+
+describe("POST /api/ask: fix round 1", () => {
+  it("done carries first-statements and total timings", async () => {
+    const es = await events(await post(db, fakeSession(reply(NO_RECORDS)), FIRST));
+    const done = es.at(-1);
+    if (done?.type !== "done" || !done.timings) throw new Error("done has no timings");
+    expect(done.timings.firstStatementsMs).toBeGreaterThanOrEqual(0);
+    expect(done.timings.totalMs).toBeGreaterThanOrEqual(done.timings.firstStatementsMs as number);
+  });
+
+  it("checks the investigation's owner before charging", async () => {
+    const first = await post(db, fakeSession(reply(NO_RECORDS)), FIRST);
+    const id = first.headers.get("x-investigation-id") as string;
+    await events(first);
+    const other = "a1b2c3d4-0000-4000-8000-000000000002";
+    expect((await post(db, fakeSession(""), { ...FIRST, investigationId: id }, { cookie: other })).status).toBe(404);
+    expect(await spentRow(db, `guest:${other}`)).toBeUndefined();
+  });
+
+  it("a node id over 200 characters is a 400", async () => {
+    const res = await post(db, fakeSession(""), { kind: "panel", person: "reporter", nodeId: `client:${"1".repeat(200)}` });
+    expect(res.status).toBe(400);
+  });
+
+  it("leaving the stream aborts the session's signal", async () => {
+    let signal: AbortSignal | undefined;
+    const session = async function* (req: { signal: AbortSignal }) {
+      signal = req.signal;
+      for (let i = 0; i < 100; i++) {
+        yield "// note\n";
+        await new Promise((r) => setTimeout(r, 5));
+      }
+    };
+    const res = await post(db, session as never, FIRST);
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+    await reader.cancel();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it("logs only the class of a swallowed error, never its message", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const boom = async function* () {
+      yield "root = ";
+      throw new TypeError("secret detail in /Users/x");
+    };
+    await events(await post(db, boom, FIRST));
+    expect(spy).toHaveBeenCalled();
+    expect(JSON.stringify(spy.mock.calls)).toContain("TypeError");
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("secret detail");
+    spy.mockRestore();
+  });
+
+  it("does not call repair for an error that sits only in a map statement", async () => {
+    const repairs = fakeRepair();
+    const bad = reply(NO_RECORDS).replace("map = MapCanvas([], [])", 'n1 = MapNode("client:70592")\nmap = MapCanvas([n1], [])');
+    const es = await events(await post(db, fakeSession(bad), FIRST, { repair: repairs }));
+    expect(repairs.calls).toHaveLength(0);
+    expect(es.some((e) => e.type === "repaired")).toBe(false);
+  });
+});
+
+describe("POST /api/ask: leads must come from this request's hunts", () => {
+  const LEAD = (id: string) => `root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [lead])\nlead = LeadCard("${id}", "Mine", "Pattern", [], "open", [])`;
+  const seed = async (session: string) => {
+    await seedCache(db);
+    const ids = [...cachedRecords().keys()].map((r) => r.replace("lda:", ""));
+    const r = await runHuntsTool(db, ids, session);
+    if (r.status !== "ok" || r.leads.length === 0) throw new Error("no lead raised");
+    return r.leads[0]?.lead.id as string;
+  };
+  const withSession = (id: string, text: string): SessionFn => async function* (req) {
+    req.onSession(id);
+    yield* fakeSession(text)(req);
+  };
+
+  it("a lead raised by this request's session is shown, built from the saved lead", async () => {
+    const id = await seed("sess-1");
+    const es = await events(await post(db, withSession("sess-1", LEAD(id)), FIRST));
+    const panel = statements(es, "panel").join("");
+    expect(panel).toContain(id);
+    expect(panel).not.toContain('"Mine"');
+    expect(es.some((e) => e.type === "statement_dropped" && e.reason === "unknown_lead")).toBe(false);
+  });
+
+  it("a real lead raised in some other session is dropped", async () => {
+    const id = await seed("sess-other");
+    const es = await events(await post(db, withSession("sess-1", LEAD(id)), FIRST));
+    expect(es).toContainEqual({ type: "statement_dropped", name: "lead", reason: "unknown_lead", component: "LeadCard" });
   });
 });

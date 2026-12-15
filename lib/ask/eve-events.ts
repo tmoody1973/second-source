@@ -8,6 +8,7 @@ type Ev = { readonly type: string; readonly data?: unknown };
 
 export async function* replyText(events: AsyncIterable<Ev>): AsyncGenerator<string> {
   const kinds = new Map<string, string>();
+  let last: string | null = null; // the text part that wrote last; a new one starts on its own line
   let length = false;
   let outcome: string | null = null;
   for await (const e of events) {
@@ -15,7 +16,10 @@ export async function* replyText(events: AsyncIterable<Ev>): AsyncGenerator<stri
     if (e.type === "content.delta") {
       const part = String(d.partId ?? "");
       if (typeof d.kind === "string") kinds.set(part, d.kind);
-      if (kinds.get(part) === "text" && typeof d.delta === "string") yield d.delta;
+      if (kinds.get(part) === "text" && typeof d.delta === "string") {
+        yield last !== null && last !== part ? `\n${d.delta}` : d.delta;
+        last = part;
+      }
     } else if (e.type === "model.settled" && d.finishReason === "length") length = true;
     else if (e.type === "turn.settled") outcome = String(d.outcome ?? "failed");
   }

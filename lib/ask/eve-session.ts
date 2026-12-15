@@ -9,7 +9,9 @@ export function eveSession(origin: string, token: string | undefined = process.e
   return async function* (req) {
     if (!token) throw new Error("EVE_INTERNAL_TOKEN is not set");
     const client = new Client({ baseUrl: origin, headers: { "x-internal-token": token } });
-    const { delivery } = await client.sessions.create({ message: buildMessage(req) });
+    const { session, delivery } = await client.sessions.create({ message: buildMessage(req) });
+    req.onSession(delivery.sessionId);
+    req.signal.addEventListener("abort", () => void session.cancel().catch(() => undefined), { once: true });
     yield* replyText(delivery.stream());
   };
 }

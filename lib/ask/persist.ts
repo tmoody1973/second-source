@@ -25,12 +25,14 @@ export async function existingNodes(db: Db, owner: string, investigationId: stri
 
 export async function persistMap(db: Db, investigationId: string, ns: readonly MapNodeRow[], links: readonly MapLinkRow[]): Promise<void> {
   if (ns.length > 0) {
+    // The name stays as first saved: a label is model-written and unchecked, so it never renames a node other investigations share.
+    // The tier only goes up (ground_truth stays).
     await db
       .insert(nodes)
       .values(ns.map((n) => ({ id: n.id, schema: n.kind, name: n.label, tier: displayTier(n, links) })))
       .onConflictDoUpdate({
         target: nodes.id,
-        set: { name: sql`excluded.name`, tier: sql`case when ${nodes.tier} = 'ground_truth' then ${nodes.tier} else excluded.tier end` },
+        set: { tier: sql`case when ${nodes.tier} = 'ground_truth' then ${nodes.tier} else excluded.tier end` },
       });
     await db.insert(investigationNodes).values(ns.map((n) => ({ investigationId, nodeId: n.id }))).onConflictDoNothing();
   }
