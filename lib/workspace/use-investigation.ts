@@ -87,7 +87,7 @@ export function useInvestigation() {
     (nodeId: string, investigationId: string, person: Person) => {
       panelAbort.current?.abort();
       panelGen.current += 1;
-      setState(startPanel);
+      setState((s) => startPanel(s, person));
       const controller = new AbortController();
       panelAbort.current = controller;
       void run({ kind: "panel", url: "/api/ask", body: { kind: "panel", person, investigationId, nodeId } }, controller);

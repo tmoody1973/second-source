@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MapStatus, PanelNotices } from "@/components/workspace/Notices";
@@ -8,7 +8,7 @@ import { evidence } from "@/lib/openui/library";
 import { createLibrary } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { channelOf, type Notice } from "@/lib/workspace/investigation";
-import type { StreamEvent } from "@/lib/stream/events";
+import { encodeEvent, type StreamEvent } from "@/lib/stream/events";
 import { RecordProvider } from "@/lib/records/record-context";
 import { installReactFlowShims } from "../components/rf-shims";
 import { expectNoAxeViolations } from "../components/evidence/helpers";
@@ -111,5 +111,25 @@ describe("the workspace", () => {
   it("has no axe violations when empty", async () => {
     const { container } = render(<Workspace />);
     await expectNoAxeViolations(container);
+  });
+});
+
+describe("switching the person (finding 4)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps drawing the panel with the library it was asked for, and says the switch applies to the next box", async () => {
+    const events: StreamEvent[] = [
+      { type: "statements", target: "panel", text: 'root = Panel("Asked as reporter", [t])\nt = TierChip("ground_truth")\n' },
+      { type: "done" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } })));
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("On the record")).toBeTruthy()); // TierChip is in the reporter library only
+    expect(screen.queryByText(/applies to the next box/)).toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { name: "Viewing as" }), { target: { value: "broadcast" } });
+    expect(screen.getByText("On the record")).toBeTruthy();
+    expect(screen.getByText("This panel was built for Reporter. Broadcast applies to the next box you pick.")).toBeTruthy();
   });
 });

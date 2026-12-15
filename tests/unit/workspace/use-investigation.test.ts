@@ -197,6 +197,17 @@ describe("useInvestigation: person and retry", () => {
     expect(hook.result.current.person).toBe("broadcast");
   });
 
+  it("the panel keeps the person it was asked for; a new box picked after the switch is asked as the new person (finding 4)", async () => {
+    const hook = await answered();
+    expect(hook.result.current.panelPerson).toBe("reporter");
+    act(() => void hook.result.current.setPerson("broadcast"));
+    expect(hook.result.current.person).toBe("broadcast");
+    expect(hook.result.current.panelPerson).toBe("reporter"); // the first answer's panel is not asked again
+    await tapped(hook, "registrant:314237");
+    expect(last("/api/ask").body).toMatchObject({ kind: "panel", person: "broadcast" });
+    expect(hook.result.current.panelPerson).toBe("broadcast");
+  });
+
   it("retry(source) runs again the request whose stream said that source could not be checked", async () => {
     const hook = await answered();
     const { map, panel: p } = await tapped(hook, "registrant:314237");

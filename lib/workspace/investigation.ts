@@ -13,6 +13,8 @@ export type Notice = { channel: Channel; event: StreamEvent };
 export type InvestigationState = {
   investigationId: string | null;
   person: Person;
+  /** Whom the panel on screen was asked for: it is drawn with that person's library, whatever the switch says now (finding 4). */
+  panelPerson: Person;
   map: MapProgram;
   panelStatements: readonly string[];
   panel: string;
@@ -24,6 +26,7 @@ export type InvestigationState = {
 export const initialState = (person: Person = "reporter"): InvestigationState => ({
   investigationId: null,
   person,
+  panelPerson: person,
   map: "",
   panelStatements: [],
   panel: "",
@@ -92,9 +95,10 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
   }
 }
 
-/** A new panel is on its way: the old panel and its notices go. */
-export const startPanel = (s: InvestigationState): InvestigationState => ({
+/** A new panel is on its way, asked for `person`: the old panel and its notices go. */
+export const startPanel = (s: InvestigationState, person: Person): InvestigationState => ({
   ...withPanel(s, []),
+  panelPerson: person,
   notices: s.notices.filter((n) => n.channel !== "panel"),
 });
 

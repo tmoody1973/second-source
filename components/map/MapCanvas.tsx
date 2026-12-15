@@ -1,10 +1,11 @@
 "use client";
 import "@xyflow/react/dist/style.css";
-import { Panel, Position, ReactFlow, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
-import { useEffect, useMemo, useState } from "react";
+import { Position, ReactFlow, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { displayTier, type LinkView, type NodeView } from "@/lib/map/display";
 import { layout, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/map/layout";
 import { Legend } from "./Legend";
+import { useMapContext } from "./map-context";
 import { MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
 import { MapNodeView, type MapFlowNode } from "./MapNodeView";
 
@@ -18,11 +19,26 @@ export type MapCanvasProps = {
   layout?: "free" | "path"; // ponytail: both lay out left to right; "path" gets its own treatment with PathView
 };
 
-function Focus({ id }: { id: string }) {
-  const { fitView } = useReactFlow();
+// Clears the status line drawn over the top of the canvas (Workspace's MapStatus); the legend sits below the flow area.
+const FIT_PADDING = { top: "56px", right: "24px", bottom: "24px", left: "24px" } as const;
+
+/**
+ * Fits the whole map each time it gains boxes, so a first answer and every tap branch land in view (Task 19 review, finding 1),
+ * and brings the chosen box into view at the current zoom when the choice changes. Same boxes again: the view stays put.
+ */
+function Fit({ count, focusId }: { count: number; focusId?: string | null }) {
+  const { fitView, getZoom } = useReactFlow();
+  const seen = useRef(0);
   useEffect(() => {
-    void fitView({ nodes: [{ id }], duration: 0, maxZoom: 1 });
-  }, [fitView, id]);
+    if (!focusId) return;
+    const zoom = getZoom();
+    void fitView({ nodes: [{ id: focusId }], padding: FIT_PADDING, duration: 0, minZoom: zoom, maxZoom: zoom });
+  }, [fitView, getZoom, focusId]);
+  useEffect(() => {
+    if (count <= seen.current) return;
+    seen.current = count;
+    void fitView({ padding: FIT_PADDING, duration: 0 });
+  }, [fitView, count]);
   return null;
 }
 
@@ -32,6 +48,7 @@ const handles = [
 ];
 
 export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
+  const { selectedNodeId } = useMapContext();
   // Boxes already shown keep their place when more arrive.
   const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map());
   const positions = useMemo(() => layout(nodes, links, placed), [nodes, links, placed]);
@@ -61,23 +78,27 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
   }, [nodes, links]);
 
   return (
-    <div className="h-full w-full bg-ground">
-      <ReactFlow
-        nodes={flowNodes}
-        edges={flowEdges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        fitView
-        nodesDraggable={false}
-        nodesConnectable={false}
-        nodesFocusable={false}
-        edgesFocusable={false}
-        elementsSelectable={false}
-        minZoom={0.2}
-      >
-        <Panel position="bottom-left"><Legend /></Panel>
-        {focusNodeId ? <Focus id={focusNodeId} /> : null}
-      </ReactFlow>
+    <div className="flex h-full w-full flex-col bg-ground">
+      <div className="min-h-0 flex-1">
+        <ReactFlow
+          nodes={flowNodes}
+          edges={flowEdges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          fitView
+          fitViewOptions={{ padding: FIT_PADDING }}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          nodesFocusable={false}
+          edgesFocusable={false}
+          elementsSelectable={false}
+          minZoom={0.2}
+        >
+          <Fit count={nodes.length} focusId={selectedNodeId ?? focusNodeId} />
+        </ReactFlow>
+      </div>
+      {/* Outside the flow area, as in mockup 01, so it can never cover a box (finding 2). */}
+      <div className="shrink-0 px-6 pb-5 pt-2"><Legend /></div>
     </div>
   );
 }

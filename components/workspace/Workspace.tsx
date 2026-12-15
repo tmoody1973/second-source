@@ -7,7 +7,7 @@ import { Legend } from "@/components/map/Legend";
 import { MapProvider } from "@/components/map/map-context";
 import { ToolProvider } from "@/components/testing/tool-context";
 import { mapUiLibrary } from "@/lib/openui/library";
-import { libraryFor } from "@/lib/openui/persons";
+import { libraryFor, PERSON_LABELS } from "@/lib/openui/persons";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
@@ -60,7 +60,7 @@ export function Workspace() {
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
             <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} /></div>
             {inv.map === "" ? (
-              <div className="absolute bottom-4 left-4"><Legend /></div>
+              <div className="absolute bottom-5 left-6"><Legend /></div>
             ) : (
               // react-lang 1.3.0 wraps its output in three unsized divs; the canvas needs the section's full height through them
               <div className="absolute inset-0 [&>div]:h-full [&>div>div]:h-full [&>div>div>div]:h-full">
@@ -76,7 +76,14 @@ export function Workspace() {
                 {inv.panel === "" ? (
                   <PanelEmpty asked={inv.investigationId !== null || busy} />
                 ) : (
-                  <Renderer key={inv.person} response={inv.panel} library={libraryFor(inv.person)} toolProvider={toolProvider} isStreaming={inv.pending.panel > 0} onError={onError} />
+                  <>
+                    {inv.panelPerson !== inv.person ? (
+                      <p className="m-0 px-6 pt-4 text-[13px] text-mute">
+                        This panel was built for {PERSON_LABELS[inv.panelPerson]}. {PERSON_LABELS[inv.person]} applies to the next box you pick.
+                      </p>
+                    ) : null}
+                    <Renderer key={inv.panelPerson} response={inv.panel} library={libraryFor(inv.panelPerson)} toolProvider={toolProvider} isStreaming={inv.pending.panel > 0} onError={onError} />
+                  </>
                 )}
                 <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
               </ToolProvider>

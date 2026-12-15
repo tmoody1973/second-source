@@ -41,6 +41,7 @@ test("typing the demo question shows the first map node within 2 s of the first 
   const firstEvent = await askDemo(page);
   await expect(page.getByRole("button", { name: FIRST_NODE })).toBeVisible({ timeout: 2000 });
   expect(Date.now() - firstEvent).toBeLessThan(2000);
+  await expect(page.getByRole("button", { name: FIRST_NODE })).toBeInViewport(); // the map fits what it draws (finding 1)
   await expect(page.getByText("Map · 12 nodes · 0 leads")).toBeVisible();
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toBeVisible();
 });
@@ -52,6 +53,7 @@ test("tapping a node shows a new branch and a different panel", async ({ page })
   await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toHaveCount(0);
   await page.getByRole("button", { name: /^INVARIANT LLC/ }).click();
   await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeInViewport(); // the tap branch is in view, not below the fold
   await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toHaveCount(0);
   await expect(page.getByText("Map · 18 nodes · 0 leads")).toBeVisible();
