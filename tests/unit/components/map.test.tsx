@@ -3,9 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MapCanvasView } from "@/components/map/MapCanvas";
 import { MapProvider } from "@/components/map/map-context";
-import { ldaPrintUrl } from "@/lib/hunts/common";
 import type { LinkView, NodeView } from "@/lib/map/display";
-import { recordUrl } from "@/lib/map/record-url";
+import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { installReactFlowShims } from "./rf-shims";
 
 beforeAll(installReactFlowShims);
@@ -20,21 +19,28 @@ const nodes: NodeView[] = [
 const solid: LinkView = { from: "registrant:76855", to: "client:70592", relationship: "hired", recordRef: FILING, tier: "ground_truth", amountLabel: "whole filing, all issues" };
 const dashed: LinkView = { from: "registrant:76855", to: "client:74403", relationship: "hired", recordRef: "lda:dd1167c8-bdd9-4b20-970d-a5c0523e07fc", tier: "tentative" };
 
-const draw = (links: LinkView[], over: Partial<Parameters<typeof MapProvider>[0]["value"]> = {}) => {
+// The url the stored record carries (the cache's url column), deliberately not the one a ref would parse to (ruling 5d).
+const STORED_URL = "https://lda.gov/api/v1/filings/0200656a-c22b-464c-a506-6fe1932e4dde/";
+const stored = (ref: string): RecordLookup | null => (ref === FILING ? { url: STORED_URL } : null);
+
+type Over = { recordFor?: (ref: string) => RecordLookup | null; selectedNodeId?: string; nodes?: NodeView[] };
+const draw = (links: LinkView[], over: Over = {}) => {
   const onSelectNode = vi.fn();
   const view = render(
-    <MapProvider value={{ onSelectNode, recordUrl, ...over }}>
-      <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={nodes} links={links} /></div>
-    </MapProvider>,
+    <RecordProvider value={{ recordFor: over.recordFor ?? stored, onRetry: () => {} }}>
+      <MapProvider value={{ onSelectNode, selectedNodeId: over.selectedNodeId }}>
+        <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={over.nodes ?? nodes} links={links} /></div>
+      </MapProvider>
+    </RecordProvider>,
   );
   return { onSelectNode, ...view };
 };
 
 describe("map components", () => {
-  it("draws a ground_truth link solid, named for a screen reader, and opens its filing in a new tab", () => {
+  it("draws a ground_truth link solid, named for a screen reader, and opens the stored record's filing in a new tab", () => {
     const { container } = draw([solid]);
     const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, whole filing, all issues" });
-    expect(a.getAttribute("href")).toBe(ldaPrintUrl("0200656a-c22b-464c-a506-6fe1932e4dde"));
+    expect(a.getAttribute("href")).toBe(STORED_URL);
     expect(a.getAttribute("target")).toBe("_blank");
     expect(a.getAttribute("rel")).toBe("noopener noreferrer");
     const path = container.querySelector('path[data-tier="solid"]');
@@ -54,7 +60,7 @@ describe("map components", () => {
   });
 
   it("a solid link with no record address is not a link and says so", () => {
-    draw([solid], { recordUrl: () => null });
+    draw([solid], { recordFor: () => null });
     expect(screen.queryByRole("link", { name: /^FANUC/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /FANUC AMERICA CORPORATION, hired, whole filing, all issues/ }));
     expect(screen.getByRole("status").textContent).toBe("Record link not available");
@@ -79,6 +85,22 @@ describe("map components", () => {
     draw([solid, dashed]);
     expect(screen.getByRole("button", { name: /^FANUC/ }).getAttribute("data-border")).toBe("solid");
     expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).getAttribute("data-border")).toBe("dashed");
+  });
+
+  it("a selected node is visibly selected on every kind, a lead included (never coral on coral)", () => {
+    const lead: NodeView = { id: "client:71207", kind: "lead", label: "Repeated lobbyist team", tier: "tentative" };
+    draw([], { nodes: [...nodes, lead], selectedNodeId: "client:71207" });
+    const chosen = screen.getByRole("button", { name: /^Repeated lobbyist team/ });
+    expect(chosen.getAttribute("aria-pressed")).toBe("true");
+    expect(chosen.getAttribute("data-state")).toBe("selected");
+    expect(chosen.className).toContain("outline-bone"); // a bone outline outside the coral box
+    const firm = screen.getByRole("button", { name: /^DLA PIPER/ });
+    expect(firm.getAttribute("aria-pressed")).toBe("false");
+    cleanup();
+    draw([], { selectedNodeId: "registrant:76855" });
+    const box = screen.getByRole("button", { name: /^DLA PIPER/ });
+    expect(box.getAttribute("aria-pressed")).toBe("true");
+    expect(box.className).toContain("border-coral");
   });
 
   it("always shows the legend", () => {

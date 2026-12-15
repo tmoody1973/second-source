@@ -1,14 +1,14 @@
 "use client";
-// What the workspace (Task 19) hands the map: what to do when a node is chosen, and where a record opens.
+// What the workspace (Task 19) hands the map: what to do when a node is chosen, and which node is chosen.
+// A link's filing opens through the record lookup (lib/records/record-context.tsx), never from the ref itself.
 import { createContext, useContext, type ReactNode } from "react";
-import { recordUrl } from "@/lib/map/record-url";
 
 export type MapContextValue = {
   onSelectNode: (nodeId: string) => void;
-  recordUrl: (recordRef: string) => string | null;
+  selectedNodeId?: string | null;
 };
 
-const MapContext = createContext<MapContextValue>({ onSelectNode: () => {}, recordUrl });
+const MapContext = createContext<MapContextValue>({ onSelectNode: () => {} });
 
 export function MapProvider({ value, children }: { value: MapContextValue; children: ReactNode }) {
   return <MapContext.Provider value={value}>{children}</MapContext.Provider>;

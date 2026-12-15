@@ -6,7 +6,6 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { MapProvider } from "@/components/map/map-context";
 import { checkStream } from "@/lib/map/check-stream";
 import { mergeMap } from "@/lib/map/merge";
-import { recordUrl } from "@/lib/map/record-url";
 import { mapPrompt, mapUiLibrary } from "@/lib/openui/library";
 import type { StreamEvent } from "@/lib/stream/events";
 import { installReactFlowShims } from "../components/rf-shims";
@@ -43,7 +42,7 @@ describe("map library", () => {
   it("renders the first answer: 12 node buttons, 8 solid links, none dashed", async () => {
     const program = await firstAnswer();
     const { container } = render(
-      <MapProvider value={{ onSelectNode: () => {}, recordUrl }}>
+      <MapProvider value={{ onSelectNode: () => {} }}>
         <div style={{ width: 1600, height: 900 }}><Renderer response={program} library={mapUiLibrary} /></div>
       </MapProvider>,
     );

@@ -2,8 +2,9 @@
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type Edge, type EdgeProps } from "@xyflow/react";
 import { useState } from "react";
 import { relationshipLabel, type Relationship } from "@/lib/domain";
+import { openableUrl } from "@/components/evidence/SourceChip";
 import { isSolid, type LinkView } from "@/lib/map/display";
-import { useMapContext } from "./map-context";
+import { useRecordContext } from "@/lib/records/record-context";
 
 export type MapEdgeData = { link: LinkView; fromLabel: string; toLabel: string; dropped: boolean; [key: string]: unknown };
 export type MapFlowEdge = Edge<MapEdgeData, "maplink">;
@@ -21,12 +22,12 @@ const chipText = "border border-rule bg-panel px-2 py-0.5 font-body text-xs text
 /** Right-angle line. Solid only for one filed record (rule 1); the label is the way in to the record or the check. */
 export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const { id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data } = props;
-  const { recordUrl } = useMapContext();
+  const { recordFor } = useRecordContext();
   const [note, setNote] = useState<string | null>(null);
   if (!data) return null;
   const [path, labelX, labelY] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 0 });
   const solid = isSolid(data.link.tier);
-  const url = solid ? recordUrl(data.link.recordRef) : null;
+  const url = solid ? openableUrl(recordFor(data.link.recordRef)?.url) : null; // the stored record's own url (ruling 5d)
   const name = linkName(data);
   const text = [relationshipLabel(data.link.relationship as Relationship), data.link.amountLabel].filter(Boolean).join(" · ");
   const body = <span className={`${chipText} ${data.dropped ? "text-mute" : ""}`}>{text}</span>;

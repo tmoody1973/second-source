@@ -26,7 +26,7 @@ import { MAX_NEW_NODES_RULE } from "@/lib/openui/caps";
 import * as tt from "@/lib/openui/testing-schema";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapCanvasProps, mapLinkProps, mapNodeProps } from "@/lib/map/schema";
-import { useMemo, type ReactElement } from "react";
+import { Component, useMemo, type ReactElement, type ReactNode } from "react";
 
 export { MAX_NEW_NODES_RULE };
 
@@ -72,14 +72,27 @@ export const mapPrompt = (): string => mapUiLibrary.prompt({ additionalRules: [M
 export const dropNulls = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(dropNulls) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([k, x]) => [k, dropNulls(x)])) : v;
 
+const couldNotShow = (name: string) => <p role="status" className="text-[13px] text-bone">Could not show this item ({name})</p>;
+
+/** A component that throws while drawing shows the same words in its place (react-lang's own boundary would draw nothing). */
+class ItemBoundary extends Component<{ name: string; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? couldNotShow(this.props.name) : this.props.children;
+  }
+}
+
 /** One renderer for every evidence component: parse against the schema; props that do not fit show "Could not show this item" once the reply is complete. */
-export function evidence<T extends object>({ name, description, props }: d.Def<T>, Component: (p: T) => ReactElement) {
+export function evidence<T extends object>({ name, description, props }: d.Def<T>, Item: (p: T) => ReactElement) {
   const Renderer = ({ props: raw }: ComponentRenderProps<Record<string, unknown>>) => {
     const streaming = useIsStreaming(); // react-lang 1.3.0: true while the Renderer's isStreaming prop is set
     const parsed = props.safeParse(dropNulls(raw));
-    if (parsed.success) return <Component {...parsed.data} />;
+    if (parsed.success) return <ItemBoundary name={name}><Item {...parsed.data} /></ItemBoundary>;
     // A half-written item fails the schema while it streams: wait. Once the reply is complete, say so; never look like "nothing filed".
-    return streaming ? null : <p role="status" className="text-[13px] text-bone">Could not show this item ({name})</p>;
+    return streaming ? null : couldNotShow(name);
   };
   return defineComponent({ name, description, props: props as unknown as z.ZodObject, component: Renderer });
 }
@@ -107,7 +120,7 @@ function EntityPickerRenderer({ props: raw }: ComponentRenderProps<Record<string
   const streaming = useIsStreaming();
   const field = useStateField<string | undefined>("selectedEntity", raw.selectedEntity as string | undefined);
   const parsed = tt.entityPickerProps.safeParse(dropNulls({ name: raw.name, candidates: raw.candidates }));
-  if (!parsed.success) return streaming ? null : <p role="status" className="text-[13px] text-bone">Could not show this item (EntityPicker)</p>;
+  if (!parsed.success) return streaming ? null : couldNotShow("EntityPicker");
   const selected = typeof field.value === "string" && field.value !== "" ? field.value : undefined;
   return <EntityPicker {...parsed.data} selectedId={selected} onSelect={field.setValue} />;
 }
