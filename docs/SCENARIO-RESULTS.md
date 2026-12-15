@@ -662,3 +662,7 @@ Also answered on December 14, 2026 ("do recommendation and continue"):
 - **PAC matches:** the near-match card shows the filings behind a suggestion; a person confirms every match (decision 016). Research: `scripts/phase0/out/results-pac.md`.
 
 Nothing from Phase 0 is still open.
+
+## Note, December 15, 2026: first measurements on live records
+
+Phase 1's first live run of the demo minute is written up in `docs/PHASE-1-RESULTS.md`. One tap was measured before the run stopped: its map branch took 8.9 s (target under 8 s), and its side panel took 110 s, about 102 s after the branch (target: within a few seconds). The first answer took 39.0 s. A first answer cost about $0.25 and a panel about $0.04, roughly five times the Phase 0 figures in "Cost of one reply" above.
