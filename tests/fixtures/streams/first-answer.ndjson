@@ -1,0 +1,46 @@
+{"type":"statements","target":"map","text":"n1 = MapNode(\"registrant:76855\", \"lobbying_firm\", \"DLA PIPER LLP (US)\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n2 = MapNode(\"client:70592\", \"organization\", \"FANUC AMERICA CORPORATION\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n3 = MapNode(\"client:73516\", \"organization\", \"FIVETRAN, INC.\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n4 = MapNode(\"client:74403\", \"organization\", \"PATH ROBOTICS\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n5 = MapNode(\"client:74639\", \"organization\", \"SICK PRODUCT & COMPETENCE CENTER AMERICAS, LLC\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n6 = MapNode(\"registrant:314237\", \"lobbying_firm\", \"INVARIANT LLC\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n7 = MapNode(\"client:75602\", \"organization\", \"SECURE AI PROJECT\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n8 = MapNode(\"client:71744\", \"organization\", \"LIGHTSPEED MANAGEMENT COMPANY, LLC.\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n9 = MapNode(\"registrant:5357\", \"lobbying_firm\", \"BGR GOVERNMENT AFFAIRS\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n10 = MapNode(\"client:74659\", \"organization\", \"TWILIO INC.\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n11 = MapNode(\"registrant:18422\", \"lobbying_firm\", \"HOGAN LOVELLS CADWALADER US LLP\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n12 = MapNode(\"client:71207\", \"organization\", \"CHARACTER.AI\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"l1 = MapLink(\"registrant:76855\", \"client:70592\", \"hired\", \"lda:0200656a-c22b-464c-a506-6fe1932e4dde\", \"ground_truth\", null, null, \"2026-01-15\")\n"}
+{"type":"statements","target":"map","text":"l2 = MapLink(\"registrant:76855\", \"client:73516\", \"hired\", \"lda:a2bb55cd-3eec-4750-865f-9b263ebcb727\", \"ground_truth\", null, null, \"2026-06-11\")\n"}
+{"type":"statements","target":"map","text":"l3 = MapLink(\"registrant:76855\", \"client:74403\", \"hired\", \"lda:dd1167c8-bdd9-4b20-970d-a5c0523e07fc\", \"ground_truth\", null, null, \"2026-07-30\")\n"}
+{"type":"statements","target":"map","text":"l4 = MapLink(\"registrant:76855\", \"client:74639\", \"hired\", \"lda:e196497f-8d18-42a9-ae4a-186d8f0733ec\", \"ground_truth\", null, null, \"2026-08-19\")\n"}
+{"type":"statements","target":"map","text":"l5 = MapLink(\"registrant:314237\", \"client:75602\", \"hired\", \"lda:4da58b8c-df89-42ce-b69e-20fcfc1544d0\", \"ground_truth\", null, null, \"2026-10-19\")\n"}
+{"type":"statements","target":"map","text":"l6 = MapLink(\"registrant:314237\", \"client:71744\", \"hired\", \"lda:2280fc65-a4cc-4736-9acb-dc61c127742a\", \"ground_truth\", null, null, \"2026-03-13\")\n"}
+{"type":"statements","target":"map","text":"l7 = MapLink(\"registrant:5357\", \"client:74659\", \"hired\", \"lda:c6dea5e2-c2fe-421d-a8fe-b010d0c3e55a\", \"ground_truth\", null, null, \"2026-08-19\")\n"}
+{"type":"statements","target":"map","text":"l8 = MapLink(\"registrant:18422\", \"client:71207\", \"hired\", \"lda:4e5fc942-3c09-4f9d-b580-aa5f57591a00\", \"ground_truth\", null, null, \"2026-02-13\")\n"}
+{"type":"statements","target":"panel","text":"panel = Panel(\"New AI-related registrations, 2026\", [intro, lead, checks, f1, f2, f3, f4, f5])\n"}
+{"type":"statements","target":"panel","text":"intro = TextBlock(\"In the cached records, these 2026 registrations list artificial intelligence in the activity description. Registration filings show when a firm began reporting for a client; they do not show earlier work under other filings.\")\n"}
+{"type":"statement_dropped","name":"lead","reason":"unknown_lead","component":"LeadCard"}
+{"type":"statement_dropped","name":"checks","reason":"unknown_lead","component":"CheckSteps"}
+{"type":"statements","target":"panel","text":"c1 = CheckStep(\"c1\", \"Is this just one firm's normal practice of staffing a team across clients in one sector?\", \"not_run\")\n"}
+{"type":"statements","target":"panel","text":"c2 = CheckStep(\"c2\", \"Did these clients lobby on AI earlier under another registrant, so the registration is not a first start?\", \"needs_you\")\n"}
+{"type":"statements","target":"panel","text":"c3 = CheckStep(\"c3\", \"Do later quarterly reports name specific bills, rather than only the general issue areas?\", \"needs_you\")\n"}
+{"type":"statements","target":"panel","text":"f1 = FilingCard(\"0200656a-c22b-464c-a506-6fe1932e4dde\", \"FANUC America via DLA Piper, registration\", [FilingPart(\"Posted\", \"2026-01-15\"), FilingPart(\"Issues\", \"MAN, TRD\"), FilingPart(\"Description\", \"Robotics industry and its intersection with AI\")])\n"}
+{"type":"statements","target":"panel","text":"f2 = FilingCard(\"4e5fc942-3c09-4f9d-b580-aa5f57591a00\", \"Character.AI via Hogan Lovells, registration\", [FilingPart(\"Posted\", \"2026-02-13\"), FilingPart(\"Issue\", \"SCI\"), FilingPart(\"Description\", \"Regulation of artificial intelligence technology\")])\n"}
+{"type":"statements","target":"panel","text":"f3 = FilingCard(\"2280fc65-a4cc-4736-9acb-dc61c127742a\", \"Lightspeed Management via Invariant, registration\", [FilingPart(\"Posted\", \"2026-03-13\"), FilingPart(\"Issues\", \"FIN, SCI\"), FilingPart(\"Description\", \"AI, defense innovation, emerging technologies, venture capital\")])\n"}
+{"type":"statements","target":"panel","text":"f4 = FilingCard(\"710f425d-f3b8-4656-b7dd-bda284a1c395\", \"Arena Physica via BGR Government Affairs, registration\", [FilingPart(\"Posted\", \"2026-02-17\"), FilingPart(\"Issue\", \"DEF\"), FilingPart(\"Description\", \"Defense and artificial intelligence\")])\n"}
+{"type":"statements","target":"panel","text":"f5 = FilingCard(\"4da58b8c-df89-42ce-b69e-20fcfc1544d0\", \"Secure AI Project via Invariant, registration\", [FilingPart(\"Posted\", \"2026-10-19\"), FilingPart(\"Issue\", \"CPI\"), FilingPart(\"Description\", \"Artificial intelligence policy\")])\n"}
+{"type":"statement_dropped","name":"c1","reason":"invalid_props","component":"CheckStep"}
+{"type":"statement_dropped","name":"c2","reason":"invalid_props","component":"CheckStep"}
+{"type":"statement_dropped","name":"c3","reason":"invalid_props","component":"CheckStep"}
+{"type":"statement_dropped","name":"f1","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f2","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f3","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f4","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f5","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f1","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f2","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f3","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f4","reason":"invalid_props","component":"FilingCard"}
+{"type":"statement_dropped","name":"f5","reason":"invalid_props","component":"FilingCard"}
+{"type":"done","timings":{"firstStatementsMs":1,"totalMs":2}}

@@ -1,0 +1,105 @@
+// The workspace end to end, on the recorded streams in tests/fixtures/streams (made from Phase 0 replies by the real pipeline,
+// tests/unit/workspace/streams.test.ts). /api/ask and /api/tap are served from those files: no model, no network, no database.
+import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const QUESTION = "Who started lobbying on AI bills this year?";
+const INV = "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11";
+const ndjson = (name: string) => readFileSync(`tests/fixtures/streams/${name}.ndjson`, "utf8");
+const FIRST_NODE = /^DLA PIPER LLP \(US\)/;
+
+async function serveFixtures(page: Page): Promise<string[]> {
+  const asked: string[] = [];
+  await page.route("**/api/ask", async (route) => {
+    const body = route.request().postDataJSON() as { kind: string; nodeId?: string };
+    asked.push(`ask:${body.kind}:${body.nodeId ?? ""}`);
+    const file = body.kind === "first_answer" ? "first-answer" : "panel-invariant";
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson; charset=utf-8", headers: { "x-investigation-id": INV }, body: ndjson(file) });
+  });
+  await page.route("**/api/tap", async (route) => {
+    asked.push(`tap:${(route.request().postDataJSON() as { nodeId: string }).nodeId}`);
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson; charset=utf-8", body: ndjson("tap-invariant") });
+  });
+  return asked;
+}
+
+async function askDemo(page: Page): Promise<number> {
+  await page.goto("/");
+  const answered = page.waitForResponse("**/api/ask");
+  await page.getByRole("textbox", { name: /Ask a question/ }).fill(QUESTION);
+  await page.keyboard.press("Enter");
+  await answered;
+  return Date.now();
+}
+
+const seriousOrWorse = async (page: Page) =>
+  (await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary ?? ""})`).join("; ")}`);
+
+test("typing the demo question shows the first map node within 2 s of the first event", async ({ page }) => {
+  await serveFixtures(page);
+  const firstEvent = await askDemo(page);
+  await expect(page.getByRole("button", { name: FIRST_NODE })).toBeVisible({ timeout: 2000 });
+  expect(Date.now() - firstEvent).toBeLessThan(2000);
+  await expect(page.getByText("Map · 12 nodes · 0 leads")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toBeVisible();
+});
+
+test("tapping a node shows a new branch and a different panel", async ({ page }) => {
+  const asked = await serveFixtures(page);
+  await askDemo(page);
+  await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^INVARIANT LLC/ }).click();
+  await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toHaveCount(0);
+  await expect(page.getByText("Map · 18 nodes · 0 leads")).toBeVisible();
+  expect([...asked].sort()).toEqual(["ask:first_answer:", "ask:panel:registrant:314237", "tap:registrant:314237"]); // map and panel started together
+});
+
+test("the page has no serious or critical axe violations, empty, answered and tapped", async ({ page }) => {
+  await serveFixtures(page);
+  await page.goto("/");
+  expect(await seriousOrWorse(page)).toEqual([]);
+  await askDemo(page);
+  await expect(page.getByRole("button", { name: FIRST_NODE })).toBeVisible();
+  expect(await seriousOrWorse(page)).toEqual([]);
+  await page.getByRole("button", { name: /^INVARIANT LLC/ }).click();
+  await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
+  expect(await seriousOrWorse(page)).toEqual([]);
+});
+
+test("Tab reaches every map node, and Enter opens its panel", async ({ page }) => {
+  await serveFixtures(page);
+  await askDemo(page);
+  const nodes = page.locator("button[data-kind]");
+  await expect(nodes).toHaveCount(12);
+  const want = new Set(await nodes.evaluateAll((bs) => bs.map((b) => b.textContent ?? "")));
+  const reached = new Set<string>();
+  await page.getByRole("textbox", { name: /Ask a question/ }).focus();
+  for (let i = 0; i < 120 && reached.size < want.size; i++) {
+    await page.keyboard.press("Tab");
+    const text = await page.evaluate(() => (document.activeElement?.hasAttribute("data-kind") ? document.activeElement.textContent : null));
+    if (text) reached.add(text);
+  }
+  expect([...want].filter((t) => !reached.has(t))).toEqual([]);
+  await page.getByRole("button", { name: /^INVARIANT LLC/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^INVARIANT LLC/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("1440 by 900 screenshot on the fixture streams", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await serveFixtures(page);
+  await askDemo(page);
+  await page.getByRole("button", { name: /^INVARIANT LLC/ }).click();
+  await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeVisible();
+  const topBar = await page.locator("header").first().boundingBox();
+  expect(topBar?.height).toBe(64);
+  const panel = await page.getByRole("complementary", { name: "Side panel" }).boundingBox();
+  expect(panel?.width).toBe(480);
+  await page.screenshot({ path: process.env.SCREENSHOT_PATH ?? test.info().outputPath("workspace-1440x900.png") });
+});

@@ -1,0 +1,97 @@
+"use client";
+// Every stream event that is not a statement gets words on screen or a count (ruling 4). Map events are counted on the map's
+// status line; panel events show in the panel. Both switches are exhaustive: a new event type will not compile until it has a home.
+import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
+import { NoRecords } from "@/components/evidence/NoRecords";
+import type { StreamEvent } from "@/lib/stream/events";
+import { mapCounts, type Notice } from "@/lib/workspace/investigation";
+
+const NOTE = "m-0 text-[13px] text-bone";
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The same statement can be reported twice (a failed repair re-reports it): count names, not events. */
+function droppedByComponent(notices: readonly Notice[]): ReadonlyMap<string, ReadonlySet<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const { event: e } of notices) {
+    if (e.type !== "statement_dropped" || e.component === undefined) continue;
+    out.set(e.component, (out.get(e.component) ?? new Set()).add(e.name));
+  }
+  return out;
+}
+
+type MapTally = { lines: number; boxes: number; parts: Set<string> };
+function tally(notices: readonly Notice[]): MapTally {
+  const t: MapTally = { lines: 0, boxes: 0, parts: new Set() };
+  for (const n of notices.filter((x) => x.channel === "map")) {
+    const e = n.event;
+    if (e.type === "link_dropped") t.lines += 1;
+    else if (e.type === "node_capped") t.boxes += 1;
+    else if (e.type === "statement_dropped") t.parts.add(e.name);
+  }
+  return t;
+}
+
+export function MapStatus({ map, notices }: { map: string; notices: readonly Notice[] }) {
+  const { nodes, leads } = mapCounts(map);
+  const t = tally(notices);
+  return (
+    <p role="status" className="m-0 flex flex-wrap gap-x-3 text-[13px] text-mute">
+      <span>Map · {plural(nodes, "node", "nodes")} · {plural(leads, "lead", "leads")}</span>
+      {t.lines > 0 ? <span>{plural(t.lines, "line", "lines")} not drawn: no matching filing</span> : null}
+      {t.boxes > 0 ? <span>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</span> : null}
+      {t.parts.size > 0 ? <span>{plural(t.parts.size, "part", "parts")} of the reply not shown</span> : null}
+    </p>
+  );
+}
+
+const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"], string> = {
+  no_done: "The reply was cut short before it finished, so some of it may be missing.",
+  length: "The reply was cut short at its length limit, so some of it may be missing.",
+  aborted: "The reply was cut short when the request stopped, so some of it may be missing.",
+};
+
+function PanelNotice({ event: e, subject }: { event: StreamEvent; subject: string }) {
+  switch (e.type) {
+    case "could_not_check":
+      return <CouldNotCheck source={e.source} retryAfterSec={e.retryAfterSec} />;
+    case "no_records":
+      return <NoRecords subject={subject} source={e.source} />;
+    case "limit":
+      return <p role="status" className={`${NOTE} border border-rule p-3`}>{e.message}</p>;
+    case "reply_cut_off":
+      return <p role="status" className={NOTE}>{CUT_OFF[e.reason]}</p>;
+    case "repaired":
+      return <p className="m-0 text-[13px] text-mute">Part of this reply did not fit the screen&apos;s rules and was repaired once.</p>;
+    case "error":
+      return <p role="alert" className={`${NOTE} border-2 border-bone p-3`}>{e.message}</p>;
+    case "statement_dropped": // grouped by component below
+    case "statements":
+    case "link_dropped":
+    case "node_capped":
+    case "done":
+      return null;
+    default: {
+      const never: never = e;
+      return never;
+    }
+  }
+}
+
+/** Items the panel could not draw, named by component, then the other panel notices in the order they came. */
+export function PanelNotices({ notices, subject, failed = [] }: { notices: readonly Notice[]; subject: string; failed?: readonly string[] }) {
+  const panel = notices.filter((n) => n.channel === "panel");
+  const dropped = new Map([...droppedByComponent(panel)].map(([c, names]) => [c, names.size]));
+  for (const c of failed) dropped.set(c, (dropped.get(c) ?? 0) + 1);
+  const shown = [...new Map(panel.map((n) => [JSON.stringify(n.event), n])).values()]; // the same notice twice shows once
+  if (dropped.size === 0 && shown.every((n) => n.event.type === "statement_dropped" || n.event.type === "done")) return null;
+  return (
+    <div className="flex flex-col gap-3 px-6 pb-6">
+      {[...dropped].map(([component, n]) => (
+        <p key={component} role="status" className={NOTE}>
+          {n === 1 ? "Could not show this item" : `Could not show ${n} items`} ({component})
+        </p>
+      ))}
+      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} />)}
+    </div>
+  );
+}

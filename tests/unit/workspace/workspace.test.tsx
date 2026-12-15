@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { Renderer } from "@openuidev/react-lang";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { MapStatus, PanelNotices } from "@/components/workspace/Notices";
+import { Workspace } from "@/components/workspace/Workspace";
+import { evidence } from "@/lib/openui/library";
+import { createLibrary } from "@openuidev/react-lang";
+import { z } from "zod/v4";
+import { channelOf, type Notice } from "@/lib/workspace/investigation";
+import type { StreamEvent } from "@/lib/stream/events";
+import { RecordProvider } from "@/lib/records/record-context";
+import { installReactFlowShims } from "../components/rf-shims";
+import { expectNoAxeViolations } from "../components/evidence/helpers";
+
+beforeAll(installReactFlowShims);
+afterEach(cleanup);
+
+const notice = (event: StreamEvent): Notice => ({ channel: channelOf(event), event });
+const MAP = 'root = MapCanvas([n1, n2], [])\nn1 = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)", null, "tentative")\nn2 = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")';
+
+const renderPanel = (events: StreamEvent[], onRetry = vi.fn()) =>
+  render(
+    <RecordProvider value={{ recordFor: () => null, onRetry }}>
+      <PanelNotices notices={events.map(notice)} subject="INVARIANT LLC" />
+    </RecordProvider>,
+  );
+
+// Every StreamEvent but statements and done is shown or counted; the switches behind them are exhaustive (a `never` check).
+describe("every event the server can send is shown or counted (ruling 4)", () => {
+  it("link_dropped adds to the 'lines not drawn' count", () => {
+    const drop: StreamEvent = { type: "link_dropped", from: "a", to: "b", recordRef: "lda:x", reason: "record_not_on_file" };
+    render(<MapStatus map={MAP} notices={[notice(drop), notice(drop)]} />);
+    expect(screen.getByText("2 lines not drawn: no matching filing")).toBeTruthy();
+    expect(screen.getByText("Map · 2 nodes · 0 leads")).toBeTruthy();
+  });
+
+  it("node_capped and dropped statements with no component are counted on the map line", () => {
+    render(
+      <MapStatus
+        map=""
+        notices={[notice({ type: "node_capped", nodeId: "lobbyist:1" }), notice({ type: "statement_dropped", name: "prose", reason: "prose" }), notice({ type: "statement_dropped", name: "p", reason: "panel_on_tap" })]}
+      />,
+    );
+    expect(screen.getByText(/1 box not drawn: over the limit for one answer/)).toBeTruthy();
+    expect(screen.getByText(/2 parts of the reply not shown/)).toBeTruthy();
+  });
+
+  it("a dropped item with a component says 'Could not show this item' and names it, never blank", () => {
+    renderPanel([
+      { type: "statement_dropped", name: "f1", reason: "invalid_props", component: "FilingCard" },
+      { type: "statement_dropped", name: "f2", reason: "invalid_props", component: "FilingCard" },
+      { type: "statement_dropped", name: "f2", reason: "invalid_props", component: "FilingCard" }, // the same statement twice counts once
+      { type: "statement_dropped", name: "lead", reason: "unknown_lead", component: "LeadCard" },
+    ]);
+    expect(screen.getByText("Could not show 2 items (FilingCard)")).toBeTruthy();
+    expect(screen.getByText("Could not show this item (LeadCard)")).toBeTruthy();
+  });
+
+  it("could_not_check renders CouldNotCheck with a working Retry", () => {
+    const onRetry = vi.fn();
+    renderPanel([{ type: "could_not_check", source: "lda", retryAfterSec: 30 }], onRetry);
+    expect(screen.getByText("Could not check lda")).toBeTruthy();
+    screen.getByRole("button", { name: "Retry" }).click();
+    expect(onRetry).toHaveBeenCalledWith("lda");
+  });
+
+  it("no_records renders NoRecords, never could-not-check", () => {
+    renderPanel([{ type: "no_records", source: "lda" }]);
+    expect(screen.getByText("No records found")).toBeTruthy();
+    expect(screen.queryByText(/Could not check/)).toBeNull();
+  });
+
+  it("limit shows the Task 16 message as written", () => {
+    renderPanel([{ type: "limit", reason: "person_cap", message: "You've used today's free answers. They reset at midnight Eastern." }]);
+    expect(screen.getByText("You've used today's free answers. They reset at midnight Eastern.")).toBeTruthy();
+  });
+
+  it("reply_cut_off, repaired and error each say so in plain words", () => {
+    renderPanel([{ type: "reply_cut_off", reason: "length" }, { type: "repaired" }, { type: "error", message: "The tap could not be completed. Try again." }]);
+    expect(screen.getByText(/The reply was cut short/)).toBeTruthy();
+    expect(screen.getByText(/repaired once/)).toBeTruthy();
+    expect(screen.getByText("The tap could not be completed. Try again.")).toBeTruthy();
+  });
+});
+
+describe("invalid component props (ruling 5e)", () => {
+  it("a component that throws while drawing shows 'Could not show this item' in its place", () => {
+    const Boom = (): never => {
+      throw new Error("bad props");
+    };
+    const spec = evidence({ name: "Boom", description: "throws", props: z.object({ x: z.string() }) as never }, Boom as never);
+    const lib = createLibrary({ components: [spec], root: "Boom" });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Renderer response={'root = Boom("y")'} library={lib} />);
+    expect(screen.getByText("Could not show this item (Boom)")).toBeTruthy();
+  });
+});
+
+describe("the workspace", () => {
+  it("starts empty with the ask box, the person switch and the legend; no sample names", () => {
+    const { container } = render(<Workspace />);
+    expect(screen.getByRole("heading", { level: 1, name: "Second Source" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: /Ask a question/ })).toBeTruthy();
+    const who = screen.getByRole("combobox", { name: "Viewing as" }) as HTMLSelectElement;
+    expect([...who.options].map((o) => o.value)).toEqual(["reporter", "student", "advocacy", "company", "broadcast"]);
+    expect(screen.getByText("Map · 0 nodes · 0 leads")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/Acme|Sen\. Example|J\. Sample/);
+  });
+
+  it("has no axe violations when empty", async () => {
+    const { container } = render(<Workspace />);
+    await expectNoAxeViolations(container);
+  });
+});

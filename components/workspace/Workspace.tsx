@@ -1,0 +1,101 @@
+"use client";
+// The first screen (mockup 01): one sentence in, a map on the left (two-thirds) and a purpose-built panel on the right (480px).
+// No transcript. The map Renderer gets the map library; the panel Renderer gets the person's library and the tool provider.
+import { Renderer, type OpenUIError } from "@openuidev/react-lang";
+import { useCallback, useMemo, useState } from "react";
+import { Legend } from "@/components/map/Legend";
+import { MapProvider } from "@/components/map/map-context";
+import { ToolProvider } from "@/components/testing/tool-context";
+import { mapUiLibrary } from "@/lib/openui/library";
+import { libraryFor } from "@/lib/openui/persons";
+import { recordUrl } from "@/lib/map/record-url";
+import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
+import { TYPED_NODE_ID } from "@/lib/ask/body";
+import { nodeLabel } from "@/lib/workspace/investigation";
+import { toolProvider } from "@/lib/workspace/tool-provider";
+import { useInvestigation } from "@/lib/workspace/use-investigation";
+import { MapStatus, PanelNotices } from "./Notices";
+import { TopBar } from "./TopBar";
+
+const recordFor = (ref: string): RecordLookup | null => {
+  const url = recordUrl(ref);
+  return url === null ? null : { url };
+};
+
+/** Components React could not draw: named in the panel, never a blank space (ruling 5e). */
+function useRenderFailures() {
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const onError = useCallback((errors: OpenUIError[]) => {
+    const names = errors.filter((e) => e.code === "render-error").map((e) => e.component ?? "item");
+    setFailed((prev) => (prev.join("|") === names.join("|") ? prev : names));
+  }, []);
+  return { failed, onError };
+}
+
+function PanelEmpty({ asked }: { asked: boolean }) {
+  return (
+    <div className="flex flex-col gap-2 p-6">
+      <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Side panel</p>
+      <p className="m-0 text-sm text-bone">
+        {asked ? "The panel for this answer is on its way." : "Ask a question above. The map draws what the filings show, and this panel explains the box you pick."}
+      </p>
+    </div>
+  );
+}
+
+export function Workspace() {
+  const inv = useInvestigation();
+  const { failed, onError } = useRenderFailures();
+  const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
+  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId }), [inv.tap, inv.selectedNodeId]);
+  const busy = inv.pending.tap + inv.pending.panel > 0;
+  const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
+  const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
+
+  return (
+    <RecordProvider value={records}>
+      <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
+        <TopBar onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} />
+        <main className="flex min-h-0 flex-1">
+          <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
+            <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} /></div>
+            {inv.map === "" ? (
+              <div className="absolute bottom-4 left-4"><Legend /></div>
+            ) : (
+              // react-lang 1.3.0 wraps its output in three unsized divs; the canvas needs the section's full height through them
+              <div className="absolute inset-0 [&>div]:h-full [&>div>div]:h-full [&>div>div>div]:h-full">
+                <MapProvider value={mapCtx}>
+                  <Renderer response={inv.map} library={mapUiLibrary} isStreaming={inv.pending.tap > 0} />
+                </MapProvider>
+              </div>
+            )}
+          </section>
+          <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <ToolProvider tools={toolProvider}>
+                {inv.panel === "" ? (
+                  <PanelEmpty asked={inv.investigationId !== null || busy} />
+                ) : (
+                  <Renderer key={inv.person} response={inv.panel} library={libraryFor(inv.person)} toolProvider={toolProvider} isStreaming={inv.pending.panel > 0} onError={onError} />
+                )}
+                <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
+              </ToolProvider>
+            </div>
+            {canGoDeeper ? (
+              <div className="flex gap-2 p-6 pt-0">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => inv.selectedNodeId && inv.tap(inv.selectedNodeId)}
+                  className="h-11 flex-1 rounded-none border-2 border-bone bg-bone text-sm font-semibold uppercase tracking-[0.06em] text-on-light disabled:bg-panel disabled:text-mute"
+                >
+                  Go deeper
+                </button>
+              </div>
+            ) : null}
+          </aside>
+        </main>
+      </div>
+    </RecordProvider>
+  );
+}

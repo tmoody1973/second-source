@@ -1,0 +1,151 @@
+"use client";
+// The workspace's one hook: asks, taps, switches the person, retries a source. Each request streams NDJSON events
+// (lib/stream/events.ts) into the pure state in ./investigation.ts. There is no transcript: only the map and the panel.
+import { useCallback, useRef, useState } from "react";
+import { TYPED_NODE_ID } from "@/lib/ask/body";
+import type { Person } from "@/lib/openui/persons-core";
+import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
+import { applyEvent, channelOf, initialState, startPanel, type InvestigationState } from "./investigation";
+
+type Kind = "first" | "tap" | "panel";
+type Spec = { kind: Kind; url: "/api/ask" | "/api/tap"; body: Record<string, unknown> };
+
+const UNREACHABLE = "Could not reach Second Source. Check the connection and try again.";
+const REFUSED = "The request could not be completed. Try again.";
+
+const writesPanel = (e: StreamEvent) => (e.type === "statements" ? e.target === "panel" : channelOf(e) === "panel");
+const bump = (s: InvestigationState, kind: Kind, by: 1 | -1): InvestigationState => ({
+  ...s,
+  pending: { tap: s.pending.tap + (kind === "panel" ? 0 : by), panel: s.pending.panel + (kind === "tap" ? 0 : by) },
+});
+const fail = (message: string): StreamEvent => ({ type: "error", message });
+
+async function errorText(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { error?: unknown };
+    return typeof body.error === "string" ? body.error : REFUSED;
+  } catch {
+    return REFUSED;
+  }
+}
+
+export function useInvestigation() {
+  const [state, setState] = useState<InvestigationState>(() => initialState());
+  // What actions read between renders. Updated where it changes, never during render.
+  const live = useRef({ investigationId: null as string | null, person: "reporter" as Person, selectedNodeId: null as string | null, question: "" });
+  const epoch = useRef(0); // a new question starts a new investigation; streams from the old one are ignored
+  const panelGen = useRef(0); // only the newest panel request may write the panel
+  const controllers = useRef(new Set<AbortController>());
+  const panelAbort = useRef<AbortController | null>(null);
+  const retries = useRef(new Map<string, Spec>());
+
+  const run = useCallback(async (spec: Spec, controller = new AbortController()) => {
+    const mine = epoch.current;
+    const gen = panelGen.current;
+    const current = () => epoch.current === mine && !controller.signal.aborted;
+    let limited = false; // after a limit, nothing more from this stream is drawn
+    const accept = (e: StreamEvent) => {
+      if (e.type === "statements" && limited) return false;
+      if (e.type === "limit") limited = true;
+      if (e.type === "could_not_check") retries.current.set(e.source, spec);
+      return !writesPanel(e) || gen === panelGen.current;
+    };
+    const apply = (events: readonly StreamEvent[]) => {
+      const kept = events.filter(accept);
+      if (kept.length > 0 && current()) setState((s) => kept.reduce(applyEvent, s));
+    };
+    controllers.current.add(controller);
+    setState((s) => bump(s, spec.kind, 1));
+    try {
+      const res = await fetch(spec.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(spec.body), signal: controller.signal });
+      if (!res.ok || res.body === null) return apply([fail(res.ok ? REFUSED : await errorText(res))]);
+      const id = res.headers.get("x-investigation-id");
+      if (spec.kind === "first" && id !== null && current()) {
+        live.current.investigationId = id;
+        setState((s) => ({ ...s, investigationId: id }));
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let carry = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done || !current()) break;
+        const decoded = decodeEvents(decoder.decode(value, { stream: true }), carry);
+        carry = decoded.carry;
+        apply(decoded.events);
+      }
+    } catch {
+      if (current()) apply([fail(UNREACHABLE)]);
+    } finally {
+      controllers.current.delete(controller);
+      if (epoch.current === mine) setState((s) => bump(s, spec.kind, -1));
+    }
+  }, []);
+
+  /** A new panel for a node: the previous panel request is aborted, and its events no longer count. */
+  const requestPanel = useCallback(
+    (nodeId: string, investigationId: string, person: Person) => {
+      panelAbort.current?.abort();
+      panelGen.current += 1;
+      setState(startPanel);
+      const controller = new AbortController();
+      panelAbort.current = controller;
+      void run({ kind: "panel", url: "/api/ask", body: { kind: "panel", person, investigationId, nodeId } }, controller);
+    },
+    [run],
+  );
+
+  const ask = useCallback(
+    (question: string) => {
+      epoch.current += 1;
+      panelGen.current += 1;
+      controllers.current.forEach((c) => c.abort());
+      retries.current.clear();
+      const person = live.current.person;
+      live.current = { investigationId: null, person, selectedNodeId: null, question };
+      setState(initialState(person));
+      void run({ kind: "first", url: "/api/ask", body: { kind: "first_answer", person, question } });
+    },
+    [run],
+  );
+
+  const tap = useCallback(
+    (nodeId: string) => {
+      const { investigationId, person } = live.current;
+      if (investigationId === null) return;
+      live.current.selectedNodeId = nodeId;
+      setState((s) => ({ ...s, selectedNodeId: nodeId }));
+      // ponytail: only filed entities can be tapped (the routes take client, registrant, lobbyist or bill ids); a lead box is selected, nothing more
+      if (!TYPED_NODE_ID.test(nodeId)) return;
+      requestPanel(nodeId, investigationId, person);
+      void run({ kind: "tap", url: "/api/tap", body: { person, investigationId, nodeId } });
+    },
+    [requestPanel, run],
+  );
+
+  const setPerson = useCallback(
+    (person: Person) => {
+      live.current.person = person;
+      setState((s) => ({ ...s, person }));
+      const { investigationId, selectedNodeId } = live.current;
+      if (investigationId !== null && selectedNodeId !== null && TYPED_NODE_ID.test(selectedNodeId)) requestPanel(selectedNodeId, investigationId, person);
+    },
+    [requestPanel],
+  );
+
+  const retry = useCallback(
+    (source: string) => {
+      const spec = retries.current.get(source);
+      if (spec === undefined) return;
+      retries.current.delete(source);
+      setState((s) => ({ ...s, notices: s.notices.filter((n) => !(n.event.type === "could_not_check" && n.event.source === source)) }));
+      if (spec.kind === "first") return ask(live.current.question);
+      const { investigationId, nodeId, person } = spec.body as { investigationId: string; nodeId: string; person: Person };
+      if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person);
+      void run(spec);
+    },
+    [ask, requestPanel, run],
+  );
+
+  return { ...state, ask, tap, setPerson, retry };
+}

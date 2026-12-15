@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // eve build output (`eve build` before `next start`, as the e2e runs it).
+    ".output/**",
+    ".eve/**",
     // Throwaway Phase 0 probe scripts, kept for the record.
     "scripts/phase0/**",
   ]),

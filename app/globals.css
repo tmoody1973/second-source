@@ -94,3 +94,11 @@
     text-transform: uppercase;
   }
 }
+
+/* React Flow's attribution stays (the xyflow team asks for it), in the brand's colours at 4.5:1 or better. */
+.react-flow .react-flow__attribution {
+  background: var(--panel);
+}
+.react-flow .react-flow__attribution a {
+  color: var(--mute);
+}

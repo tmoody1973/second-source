@@ -6,6 +6,7 @@ import type { Person } from "@/lib/openui/persons-core";
 import type { StreamEvent } from "@/lib/stream/events";
 import { segments } from "@/lib/map/prose";
 import { readIsolated } from "@/lib/map/statements";
+import { hasPanelHead, panelProgram } from "@/lib/stream/panel-program";
 import type { AskKind } from "./message";
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);
@@ -39,13 +40,10 @@ export function replyErrors(kind: AskKind, person: Person, text: string): readon
   }
 }
 
-const PANEL_HEAD = /^\s*[A-Za-z_$][\w$]*(\s*=\s*Panel\s*\()/;
-
 /** Errors in the panel statements as the browser got them: the Panel statement becomes the root, the rest keep their names. */
 export function panelErrors(person: Person, panelStatements: readonly string[]): readonly ValidationError[] {
-  if (!panelStatements.some((s) => PANEL_HEAD.test(s))) return [];
-  const program = panelStatements.map((s) => s.replace(PANEL_HEAD, "root$1")).join("\n");
-  return replyErrors("panel", person, program);
+  if (!hasPanelHead(panelStatements)) return [];
+  return replyErrors("panel", person, panelProgram(panelStatements));
 }
 
 /** One dropped-statement event per statement that failed, named by its component. Map statements are the stream check's to report. */
