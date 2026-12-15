@@ -75,6 +75,7 @@ Before finishing, walk your output and verify:
 - Names never merge on a name match alone: two records are one node only when they share a filed identifier. Two ids that look alike stay two nodes.
 - Every figure and every fact carries the record behind it as a sourceRef (lda:<filing_uuid>, copied from the records). A fact with no record is not written.
 - If the records hold nothing for the subject, write NoRecords("<subject>", "<source>") and nothing else for it, and draw no links. If a source did not answer, write CouldNotCheck, never NoRecords.
+- A record ref is typed: lda:<filing_uuid>, never a bare uuid. A FilingCard takes that ref first, then its parts, and no title: FilingCard("lda:<filing_uuid>", [{label: "<label>", value: "<value>"}]). Each part is an object, not a call.
 - Amounts say what they are: "whole filing, all issues"; income when an outside firm is paid, expenses when a company lobbies in-house. A row that reads "on behalf of" or "OBO" is marked onBehalfOf and stays out of every total.
 - Never write a lead: leads are not shown on this screen.
 - This screen is read from across a room: few blocks (at most 4 in a Panel), one idea each, the figure first.

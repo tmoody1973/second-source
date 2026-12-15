@@ -30,6 +30,7 @@ const MAP_RULES: readonly string[] = [
 const PANEL_RULES: readonly string[] = [
   "Every figure and every fact carries the record behind it as a sourceRef (lda:<filing_uuid>, copied from the records). A fact with no record is not written.",
   'If the records hold nothing for the subject, write NoRecords("<subject>", "<source>") and nothing else for it, and draw no links. If a source did not answer, write CouldNotCheck, never NoRecords.',
+  'A record ref is typed: lda:<filing_uuid>, never a bare uuid. A FilingCard takes that ref first, then its parts, and no title: FilingCard("lda:<filing_uuid>", [{label: "<label>", value: "<value>"}]). Each part is an object, not a call.',
   'Amounts say what they are: "whole filing, all issues"; income when an outside firm is paid, expenses when a company lobbies in-house. A row that reads "on behalf of" or "OBO" is marked onBehalfOf and stays out of every total.',
 ];
 
@@ -69,6 +70,13 @@ export const FIRST_ANSWER_EXAMPLE = [
   'panel = Panel("DLA PIPER LLP (US)", [t1, f1], "Lobbying firm")',
   't1 = TextBlock("A registration posted 2026-01-15 lists FANUC AMERICA CORPORATION as a client of DLA PIPER LLP (US).")',
   `f1 = FilingCard("${FILING}", [{label: "Posted", value: "2026-01-15"}, {label: "Filing type", value: "Registration"}])`,
+].join("\n");
+
+/** A worked panel: one fact and the filing behind it, with the typed ref and part objects a FilingCard takes. */
+export const PANEL_EXAMPLE = [
+  'root = Panel("DLA PIPER LLP (US)", [t1, f1], "Lobbying firm")',
+  't1 = TextBlock("A registration posted 2026-01-15 lists FANUC AMERICA CORPORATION as a client of DLA PIPER LLP (US).")',
+  `f1 = FilingCard("${FILING}", [{label: "Posted", value: "2026-01-15"}, {label: "Client", value: "FANUC AMERICA CORPORATION"}, {label: "Filing type", value: "Registration"}])`,
 ].join("\n");
 
 export const TAP_MAP_EXAMPLE = [
@@ -112,6 +120,6 @@ const build = (lib: Library, rules: readonly string[], examples: readonly string
 export function promptFor(kind: PromptKind, p: Person): string {
   const person: Person = isBuilt(p) ? p : "reporter";
   if (kind === "tap_map") return build(libraryForPrompt(person, "map"), TAP_MAP_RULES, [TAP_MAP_EXAMPLE]);
-  if (kind === "panel") return build(libraryForPrompt(person, "panel"), panelRules(person), []);
+  if (kind === "panel") return build(libraryForPrompt(person, "panel"), panelRules(person), [PANEL_EXAMPLE]);
   return build(libraryForPrompt(person, "full"), FIRST_ANSWER_RULES(person), [FIRST_ANSWER_EXAMPLE]);
 }

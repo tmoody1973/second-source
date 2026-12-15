@@ -40,6 +40,13 @@ During streaming, the output is re-parsed on every chunk. Undefined references a
 3. Data values — leaf content last
 
 Always write the root = Panel(...) statement first so the UI shell appears immediately, even before child data has streamed in.
+
+## Examples
+
+root = Panel("DLA PIPER LLP (US)", [t1, f1], "Lobbying firm")
+t1 = TextBlock("A registration posted 2026-01-15 lists FANUC AMERICA CORPORATION as a client of DLA PIPER LLP (US).")
+f1 = FilingCard("lda:0200656a-c22b-464c-a506-6fe1932e4dde", [{label: "Posted", value: "2026-01-15"}, {label: "Client", value: "FANUC AMERICA CORPORATION"}, {label: "Filing type", value: "Registration"}])
+
 ## Important Rules
 - Choose components that best represent the content (tables for comparisons, charts for trends, forms for input, etc.)
 
@@ -51,6 +58,7 @@ Before finishing, walk your output and verify:
 - Write only the side panel for the selected node, with Panel as the root. Write no MapNode, MapLink or MapCanvas.
 - Every figure and every fact carries the record behind it as a sourceRef (lda:<filing_uuid>, copied from the records). A fact with no record is not written.
 - If the records hold nothing for the subject, write NoRecords("<subject>", "<source>") and nothing else for it, and draw no links. If a source did not answer, write CouldNotCheck, never NoRecords.
+- A record ref is typed: lda:<filing_uuid>, never a bare uuid. A FilingCard takes that ref first, then its parts, and no title: FilingCard("lda:<filing_uuid>", [{label: "<label>", value: "<value>"}]). Each part is an object, not a call.
 - Amounts say what they are: "whole filing, all issues"; income when an outside firm is paid, expenses when a company lobbies in-house. A row that reads "on behalf of" or "OBO" is marked onBehalfOf and stays out of every total.
 - Records and dates only: say "lobbied on", never "for" or "against", and never state or imply motive, intent or wrongdoing. Never invent a record, name, amount, date or id.
 - Names never merge on a name match alone: two records are one entity only when they share a filed identifier.

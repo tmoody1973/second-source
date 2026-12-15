@@ -4,7 +4,7 @@ import { checkStream } from "@/lib/map/check-stream";
 import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { PERSONS } from "@/lib/openui/persons-core";
-import { FIRST_ANSWER_EXAMPLE, promptFor } from "@/lib/openui/prompts";
+import { FIRST_ANSWER_EXAMPLE, PANEL_EXAMPLE, promptFor } from "@/lib/openui/prompts";
 import type { StreamEvent } from "@/lib/stream/events";
 import { chunked, lookupFromCache } from "../map/helpers";
 
@@ -119,5 +119,24 @@ describe("the first-answer example", () => {
     expect(meta.unresolved).toEqual([]);
     expect(meta.orphaned).toEqual([]);
     expect(root).not.toBeNull();
+  });
+});
+
+describe("the panel example (Task 19 review: worked FilingCard, typed refs)", () => {
+  it.each(["reporter", "broadcast"] as const)("%s: is shown in the panel prompt and parses with nothing unresolved or orphaned", (person) => {
+    expect(promptFor("panel", person)).toContain(PANEL_EXAMPLE);
+    const lib = libraryForPrompt(person, "panel");
+    const { root, meta } = createParser(lib.toJSONSchema(), "Panel").parse(PANEL_EXAMPLE);
+    expect(meta.errors).toEqual([]);
+    expect(meta.unresolved).toEqual([]);
+    expect(meta.orphaned).toEqual([]);
+    expect(root).not.toBeNull();
+  });
+
+  it("says a FilingCard takes the typed ref, never a bare uuid, and parts as {label, value} objects", () => {
+    const prompt = promptFor("panel", "reporter");
+    expect(prompt).toContain('FilingCard("lda:<filing_uuid>"');
+    expect(prompt).toMatch(/never a bare uuid/);
+    expect(prompt).toMatch(/\{label: "<label>", value: "<value>"\}/);
   });
 });
