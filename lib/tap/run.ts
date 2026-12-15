@@ -8,13 +8,14 @@ import type { ToolSources } from "@/lib/agent/tools";
 import { charge, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
 import { statementName } from "@/lib/map/statements";
-import { savedMap, tapContext } from "@/lib/map/tap-context";
+import { savedMap, tapContext, type TapContext } from "@/lib/map/tap-context";
 import type { ChatMessage } from "@/lib/model/gateway";
 import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { promptFor } from "@/lib/openui/prompts";
 import { getRecords } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { TapBody } from "./body";
+import { withContentKey } from "./keys";
 
 export type TapChat = (req: { messages: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<string>;
 export type TapRunDeps = { db: Db; who: Who; chat: TapChat; sources?: ToolSources; signal: AbortSignal };
@@ -33,20 +34,30 @@ async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
 
 export async function tap(body: TapBody, deps: TapRunDeps): Promise<TapStart> {
   const clock: Clock = { t0: performance.now(), firstStatementsMs: null };
-  // Ownership and the node are settled before anything is charged.
+  // Ownership, the node and the node's records are settled before anything is charged: a tap that cannot call the model costs nothing.
   const saved = await savedMap(deps.db, `${deps.who.kind}:${deps.who.id}`, body.investigationId);
   if (saved === null) return { status: "not_found" };
   if (!saved.nodeIds.includes(body.nodeId)) return { status: "bad_node" };
+  let ctx: TapContext;
+  try {
+    ctx = await tapContext(deps.db, body.nodeId, saved.program, { sources: deps.sources });
+  } catch (e) {
+    console.error(`tap: reading the records failed (${errorClass(e)})`);
+    return { status: "ok", events: single({ type: "error", message: "The tap could not be completed. Try again." }, done(clock)) };
+  }
+  if (ctx.status === "could_not_check") {
+    return { status: "ok", events: single({ type: "could_not_check", source: ctx.source, ...(ctx.retryAfterSec !== undefined ? { retryAfterSec: ctx.retryAfterSec } : {}) }, done(clock)) };
+  }
+  if (ctx.status === "none") return { status: "ok", events: single({ type: "no_records", source: ctx.source }, done(clock)) };
   const paid = await charge(deps.db, deps.who, "tap_map");
   if (!paid.ok) return { status: "ok", events: single({ type: "limit", reason: paid.reason, message: paid.message }, done(clock)) };
-  return { status: "ok", events: stream(body, deps, saved, clock) };
+  return { status: "ok", events: stream(body, deps, saved, ctx, clock) };
 }
 
-async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string; nodeIds: readonly string[] }, clock: Clock): AsyncGenerator<StreamEvent> {
+async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string; nodeIds: readonly string[] }, ctx: TapContext, clock: Clock): AsyncGenerator<StreamEvent> {
   const nodes = new Map<string, MapNodeRow>();
   const links: MapLinkRow[] = [];
   try {
-    const ctx = await tapContext(deps.db, body.nodeId, saved.program, { sources: deps.sources });
     const messages: ChatMessage[] = [{ role: "system", content: promptFor("tap_map", body.person) }, ...ctx.messages];
     let cutOff: ReturnType<typeof cutOffReason> = null;
     async function* tee(): AsyncGenerator<string> {
@@ -60,14 +71,14 @@ async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string
     const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
     for await (const e of checkStream(tee(), { lookup, maxNewNodes: TAP_MAX_NEW_NODES, existingNodeIds: new Set(saved.nodeIds) })) {
       if (e.type === "statements" && e.target === "panel") {
-        yield { type: "statement_dropped", name: statementName(e.text), reason: "malformed" }; // a tap draws boxes only
+        yield { type: "statement_dropped", name: statementName(e.text), reason: "panel_on_tap" }; // a tap draws boxes only
         continue;
       }
       const { node, link } = mapRowOf(e);
       if (node) nodes.set(node.id, node);
       if (link) links.push(link);
       if (e.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = Math.round(performance.now() - clock.t0);
-      yield e;
+      yield withContentKey(e);
     }
     if (cutOff) yield { type: "reply_cut_off", reason: cutOff };
   } catch (e) {

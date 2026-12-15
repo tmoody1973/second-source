@@ -96,7 +96,7 @@ describe("POST /api/tap: the Gemini tap", () => {
     const m = calls[0]?.messages ?? [];
     expect(m.map((x) => x.role)).toEqual(["system", "user", "assistant", "user"]);
     expect(m[1]?.content).toContain("lda:2280fc65-a4cc-4736-9acb-dc61c127742a");
-    expect(m[2]?.content).toContain('MapNode("registrant:314237"');
+    expect(m[2]?.content).toContain('tn_registrant_314237 = MapNode("registrant:314237"');
     expect(await spent(g)).toMatchObject({ replies: 1, cents: 1 });
   });
 });
@@ -151,7 +151,59 @@ describe("POST /api/tap: map only", () => {
     const es = await events(await post(g, body(await seeded(g)), fakeChat(PANELISH + reply(GEMINI_TAP))));
     expect(es.some((e) => e.type === "statements" && e.target === "panel")).toBe(false);
     expect(mapText(es).join("")).not.toContain("Panel(");
-    expect(es.some((e) => e.type === "statement_dropped" && e.name === "panel")).toBe(true);
+    expect(es.some((e) => e.type === "statement_dropped" && e.name === "panel" && e.reason === "panel_on_tap")).toBe(true);
+  });
+});
+
+describe("POST /api/tap: could not check, and no records (before any charge)", () => {
+  const down = (retryAfterSec?: number) => ({ searchFilings: async () => ({ status: "could_not_check", source: "lda", reason: "rate limited", ...(retryAfterSec ? { retryAfterSec } : {}) }) }) as never;
+  const post2 = (g: string, b: unknown, chat: Chat, sources: unknown) =>
+    handleTap(new Request("http://localhost/api/tap", { method: "POST", body: JSON.stringify(b) }), { db, cookies: jar(g), chat, sources: sources as never });
+
+  it("a source that is down: one could_not_check event, then done; no model call, no spend row", async () => {
+    const g = guest();
+    const id = await seeded(g, ["registrant:314237", "client:5550003"]);
+    const calls: Calls = [];
+    const es = await events(await post2(g, body(id, "client:5550003"), fakeChat(reply(GEMINI_TAP), calls), down(30)));
+    expect(es).toEqual([{ type: "could_not_check", source: "lda", retryAfterSec: 30 }, expect.objectContaining({ type: "done" })]);
+    expect(calls).toHaveLength(0);
+    expect(await spent(g)).toBeUndefined();
+  });
+
+  it("a lobbyist with no cached filings cannot be looked up: could_not_check, not 'no records'", async () => {
+    const g = guest();
+    const id = await seeded(g, ["lobbyist:999999992"]);
+    const es = await events(await handleTap(new Request("http://localhost/api/tap", { method: "POST", body: JSON.stringify(body(id, "lobbyist:999999992")) }), { db, cookies: jar(g), chat: fakeChat("") }));
+    expect(es.map((e) => e.type)).toEqual(["could_not_check", "done"]);
+    expect(await spent(g)).toBeUndefined();
+  });
+
+  it("a source that answered with nothing: one no_records event naming the source, then done; no model call, no spend row", async () => {
+    const g = guest();
+    const id = await seeded(g, ["registrant:314237", "client:5550005"]);
+    const calls: Calls = [];
+    const none = { searchFilings: async () => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }) };
+    const es = await events(await post2(g, body(id, "client:5550005"), fakeChat(reply(GEMINI_TAP), calls), none));
+    expect(es).toEqual([{ type: "no_records", source: "lda" }, expect.objectContaining({ type: "done" })]);
+    expect(calls).toHaveLength(0);
+    expect(await spent(g)).toBeUndefined();
+  });
+});
+
+describe("POST /api/tap: lines never reuse a map name", () => {
+  const names = (t: string) => [...t.matchAll(/^(\w+) = Map(?:Node|Link)\(/gm)].map((m) => m[1] as string);
+
+  it("no emitted statement name equals a first-answer name, and every link's ends resolve", async () => {
+    const g = guest();
+    const es = await events(await post(g, body(await seeded(g)), fakeChat(reply(GEMINI_TAP))));
+    const first = new Set(names(reply(REPORTER)));
+    const out = mapText(es).flatMap((t) => names(t));
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.filter((n) => first.has(n))).toEqual([]);
+    expect(out.every((n) => /^t[nl]_\w+$/.test(n))).toBe(true);
+    expect(new Set(out).size).toBe(out.length);
+    const have = new Set([...nodeIdsOf(reply(REPORTER)), ...mapText(es).flatMap((t) => [...t.matchAll(/MapNode\("([^"]+)"/g)].map((m) => m[1] as string))]);
+    for (const t of mapText(es)) for (const m of t.matchAll(/MapLink\("([^"]+)", "([^"]+)"/g)) { expect(have.has(m[1] as string)).toBe(true); expect(have.has(m[2] as string)).toBe(true); }
   });
 });
 

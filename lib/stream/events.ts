@@ -1,6 +1,6 @@
 import type { SourceName } from "@/lib/sources/result";
 
-export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements";
+export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
 
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
@@ -14,6 +14,8 @@ export type StreamEvent =
   | { type: "statement_dropped"; name: string; reason: StatementDropReason; component?: string }
   | { type: "node_capped"; nodeId: string }
   | { type: "could_not_check"; source: SourceName; retryAfterSec?: number }
+  // The source answered and holds nothing for this request (rule 5): nothing is drawn, and the screen says "no records found".
+  | { type: "no_records"; source: SourceName }
   | { type: "limit"; reason: "person_cap" | "overall_ceiling"; message: string }
   // The model's reply ended abnormally (token cap, or the stream stopped). Map statements already checked stay; nothing is repaired.
   | { type: "reply_cut_off"; reason: "no_done" | "length" | "aborted" }

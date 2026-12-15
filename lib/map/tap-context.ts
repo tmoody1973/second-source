@@ -18,19 +18,23 @@ export type SavedMap = { program: MapProgram; nodeIds: readonly string[] };
 const MAX_RECORDS_SENT = 40;
 const q = (s: string): string => JSON.stringify(s);
 
-/** The investigation's saved map, or null when it is not this owner's (or does not exist). */
+/** A statement name made from the content, so a tap never reuses a name the first answer's program already holds. */
+export const nodeKey = (id: string): string => `tn_${id.replace(/[^A-Za-z0-9_]/g, "_")}`;
+
+/** The investigation's saved map, or null when it is not this owner's (or does not exist). One query: owner and nodes together. */
 export async function savedMap(db: Db, owner: string, investigationId: string): Promise<SavedMap | null> {
-  const [inv] = await db.select({ id: investigations.id }).from(investigations).where(and(eq(investigations.id, investigationId), eq(investigations.owner, owner)));
-  if (!inv) return null;
   const rows = await db
     .select({ id: nodes.id, kind: nodes.schema, name: nodes.name, tier: nodes.tier })
-    .from(investigationNodes)
-    .innerJoin(nodes, eq(nodes.id, investigationNodes.nodeId))
-    .where(eq(investigationNodes.investigationId, investigationId))
+    .from(investigations)
+    .leftJoin(investigationNodes, eq(investigationNodes.investigationId, investigations.id))
+    .leftJoin(nodes, eq(nodes.id, investigationNodes.nodeId))
+    .where(and(eq(investigations.id, investigationId), eq(investigations.owner, owner)))
     .orderBy(nodes.id);
-  const lines = rows.map((r, i) => `n${i + 1} = MapNode(${q(r.id)}, ${q(r.kind)}, ${q(r.name)}, null, ${q(r.tier === "ground_truth" ? "ground_truth" : "tentative")})`);
-  const program = [...lines, `map = MapCanvas([${rows.map((_, i) => `n${i + 1}`).join(", ")}], [])`].join("\n");
-  return { program, nodeIds: rows.map((r) => r.id) };
+  if (rows.length === 0) return null;
+  const saved = rows.flatMap((r) => (r.id === null ? [] : [{ id: r.id, kind: r.kind as string, name: r.name as string, tier: r.tier }]));
+  const lines = saved.map((r) => `${nodeKey(r.id)} = MapNode(${q(r.id)}, ${q(r.kind)}, ${q(r.name)}, null, ${q(r.tier === "ground_truth" ? "ground_truth" : "tentative")})`);
+  const program = [...lines, `map = MapCanvas([${saved.map((r) => nodeKey(r.id)).join(", ")}], [])`].join("\n");
+  return { program, nodeIds: saved.map((r) => r.id) };
 }
 
 function billRef(identifier: string): BillRef | null {
@@ -71,30 +75,53 @@ function queryFor(node: string): LdaFilingQuery | null {
 }
 
 const NO_RECORDS_TEXT = "Records: none found for this node. Write no new statements; the app shows NoRecords for it and draws nothing.";
+const postedOf = (r: SourceRecord): string => String((r.payload as LdaFiling).dt_posted ?? "");
+/** Newest filing first, then by uuid: the same node always sends the same records in the same order. */
+const byDateThenUuid = (a: SourceRecord, b: SourceRecord): number => postedOf(b).localeCompare(postedOf(a)) || a.nativeId.localeCompare(b.nativeId);
 
 export type TapDeps = { sources?: ToolSources };
+export type TapContext = {
+  /** ok: records found; none: the source answered with nothing; could_not_check: we did not look, or it did not answer. */
+  status: "ok" | "none" | "could_not_check";
+  source: "lda";
+  retryAfterSec?: number;
+  records: readonly SourceRecord[];
+  messages: ChatMessage[];
+};
 
-export async function tapContext(
-  db: Db,
-  node: string,
-  existing: MapProgram,
-  deps: TapDeps = {},
-): Promise<{ records: readonly SourceRecord[]; messages: ChatMessage[] }> {
+export async function tapContext(db: Db, node: string, existing: MapProgram, deps: TapDeps = {}): Promise<TapContext> {
   let records = await cachedFor(db, node);
-  const query = queryFor(node);
-  if (records.length === 0 && query && deps.sources) {
-    await searchLobbying(query, { db, sources: deps.sources }); // fills the cache; a source that did not answer leaves it empty
-    records = await cachedFor(db, node);
+  let status: TapContext["status"] = "ok";
+  let retryAfterSec: number | undefined;
+  if (records.length === 0) {
+    const query = queryFor(node);
+    if (!query || !deps.sources) {
+      status = "could_not_check"; // no verified way to look this node up: that is "we did not look", never "no records"
+    } else {
+      const r = await searchLobbying(query, { db, sources: deps.sources });
+      if (r.status === "could_not_check") {
+        status = "could_not_check";
+        retryAfterSec = r.retryAfterSec;
+      } else {
+        records = await cachedFor(db, node);
+        if (records.length === 0) status = "none";
+      }
+    }
   }
-  const sent = records.slice(0, MAX_RECORDS_SENT);
+  const ordered = [...records].sort(byDateThenUuid);
+  const sent = ordered.slice(0, MAX_RECORDS_SENT);
   const views = sent.map((r) => filingView(r.payload as LdaFiling, r.ref));
+  const cut = ordered.length > sent.length ? `\nThe list was cut: showing the ${sent.length} most recent of ${ordered.length} records. Say nothing about the rest.` : "";
   const recordsText = sent.length === 0
     ? NO_RECORDS_TEXT
-    : `Records for this node (the record cache, JSON; ref is each record's ID and is what a MapLink cites):\n${JSON.stringify(views)}`;
+    : `Records for this node (the record cache, newest first, JSON; ref is each record's ID and is what a MapLink cites):\n${JSON.stringify(views)}${cut}`;
   const tap =
     `Action: go deeper. The person tapped node "${node}". Expand from this node: add the new nodes and links the records support. ` +
     `Output only new or changed statements, at most ${TAP_MAX_NEW_NODES} new nodes.`;
   return {
+    status,
+    source: "lda",
+    ...(retryAfterSec !== undefined ? { retryAfterSec } : {}),
     records: sent,
     messages: [
       { role: "user", content: recordsText },

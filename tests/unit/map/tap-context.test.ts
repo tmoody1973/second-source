@@ -5,7 +5,7 @@ import type { ToolSources } from "@/lib/agent/tools";
 import type { LdaFiling } from "@/lib/sources/lda";
 import { savedMap, tapContext } from "@/lib/map/tap-context";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { asRecord, cachedRecords } from "./helpers";
 
 const CHAMBER = JSON.parse(readFileSync("tests/fixtures/lda/filings/3754d07c-7ecc-4531-85c0-e4c3de7642a6.json", "utf8")) as LdaFiling;
@@ -14,7 +14,8 @@ const CHAMBER_REF = "lda:3754d07c-7ecc-4531-85c0-e4c3de7642a6";
 let db: Db;
 beforeAll(async () => {
   db = await createTestDb();
-  await putRecords(db, [asRecord(CHAMBER), ...cachedRecords().values()]);
+  const lda = readdirSync("tests/fixtures/lda/filings").map((f) => asRecord(JSON.parse(readFileSync(`tests/fixtures/lda/filings/${f}`, "utf8")) as LdaFiling));
+  await putRecords(db, [asRecord(CHAMBER), ...lda, ...cachedRecords().values()]);
 }, 240_000);
 
 describe("tapContext", () => {
@@ -60,10 +61,41 @@ describe("tapContext", () => {
     expect(records.length).toBeGreaterThan(0);
   });
 
-  it("a source that did not answer leaves the node with no records", async () => {
-    const sources = { searchFilings: async () => ({ status: "could_not_check", source: "lda", reason: "down" }) } as unknown as ToolSources;
-    const { records } = await tapContext(db, "client:5550002", "", { sources });
-    expect(records).toEqual([]);
+  it("a source that did not answer is could_not_check, not 'none found'", async () => {
+    const sources = { searchFilings: async () => ({ status: "could_not_check", source: "lda", reason: "down", retryAfterSec: 30 }) } as unknown as ToolSources;
+    const r = await tapContext(db, "client:5550002", "", { sources });
+    expect(r).toMatchObject({ status: "could_not_check", source: "lda", retryAfterSec: 30, records: [] });
+  });
+
+  it("a source that answered with nothing is none", async () => {
+    const sources = { searchFilings: async () => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }) } as unknown as ToolSources;
+    expect(await tapContext(db, "client:5550004", "", { sources })).toMatchObject({ status: "none", source: "lda", records: [] });
+  });
+
+  it("a lobbyist or bill with no cached filings cannot be looked up, so it is could_not_check, never none", async () => {
+    const sources = { searchFilings: async () => { throw new Error("no verified filter"); } } as unknown as ToolSources;
+    expect(await tapContext(db, "lobbyist:999999991", "", { sources })).toMatchObject({ status: "could_not_check", source: "lda" });
+    expect(await tapContext(db, "bill:s99999-119", "", { sources })).toMatchObject({ status: "could_not_check", source: "lda" });
+    expect(await tapContext(db, "bill:s99999-119", "")).toMatchObject({ status: "could_not_check" });
+  });
+
+  it("finds a lobbyist's filings by filed id", async () => {
+    const r = await tapContext(db, "lobbyist:139700", "");
+    expect(r.status).toBe("ok");
+    expect(r.records).toHaveLength(1);
+  });
+
+  it("finds a bill's filings by its own number and Congress", async () => {
+    const r = await tapContext(db, "bill:s1367-119", "");
+    expect(r.status).toBe("ok");
+    expect(r.records).toHaveLength(4); // 3 in the lda fixtures, 1 more in the recorded reply cache
+  });
+
+  it("orders records newest first, then by uuid, and says when the list was cut", async () => {
+    const r = await tapContext(db, "registrant:314237", "");
+    const posted = r.records.map((x) => String((x.payload as LdaFiling).dt_posted));
+    expect([...posted].sort().reverse()).toEqual(posted);
+    expect(r.messages[0]?.content).not.toMatch(/cut/);
   });
 });
 
@@ -73,7 +105,8 @@ describe("savedMap", () => {
     await persistMap(db, id, [{ id: "client:1", kind: "organization", label: 'A "B"', tier: "tentative" }], []);
     const m = await savedMap(db, "guest:a", id);
     expect(m?.nodeIds).toEqual(["client:1"]);
-    expect(m?.program).toContain('MapNode("client:1", "organization", "A \\"B\\"", null, "tentative")');
+    expect(m?.program).toContain('tn_client_1 = MapNode("client:1", "organization", "A \\"B\\"", null, "tentative")');
+    expect(m?.program).toContain("map = MapCanvas([tn_client_1], [])");
     expect(await savedMap(db, "guest:b", id)).toBeNull();
   });
 });
