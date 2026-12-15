@@ -15,7 +15,7 @@ export function CareerLine({ posts }: CareerLineProps) {
             <span className="font-mono text-xs">{p.from ?? "no start date filed"} to {p.to ?? "no end date filed"}</span>
             <span className="text-[13px] font-semibold">{p.employer}</span>
             <span className={NOTE}>{p.title}</span>
-            <SourceChip sourceRef={p.sourceRef} label={p.sourceRef} tier={p.tier} />
+            <SourceChip sourceRef={p.sourceRef} label={p.sourceLabel ?? p.sourceRef} tier={p.tier} />
           </li>
         ))}
       </ol>

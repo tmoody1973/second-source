@@ -27,8 +27,13 @@ describe("evidence components in the OpenUI library", () => {
     expect(getByRole("heading", { name: "subcontracts, not counted" })).toBeTruthy();
   });
 
-  it("draws nothing for props that do not fit the schema", () => {
+  it("says 'Could not show this item (StatTile)' when props do not fit and the reply is complete", () => {
     const { container } = renderWith(<Renderer response={`root = StatTile("1", "USD", "x", "not-a-ref")`} library={evidenceUiLibrary} />);
+    expect(container.textContent).toContain("Could not show this item (StatTile)");
+  });
+
+  it("draws nothing for props that do not fit while the reply is still streaming", () => {
+    const { container } = renderWith(<Renderer response={`root = StatTile("1", "USD", "x", "not-a-ref")`} library={evidenceUiLibrary} isStreaming />);
     expect(container.textContent).toBe("");
   });
 });

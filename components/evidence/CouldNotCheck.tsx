@@ -7,13 +7,13 @@ import { BLOCK, NOTE } from "./style";
 export function CouldNotCheck({ source, retryAfterSec }: CouldNotCheckProps) {
   const { onRetry } = useRecordContext();
   return (
-    <div className={BLOCK}>
-      <p className="text-[13px] font-semibold uppercase tracking-wider">Could not check {source}</p>
+    <div className={`${BLOCK} border border-rule p-3`}>
+      <p className="text-[13px] font-semibold">Could not check {source}</p>
       <p className={NOTE}>
         The source did not answer, so nothing is known yet.
         {retryAfterSec !== undefined ? ` It asked for a wait: try again in about ${retryAfterSec} seconds.` : ""}
       </p>
-      <button type="button" onClick={() => onRetry(source)} className="min-h-11 self-start border-2 border-bone px-4 text-sm font-semibold uppercase tracking-wider text-bone">Retry</button>
+      <button type="button" onClick={() => onRetry(source)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone">Retry</button>
     </div>
   );
 }

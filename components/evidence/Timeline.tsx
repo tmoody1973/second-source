@@ -20,7 +20,7 @@ export function Timeline({ events, highlightRange }: TimelineProps) {
               {KIND_WORDS[e.kind]}
               {inRange(e.date) ? <> · <span>In highlighted range</span></> : null}
             </span>
-            <SourceChip sourceRef={e.sourceRef} label={e.sourceRef} tier={e.tier} />
+            <SourceChip sourceRef={e.sourceRef} label={e.sourceLabel ?? e.sourceRef} tier={e.tier} />
           </li>
         ))}
       </ol>

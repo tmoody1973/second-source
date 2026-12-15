@@ -41,6 +41,31 @@ describe("Ledger", () => {
     expect(screen.getAllByRole("row")).toHaveLength(3); // header + two data rows; never merged into one
   });
 
+  it("never adds the two sides of one donation: a separate total per side, each $3,500, never $7,000", () => {
+    const committee = row({ from: "C00228296", to: "SEN. COONS", amountUsd: 3500, amountLabel: "contribution", filedBy: "committee", sourceRef: FEC_REF });
+    const campaign = { ...committee, filedBy: "campaign" as const, sourceRef: FEC_REF_2 };
+    const { container } = renderWith(<Ledger rows={[committee, campaign]} total />);
+    expect(screen.getByTestId("ledger-total-committee").textContent).toContain("$3,500");
+    expect(screen.getByTestId("ledger-total-committee").textContent).toContain("Filed by the committee");
+    expect(screen.getByTestId("ledger-total-campaign").textContent).toContain("$3,500");
+    expect(screen.getByTestId("ledger-total-campaign").textContent).toContain("Filed by the campaign");
+    expect(screen.queryByTestId("ledger-total")).toBeNull();
+    expect(container.textContent).not.toContain("$7,000");
+  });
+
+  it("keeps the plain total for rows with no filedBy beside the per-side totals", () => {
+    const side = row({ amountUsd: 3500, amountLabel: "contribution", filedBy: "committee", sourceRef: FEC_REF });
+    renderWith(<Ledger rows={[...counted, side]} total />);
+    expect(screen.getByTestId("ledger-total").textContent).toContain("$120,000");
+    expect(screen.getByTestId("ledger-total-committee").textContent).toContain("$3,500");
+  });
+
+  it("uses sourceLabel as the link text when a row has one, else the ref", () => {
+    renderWith(<Ledger rows={[row({ sourceLabel: "LDA Q1 2025 filing" }), row({ sourceRef: LDA_REF_2 })]} />);
+    expect(screen.getByRole("link", { name: /LDA Q1 2025 filing/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: new RegExp(LDA_REF_2) })).toBeTruthy();
+  });
+
   it("says no records found for an empty ledger and never a $0 total", () => {
     const { container } = renderWith(<Ledger rows={[]} total />);
     expect(container.textContent).toContain("No records found");

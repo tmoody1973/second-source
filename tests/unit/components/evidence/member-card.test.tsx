@@ -51,6 +51,29 @@ describe("MemberCard", () => {
     expect(container.textContent).not.toContain("$0");
   });
 
+  it("draws the portrait slot as a rule-filled box when there is no portrait", () => {
+    renderWith(<MemberCard {...base} />);
+    expect(screen.getByRole("img", { name: /No portrait/ }).className).toContain("bg-rule");
+  });
+
+  it("writes sub-heads in mixed case at 13px semibold, per mockup 04, and adds no year to Money received", () => {
+    renderWith(<MemberCard {...base} />);
+    const h = screen.getByRole("heading", { name: "Money received" });
+    expect(h.className).toContain("normal-case");
+    expect(h.className).toContain("font-semibold");
+    expect(h.className).toContain("text-[13px]");
+  });
+
+  it("uses a bill's sourceLabel as its link text", () => {
+    renderWith(<MemberCard {...base} bills={[{ ...base.bills[0]!, sourceLabel: "Congress.gov S. 1367" }]} />);
+    expect(screen.getByRole("link", { name: /Congress\.gov S\. 1367/ })).toBeTruthy();
+  });
+
+  it("passes axe with a portrait url", async () => {
+    const { container } = renderWith(<MemberCard {...base} member={{ ...base.member, portraitUrl: "https://unitedstates.github.io/images/congress/450x550/C001088.jpg" }} />);
+    await expectNoAxeViolations(container);
+  });
+
   it("passes axe", async () => {
     const a = renderWith(<MemberCard {...base} />);
     await expectNoAxeViolations(a.container);

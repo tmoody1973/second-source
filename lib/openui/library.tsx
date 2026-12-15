@@ -2,7 +2,7 @@
 
 // The map group of the OpenUI library: React renderers around the one set of props in lib/map/schema.ts.
 // The evidence group (Task 13) follows the map group. Later tasks add the panel and testing groups.
-import { createLibrary, defineComponent, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
+import { createLibrary, defineComponent, useIsStreaming, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { CareerLine } from "@/components/evidence/CareerLine";
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
@@ -64,11 +64,14 @@ export const mapPrompt = (): string => mapUiLibrary.prompt({ additionalRules: [M
 const dropNulls = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(dropNulls) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null && x !== undefined).map(([k, x]) => [k, dropNulls(x)])) : v;
 
-/** One renderer for every evidence component: parse against the schema, draw nothing for props that do not fit it. */
+/** One renderer for every evidence component: parse against the schema; props that do not fit show "Could not show this item" once the reply is complete. */
 function evidence<T extends object>(name: string, description: string, props: z.ZodType<T>, Component: (p: T) => ReactElement) {
   const Renderer = ({ props: raw }: ComponentRenderProps<Record<string, unknown>>) => {
+    const streaming = useIsStreaming(); // react-lang 1.3.0: true while the Renderer's isStreaming prop is set
     const parsed = props.safeParse(dropNulls(raw));
-    return parsed.success ? <Component {...parsed.data} /> : null;
+    if (parsed.success) return <Component {...parsed.data} />;
+    // A half-written item fails the schema while it streams: wait. Once the reply is complete, say so; never look like "nothing filed".
+    return streaming ? null : <p role="status" className="text-[13px] text-bone">Could not show this item ({name})</p>;
   };
   return defineComponent({ name, description, props: props as unknown as z.ZodObject, component: Renderer });
 }

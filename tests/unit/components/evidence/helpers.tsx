@@ -19,7 +19,8 @@ export const FEC_REF_2 = "fec:4011020231666600008" as const;
 export const FEC_URL_2 = "https://docquery.fec.gov/cgi-bin/fecimg/?202601319795585462";
 export const CONGRESS_REF = "congress:s1367-119" as const;
 
-export const URLS: Record<string, string> = { [LDA_REF]: LDA_URL, [LDA_REF_2]: LDA_URL_2, [FEC_REF]: FEC_URL, [FEC_REF_2]: FEC_URL_2 };
+export const CONGRESS_URL = "https://www.congress.gov/bill/119th-congress/senate-bill/1367";
+export const URLS: Record<string, string> = { [CONGRESS_REF]: CONGRESS_URL, [LDA_REF]: LDA_URL, [LDA_REF_2]: LDA_URL_2, [FEC_REF]: FEC_URL, [FEC_REF_2]: FEC_URL_2 };
 
 export const row = (over: Partial<LedgerRowData> = {}): LedgerRowData => ({
   date: "2025-03-04",

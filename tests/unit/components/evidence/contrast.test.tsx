@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { cleanup } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -63,5 +63,28 @@ describe("evidence component text colours", () => {
     }
     expect([...used].filter((c) => !TEXT_COLOURS.includes(c))).toEqual([]);
     expect(used.size).toBeGreaterThan(0);
+  });
+
+  it("every text-* class in the component source files is a size, an alignment or an allowed colour (conditional branches included)", () => {
+    const dir = "components/evidence";
+    const found = new Set<string>();
+    for (const f of readdirSync(dir)) for (const m of readFileSync(`${dir}/${f}`, "utf8").matchAll(/(?<![\w-])text-(\[[^\]\s]+\]|[a-z][a-z0-9-]*)/g)) found.add(`text-${m[1]}`);
+    expect([...found].filter((c) => !SIZE_OR_ALIGN.test(c) && !TEXT_COLOURS.includes(c.slice(5)))).toEqual([]);
+    expect(found.size).toBeGreaterThan(0);
+  });
+
+  it("bone text sits on the rule-filled portrait slot at 4.5:1 or better", () => {
+    expect(contrast(token("bone"), token("rule"))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("evidence blocks follow the panel design", () => {
+  it("draw no bone box of their own: only a real button carries a 2px bone border", () => {
+    for (const sample of samples) {
+      const { container } = renderWith(sample);
+      const boxed = [...container.querySelectorAll("[class]")].filter((el) => el.classList.contains("border-bone") && el.tagName !== "BUTTON");
+      expect(boxed.map((e) => e.tagName)).toEqual([]);
+      cleanup();
+    }
   });
 });

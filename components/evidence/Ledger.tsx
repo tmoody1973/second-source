@@ -30,7 +30,7 @@ function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
               <span className={`block ${NOTE}`}>{r.amountLabel}</span>
               {r.filedBy ? <span className={`block ${NOTE}`}>{FILED_BY_WORDS[r.filedBy]}</span> : null}
             </td>
-            <td className={CELL}><SourceChip sourceRef={r.sourceRef} label={r.sourceRef} tier={r.tier} /></td>
+            <td className={CELL}><SourceChip sourceRef={r.sourceRef} label={r.sourceLabel ?? r.sourceRef} tier={r.tier} /></td>
           </tr>
         ))}
       </tbody>
@@ -41,12 +41,26 @@ function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
 const groupRows = (rows: readonly LedgerRowData[], key: "from" | "to"): Map<string, LedgerRowData[]> =>
   rows.reduce((groups, r) => new Map(groups).set(r[key], [...(groups.get(r[key]) ?? []), r]), new Map<string, LedgerRowData[]>());
 
+const SIDES = ["committee", "campaign"] as const;
+
+/** A total of counted rows only; the note says what the amounts are and that subcontracts are out. */
+function TotalLine({ testId, heading, rows, note }: { testId: string; heading: string; rows: readonly LedgerRowData[]; note?: string }) {
+  const sum = rows.reduce((acc, r) => acc + r.amountUsd, 0);
+  const labels = [...new Set(rows.map((r) => r.amountLabel))].join("; ");
+  return (
+    <p data-testid={testId} className="text-[13px]">
+      {heading}: total of {rows.length} counted {rows.length === 1 ? "row" : "rows"}: <span className={`${MONO} font-bold`}>{formatUsd(sum)}</span>
+      <span className={`block ${NOTE}`}>{labels}. Subcontracts (&quot;on behalf of&quot;) are not in this total.{note ? ` ${note}` : ""}</span>
+    </p>
+  );
+}
+
 export function Ledger({ rows, groupBy, total }: LedgerProps) {
   if (rows.length === 0) return <div className={BLOCK}><p className="text-[13px] font-semibold">No records found</p></div>;
   const counted = rows.filter((r) => r.onBehalfOf !== true);
   const subcontracts = rows.filter((r) => r.onBehalfOf === true);
-  const sum = counted.reduce((acc, r) => acc + r.amountUsd, 0);
-  const labels = [...new Set(counted.map((r) => r.amountLabel))].join("; ");
+  // A gift filed by both sides is two records of one gift: never add across sides (data rule 5).
+  const plain = counted.filter((r) => r.filedBy === undefined);
   return (
     <div className={BLOCK}>
       {counted.length === 0 ? <p className="text-[13px]">No counted rows.</p> : null}
@@ -58,14 +72,15 @@ export function Ledger({ rows, groupBy, total }: LedgerProps) {
             </section>
           ))
         : counted.length > 0 ? <RowsTable rows={counted} /> : null}
-      {total && counted.length > 0 ? (
-        <p data-testid="ledger-total" className="text-[13px]">
-          Total of {counted.length} counted {counted.length === 1 ? "row" : "rows"}: <span className={`${MONO} font-bold`}>{formatUsd(sum)}</span>
-          <span className={`block ${NOTE}`}>{labels}. Subcontracts (&quot;on behalf of&quot;) are not in this total.</span>
-        </p>
-      ) : null}
+      {total && plain.length > 0 ? <TotalLine testId="ledger-total" heading="Total" rows={plain} /> : null}
+      {total
+        ? SIDES.map((side) => {
+            const sideRows = counted.filter((r) => r.filedBy === side);
+            return sideRows.length > 0 ? <TotalLine key={side} testId={`ledger-total-${side}`} heading={FILED_BY_WORDS[side]} rows={sideRows} note="The committee's and the campaign's rows are not added together." /> : null;
+          })
+        : null}
       {subcontracts.length > 0 ? (
-        <section aria-labelledby="ledger-subcontracts" className="flex flex-col gap-2 border-t-2 border-rule pt-3">
+        <section aria-labelledby="ledger-subcontracts" className="flex flex-col gap-2 border-t border-rule pt-3">
           <h3 id="ledger-subcontracts" className={H3}>subcontracts, not counted</h3>
           <p className={NOTE}>These filings read &quot;on behalf of&quot;. The same money may already be counted in another filing.</p>
           <RowsTable rows={subcontracts} />

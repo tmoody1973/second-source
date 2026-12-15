@@ -2,7 +2,7 @@
 // One subject against its peers on one named measure. Every value is also written as text; the bar is only a picture of it.
 import type { PeerComparisonProps } from "@/lib/openui/evidence-schema";
 import { SourceChip } from "./SourceChip";
-import { BLOCK, CELL, HEAD, MONO, TABLE, formatMeasure } from "./style";
+import { BLOCK, CELL, HEAD, LABEL, MONO, TABLE, formatMeasure } from "./style";
 
 export function PeerComparison({ subject, peers, measure, unit }: PeerComparisonProps) {
   const entries = [{ ...subject, isSubject: true }, ...peers.map((p) => ({ ...p, isSubject: false }))];
@@ -10,7 +10,7 @@ export function PeerComparison({ subject, peers, measure, unit }: PeerComparison
   return (
     <div className={BLOCK}>
       <table className={TABLE}>
-        <caption className="pb-2 text-left text-xs font-semibold uppercase tracking-wider text-mute">{measure}</caption>
+        <caption className={`pb-2 text-left ${LABEL}`}>{measure}</caption>
         <thead>
           <tr>
             <th scope="col" className={HEAD}>Name</th>
@@ -24,10 +24,10 @@ export function PeerComparison({ subject, peers, measure, unit }: PeerComparison
               <th scope="row" className={`${CELL} font-normal`}>
                 {e.label}
                 {e.isSubject ? <span className="block text-xs text-mute">subject</span> : null}
-                <span aria-hidden="true" className="mt-1 block h-2 bg-rule"><span className={`block h-2 ${e.isSubject ? "bg-coral" : "bg-bone"}`} style={{ width: `${max > 0 ? Math.max(0, (e.value / max) * 100) : 0}%` }} /></span>
+                <span aria-hidden="true" className="mt-1 block h-2 bg-rule"><span className={`block h-2 ${e.isSubject ? "bg-bone" : "bg-dim"}`} style={{ width: `${max > 0 ? Math.max(0, (e.value / max) * 100) : 0}%` }} /></span>
               </th>
               <td className={`${CELL} ${MONO}`}>{formatMeasure(e.value, unit)}</td>
-              <td className={CELL}><SourceChip sourceRef={e.sourceRef} label={e.sourceRef} /></td>
+              <td className={CELL}><SourceChip sourceRef={e.sourceRef} label={e.sourceLabel ?? e.sourceRef} /></td>
             </tr>
           ))}
         </tbody>

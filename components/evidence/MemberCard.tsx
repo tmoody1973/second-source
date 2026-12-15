@@ -3,13 +3,13 @@
 import type { MemberCardProps } from "@/lib/openui/evidence-schema";
 import { Ledger } from "./Ledger";
 import { SourceChip } from "./SourceChip";
-import { BLOCK, CELL, H3, HEAD, NOTE, TABLE } from "./style";
+import { BLOCK, CELL, H3, HEAD, LABEL, NOTE, TABLE } from "./style";
 
 function Portrait({ name, url }: { name: string; url: string | undefined }) {
   const slot = "h-[120px] w-24 flex-none";
   // eslint-disable-next-line @next/next/no-img-element -- the portrait is a remote Congress.gov image, not an asset we host
   if (url) return <img src={url} alt={`Official portrait of ${name}`} className={`${slot} object-cover`} />;
-  return <div role="img" aria-label={`No portrait on record for ${name}`} className={`${slot} flex items-center justify-center border border-rule p-1 text-center text-xs text-mute`}>No portrait</div>;
+  return <div role="img" aria-label={`No portrait on record for ${name}`} className={`${slot} flex items-center justify-center bg-rule p-1 text-center text-xs text-bone`}>No portrait</div>;
 }
 
 export function MemberCard({ member, committees, bills, received, moneyStatus }: MemberCardProps) {
@@ -18,15 +18,15 @@ export function MemberCard({ member, committees, bills, received, moneyStatus }:
       <div className="flex gap-4">
         <Portrait name={member.name} url={member.portraitUrl} />
         <div className="flex flex-col gap-1.5">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-mute">Member of Congress</p>
-          <h3 className="text-2xl font-semibold">{member.name}</h3>
+          <p className={`${LABEL} font-bold`}>Member of Congress</p>
+          <h3 className="font-sans text-2xl font-semibold normal-case">{member.name}</h3>
           <p className="text-sm text-mute">{member.party} · {member.state} · {member.chamber}</p>
           <p className="text-sm text-mute">In office since {member.since}</p>
         </div>
       </div>
       <section aria-labelledby="member-committees" className="flex flex-col gap-1">
         <h3 id="member-committees" className={H3}>Committees</h3>
-        {committees.length > 0 ? <ul className="text-[13px]">{committees.map((c) => <li key={c}>{c}</li>)}</ul> : <p className="text-[13px]">No records found</p>}
+        {committees.length > 0 ? <ul className="flex flex-wrap gap-2 text-[13px]">{committees.map((c) => <li key={c} className="border border-rule px-3 py-1.5">{c}</li>)}</ul> : <p className="text-[13px]">No records found</p>}
       </section>
       <section aria-labelledby="member-bills" className="flex flex-col gap-1">
         <h3 id="member-bills" className={H3}>Bills on this map</h3>
@@ -37,7 +37,7 @@ export function MemberCard({ member, committees, bills, received, moneyStatus }:
               {bills.map((b, i) => (
                 <tr key={`${b.bill}-${i}`}>
                   <td className={CELL}>{b.bill}</td><td className={CELL}>{b.role}</td><td className={CELL}>{b.status}</td>
-                  <td className={CELL}><SourceChip sourceRef={b.sourceRef} label={b.sourceRef} /></td>
+                  <td className={CELL}><SourceChip sourceRef={b.sourceRef} label={b.sourceLabel ?? b.sourceRef} /></td>
                 </tr>
               ))}
             </tbody>

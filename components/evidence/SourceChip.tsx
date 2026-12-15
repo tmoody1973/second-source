@@ -35,7 +35,7 @@ export function SourceChip({ sourceRef, label, date, tier }: SourceChipProps) {
           <span className="text-mute">Record link not available</span>
         </>
       )}
-      {tierWord ? <span className="uppercase tracking-wider text-mute">{tierWord}</span> : null}
+      {tierWord ? <span className="font-mono uppercase tracking-[0.06em] text-mute">{tierWord}</span> : null}
     </span>
   );
 }

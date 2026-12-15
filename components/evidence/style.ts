@@ -1,11 +1,15 @@
 // Shared class strings and formatters for the evidence components. Text colours: bone, mute or coral only (4.5:1 on panel).
-export const BLOCK = "flex flex-col gap-3 border-2 border-bone bg-panel p-4 text-bone";
+// No box of their own: the side panel supplies the ground; tables use 1px rule lines (mockups 03, 04, 08).
+export const BLOCK = "flex flex-col gap-3 text-bone";
 export const TABLE = "w-full border-collapse text-left text-[13px]";
 export const CELL = "border-b border-rule px-1.5 py-2 align-top";
-export const HEAD = `${CELL} text-xs font-semibold uppercase tracking-wider text-mute`;
+export const LABEL = "font-mono text-xs uppercase tracking-[0.06em] text-mute";
+export const HEAD = `${CELL} ${LABEL} font-bold`;
 export const MONO = "font-mono";
 export const NOTE = "text-xs text-mute";
-export const H3 = "text-sm uppercase text-bone";
+/** Sub-head: 13px / 600 Space Grotesk in mixed case (mockup 04); the global h3 rule would make it Archivo uppercase. */
+export const H3 = "font-sans text-[13px] font-semibold normal-case text-bone";
+
 
 export const formatUsd = (n: number): string => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 

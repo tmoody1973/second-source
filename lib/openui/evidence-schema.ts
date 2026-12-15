@@ -13,6 +13,7 @@ export const recordRef = z.templateLiteral([z.enum(["lda", "fec", "congress", "s
 const _check: z.infer<typeof recordRef> extends RecordRef ? true : never = true;
 void _check;
 
+const sourceLabel = z.string().optional().describe("Link text for the record; the ref is shown when absent");
 const tier = z.enum(TIERS).optional().describe("Set by the server from the record check; the model's value is ignored");
 
 export const sourceChipProps = z.object({ sourceRef: recordRef, label: z.string(), date: z.string().optional(), tier });
@@ -27,11 +28,12 @@ export const ledgerRow = z.object({
   filedBy: z.enum(FILED_BY).optional().describe("Who filed this side of a donation"),
   onBehalfOf: z.boolean().optional().describe('True when the filing reads "A on behalf of B" or "OBO" (decision 012); kept out of the total'),
   sourceRef: recordRef,
+  sourceLabel,
   tier,
 });
 export const ledgerProps = z.object({ rows: z.array(ledgerRow), groupBy: z.enum(["from", "to"]).optional(), total: z.boolean().optional() });
 
-export const timelineEvent = z.object({ date: z.string(), label: z.string(), kind: z.enum(TIMELINE_KINDS), sourceRef: recordRef, tier });
+export const timelineEvent = z.object({ date: z.string(), label: z.string(), kind: z.enum(TIMELINE_KINDS), sourceRef: recordRef, sourceLabel, tier });
 export const timelineProps = z.object({
   events: z.array(timelineEvent),
   highlightRange: z.object({ from: z.string(), to: z.string() }).optional(),
@@ -46,11 +48,12 @@ export const careerPost = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
   sourceRef: recordRef,
+  sourceLabel,
   tier,
 });
 export const careerLineProps = z.object({ posts: z.array(careerPost) });
 
-export const peerEntry = z.object({ label: z.string(), value: z.number(), sourceRef: recordRef });
+export const peerEntry = z.object({ label: z.string(), value: z.number(), sourceRef: recordRef, sourceLabel });
 export const peerComparisonProps = z.object({
   subject: peerEntry,
   peers: z.array(peerEntry),
@@ -66,7 +69,7 @@ export const memberInfo = z.object({
   chamber: z.enum(CHAMBERS),
   since: z.string(),
 });
-export const memberBill = z.object({ bill: z.string(), role: z.string(), status: z.string(), sourceRef: recordRef });
+export const memberBill = z.object({ bill: z.string(), role: z.string(), status: z.string(), sourceRef: recordRef, sourceLabel });
 export const memberCardProps = z.object({
   member: memberInfo,
   committees: z.array(z.string()),
