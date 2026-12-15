@@ -47,7 +47,8 @@ export function Workspace() {
   const inv = useInvestigation();
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
-  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId }), [inv.tap, inv.selectedNodeId]);
+  const mapStreaming = inv.pending.tap > 0;
+  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming }), [inv.tap, inv.selectedNodeId, mapStreaming]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);

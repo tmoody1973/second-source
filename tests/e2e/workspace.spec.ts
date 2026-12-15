@@ -33,6 +33,15 @@ async function askDemo(page: Page): Promise<number> {
   return Date.now();
 }
 
+/** The smallest text on any map box as drawn: its CSS font-size times the map's zoom. */
+const smallestBoxText = (page: Page) =>
+  page.evaluate(() => {
+    const viewport = document.querySelector(".react-flow__viewport");
+    const zoom = viewport ? new DOMMatrixReadOnly(getComputedStyle(viewport).transform).a : 1;
+    const sizes = [...document.querySelectorAll(".react-flow__node span")].map((el) => parseFloat(getComputedStyle(el).fontSize) * zoom);
+    return Math.min(...sizes);
+  });
+
 const seriousOrWorse = async (page: Page) =>
   (await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary ?? ""})`).join("; ")}`);
 
@@ -47,6 +56,7 @@ test("typing the demo question shows the first map node within 2 s of the first 
 });
 
 test("tapping a node shows a new branch and a different panel", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); // the design size (mockup 01); at zoom 1 the tail of a long branch is a pan away
   const asked = await serveFixtures(page);
   await askDemo(page);
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toBeVisible();
@@ -54,7 +64,8 @@ test("tapping a node shows a new branch and a different panel", async ({ page })
   await page.getByRole("button", { name: /^INVARIANT LLC/ }).click();
   await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeInViewport({ ratio: 0.99 }); // the tap branch is in view, not below the fold
-  await expect(page.getByRole("button", { name: FIRST_NODE })).toBeInViewport({ ratio: 0.99 }); // and the refit covers the whole map, old boxes too
+  await expect(page.getByRole("button", { name: /^INVARIANT LLC/ })).toBeInViewport({ ratio: 0.99 }); // the tapped box stays in view with its branch
+  expect(await smallestBoxText(page)).toBeGreaterThanOrEqual(12); // and stays readable: DESIGN.md's 12px floor, after the map's zoom (I1)
   await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toHaveCount(0);
   await expect(page.getByText("Map · 18 nodes · 0 leads")).toBeVisible();

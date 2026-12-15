@@ -1,8 +1,9 @@
 "use client";
 import "@xyflow/react/dist/style.css";
-import { Position, ReactFlow, useReactFlow, type EdgeTypes, type NodeTypes } from "@xyflow/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Position, ReactFlow, useReactFlow, useViewportStore, type EdgeTypes, type NodeTypes, type OnMoveStart } from "@xyflow/react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, type LinkView, type NodeView } from "@/lib/map/display";
+import { branchView, FIT_PADDING, READABLE_ZOOM, zoomToFit } from "@/lib/map/fit";
 import { layout, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/map/layout";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
@@ -19,26 +20,43 @@ export type MapCanvasProps = {
   layout?: "free" | "path"; // ponytail: both lay out left to right; "path" gets its own treatment with PathView
 };
 
-// Clears the status line drawn over the top of the canvas (Workspace's MapStatus); the legend sits below the flow area.
-const FIT_PADDING = { top: "56px", right: "24px", bottom: "24px", left: "24px" } as const;
+type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean> };
 
 /**
- * Fits the whole map each time it gains boxes, so a first answer and every tap branch land in view (Task 19 review, finding 1),
- * and brings the chosen box into view at the current zoom when the choice changes. Same boxes again: the view stays put.
+ * Fits the map once per growth batch, when the boxes stop streaming in, so the view does not jump per box (finding 1, I1).
+ * The whole map is fitted while it stays readable; past that, the tapped box and its new branch, and the rest is a pan away.
+ * A pan made while the batch streamed in is kept. The chosen box is brought into view at the current zoom when it changes.
  */
-function Fit({ count, focusId }: { count: number; focusId?: string | null }) {
-  const { fitView, getZoom } = useReactFlow();
-  const seen = useRef(0);
+function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
+  const { fitView, getZoom, getNodesBounds, setViewport } = useReactFlow();
+  const width = useViewportStore((s) => s.width);
+  const height = useViewportStore((s) => s.height);
+  const fitted = useRef<ReadonlySet<string>>(new Set());
   useEffect(() => {
     if (!focusId) return;
     const zoom = getZoom();
     void fitView({ nodes: [{ id: focusId }], padding: FIT_PADDING, duration: 0, minZoom: zoom, maxZoom: zoom });
   }, [fitView, getZoom, focusId]);
   useEffect(() => {
-    if (count <= seen.current) return;
-    seen.current = count;
-    void fitView({ padding: FIT_PADDING, duration: 0 });
-  }, [fitView, count]);
+    if (streaming) pannedMidStreamRef.current = false; // a batch starts
+  }, [streaming, pannedMidStreamRef]);
+  useEffect(() => {
+    if (streaming || width === 0 || height === 0) return; // wait for the batch to end and the canvas to have a size
+    const fresh = ids.filter((id) => !fitted.current.has(id));
+    if (fresh.length === 0) return;
+    fitted.current = new Set(ids);
+    if (pannedMidStreamRef.current) {
+      pannedMidStreamRef.current = false;
+      return;
+    }
+    if (zoomToFit(getNodesBounds([...ids]), width, height) >= READABLE_ZOOM) {
+      void fitView({ padding: FIT_PADDING, duration: 0 });
+      return;
+    }
+    const branch = [...new Set([...(focusId ? [focusId] : []), ...fresh])];
+    const tapped = focusId ? getNodesBounds([focusId]) : null;
+    void setViewport(branchView(getNodesBounds(branch), tapped, width, height), { duration: 0 });
+  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef]);
   return null;
 }
 
@@ -48,12 +66,18 @@ const handles = [
 ];
 
 export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
-  const { selectedNodeId } = useMapContext();
+  const { selectedNodeId, streaming = false } = useMapContext();
+  const pannedMidStreamRef = useRef(false);
+  // React Flow passes the source event only for a person's pan or zoom; a fitView passes null.
+  const onMoveStart = useCallback<OnMoveStart>((event) => {
+    if (event && streaming) pannedMidStreamRef.current = true;
+  }, [streaming]);
   // Boxes already shown keep their place when more arrive.
   const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map());
   const positions = useMemo(() => layout(nodes, links, placed), [nodes, links, placed]);
   if (placed.size !== positions.size) setPlaced(positions); // remember new boxes (state adjusted while rendering, not in an effect)
 
+  const ids = useMemo(() => nodes.map((n) => n.id), [nodes]);
   const flowNodes = useMemo<MapFlowNode[]>(
     () =>
       nodes.map((node) => ({
@@ -89,7 +113,8 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           fitView
-          fitViewOptions={{ padding: FIT_PADDING }}
+          fitViewOptions={{ padding: FIT_PADDING, minZoom: READABLE_ZOOM }}
+          onMoveStart={onMoveStart}
           nodesDraggable={false}
           nodesConnectable={false}
           nodesFocusable={false}
@@ -97,7 +122,7 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
           elementsSelectable={false}
           minZoom={0.2}
         >
-          <Fit count={nodes.length} focusId={selectedNodeId ?? focusNodeId} />
+          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} />
         </ReactFlow>
       </div>
       {/* Outside the flow area, as in mockup 01, so it can never cover a box (finding 2). */}

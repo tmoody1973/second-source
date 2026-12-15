@@ -6,6 +6,7 @@ import { createContext, useContext, type ReactNode } from "react";
 export type MapContextValue = {
   onSelectNode: (nodeId: string) => void;
   selectedNodeId?: string | null;
+  streaming?: boolean; // boxes are still arriving: the map refits once they stop (components/map/MapCanvas.tsx, Fit)
 };
 
 const MapContext = createContext<MapContextValue>({ onSelectNode: () => {} });

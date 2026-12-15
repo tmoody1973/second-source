@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
 // Finding 1 (Task 19 review): the map fits what it draws. fitView once at mount left a tap's branch below the fold.
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { LinkView, NodeView } from "@/lib/map/display";
 
 const fitView = vi.fn<(opts?: object) => Promise<boolean>>(async () => true);
+// The map's size on the canvas: small fits the flow area at zoom 1 or more, large does not.
+const SMALL = { x: 0, y: 0, width: 10, height: 10 };
+const LARGE = { x: 0, y: 0, width: 10_000, height: 10_000 };
+let bounds = SMALL;
+const getNodesBounds = vi.fn((_ids: string[]) => bounds);
+const setViewport = vi.fn<(v: { zoom: number }) => Promise<boolean>>(async () => true);
 vi.mock("@xyflow/react", async (real) => {
   const mod = await real<typeof import("@xyflow/react")>();
-  return { ...mod, useReactFlow: () => ({ ...mod.useReactFlow(), fitView, getZoom: () => 0.6 }) };
+  return { ...mod, useReactFlow: () => ({ ...mod.useReactFlow(), fitView, setViewport, getZoom: () => 0.6, getNodesBounds }) };
 });
 
 const { MapCanvasView } = await import("@/components/map/MapCanvas");
@@ -18,16 +24,24 @@ beforeAll(installReactFlowShims);
 afterEach(() => {
   cleanup();
   fitView.mockClear();
+  setViewport.mockClear();
+  getNodesBounds.mockClear();
+  bounds = SMALL;
 });
 
 const box = (n: number): NodeView => ({ id: `client:${n}`, kind: "organization", label: `CLIENT ${n}`, tier: "tentative" });
 const links: LinkView[] = [];
-const view = (nodes: NodeView[], selectedNodeId: string | null = null) => (
-  <MapProvider value={{ onSelectNode: () => {}, selectedNodeId }}>
+const view = (nodes: NodeView[], selectedNodeId: string | null = null, streaming = false) => (
+  <MapProvider value={{ onSelectNode: () => {}, selectedNodeId, streaming }}>
     <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={nodes} links={links} /></div>
   </MapProvider>
 );
-const wholeMapFits = () => fitView.mock.calls.filter(([o]) => o !== undefined && !("nodes" in (o as object)));
+type FitOpts = { nodes?: { id: string }[]; minZoom?: number; maxZoom?: number; padding?: { top: string } };
+const calls = () => fitView.mock.calls.map(([o]) => o as FitOpts | undefined).filter((o): o is FitOpts => o !== undefined);
+const wholeMapFits = () => calls().filter((o) => o.nodes === undefined);
+// A growth fit is any fit that is not the selection focus (which pins the zoom: minZoom === maxZoom).
+const growthFits = () => calls().filter((o) => o.minZoom === undefined || o.minZoom !== o.maxZoom);
+const boxes = (n: number) => Array.from({ length: n }, (_, i) => box(i + 1));
 
 describe("the map fits what it draws", () => {
   it("refits the whole map, with padding that clears the status line, each time it gains boxes", () => {
@@ -36,7 +50,7 @@ describe("the map fits what it draws", () => {
     rerender(view([box(1), box(2), box(3), box(4)]));
     const after = wholeMapFits();
     expect(after.length).toBe(before + 1);
-    const opts = after.at(-1)?.[0] as { padding: { top: string } };
+    const opts = after.at(-1) as { padding: { top: string } };
     expect(parseFloat(opts.padding.top)).toBeGreaterThanOrEqual(48);
     rerender(view([box(1), box(2), box(3), box(4)])); // same boxes: no refit
     expect(wholeMapFits().length).toBe(before + 1);
@@ -46,6 +60,48 @@ describe("the map fits what it draws", () => {
     const { rerender } = render(view([box(1), box(2)]));
     rerender(view([box(1), box(2)], "client:2"));
     expect(fitView).toHaveBeenLastCalledWith(expect.objectContaining({ nodes: [{ id: "client:2" }], minZoom: 0.6, maxZoom: 0.6 }));
+  });
+
+  it("refits once per growth batch: nothing while the boxes stream in, one fit when they stop", () => {
+    const { rerender } = render(view(boxes(2), null, true));
+    const before = growthFits().length;
+    rerender(view(boxes(3), null, true));
+    rerender(view(boxes(4), null, true));
+    expect(growthFits().length).toBe(before); // the view does not jump per streamed box
+    rerender(view(boxes(4), null, false));
+    expect(growthFits().length).toBe(before + 1);
+    rerender(view(boxes(4), null, false));
+    expect(growthFits().length).toBe(before + 1);
+  });
+
+  it("keeps a pan the person made while the boxes streamed in", () => {
+    const { container, rerender } = render(view(boxes(2)));
+    rerender(view(boxes(2), null, true));
+    const before = growthFits().length;
+    rerender(view(boxes(4), null, true));
+    const pane = container.querySelector(".react-flow__pane");
+    expect(pane).not.toBeNull();
+    act(() => {
+      fireEvent.wheel(pane as Element, { deltaY: 40 });
+    });
+    rerender(view(boxes(4), null, false));
+    expect(growthFits().length).toBe(before);
+  });
+
+  it("fits the whole map only while it stays readable (zoom 1 or more); otherwise the tapped box and its new branch", () => {
+    const { rerender } = render(view(boxes(2)));
+    bounds = LARGE;
+    rerender(view(boxes(2), "client:2"));
+    fitView.mockClear();
+    getNodesBounds.mockClear();
+    rerender(view(boxes(5), "client:2"));
+    expect(growthFits()).toEqual([]); // not the whole map
+    expect(getNodesBounds.mock.calls.map(([ids]) => [...ids].sort())).toContainEqual(["client:2", "client:3", "client:4", "client:5"]);
+    expect(setViewport).toHaveBeenCalledTimes(1);
+    expect(setViewport.mock.calls[0]?.[0].zoom).toBe(1);
+    bounds = SMALL;
+    rerender(view(boxes(6), "client:2"));
+    expect(growthFits().at(-1)?.nodes).toBeUndefined();
   });
 
   it("puts the legend outside the flow area, as a plain text row", () => {
