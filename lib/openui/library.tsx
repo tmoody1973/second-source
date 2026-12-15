@@ -2,8 +2,9 @@
 
 // The map group of the OpenUI library: React renderers around the one set of props in lib/map/schema.ts.
 // The evidence group (Task 13) follows the map group. Later tasks add the panel and testing groups.
-import { createLibrary, defineComponent, useIsStreaming, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
+import { createLibrary, defineComponent, reactive, useIsStreaming, useStateField, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import { EntityPicker } from "@/components/controls/EntityPicker";
 import { CareerLine } from "@/components/evidence/CareerLine";
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { FilingCard } from "@/components/evidence/FilingCard";
@@ -15,7 +16,13 @@ import { SourceChip } from "@/components/evidence/SourceChip";
 import { StatTile } from "@/components/evidence/StatTile";
 import { Timeline } from "@/components/evidence/Timeline";
 import { MapCanvasView } from "@/components/map/MapCanvas";
+import { CheckSteps } from "@/components/testing/CheckSteps";
+import { LeadCard } from "@/components/testing/LeadCard";
+import { NearMatch } from "@/components/testing/NearMatch";
+import { TierChip } from "@/components/testing/TierChip";
+import { VerdictChip } from "@/components/testing/VerdictChip";
 import * as ev from "@/lib/openui/evidence-schema";
+import * as tt from "@/lib/openui/testing-schema";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { LAYOUTS, MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapLinkProps, mapNodeProps } from "@/lib/map/schema";
 import { useMemo, type ReactElement } from "react";
@@ -90,3 +97,34 @@ export const evidenceComponents = [
 ];
 
 export const evidenceUiLibrary = createLibrary({ components: evidenceComponents, root: "StatTile" });
+
+// ---- Testing group ----
+// Props are in testing-schema.ts. CheckSteps and NearMatch call the run_check and resolve_near_match tools through the
+// ToolProvider context (components/testing/tool-context.tsx); the workspace gives it the same map it gives the Renderer.
+
+function EntityPickerRenderer({ props: raw }: ComponentRenderProps<Record<string, unknown>>) {
+  const streaming = useIsStreaming();
+  const field = useStateField<string | undefined>("selectedEntity", raw.selectedEntity as string | undefined);
+  const parsed = tt.entityPickerProps.safeParse(dropNulls({ name: raw.name, candidates: raw.candidates }));
+  if (!parsed.success) return streaming ? null : <p role="status" className="text-[13px] text-bone">Could not show this item (EntityPicker)</p>;
+  const selected = typeof field.value === "string" && field.value !== "" ? field.value : undefined;
+  return <EntityPicker {...parsed.data} selectedId={selected} onSelect={field.setValue} />;
+}
+
+export const EntityPickerSpec = defineComponent({
+  name: "EntityPicker",
+  description: "Several records answer to one name: the person picks one. Sets $selectedEntity. Never merges candidates.",
+  props: tt.entityPickerProps.extend({ selectedEntity: reactive(z.string().optional()) }) as unknown as z.ZodObject,
+  component: EntityPickerRenderer,
+});
+
+export const testingComponents = [
+  evidence("LeadCard", "One lead with its evidence and the checks that could rule it out. Dropped leads stay visible.", tt.leadCardProps, LeadCard),
+  evidence("CheckSteps", "The ordinary explanations to rule out; each step runs the run_check tool.", tt.checkStepsProps, CheckSteps),
+  evidence("VerdictChip", "Open, holds or dropped.", tt.verdictChipProps, VerdictChip),
+  evidence("TierChip", "How firmly a fact is established. The server sets the tier.", tt.tierChipProps, TierChip),
+  evidence("NearMatch", "Two records that may be the same. Never merged on a name alone; the person confirms, rejects or leaves it open.", tt.nearMatchProps, NearMatch),
+  EntityPickerSpec,
+];
+
+export const testingUiLibrary = createLibrary({ components: testingComponents, root: "LeadCard" });

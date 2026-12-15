@@ -124,6 +124,24 @@ export const checks = pgTable(
   ],
 );
 
+// A person's answer on a possible same-entity pair (decision 016). The app stores node_a < node_b in JS order (no DB check: collations differ), so (a, b) and (b, a) are one row.
+export const nearMatchDecisions = pgTable(
+  "near_match_decisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
+    nodeA: text("node_a").notNull().references(() => nodes.id),
+    nodeB: text("node_b").notNull().references(() => nodes.id),
+    decision: text("decision").notNull(),
+    evidenceRefs: jsonb("evidence_refs").$type<string[]>().notNull().default([]), // RecordRef[]
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("near_match_decisions_decision_ok", sql`${t.decision} in ('confirm', 'reject', 'open')`),
+    unique("near_match_decisions_pair_unique").on(t.investigationId, t.nodeA, t.nodeB),
+  ],
+);
+
 export const pins = pgTable(
   "pins",
   {
