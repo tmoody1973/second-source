@@ -62,6 +62,9 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
         position: positions.get(node.id) ?? { x: 0, y: 0 },
         width: NODE_WIDTH,
         height: NODE_HEIGHT,
+        // Every box is a fixed size. Without measured, fitView skips every box rebuilt here since its last resize (xyflow adopts
+        // measured from the node it is given), so a tap's refit framed only the new branch.
+        measured: { width: NODE_WIDTH, height: NODE_HEIGHT },
         handles,
         data: { node, border: displayTier(node, links) === "ground_truth" ? "solid" : "dashed" },
       })),

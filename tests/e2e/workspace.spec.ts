@@ -53,7 +53,8 @@ test("tapping a node shows a new branch and a different panel", async ({ page })
   await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toHaveCount(0);
   await page.getByRole("button", { name: /^INVARIANT LLC/ }).click();
   await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeInViewport(); // the tap branch is in view, not below the fold
+  await expect(page.getByRole("button", { name: /^ASHLEY O'SULLIVAN/ })).toBeInViewport({ ratio: 0.99 }); // the tap branch is in view, not below the fold
+  await expect(page.getByRole("button", { name: FIRST_NODE })).toBeInViewport({ ratio: 0.99 }); // and the refit covers the whole map, old boxes too
   await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toHaveCount(0);
   await expect(page.getByText("Map · 18 nodes · 0 leads")).toBeVisible();
