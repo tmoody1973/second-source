@@ -124,8 +124,12 @@ describe("lang-core is the only lexer for map statements (fix round 4)", () => {
   it("a statement left unfinished at the end of the stream is dropped with an event, never silently", async () => {
     const node = await run('a = MapNode("client:1", "organization", "A"');
     expect(node).toEqual([{ type: "statement_dropped", name: "a", reason: "malformed" }]);
+    // Fix round 4: the next head line closes the broken statement, so it breaks only itself and the node after it is kept.
     const text = await run('t = TextBlock("never closed\nn = MapNode("client:1", "organization", "A", null, "tentative")\n');
-    expect(text).toEqual([{ type: "statement_dropped", name: "t", reason: "malformed" }]);
+    expect(text).toEqual([
+      { type: "statement_dropped", name: "t", reason: "malformed" },
+      { type: "statements", target: "map", text: 'n = MapNode("client:1", "organization", "A", null, "tentative")\n' },
+    ]);
   });
 
   it("oracle over every test input: each MapLink lang-core finds on the map is one checkLink approved", async () => {

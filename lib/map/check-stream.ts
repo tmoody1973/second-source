@@ -5,9 +5,9 @@ import type { SourceRecord } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
 import { MODEL_NODE_KINDS } from "./schema";
 import { checkLink, isRecordRef } from "./check-link";
-import { createProseFilter } from "./prose";
+import { createSegmenter, type Piece } from "./prose";
 import {
-  canvasRefs, completeStatements, hasTokens, mapComponentsIn, parseStatement, routeOf, statementName, stringArg, type ParsedStatement,
+  canvasRefs, mapComponentsIn, parseStatement, readIsolated, routeOf, statementName, stringArg, type ParsedStatement,
 } from "./statements";
 
 export type CheckDeps = {
@@ -35,7 +35,6 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
   let added = 0;
   let waiting: ParsedStatement[] = []; // links whose boxes are not complete yet (data rule 10)
   const refs = new Set<string>();
-  let buffer = "";
 
   async function* judge(p: ParsedStatement): AsyncGenerator<StreamEvent> {
     const [from, to, relationship, recordRef] = [0, 1, 2, 3].map((i) => stringArg(p.args[i]));
@@ -117,22 +116,20 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     yield* settle(false);
   }
 
-  const prose = createProseFilter();
   let sawText = false;
   let accepted = 0; // statements events sent on; a reply with text, none and nothing else said about it is reported, not left empty
   let reported = false;
 
-  async function* feed(text: string): AsyncGenerator<StreamEvent> {
-    buffer += text;
-    const { complete, rest } = completeStatements(buffer);
-    // lang-core may still continue a statement (a next line starting "?", even past comment lines) until a token follows
-    // it, so everything from the last token-bearing entry on waits; a lone "/" may yet become a comment. A comment-only
-    // entry is never the one held, so chunking never changes what is accepted (tests/unit/map/check-stream-chunks.test.ts).
-    const settled = complete.length === 0 || (hasTokens(rest) && !rest.trimEnd().endsWith("/"));
-    const lastTokens = complete.findLastIndex(hasTokens);
-    const cut = settled || lastTokens < 0 ? complete.length : lastTokens;
-    buffer = cut === complete.length ? rest : `${complete.slice(cut).join("\n")}\n${rest}`;
-    yield* take(complete.slice(0, cut));
+  // Each piece is read by lang-core on its own, so a statement left open can only break itself (lib/map/prose.ts).
+  async function* read(piece: Exclude<Piece, { kind: "prose" }>): AsyncGenerator<StreamEvent> {
+    const complete = readIsolated(piece.text);
+    if (complete !== null) {
+      yield* take(complete);
+    } else if (mapComponentsIn(piece.text).includes("MapLink")) {
+      yield { type: "link_dropped", from: "", to: "", recordRef: "", reason: "malformed" };
+    } else {
+      yield { type: "statement_dropped", name: piece.kind === "statement" ? piece.name : statementName(piece.text), reason: "malformed" };
+    }
   }
   async function* counted(events: AsyncIterable<StreamEvent>): AsyncGenerator<StreamEvent> {
     for await (const e of events) {
@@ -141,26 +138,19 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       yield e;
     }
   }
-  const dropProse = function* (n: number): Generator<StreamEvent> {
-    for (let i = 0; i < n; i++) yield { type: "statement_dropped", name: "prose", reason: "prose" };
-  };
+  async function* each(pieces: readonly Piece[]): AsyncGenerator<StreamEvent> {
+    for (const p of pieces) {
+      if (p.kind === "prose") yield { type: "statement_dropped", name: "prose", reason: "prose" }; // not `counted`: prose alone is no answer
+      else yield* counted(read(p));
+    }
+  }
 
+  const segmenter = createSegmenter();
   for await (const chunk of source) {
     if (chunk.trim() !== "") sawText = true;
-    const { text, dropped } = prose.push(chunk);
-    yield* dropProse(dropped);
-    yield* counted(feed(text));
+    yield* each(segmenter.push(chunk));
   }
-  const tail = prose.end();
-  yield* dropProse(tail.dropped);
-  yield* counted(feed(tail.text));
-  const last = completeStatements(`${buffer}\n`);
-  yield* counted(take(last.complete));
-  // Text that never became a finished statement is reported, never silently lost (or sent on).
-  if (last.rest.trim() !== "") {
-    reported = true;
-    yield { type: "statement_dropped", name: statementName(last.rest), reason: "malformed" };
-  }
+  yield* each(segmenter.end());
   yield* counted(settle(true));
   if (sawText && accepted === 0 && !reported) yield { type: "statement_dropped", name: "reply", reason: "no_statements" };
 }

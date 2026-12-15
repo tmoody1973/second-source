@@ -146,6 +146,15 @@ export function completeStatements(buffer: string): { complete: readonly string[
   return { complete, rest: buffer.slice(lastNewline + 1) };
 }
 
+/**
+ * One isolated piece (lib/map/prose.ts) as lang-core reads it on its own: its complete entries, or null when it does not close as
+ * at most one statement (a string or bracket left open, or lang-core reads two statements where we cut one).
+ */
+export function readIsolated(text: string): readonly string[] | null {
+  const { complete, rest } = completeStatements(`${text}\n`);
+  return rest.trim() === "" && complete.filter(hasTokens).length <= 1 ? complete : null;
+}
+
 const identifiers = (args: readonly string[]): string[] =>
   args.flatMap((a) => a.replace(/"(?:[^"\\]|\\.)*"/g, "").match(/[A-Za-z_$][\w$]*/g) ?? []);
 
