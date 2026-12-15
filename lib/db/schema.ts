@@ -77,6 +77,8 @@ export const edges = pgTable(
     check("edges_tier_ok", sql`${t.tier} in (${list(TIERS)})`),
     index("edges_source_idx").on(t.source),
     index("edges_target_idx").on(t.target),
+    // One confirmed same-entity edge per pair; resolveNearMatch stores the pair sorted. The database is the guarantee.
+    uniqueIndex("edges_same_as_pair_unique").on(t.source, t.target).where(sql`${t.relationship} = 'same_as'`),
   ],
 );
 

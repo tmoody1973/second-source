@@ -72,4 +72,21 @@ describe("resolveNearMatch (PGlite, real migrations)", () => {
     await expect(resolveNearMatch(db, { ...base, a: C, b: D, decision: "confirm" })).rejects.toThrow(/at least one/);
     expect((await sameAs())).toHaveLength(1);
   });
+
+  it("two investigations confirming the same pair concurrently leave exactly one same_as edge and two decision rows", async () => {
+    const [{ id: x }] = await db.insert(investigations).values({ owner: "guest:x", title: "x", startQuestion: "q" }).returning({ id: investigations.id });
+    const [{ id: y }] = await db.insert(investigations).values({ owner: "guest:y", title: "y", startQuestion: "q" }).returning({ id: investigations.id });
+    const P = nodeId("client", "11111"), Q = nodeId("client", "22222");
+    await db.insert(nodes).values([{ ...NODE_A, id: P, identifiers: { client_id: "11111" } }, { ...NODE_A, id: Q, identifiers: { client_id: "22222" } }]);
+    await Promise.all([x, y].map((investigationId) => resolveNearMatch(db, { investigationId, a: P, b: Q, decision: "confirm", evidenceRefs: [REF] })));
+    expect((await sameAs()).filter((e) => e.source === P && e.target === Q)).toHaveLength(1);
+    const rows = await db.select().from(nearMatchDecisions).where(eq(nearMatchDecisions.nodeA, P));
+    expect(rows.map((r) => r.investigationId).sort()).toEqual([x, y].sort());
+  });
+
+  it("the database itself refuses a second same_as edge for a pair, but allows other relationships", async () => {
+    const row = { source: A, target: B, relationship: "same_as", tier: "corroborated" };
+    await expect(db.insert(edges).values(row)).rejects.toThrow();
+    await expect(db.insert(edges).values({ ...row, relationship: "hired", tier: "tentative" })).resolves.toBeDefined();
+  });
 });

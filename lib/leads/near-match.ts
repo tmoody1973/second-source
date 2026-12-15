@@ -20,6 +20,8 @@ export type NearMatchInput = {
  * confirm adds ONE same_as edge (never a second) and never touches either node. reject and open add no edge.
  * An open pair may become confirm or reject; a confirmed or rejected pair is final in Phase 1.
  * The decision row and the edge are written in one transaction.
+ * Edges are app-wide in Phase 1: a unique index allows one same_as edge per pair across all investigations, and a reject in
+ * another investigation does not remove an edge someone else confirmed. Per-investigation views of that are Phase 2.
  */
 export async function resolveNearMatch(db: Db, input: NearMatchInput): Promise<void> {
   const { investigationId, decision, evidenceRefs } = input;
@@ -55,7 +57,9 @@ export async function resolveNearMatch(db: Db, input: NearMatchInput): Promise<v
         .select({ id: edges.id })
         .from(edges)
         .where(and(eq(edges.relationship, "same_as"), eq(edges.source, a), eq(edges.target, b)));
-      if (!existing) await tx.insert(edges).values({ source: a, target: b, relationship: "same_as", tier: "corroborated", sourceIds: [...evidenceRefs] });
+      if (!existing) {
+        await tx.insert(edges).values({ source: a, target: b, relationship: "same_as", tier: "corroborated", sourceIds: [...evidenceRefs] }).onConflictDoNothing();
+      }
     }
   });
 }

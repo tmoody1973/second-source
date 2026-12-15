@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "edges_same_as_pair_unique" ON "edges" USING btree ("source","target") WHERE "edges"."relationship" = 'same_as';
