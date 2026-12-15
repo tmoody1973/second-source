@@ -57,6 +57,13 @@
       "when": 1797336443361,
       "tag": "0007_spend_daily_replies",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797356649177,
+      "tag": "0008_lead_hunts",
+      "breakpoints": true
     }
   ]
 }

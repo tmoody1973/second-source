@@ -127,6 +127,21 @@ export const checks = pgTable(
 );
 
 // A person's answer on a possible same-entity pair (decision 016). The app stores node_a < node_b in JS order (no DB check: collations differ), so (a, b) and (b, a) are one row.
+/**
+ * The filings each hunt that raised a lead ran over, per investigation (Task 19 review, findings 5 and 6). A check rebuilds
+ * its context from this set, not from whatever is cached now, and the investigation is the lead's owner for check writes.
+ * PROPOSED: the migration is generated and not applied, and no code reads this yet. Tarik decides before it is used.
+ */
+export const leadHunts = pgTable(
+  "lead_hunts",
+  {
+    leadId: uuid("lead_id").notNull().references(() => leads.id, { onDelete: "cascade" }),
+    investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
+    filingUuids: jsonb("filing_uuids").$type<string[]>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.leadId, t.investigationId] })],
+);
+
 export const nearMatchDecisions = pgTable(
   "near_match_decisions",
   {
