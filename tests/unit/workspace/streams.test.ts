@@ -6,9 +6,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import { handleTap } from "@/lib/tap/handler";
-import { encodeEvent, type StreamEvent } from "@/lib/stream/events";
+import { decodeEvents, encodeEvent, type StreamEvent } from "@/lib/stream/events";
+import { runHuntsTool } from "@/lib/agent/lead-tools";
+import type { SessionFn } from "@/lib/ask/session";
 import { chunked, GEMINI_DEEPER, GEMINI_TAP, nodeIdsOf, REPORTER, reply } from "../map/helpers";
 import { events, fakeSession, GUEST, jar, post, seedCache } from "../api/ask-helpers";
+import { citedUuids } from "../../../scripts/fixtures/convert-panel";
 
 const DIR = "tests/fixtures/streams";
 // No Autofix in a replay: a repair would put words in the panel that no recorded reply wrote.
@@ -33,6 +36,18 @@ function compare(name: string, es: StreamEvent[]): void {
   expect(readFileSync(path, "utf8")).toBe(text);
 }
 
+/**
+ * The recorded reply, after the run_hunts call a Phase 1 agent makes over the filings the reply cites (finding 3): the hunts
+ * save their leads and the route hears the call, so a LeadCard naming one of those leads is the server's, not the model's.
+ */
+const huntingSession = (text: string): SessionFn =>
+  async function* (req) {
+    const uuids = citedUuids(text);
+    await runHuntsTool(db, uuids);
+    req.onHunts("fixture-run-hunts", uuids);
+    yield* fakeSession(text)(req);
+  };
+
 async function savedInvestigation(): Promise<string> {
   const id = await createInvestigation(db, `guest:${GUEST}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
   const ids = nodeIdsOf(reply(REPORTER));
@@ -43,7 +58,7 @@ async function savedInvestigation(): Promise<string> {
 
 describe("recorded workspace streams", () => {
   it("first answer (the reporter fixture)", async () => {
-    const res = await post(db, fakeSession(reply(REPORTER)), { kind: "first_answer", person: "reporter", question: "Who started lobbying on AI bills this year?" }, { repair: noRepair });
+    const res = await post(db, huntingSession(reply(REPORTER)), { kind: "first_answer", person: "reporter", question: "Who started lobbying on AI bills this year?" }, { repair: noRepair });
     const es = await events(res);
     expect(es.some((e) => e.type === "statements" && e.target === "map")).toBe(true);
     compare("first-answer", es);
@@ -62,9 +77,31 @@ describe("recorded workspace streams", () => {
 
   it("panel for INVARIANT LLC (the Gemini deeper fixture)", async () => {
     const id = await savedInvestigation();
-    const res = await post(db, fakeSession(reply(GEMINI_DEEPER)), { kind: "panel", person: "reporter", investigationId: id, nodeId: "registrant:314237" }, { repair: noRepair });
+    const res = await post(db, huntingSession(reply(GEMINI_DEEPER)), { kind: "panel", person: "reporter", investigationId: id, nodeId: "registrant:314237" }, { repair: noRepair });
     const es = await events(res);
     expect(es.some((e) => e.type === "statements" && e.target === "panel")).toBe(true);
     compare("panel-invariant", es);
+  });
+});
+
+describe("the committed workspace streams show real components (finding 3)", () => {
+  const FILES = ["first-answer", "tap-invariant", "panel-invariant"] as const;
+  const read = (name: string): StreamEvent[] => decodeEvents(readFileSync(`${DIR}/${name}.ndjson`, "utf8"), "").events;
+  const drops = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statement_dropped" ? [e] : []));
+
+  it.each(FILES)("%s: no panel statement is dropped as invalid_props", (name) => {
+    expect(drops(read(name)).filter((d) => d.reason === "invalid_props")).toEqual([]);
+  });
+
+  it.each(FILES)("%s: no statement is reported dropped twice", (name) => {
+    const names = drops(read(name)).map((d) => d.name);
+    expect(names).toEqual([...new Set(names)]);
+  });
+
+  it("the first answer's LeadCard and CheckSteps are the server's, built from a lead the hunts raised (rule 6)", () => {
+    const panel = read("first-answer").flatMap((e) => (e.type === "statements" && e.target === "panel" ? [e.text] : []));
+    expect(panel.some((t) => /^lead = LeadCard\("[0-9a-f-]{36}"/.test(t))).toBe(true);
+    expect(panel.some((t) => /^checks = CheckSteps\("[0-9a-f-]{36}"/.test(t))).toBe(true);
+    expect(panel.filter((t) => /^f\d = FilingCard\("lda:/.test(t))).toHaveLength(5);
   });
 });

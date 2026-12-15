@@ -4,6 +4,7 @@
 import { nodeId, parseNodeId, type NodeIdPrefix, type Relationship } from "../../lib/domain";
 import { parseStatement, stringArg } from "../../lib/map/statements";
 import type { LdaFiling } from "../../lib/sources/lda";
+import { convertPanel } from "./convert-panel";
 
 export const DROP_REASON = "rule 6: leads come only from the hunts, with their checks";
 
@@ -162,7 +163,7 @@ export function convertReply(text: string, cache: readonly LdaFiling[], context:
     } else out.push(line);
   }
   const rebuilt = out.map((line) => (/^\s*\w+\s*=\s*(MapCanvas\(|\[)/.test(line) ? withoutNames(line, droppedNames) : line));
-  return { text: rebuilt.join("\n"), dropped, ids, droppedNames: new Set(dropped.map((d) => d.statement)) };
+  return { text: convertPanel(rebuilt.join("\n"), cache), dropped, ids, droppedNames: new Set(dropped.map((d) => d.statement)) };
 }
 
 /** Removes dropped statement names from every `[a, b, c]` list on a canvas or list line. ponytail: these lists hold bare names, no strings, so a comma split is exact. */

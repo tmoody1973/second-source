@@ -75,7 +75,8 @@ describe("useInvestigation: the first answer", () => {
     expect(result.current.investigationId).toBe(INV);
     expect(nodeIds(result.current.map)).toHaveLength(12);
     expect(result.current.panel).toMatch(/^root = Panel\("New AI-related registrations, 2026"/);
-    expect(result.current.notices.filter((n) => n.event.type === "statement_dropped").length).toBeGreaterThan(0);
+    expect(result.current.notices.filter((n) => n.event.type === "statement_dropped")).toEqual([]); // the converted fixture shows every part (finding 3)
+    expect(result.current.panel).toMatch(/\nlead = LeadCard\("c44aaae7-576e-5d93-9e86-dbcb6db28fc4"/);
   });
 });
 

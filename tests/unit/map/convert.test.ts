@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CONVERSIONS, convertAll, convertReply, DROP_REASON, syntheticTap8 } from "@/scripts/fixtures/convert-lib";
 import type { LdaFiling } from "@/lib/sources/lda";
-import { reply, REPORTER, SYNTHETIC_TAP_8 } from "./helpers";
+import { GEMINI_DEEPER, reply, REPORTER, SYNTHETIC_TAP_8 } from "./helpers";
+import { citedUuids } from "@/scripts/fixtures/convert-panel";
 
 const DIR = "tests/fixtures/replies";
 const cache = JSON.parse(readFileSync(`${DIR}/record-cache.json`, "utf8")) as LdaFiling[];
@@ -35,6 +36,23 @@ describe("Phase 0 reply conversion (decision 019)", () => {
       'l1 = MapLink("registrant:76855", "client:70592", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth", null, null, "2026-01-15")',
     );
     expect(text.startsWith("root = Stack([map, panel])\nmap = MapCanvas([n1, n2,")).toBe(true);
+  });
+
+  it("converts the panel half to the Phase 1 shapes, keeping every recorded string (finding 3, rule 8)", () => {
+    const text = reply(REPORTER);
+    expect(text).toContain('f1 = FilingCard("lda:0200656a-c22b-464c-a506-6fe1932e4dde", [{label: "Posted", value: "2026-01-15"}, {label: "Issues", value: "MAN, TRD"}, {label: "Description", value: "Robotics industry and its intersection with AI"}])');
+    expect(text).toContain('c2 = {id: "c2", question: "Did these clients lobby on AI earlier under another registrant, so the registration is not a first start?", state: "needs_you", settledBy: "person"}');
+    expect(text).not.toMatch(/FilingPart\(|CheckStep\(/);
+    // The card names a lead the hunts raise over the reply's own filings; its steps are the CheckSteps list, in schema order.
+    expect(text).toMatch(/^lead = LeadCard\("c44aaae7-576e-5d93-9e86-dbcb6db28fc4", "Four DLA Piper registrations[^"]*", "Repeated lobbyist team across clients", \["lda:0200656a-[^\]]*\], "open", \[c1, c2, c3\]\)$/m);
+    expect(text).toContain('checks = CheckSteps("c44aaae7-576e-5d93-9e86-dbcb6db28fc4", [c1, c2, c3])');
+    expect(citedUuids(text)).not.toContain("c44aaae7-576e-5d93-9e86-dbcb6db28fc4");
+  });
+
+  it("leaves a lead id as recorded when the hunts raise no lead on its filings (the pipeline then drops it, rule 6)", () => {
+    const text = reply(GEMINI_DEEPER);
+    expect(text).toContain('lead_inv = LeadCard("lead_inv_ai", ');
+    expect(text).toContain('inv_refs = ["lda:2280fc65-a4cc-4736-9acb-dc61c127742a", ');
   });
 
   it("drops model-drawn leads and their links, lists them, and rebuilds the canvas without them (rule 6)", () => {
