@@ -49,7 +49,8 @@ const toRecord = (r: Row): SourceRecord => ({ ref: r.ref as SourceRecord["ref"],
 async function cachedFor(db: Db, node: string): Promise<readonly SourceRecord[]> {
   const p = parseNodeId(node);
   if (!p) return [];
-  const lda = eq(sourceRecords.source, "lda");
+  // Filings only: the lda source also caches client records (lda:client:<id>), whose payload names a registrant too.
+  const lda = and(eq(sourceRecords.source, "lda"), sql`${sourceRecords.payload} ? 'filing_uuid'`);
   const id = Number(p.identifier);
   let rows: Row[] = [];
   if ((p.kind === "client" || p.kind === "registrant") && Number.isInteger(id)) {

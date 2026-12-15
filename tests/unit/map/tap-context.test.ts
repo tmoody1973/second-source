@@ -3,7 +3,7 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import { putRecords } from "@/lib/records/cache";
 import type { ToolSources } from "@/lib/agent/tools";
 import type { LdaFiling } from "@/lib/sources/lda";
-import { savedMap, tapContext } from "@/lib/map/tap-context";
+import { nodeRecords, savedMap, tapContext } from "@/lib/map/tap-context";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import { readFileSync, readdirSync } from "node:fs";
 import { asRecord, cachedRecords } from "./helpers";
@@ -89,6 +89,15 @@ describe("tapContext", () => {
     const r = await tapContext(db, "bill:s1367-119", "");
     expect(r.status).toBe("ok");
     expect(r.records).toHaveLength(4); // 3 in the lda fixtures, 1 more in the recorded reply cache
+  });
+
+  it("returns filings only: a cached LDA client record that names the registrant is not one of its filings", async () => {
+    // The live cache holds lda:client:<id> rows whose payload carries a registrant; the hunts cannot read them as filings.
+    const client = { id: 61568, client_id: 61568, name: "A CLIENT", registrant: { id: 314237, name: "A FIRM" } };
+    await putRecords(db, [{ ref: "lda:client:61568" as never, source: "lda", nativeId: "client:61568", url: "https://lda.gov/api/v1/clients/61568/", fetchedAt: "2026-12-14T00:00:00.000Z", payload: client }]);
+    const r = await nodeRecords(db, "registrant:314237");
+    expect(r.records).toHaveLength(4);
+    expect(r.records.every((x) => (x.payload as LdaFiling).filing_uuid === x.nativeId)).toBe(true);
   });
 
   it("orders records newest first, then by uuid, and says when the list was cut", async () => {
