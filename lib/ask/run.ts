@@ -143,11 +143,19 @@ function note(t: Tally, e: StreamEvent): void {
   if (link) t.links.push(link);
 }
 
+/** Yields drops and notes each one, so the final panel check does not report the same statement again. */
+function* noted(t: Tally, es: readonly StreamEvent[]): Generator<StreamEvent> {
+  for (const e of es) {
+    note(t, e);
+    yield e;
+  }
+}
+
 /** One Autofix call, only if the day's cap allows it. Returns the panel statements the browser now holds. */
 async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: string, known: readonly string[], maxNew: number, clock: Clock): AsyncGenerator<StreamEvent, string[]> {
   const paid = await charge(deps.db, deps.who, "repair");
   if (!paid.ok) {
-    for (const e of droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped)) yield e;
+    yield* noted(t, droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped));
     return t.panel;
   }
   let fixed: string;
@@ -156,7 +164,7 @@ async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: strin
     const errors = replyErrors(body.kind, body.person, broken).map((e): OpenUIError => ({ source: "parser", code: e.code, message: e.message, statementId: e.statementId, component: e.component, path: e.path }));
     fixed = await deps.repair({ question: body.question ?? "", broken, errors, library: libraryForPrompt(body.person, body.kind === "first_answer" ? "full" : "panel") });
   } catch {
-    for (const e of droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped)) yield e;
+    yield* noted(t, droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped));
     return t.panel;
   }
   yield { type: "repaired" };

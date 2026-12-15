@@ -240,6 +240,12 @@ describe("POST /api/ask: repair (ruling 3)", () => {
     expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "StatTile" });
     expect(es.at(-1)?.type).toBe("done");
   });
+
+  it("a statement dropped on the failed-repair path is reported once, not again by the final panel check", async () => {
+    const es = await events(await post(db, fakeSession(BROKEN), FIRST, { repair: { calls: [], fn: async () => { throw new Error("Autofix returned 500"); } } }));
+    const names = es.flatMap((e) => (e.type === "statement_dropped" ? [e.name] : []));
+    expect(names).toEqual([...new Set(names)]);
+  });
 });
 
 describe("POST /api/ask: invalid props and leads (rulings 4 and 5)", () => {
