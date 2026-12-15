@@ -2,7 +2,6 @@
 // Each reuses the code the agent's tools run, validates its arguments with zod, and answers JSON. 400 messages name the
 // field and the rule, never the input. Anything tied to an investigation is checked against the guest cookie, as /api/ask is.
 // Every call counts one reply against the guest's daily cap (no model spend): get_filing can reach lda.gov on a cache miss.
-import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getFilingTool, type ToolSources } from "@/lib/agent/tools";
 import { getLeadTool, getLinks } from "@/lib/agent/lead-tools";
@@ -12,32 +11,24 @@ import { TYPED_NODE_ID } from "@/lib/ask/body";
 import { checksFor } from "@/lib/checks";
 import type { CheckContext, Lead } from "@/lib/checks/types";
 import type { Db } from "@/lib/db/client";
-import { sourceRecords } from "@/lib/db/schema";
 import type { NodeId, RecordRef } from "@/lib/domain";
-import { flatten } from "@/lib/hunts/parse";
 import { getLead, runCheck } from "@/lib/leads/store";
+import { firstHuntContext, ownsLeadHunt } from "@/lib/leads/hunts";
 import { NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
 import { guestId, type CookieReader } from "@/lib/limits/guest";
 import { charge } from "@/lib/limits/spend";
 import { isRecordRef } from "@/lib/map/check-link";
-import type { LdaFiling } from "@/lib/sources/lda";
 
 export type ToolDeps = {
   db: Db;
   cookies: CookieReader;
   sources: ToolSources;
-  /** The filings a check reads. Default: every cached LDA filing (the hunts ran over a subset of these). */
-  checkContext?: (db: Db, lead: Lead) => Promise<CheckContext>;
-  /**
-   * Whether this guest may write a lead's checks. Leads are app-wide and no lead is tied to an investigation yet, so the
-   * default lets no one (fail closed, finding 6). Who may write is Tarik's call; reads stay open.
-   */
-  mayWriteLead?: (db: Db, guest: string, leadId: string) => Promise<boolean>;
+  /** The filings a check reads. Default: the cached filings of the lead's first raise (lead_hunts), whoever runs the check. */
+  checkContext?: (db: Db, lead: Lead) => Promise<CheckContext | null>;
 };
 
-const nobodyYet = async (): Promise<boolean> => false;
-
 type Ctx = ToolDeps & { guest: string; cookie: HeadersInit };
+const NOT_YOURS = "This lead was not raised in an investigation you own, so its checks cannot be run here.";
 const ok = (body: unknown, c: Ctx) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...c.cookie } });
 
 const id = z.guid(); // lead ids are uuids (lib/leads/raise.ts)
@@ -48,19 +39,12 @@ const SCHEMAS = {
   get_filing: z.object({ uuid: z.guid() }),
   get_lead: z.object({ id }),
   get_links: z.object({ uuids: z.array(z.guid()).min(1).max(50) }),
-  run_check: z.object({ leadId: id, checkId: z.string().min(1).max(100), personAnswer: z.enum(["rules_it_out", "does_not_rule_it_out"]).optional() }),
+  run_check: z.object({ leadId: id, investigationId: z.uuid(), checkId: z.string().min(1).max(100), personAnswer: z.enum(["rules_it_out", "does_not_rule_it_out"]).optional() }),
   resolve_near_match: z.object({ investigationId: z.uuid(), a: nodeIdArg, b: nodeIdArg, decision: z.enum(NEAR_MATCH_DECISIONS), evidenceRefs: z.array(recordRefArg).max(50) }),
 } as const;
 type Name = keyof typeof SCHEMAS;
 type Args<N extends Name> = z.infer<(typeof SCHEMAS)[N]>;
 const isName = (n: string): n is Name => Object.hasOwn(SCHEMAS, n);
-
-async function allCachedFilings(db: Db): Promise<CheckContext> {
-  // ponytail: reads every cached LDA filing; scope to the investigation's hunt set if the cache outgrows the demo
-  const rows = await db.select({ payload: sourceRecords.payload }).from(sourceRecords).where(eq(sourceRecords.source, "lda"));
-  const t = flatten(rows.map((r) => r.payload as LdaFiling));
-  return { filings: t.filings, activities: t.activities };
-}
 
 /** Rule 6: a check records an outcome and may drop the lead; the lead stays on file either way. */
 async function runCheckCall(a: Args<"run_check">, c: Ctx): Promise<Response> {
@@ -69,7 +53,8 @@ async function runCheckCall(a: Args<"run_check">, c: Ctx): Promise<Response> {
   const def = checksFor(lead.patternId).find((d) => d.id === a.checkId);
   if (def === undefined) return json(400, "Invalid request. checkId: not a check this lead has.", c.cookie);
   if (a.personAnswer !== undefined && def.settledBy !== "person") return json(400, "Invalid request. personAnswer: only a person check takes one.", c.cookie);
-  const ctx = await (c.checkContext ?? ((db) => allCachedFilings(db)))(c.db, lead);
+  const ctx = await (c.checkContext ?? ((db, l) => firstHuntContext(db, l.id)))(c.db, lead);
+  if (ctx === null) return json(403, NOT_YOURS, c.cookie); // unreachable past the ownership test, which needs a row
   return ok(await runCheck(c.db, ctx, lead.id, def.id, a.personAnswer), c);
 }
 
@@ -122,9 +107,11 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
   }
   const guest = guestId(deps.cookies);
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
-  // Ownership is settled before anything is charged: a refused write costs nothing.
-  if (name === "run_check" && !(await (deps.mayWriteLead ?? nobodyYet)(deps.db, guest.id, (parsed.data as Args<"run_check">).leadId))) {
-    return json(403, "This lead is not tied to an investigation you own, so its checks cannot be run here.", cookie);
+  // Ownership is settled before anything is charged: a refused write costs nothing. A lead's checks are written only through
+  // an investigation this guest owns in which a hunt raised it (lead_hunts); a lead raised before that table has no row.
+  if (name === "run_check") {
+    const a = parsed.data as Args<"run_check">;
+    if (!(await ownsLeadHunt(deps.db, `guest:${guest.id}`, a.investigationId, a.leadId))) return json(403, NOT_YOURS, cookie);
   }
   const paid = await charge(deps.db, { kind: "guest", id: guest.id }, "tool");
   if (!paid.ok) return json(429, paid.message, cookie);

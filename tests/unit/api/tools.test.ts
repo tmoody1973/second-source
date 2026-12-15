@@ -1,12 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { checks, edges, leads, nearMatchDecisions, nodes, spendDaily } from "@/lib/db/schema";
+import { checks, edges, leadHunts, leads, nearMatchDecisions, nodes, spendDaily } from "@/lib/db/schema";
 import { easternDay } from "@/lib/limits/spend";
 import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import { getLead, saveLeads } from "@/lib/leads/store";
+import { recordLeadHunts } from "@/lib/leads/hunts";
 import { raiseLeads } from "@/lib/leads/raise";
 import type { HuntRow } from "@/lib/hunts";
 import { handleTool, type ToolDeps } from "@/lib/tools/handler";
@@ -36,8 +37,15 @@ const noSources: ToolSources = {
   getReceipts: async () => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }),
 };
 
-// A guest the test lets write a lead's checks. The handler's default lets no one (finding 6: no lead is tied to an investigation yet).
-const writer = async () => true;
+// An investigation of `guest` in which run_hunts raised every lead over UUIDS: the only way that guest may write those leads' checks.
+async function huntedBy(guest: string) {
+  const investigationId = await createInvestigation(db, `guest:${guest}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
+  const hunted = await runHuntsTool(db, UUIDS);
+  if (hunted.status !== "ok") throw new Error("no hunt");
+  await recordLeadHunts(db, investigationId, hunted.leads.map((l) => l.lead.id), UUIDS);
+  return { investigationId, leads: hunted.leads };
+}
+const codeStep = (l: { steps: readonly { id: string; settledBy: string }[] }) => l.steps.find((s) => s.settledBy === "code") ?? l.steps[0]!;
 const call = (name: string, args: unknown, o: { guest?: string; deps?: Partial<ToolDeps> } = {}) =>
   handleTool(name, new Request(`http://localhost/api/tools/${name}`, { method: "POST", body: typeof args === "string" ? args : JSON.stringify(args) }), {
     db, cookies: jar(o.guest ?? OWNER), sources: noSources, ...o.deps,
@@ -64,11 +72,10 @@ describe("POST /api/tools/[name]: names and arguments", () => {
 
 describe("run_check (rule 6)", () => {
   it("with a valid lead and check returns the outcome and the updated lead", async () => {
-    const hunted = await runHuntsTool(db, UUIDS);
-    const first = hunted.leads[0];
+    const { investigationId, leads: raised } = await huntedBy(OWNER);
+    const first = raised[0];
     expect(first).toBeDefined();
-    const step = first!.steps.find((s) => s.settledBy === "code") ?? first!.steps[0]!;
-    const res = await call("run_check", { leadId: first!.lead.id, checkId: step.id }, { deps: { mayWriteLead: writer } });
+    const res = await call("run_check", { leadId: first!.lead.id, checkId: codeStep(first!).id, investigationId });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.outcome.state).toMatch(/rules_it_out|does_not_rule_it_out|could_not_check|needs_you|not_run/);
@@ -76,10 +83,9 @@ describe("run_check (rule 6)", () => {
     expect(body.lead.status).toMatch(/open|holds|dropped/);
   });
 
-  it("a lead no hunt raised is 404; a check the lead does not have is 400", async () => {
-    expect((await call("run_check", { leadId: "00000000-0000-5000-8000-000000000000", checkId: "x" }, { deps: { mayWriteLead: writer } })).status).toBe(404);
-    const { leads } = await runHuntsTool(db, UUIDS);
-    const res = await call("run_check", { leadId: leads[0]!.lead.id, checkId: "no_such_check" }, { deps: { mayWriteLead: writer } });
+  it("a check the lead does not have is 400", async () => {
+    const { investigationId, leads } = await huntedBy(OWNER);
+    const res = await call("run_check", { leadId: leads[0]!.lead.id, checkId: "no_such_check", investigationId });
     expect(res.status).toBe(400);
     expect(await res.text()).not.toContain("no_such_check");
   });
@@ -89,7 +95,9 @@ describe("run_check (rule 6)", () => {
     const row = rows.find((r) => r.filingUuid === "cf029e6d-05a0-4451-9efa-8444890a9ec0") as HuntRow;
     const lead = raiseLeads([row], { filings: fx.filings })[0]!;
     await saveLeads(db, [lead]);
-    const res = await call("run_check", { leadId: lead.id, checkId: "pa_amend" }, { deps: { checkContext: async () => fx, mayWriteLead: writer } });
+    const investigationId = await createInvestigation(db, `guest:${OWNER}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
+    await recordLeadHunts(db, investigationId, [lead.id], [row.filingUuid]);
+    const res = await call("run_check", { leadId: lead.id, checkId: "pa_amend", investigationId }, { deps: { checkContext: async () => fx } });
     expect(res.status).toBe(200);
     expect((await res.json()).lead.status).toBe("dropped");
     const back = await call("get_lead", { id: lead.id });
@@ -119,16 +127,42 @@ describe("guest limit and ownership (finding 6)", () => {
     expect(getFiling).not.toHaveBeenCalled();
   });
 
-  it("run_check from another guest is 403, nothing is charged, and no row changes", async () => {
-    const { leads: raised } = await runHuntsTool(db, UUIDS);
-    const lead = raised[0]!.lead;
-    const step = raised[0]!.steps.find((s) => s.settledBy === "code") ?? raised[0]!.steps[0]!;
-    const before = { lead: await db.select().from(leads).where(eq(leads.id, lead.id)), checks: await db.select().from(checks).where(eq(checks.leadId, lead.id)) };
-    const res = await call("run_check", { leadId: lead.id, checkId: step.id }, { guest: STRANGER });
+  const unchanged = async (leadId: string, guest: string, args: Record<string, unknown>) => {
+    const before = { lead: await db.select().from(leads).where(eq(leads.id, leadId)), checks: await db.select().from(checks).where(eq(checks.leadId, leadId)) };
+    const res = await call("run_check", { leadId, ...args }, { guest });
     expect(res.status).toBe(403);
-    expect(await db.select().from(leads).where(eq(leads.id, lead.id))).toEqual(before.lead);
-    expect(await db.select().from(checks).where(eq(checks.leadId, lead.id))).toEqual(before.checks);
-    expect(await spent(STRANGER)).toBeUndefined();
+    expect(await db.select().from(leads).where(eq(leads.id, leadId))).toEqual(before.lead);
+    expect(await db.select().from(checks).where(eq(checks.leadId, leadId))).toEqual(before.checks);
+    expect(await spent(guest)).toBeUndefined(); // refused before anything is charged
+  };
+
+  it("the owner of an investigation whose hunt raised the lead may run its checks", async () => {
+    const { investigationId, leads: raised } = await huntedBy(OWNER);
+    const res = await call("run_check", { leadId: raised[0]!.lead.id, checkId: codeStep(raised[0]!).id, investigationId });
+    expect(res.status).toBe(200);
+  });
+
+  it("run_check from another guest is 403, nothing is charged, and no row changes", async () => {
+    const { investigationId, leads: raised } = await huntedBy(OWNER);
+    await unchanged(raised[0]!.lead.id, STRANGER, { checkId: codeStep(raised[0]!).id, investigationId }); // the owner's investigation
+    const own = await createInvestigation(db, `guest:${STRANGER}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
+    await unchanged(raised[0]!.lead.id, STRANGER, { checkId: codeStep(raised[0]!).id, investigationId: own }); // theirs, but no hunt there raised it
+  });
+
+  it("a lead raised before lead_hunts existed (no row) is 403 for everyone, its owner included", async () => {
+    const { fx, rows } = peers;
+    const row = rows.find((r) => r.filingUuid === "cf029e6d-05a0-4451-9efa-8444890a9ec0") as HuntRow;
+    const lead = raiseLeads([row], { filings: fx.filings })[0]!;
+    await saveLeads(db, [lead]);
+    await db.delete(leadHunts).where(eq(leadHunts.leadId, lead.id));
+    const investigationId = await createInvestigation(db, `guest:${G}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
+    await unchanged(lead.id, G, { checkId: "pa_amend", investigationId });
+  });
+
+  it("run_check without an investigation is 400", async () => {
+    const res = await call("run_check", { leadId: "00000000-0000-5000-8000-000000000000", checkId: "x" });
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("investigationId");
   });
 });
 

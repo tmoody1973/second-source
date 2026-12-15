@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { investigationNodes, investigations } from "@/lib/db/schema";
+import { investigationNodes, investigations, leadHunts } from "@/lib/db/schema";
 import { GatewayCutOffError } from "@/lib/model/gateway";
 import { persistMap } from "@/lib/ask/persist";
 import { leadIdsFor, runHuntsTool } from "@/lib/agent/lead-tools";
@@ -364,6 +364,28 @@ describe("POST /api/ask: leads are vetted per session", () => {
     expect(panel).toContain(id);
     expect(panel).not.toContain('"Mine"');
     expect(es.some((e) => e.type === "statement_dropped" && e.reason === "unknown_lead")).toBe(false);
+  });
+
+  it("each run_hunts call that ran is kept with the investigation: its leads and the filings it hunted over (finding 5)", async () => {
+    const id = await seed();
+    const res = await post(db, withHunts(ids(), LEAD(id)), FIRST);
+    await events(res);
+    const inv = res.headers.get("x-investigation-id") as string;
+    const rows = await db.select().from(leadHunts).where(eq(leadHunts.investigationId, inv));
+    expect(rows.map((r) => r.leadId).sort()).toEqual([...(await leadIdsFor(db, ids()))].sort());
+    for (const r of rows) expect(r.filingUuids).toEqual(ids());
+  });
+
+  it("a run_hunts call taken back writes no lead_hunts row", async () => {
+    await seed();
+    const session: SessionFn = async function* (req) {
+      req.onHunts("c1", ids());
+      req.onHunts("c1", null);
+      yield* fakeSession(LEAD("00000000-0000-5000-8000-000000000000"))(req);
+    };
+    const res = await post(db, session, FIRST);
+    await events(res);
+    expect(await db.select().from(leadHunts).where(eq(leadHunts.investigationId, res.headers.get("x-investigation-id") as string))).toEqual([]);
   });
 
   it("a real lead the agent never hunted for in this request is dropped", async () => {

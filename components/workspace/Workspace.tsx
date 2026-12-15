@@ -14,7 +14,7 @@ import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
 import { nodeLabel } from "@/lib/workspace/investigation";
-import { toolProvider } from "@/lib/workspace/tool-provider";
+import { toolsFor } from "@/lib/workspace/tool-provider";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { MapStatus, PanelNotices } from "./Notices";
 import { TopBar } from "./TopBar";
@@ -49,6 +49,7 @@ export function Workspace() {
   const inv = useInvestigation();
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
+  const tools = useMemo(() => toolsFor(inv.investigationId), [inv.investigationId]);
   const mapStreaming = inv.pending.tap > 0;
   const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming }), [inv.tap, inv.selectedNodeId, mapStreaming]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
@@ -75,7 +76,7 @@ export function Workspace() {
           </section>
           <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <ToolProvider tools={toolProvider}>
+              <ToolProvider tools={tools}>
                 {inv.panel === "" ? (
                   <PanelEmpty asked={inv.investigationId !== null || busy} />
                 ) : (

@@ -9,7 +9,7 @@ const fitView = vi.fn<(opts?: object) => Promise<boolean>>(async () => true);
 const SMALL = { x: 0, y: 0, width: 10, height: 10 };
 const LARGE = { x: 0, y: 0, width: 10_000, height: 10_000 };
 let bounds = SMALL;
-const getNodesBounds = vi.fn((_ids: string[]) => bounds);
+const getNodesBounds = vi.fn<(ids: string[]) => typeof SMALL>(() => bounds);
 const setViewport = vi.fn<(v: { zoom: number }) => Promise<boolean>>(async () => true);
 vi.mock("@xyflow/react", async (real) => {
   const mod = await real<typeof import("@xyflow/react")>();

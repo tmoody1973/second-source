@@ -128,9 +128,10 @@ export const checks = pgTable(
 
 // A person's answer on a possible same-entity pair (decision 016). The app stores node_a < node_b in JS order (no DB check: collations differ), so (a, b) and (b, a) are one row.
 /**
- * The filings each hunt that raised a lead ran over, per investigation (Task 19 review, findings 5 and 6). A check rebuilds
- * its context from this set, not from whatever is cached now, and the investigation is the lead's owner for check writes.
- * PROPOSED: the migration is generated and not applied, and no code reads this yet. Tarik decides before it is used.
+ * The filings each hunt that raised a lead ran over, per investigation (Task 19 review, finding 5; approved by Tarik 2026-12-15).
+ * A check rebuilds its context from the EARLIEST row for its lead, so the first raise wins and an outcome does not depend on
+ * who runs it (checks stay app-wide in Phase 1). A guest may write a lead's checks only through an investigation they own
+ * that has a row here.
  */
 export const leadHunts = pgTable(
   "lead_hunts",
@@ -138,6 +139,7 @@ export const leadHunts = pgTable(
     leadId: uuid("lead_id").notNull().references(() => leads.id, { onDelete: "cascade" }),
     investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
     filingUuids: jsonb("filing_uuids").$type<string[]>().notNull(),
+    raisedAt: timestamp("raised_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.leadId, t.investigationId] })],
 );

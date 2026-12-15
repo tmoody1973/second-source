@@ -1,5 +1,5 @@
 {
-  "id": "f8700265-1ec5-4068-9253-5b5e232544fa",
+  "id": "85641119-d4f0-4540-9a18-ec3da6ede477",
   "prevId": "2c536526-ff5f-49f0-a0f1-99c4cda920bb",
   "version": "7",
   "dialect": "postgresql",
@@ -402,6 +402,13 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
+        },
+        "raised_at": {
+          "name": "raised_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},

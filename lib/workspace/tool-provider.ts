@@ -12,4 +12,17 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
   return body;
 }
 
-export const toolProvider: ToolMap = Object.fromEntries(NAMES.map((n) => [n, (args: Record<string, unknown>) => callTool(n, args)]));
+/**
+ * The tool map for one investigation. run_check carries this investigation's id, over anything the caller passed, so the
+ * server can test that the guest owns it (finding 5). Before the first answer there is no investigation, and no check to run.
+ */
+export function toolsFor(investigationId: string | null): ToolMap {
+  const tools: ToolMap = Object.fromEntries(NAMES.map((n) => [n, (args: Record<string, unknown>) => callTool(n, args)]));
+  return {
+    ...tools,
+    run_check: async (args) => {
+      if (investigationId === null) throw new Error("Ask a question first: a check runs inside an investigation.");
+      return callTool("run_check", { ...args, investigationId });
+    },
+  };
+}

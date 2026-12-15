@@ -2,6 +2,7 @@ CREATE TABLE "lead_hunts" (
 	"lead_id" uuid NOT NULL,
 	"investigation_id" uuid NOT NULL,
 	"filing_uuids" jsonb NOT NULL,
+	"raised_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "lead_hunts_lead_id_investigation_id_pk" PRIMARY KEY("lead_id","investigation_id")
 );
 --> statement-breakpoint

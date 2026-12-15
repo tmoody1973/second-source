@@ -142,7 +142,7 @@ describe("switching the person (finding 4)", () => {
       },
       { type: "done" },
     ];
-    const fetchMock = vi.fn(async (_url: string) => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } }));
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } }));
     vi.stubGlobal("fetch", fetchMock);
     render(<Workspace />);
     fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });

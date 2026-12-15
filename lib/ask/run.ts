@@ -13,6 +13,7 @@ import type { RepairRequest } from "@/lib/model/autofix";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
+import { recordLeadHunts } from "../leads/hunts";
 import { vetPanelStatement } from "./leads";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
@@ -81,21 +82,33 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     } catch (e) {
       console.error(`ask: saving the map failed (${errorClass(e)})`); // the stream ends anyway; the next load shows what was saved
     }
+    try {
+      await recordHunts(deps.db, investigationId, tally);
+    } catch (e) {
+      console.error(`ask: saving the hunts failed (${errorClass(e)})`); // its leads' checks then cannot be written from this investigation
+    }
   }
   yield done(clock);
+}
+
+/** Each run_hunts call that ran, kept with this investigation: the leads it raised and the filings it hunted over (finding 5). */
+async function recordHunts(db: Db, investigationId: string, t: Tally): Promise<void> {
+  for (const [id, uuids] of t.hunted) await recordLeadHunts(db, investigationId, await callLeads(db, t, id, uuids), uuids);
+}
+
+/** The lead ids one run_hunts call raises, worked out once per call. */
+async function callLeads(db: Db, t: Tally, id: string, uuids: readonly string[]): Promise<ReadonlySet<string>> {
+  const known = t.perCall.get(id);
+  if (known !== undefined) return known;
+  const ids = await leadIdsFor(db, uuids);
+  t.perCall.set(id, ids);
+  return ids;
 }
 
 /** The lead ids this request's run_hunts calls raise: the union of each call over its own filings (the hunts compare filings within a call). */
 async function suppliedLeads(db: Db, t: Tally): Promise<ReadonlySet<string>> {
   const out = new Set<string>();
-  for (const [id, uuids] of t.hunted) {
-    let ids = t.perCall.get(id);
-    if (ids === undefined) {
-      ids = await leadIdsFor(db, uuids);
-      t.perCall.set(id, ids);
-    }
-    ids.forEach((l) => out.add(l));
-  }
+  for (const [id, uuids] of t.hunted) (await callLeads(db, t, id, uuids)).forEach((l) => out.add(l));
   return out;
 }
 
