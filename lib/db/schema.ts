@@ -210,6 +210,8 @@ export const spendDaily = pgTable(
     day: date("day").notNull(),
     who: text("who").notNull(),
     cents: integer("cents").notNull().default(0),
+    // Replies counted against the person cap. who = "guest:<uuid>" or "user:<id>"; "guest:*" is the overall guest total (cents only).
+    replies: integer("replies").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.day, t.who] })],
 );

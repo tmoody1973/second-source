@@ -1,0 +1,1 @@
+ALTER TABLE "spend_daily" ADD COLUMN "replies" integer DEFAULT 0 NOT NULL;

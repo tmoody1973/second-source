@@ -49,7 +49,7 @@ describe("spend_daily", () => {
     await add(5);
     await add(7);
     const rows = await db.select().from(spendDaily);
-    expect(rows).toEqual([{ day: "2026-12-14", who: "guest:a", cents: 12 }]);
+    expect(rows).toEqual([{ day: "2026-12-14", who: "guest:a", cents: 12, replies: 0 }]);
   });
 });
 

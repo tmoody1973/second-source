@@ -1,0 +1,139 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { spendDaily } from "@/lib/db/schema";
+import { COST_CENTS, GUEST_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, USER_DAILY_REPLIES } from "@/lib/limits/config";
+import { charge, easternDay } from "@/lib/limits/spend";
+
+const PERSON_CAP = "You've used today's free answers. They reset at midnight Eastern.";
+const OVERALL = "Second Source has reached today's limit for guests. Signing in will lift it once sign-in is built; it resets at midnight Eastern.";
+const DAY = "2026-12-15";
+const NEXT = "2026-12-16";
+const G1 = { kind: "guest", id: "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11" } as const;
+const G2 = { kind: "guest", id: "a1b2c3d4-0000-4000-8000-000000000002" } as const;
+const U1 = { kind: "user", id: "user_abc" } as const;
+
+let db: Db;
+beforeEach(async () => {
+  db = await createTestDb(); // a fresh database per test: no state leaks between cases
+}, 60_000);
+
+const row = async (who: string, day = DAY) => (await db.select().from(spendDaily).where(and(eq(spendDaily.day, day), eq(spendDaily.who, who))))[0];
+const seed = (who: string, cents: number, replies: number, day = DAY) => db.insert(spendDaily).values({ day, who, cents, replies });
+
+describe("config", () => {
+  it("holds the approved values", () => {
+    expect([GUEST_DAILY_REPLIES, USER_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS]).toEqual([30, 150, 2500]);
+    expect(COST_CENTS).toEqual({ first_answer: 5, panel: 1, tap_map: 1, repair: 2 });
+  });
+});
+
+describe("easternDay", () => {
+  it("is the New York calendar day, across the midnight offset", () => {
+    expect(easternDay(new Date("2026-12-15T04:59:00Z"))).toBe("2026-12-14"); // 23:59 EST
+    expect(easternDay(new Date("2026-12-15T05:00:00Z"))).toBe("2026-12-15"); // 00:00 EST
+    expect(easternDay(new Date("2026-07-15T03:59:00Z"))).toBe("2026-07-14"); // 23:59 EDT
+  });
+});
+
+describe("charge: person caps", () => {
+  it("records replies and cents on the person's row and on guest:* for a guest", async () => {
+    expect(await charge(db, G1, "first_answer", DAY)).toEqual({ ok: true });
+    expect(await charge(db, G1, "tap_map", DAY)).toEqual({ ok: true });
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 6, replies: 2 });
+    expect(await row("guest:*")).toMatchObject({ cents: 6 });
+  });
+
+  it("the 31st guest reply of a day is person_cap with the exact message", async () => {
+    for (let i = 0; i < GUEST_DAILY_REPLIES; i++) expect(await charge(db, G1, "tap_map", DAY)).toEqual({ ok: true });
+    expect(await charge(db, G1, "tap_map", DAY)).toEqual({ ok: false, reason: "person_cap", message: PERSON_CAP });
+    expect((await row(`guest:${G1.id}`))?.replies).toBe(30);
+    expect((await row("guest:*"))?.cents).toBe(30); // the refused reply charged nothing anywhere
+  });
+
+  it("a user is stopped at 150 with the same message", async () => {
+    await seed(`user:${U1.id}`, 0, USER_DAILY_REPLIES - 1);
+    expect(await charge(db, U1, "panel", DAY)).toEqual({ ok: true });
+    expect(await charge(db, U1, "panel", DAY)).toEqual({ ok: false, reason: "person_cap", message: PERSON_CAP });
+    expect((await row(`user:${U1.id}`))?.replies).toBe(150);
+  });
+
+  it("a repair costs cents but is not a new reply, so it still works at the reply cap", async () => {
+    await seed(`guest:${G1.id}`, 0, GUEST_DAILY_REPLIES);
+    expect(await charge(db, G1, "repair", DAY)).toEqual({ ok: true });
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ replies: 30, cents: 2 });
+  });
+
+  it("a new day starts every count again", async () => {
+    await seed(`guest:${G1.id}`, 0, GUEST_DAILY_REPLIES);
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
+    expect((await charge(db, G1, "tap_map", DAY)).ok).toBe(false);
+    expect(await charge(db, G1, "tap_map", NEXT)).toEqual({ ok: true });
+    expect(await charge(db, G2, "first_answer", NEXT)).toEqual({ ok: true });
+    expect(await row(`guest:${G1.id}`, NEXT)).toMatchObject({ replies: 1, cents: 1 });
+  });
+
+  it("defaults today to the Eastern day", async () => {
+    await charge(db, G1, "tap_map");
+    expect(await row(`guest:${G1.id}`, easternDay())).toMatchObject({ replies: 1 });
+  });
+
+  it("40 concurrent charges for a guest at 25 replies end at exactly 30", async () => {
+    // PGlite runs one statement at a time, so this checks the final count; the no-overshoot guarantee under real
+    // parallel connections comes from the SQL itself (one INSERT ... ON CONFLICT DO UPDATE ... WHERE, no read first).
+    await seed(`guest:${G1.id}`, 0, 25);
+    const results = await Promise.all(Array.from({ length: 40 }, () => charge(db, G1, "tap_map", DAY)));
+    expect(results.filter((r) => r.ok)).toHaveLength(5);
+    expect(results.filter((r) => !r.ok && r.reason === "person_cap")).toHaveLength(35);
+    expect((await row(`guest:${G1.id}`))?.replies).toBe(30);
+    expect((await row("guest:*"))?.cents).toBe(5);
+  });
+
+  it("refuses a guest id that would address the overall row, or an empty id", async () => {
+    await expect(charge(db, { kind: "guest", id: "*" }, "tap_map", DAY)).rejects.toThrow(/id/);
+    await expect(charge(db, { kind: "user", id: "" }, "tap_map", DAY)).rejects.toThrow(/id/);
+  });
+});
+
+describe("charge: overall guest ceiling", () => {
+  it("a fresh guest is stopped once the overall row cannot take the cost, with the exact message", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
+    expect(await charge(db, G2, "tap_map", DAY)).toEqual({ ok: false, reason: "overall_ceiling", message: OVERALL });
+  });
+
+  it("the ceiling is exact: it takes a charge that lands on 2500 and refuses the next that would pass it", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - 5, 0);
+    expect(await charge(db, G2, "first_answer", DAY)).toEqual({ ok: true });
+    expect((await row("guest:*"))?.cents).toBe(2500);
+    expect(await charge(db, G1, "tap_map", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
+  });
+
+  it("rolls back the person's row when the overall ceiling refuses: nothing is charged", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - 4, 0); // room for 4, a first answer costs 5
+    expect(await charge(db, G2, "first_answer", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
+    expect(await row(`guest:${G2.id}`)).toBeUndefined(); // the person row was not left behind
+    expect((await row("guest:*"))?.cents).toBe(2496);
+    // an existing guest's counts also survive intact
+    await seed(`guest:${G1.id}`, 10, 3);
+    expect(await charge(db, G1, "first_answer", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 10, replies: 3 });
+  });
+
+  it("when both would refuse, the message is person_cap", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
+    await seed(`guest:${G1.id}`, 0, GUEST_DAILY_REPLIES);
+    expect(await charge(db, G1, "tap_map", DAY)).toEqual({ ok: false, reason: "person_cap", message: PERSON_CAP });
+  });
+
+  it("a user is never stopped by the guest ceiling and never touches guest:*", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
+    expect(await charge(db, U1, "first_answer", DAY)).toEqual({ ok: true });
+    expect((await row("guest:*"))?.cents).toBe(2500);
+    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: 5, replies: 1 });
+  });
+
+  it("a new day resets the ceiling", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
+    expect(await charge(db, G2, "tap_map", NEXT)).toEqual({ ok: true });
+  });
+});
