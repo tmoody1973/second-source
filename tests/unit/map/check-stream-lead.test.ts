@@ -60,3 +60,36 @@ describe("the model's node kinds", () => {
     expect([...MODEL_NODE_KINDS]).toEqual(NODE_KINDS.filter((k) => k !== "lead"));
   });
 });
+
+describe("a model node is kept only if its kind is an allowed literal", () => {
+  const good = [
+    'n1 = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)", null, "tentative")',
+    'n2 = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")',
+  ];
+  const cases: [string, string[], "model_wrote_lead" | "malformed"][] = [
+    ["a reference that holds lead", ['k = "lead"', 'n3 = MapNode("lead:a", k, "X", null, "tentative")'], "malformed"],
+    ["a null kind", ['n3 = MapNode("lead:a", null, "X", null, "tentative")'], "malformed"],
+    ["a number kind", ['n3 = MapNode("lead:a", 3, "X", null, "tentative")'], "malformed"],
+    ['"Lead"', ['n3 = MapNode("lead:a", "Lead", "X", null, "tentative")'], "model_wrote_lead"],
+    ['" lead"', ['n3 = MapNode("lead:a", " lead", "X", null, "tentative")'], "model_wrote_lead"],
+    ['"lead "', ['n3 = MapNode("lead:a", "lead ", "X", null, "tentative")'], "model_wrote_lead"],
+    ['an unknown kind "planet"', ['n3 = MapNode("lead:a", "planet", "X", null, "tentative")'], "malformed"],
+    ["no kind at all", ['n3 = MapNode("lead:a")'], "malformed"],
+  ];
+  const link = `l2 = MapLink("lead:a", "client:70592", "hired", "${REF}", "tentative")`;
+  const real = `l1 = MapLink("registrant:76855", "client:70592", "hired", "${REF}", "tentative")`;
+
+  for (const [name, node, reason] of cases) {
+    for (const [order, lines] of [["nodes first", [...good, ...node, real, link]], ["links first", [real, link, ...node, ...good]]] as const) {
+      it(`${name}, ${order}: the node and its link are dropped (${reason}); the real link stays solid`, async () => {
+        const es = await run(lines.join("\n"));
+        expect(es.some((e) => e.type === "statement_dropped" && e.name === "n3" && e.reason === reason)).toBe(true);
+        expect(es).toContainEqual({ type: "link_dropped", from: "lead:a", to: "client:70592", recordRef: REF, reason });
+        const texts = es.flatMap((e) => (e.type === "statements" ? [e.text] : []));
+        expect(texts.some((t) => t.includes("lead:a"))).toBe(false);
+        expect(texts.filter((t) => t.includes("MapLink(") && t.includes('"ground_truth"'))).toHaveLength(1);
+        expect(texts.filter((t) => t.includes("MapNode("))).toHaveLength(2);
+      });
+    }
+  }
+});

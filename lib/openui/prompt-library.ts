@@ -3,22 +3,16 @@
 // a Next server route. library.tsx and panel-library.tsx put renderers on the same definitions (definitions.ts).
 import { createLibrary, defineComponent, type DefinedComponent, type Library } from "@openuidev/lang-core";
 import { z } from "zod";
-import { LAYOUTS, mapLinkProps, modelMapNodeProps } from "@/lib/map/schema";
+import { MAP_CANVAS_DESCRIPTION, MAP_LINK_DESCRIPTION, MAP_NODE_DESCRIPTION, mapCanvasProps, mapLinkProps, modelMapNodeProps } from "@/lib/map/schema";
 import * as d from "./definitions";
 import { type Person } from "./persons-core";
 
 type Part = DefinedComponent;
 const schemaOnly = (x: d.Def): Part => defineComponent({ name: x.name, description: x.description, props: x.props as unknown as z.ZodObject, component: null });
-const oneOf = (items: readonly Part[]) => z.union(items.map((c) => c.ref) as unknown as [z.ZodType, z.ZodType]);
 
-const MapNode = defineComponent({ name: "MapNode", description: "One box on the map.", props: modelMapNodeProps, component: null });
-const MapLink = defineComponent({ name: "MapLink", description: "One connection between two boxes, backed by one filed record.", props: mapLinkProps, component: null });
-const MapCanvas = defineComponent({
-  name: "MapCanvas",
-  description: "The whole map.",
-  props: z.object({ nodes: z.array(MapNode.ref), links: z.array(MapLink.ref), focusNodeId: z.string().optional(), layout: z.enum(LAYOUTS).optional() }),
-  component: null,
-});
+const MapNode = defineComponent({ name: "MapNode", description: MAP_NODE_DESCRIPTION, props: modelMapNodeProps, component: null });
+const MapLink = defineComponent({ name: "MapLink", description: MAP_LINK_DESCRIPTION, props: mapLinkProps, component: null });
+const MapCanvas = defineComponent({ name: "MapCanvas", description: MAP_CANVAS_DESCRIPTION, props: mapCanvasProps(MapNode, MapLink), component: null });
 const MAP: readonly Part[] = [MapNode, MapLink, MapCanvas];
 
 const evidence = d.evidenceDefs.map(schemaOnly);
@@ -30,10 +24,10 @@ const build = (children: readonly Part[]): Set => {
   const panel = defineComponent({
     name: "Panel",
     description: d.PANEL_DESCRIPTION,
-    props: z.object({ title: z.string(), children: z.array(oneOf(children)), tag: z.string().optional() }),
+    props: d.panelProps(children),
     component: null,
   });
-  const stack = defineComponent({ name: "Stack", description: d.STACK_DESCRIPTION, props: z.object({ children: z.array(oneOf([MapCanvas, panel])) }), component: null });
+  const stack = defineComponent({ name: "Stack", description: d.STACK_DESCRIPTION, props: d.stackProps([MapCanvas, panel]), component: null });
   return { children, panel, stack };
 };
 const SETS = { reporter: build(REPORTER_CHILDREN), broadcast: build(BROADCAST_CHILDREN) };

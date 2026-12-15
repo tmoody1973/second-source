@@ -46,3 +46,8 @@ export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, t
 /** The children a Panel may hold, or the parts a Stack may hold: a union of those components' refs. */
 export const PANEL_DESCRIPTION = "The side panel for the selected node: a title, then the components that show its records. tag is the node kind in words.";
 export const STACK_DESCRIPTION = "Root: the map, then the side panel.";
+
+/** A union of the components' refs: what a Panel may hold, or a Stack. */
+const oneOf = (items: readonly { readonly ref: object }[]) => z.union(items.map((c) => c.ref) as unknown as [z.ZodType, z.ZodType]);
+export const panelProps = (children: readonly { readonly ref: object }[]) => z.object({ title: z.string(), children: z.array(oneOf(children)), tag: z.string().optional() });
+export const stackProps = (parts: readonly { readonly ref: object }[]) => z.object({ children: z.array(oneOf(parts)) });

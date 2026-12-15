@@ -13,7 +13,6 @@ import { PERSONS } from "./persons-core";
 
 /** Anything defineComponent made: only its ref is used here. */
 export type Part = { readonly ref: object };
-const oneOf = (items: readonly Part[]) => z.union(items.map((c) => c.ref) as unknown as [z.ZodType, z.ZodType]);
 
 export const TextBlockSpec = defineComponent({
   name: d.textBlock.name,
@@ -26,7 +25,7 @@ export function panelSpec(children: readonly Part[], size: "normal" | "large" = 
   return defineComponent({
     name: "Panel",
     description: d.PANEL_DESCRIPTION,
-    props: z.object({ title: z.string(), children: z.array(oneOf(children)), tag: z.string().optional() }),
+    props: d.panelProps(children),
     component: ({ props, renderNode }: ComponentRenderProps<{ title: string; children: unknown[]; tag?: string }>) => {
       const panel = <Panel title={props.title} tag={props.tag ?? undefined}>{(props.children ?? []).map((c, i) => <div key={i}>{renderNode(c)}</div>)}</Panel>;
       return size === "large" ? <LargeFrame>{panel}</LargeFrame> : panel;
@@ -38,7 +37,7 @@ export function stackSpec(parts: readonly Part[]) {
   return defineComponent({
     name: "Stack",
     description: d.STACK_DESCRIPTION,
-    props: z.object({ children: z.array(oneOf(parts)) }),
+    props: d.stackProps(parts),
     component: ({ props, renderNode }: ComponentRenderProps<{ children: unknown[] }>) => (
       <Stack>{(props.children ?? []).map((c, i) => <div key={i} className="min-w-0 first:flex-[2] last:flex-1">{renderNode(c)}</div>)}</Stack>
     ),

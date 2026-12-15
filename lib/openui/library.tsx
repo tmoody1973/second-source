@@ -25,7 +25,7 @@ import * as d from "@/lib/openui/definitions";
 import { MAX_NEW_NODES_RULE } from "@/lib/openui/caps";
 import * as tt from "@/lib/openui/testing-schema";
 import type { LinkView, NodeView } from "@/lib/map/display";
-import { LAYOUTS, MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapLinkProps, mapNodeProps } from "@/lib/map/schema";
+import { MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapCanvasProps, mapLinkProps, mapNodeProps } from "@/lib/map/schema";
 import { useMemo, type ReactElement } from "react";
 
 export { MAX_NEW_NODES_RULE };
@@ -57,7 +57,7 @@ function MapCanvasRenderer({ props }: ComponentRenderProps<{ nodes: unknown; lin
 export const MapCanvas = defineComponent({
   name: "MapCanvas",
   description: CanvasSpec.description,
-  props: z.object({ nodes: z.array(NodeSpec.ref), links: z.array(LinkSpec.ref), focusNodeId: z.string().optional(), layout: z.enum(LAYOUTS).optional() }),
+  props: mapCanvasProps(NodeSpec, LinkSpec),
   component: MapCanvasRenderer,
 });
 

@@ -36,19 +36,17 @@ export const mapLinkProps = z.object({
 // The renderer is the framework adapter's business (Task 12); lang-core stores this value and never calls it.
 const NO_RENDERER = null;
 
-export const MapNode = defineComponent({ name: "MapNode", description: "One box on the map.", props: mapNodeProps, component: NO_RENDERER });
-export const MapLink = defineComponent({ name: "MapLink", description: "One connection between two boxes, backed by one filed record.", props: mapLinkProps, component: NO_RENDERER });
-export const MapCanvas = defineComponent({
-  name: "MapCanvas",
-  description: "The whole map.",
-  props: z.object({
-    nodes: z.array(MapNode.ref),
-    links: z.array(MapLink.ref),
-    focusNodeId: z.string().optional(),
-    layout: z.enum(LAYOUTS).optional(),
-  }),
-  component: NO_RENDERER,
-});
+export const MAP_NODE_DESCRIPTION = "One box on the map.";
+export const MAP_LINK_DESCRIPTION = "One connection between two boxes, backed by one filed record.";
+export const MAP_CANVAS_DESCRIPTION = "The whole map.";
+
+/** The MapCanvas props, over whichever MapNode and MapLink components the library holds (the model's or the renderer's). */
+export const mapCanvasProps = (node: { readonly ref: object }, link: { readonly ref: object }) =>
+  z.object({ nodes: z.array(node.ref as z.ZodType), links: z.array(link.ref as z.ZodType), focusNodeId: z.string().optional(), layout: z.enum(LAYOUTS).optional() });
+
+export const MapNode = defineComponent({ name: "MapNode", description: MAP_NODE_DESCRIPTION, props: mapNodeProps, component: NO_RENDERER });
+export const MapLink = defineComponent({ name: "MapLink", description: MAP_LINK_DESCRIPTION, props: mapLinkProps, component: NO_RENDERER });
+export const MapCanvas = defineComponent({ name: "MapCanvas", description: MAP_CANVAS_DESCRIPTION, props: mapCanvasProps(MapNode, MapLink), component: NO_RENDERER });
 
 export const mapLibrary: Library = createLibrary({ components: [MapNode, MapLink, MapCanvas], root: "MapCanvas" });
 

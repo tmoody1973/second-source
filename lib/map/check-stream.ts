@@ -3,6 +3,7 @@
 import { RELATIONSHIPS, type NodeId, type RecordRef, type Relationship } from "@/lib/domain";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
+import { MODEL_NODE_KINDS } from "./schema";
 import { checkLink, isRecordRef } from "./check-link";
 import {
   canvasRefs, completeStatements, hasTokens, mapComponentsIn, parseStatement, routeOf, statementName, stringArg, type ParsedStatement,
@@ -17,6 +18,11 @@ export type CheckDeps = {
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
 const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
 
+type DropReason = "model_wrote_lead" | "malformed";
+const isModelKind = (k: string | null): boolean => k !== null && (MODEL_NODE_KINDS as readonly string[]).includes(k);
+/** A literal "lead" in any case or spacing is a lead the model drew; anything else not on the allowlist is malformed. */
+const whyRefused = (k: string | null): DropReason => (k !== null && /^\s*lead\s*$/i.test(k) ? "model_wrote_lead" : "malformed");
+
 const asStatement = (p: ParsedStatement, args: readonly string[] = p.args): string => `${p.name} = ${p.component}(${args.join(", ")})\n`;
 
 const isRelationship = (v: string | null): v is Relationship => v !== null && (RELATIONSHIPS as readonly string[]).includes(v);
@@ -24,7 +30,7 @@ const isRelationship = (v: string | null): v is Relationship => v !== null && (R
 export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {
   const known = new Set(deps.existingNodeIds);
   const capped = new Set<string>();
-  const leads = new Set<string>(); // ids of MapNodes the model wrote with kind "lead"; they and their links are dropped
+  const refused = new Map<string, DropReason>(); // MapNodes the model wrote with a kind that is not an allowed literal; they and their links are dropped
   let added = 0;
   let waiting: ParsedStatement[] = []; // links whose boxes are not complete yet (data rule 10)
   const refs = new Set<string>();
@@ -53,7 +59,8 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     for (const link of waiting) {
       const [from, to] = [stringArg(link.args[0]) ?? "", stringArg(link.args[1]) ?? ""];
       if (capped.has(from) || capped.has(to)) continue;
-      if (leads.has(from) || leads.has(to)) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: "model_wrote_lead" };
+      const why = refused.get(from) ?? refused.get(to);
+      if (why) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: why };
       else if (known.has(from) && known.has(to)) yield* judge(link);
       else if (finalPass) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: "record_does_not_show_link" };
       else stillWaiting.push(link);
@@ -79,10 +86,16 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         yield { type: "statements", target: "panel", text: `${s}\n` };
       } else if (p.component === "MapNode") {
         const id = stringArg(p.args[0]);
-        if (id === null || known.has(id)) continue;
-        if (stringArg(p.args[1]) === "lead") {
-          leads.add(id);
-          yield { type: "statement_dropped", name: p.name, reason: "model_wrote_lead" };
+        if (id === null) {
+          yield { type: "statement_dropped", name: p.name, reason: "malformed" };
+          continue;
+        }
+        if (known.has(id)) continue;
+        const kind = stringArg(p.args[1]); // only a string literal on the allowlist is kept; a reference, null or a number is not
+        if (!isModelKind(kind)) {
+          const reason = whyRefused(kind);
+          refused.set(id, reason);
+          yield { type: "statement_dropped", name: p.name, reason };
           continue;
         }
         if (added >= deps.maxNewNodes) {
