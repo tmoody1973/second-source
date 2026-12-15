@@ -61,7 +61,7 @@ export async function charge(db: Db, who: Who, what: ChargeKind, today: string =
       if (!(await bump(tx, today, person, cents, replies, { replies: cap }))) {
         return { ok: false, reason: "person_cap", message: PERSON_CAP_MESSAGE } as const;
       }
-      if (who.kind === "guest" && !(await bump(tx, today, OVERALL_ROW, cents, 0, { cents: GUEST_OVERALL_DAILY_CENTS }))) {
+      if (who.kind === "guest" && cents > 0 && !(await bump(tx, today, OVERALL_ROW, cents, 0, { cents: GUEST_OVERALL_DAILY_CENTS }))) {
         throw new CeilingRefused();
       }
       return { ok: true } as const;

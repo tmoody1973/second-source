@@ -1,7 +1,9 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { edges, nearMatchDecisions, nodes } from "@/lib/db/schema";
+import { checks, edges, leads, nearMatchDecisions, nodes, spendDaily } from "@/lib/db/schema";
+import { easternDay } from "@/lib/limits/spend";
+import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import { getLead, saveLeads } from "@/lib/leads/store";
@@ -20,6 +22,9 @@ beforeAll(async () => {
   await seedCache(db);
   peers = await huntRows(["peer_anomaly"]);
 }, 240_000);
+beforeEach(async () => {
+  await db.delete(spendDaily); // every call is charged (finding 6); each test starts the day fresh
+});
 
 const OWNER = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11";
 const STRANGER = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a99";
@@ -31,6 +36,8 @@ const noSources: ToolSources = {
   getReceipts: async () => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }),
 };
 
+// A guest the test lets write a lead's checks. The handler's default lets no one (finding 6: no lead is tied to an investigation yet).
+const writer = async () => true;
 const call = (name: string, args: unknown, o: { guest?: string; deps?: Partial<ToolDeps> } = {}) =>
   handleTool(name, new Request(`http://localhost/api/tools/${name}`, { method: "POST", body: typeof args === "string" ? args : JSON.stringify(args) }), {
     db, cookies: jar(o.guest ?? OWNER), sources: noSources, ...o.deps,
@@ -61,7 +68,7 @@ describe("run_check (rule 6)", () => {
     const first = hunted.leads[0];
     expect(first).toBeDefined();
     const step = first!.steps.find((s) => s.settledBy === "code") ?? first!.steps[0]!;
-    const res = await call("run_check", { leadId: first!.lead.id, checkId: step.id });
+    const res = await call("run_check", { leadId: first!.lead.id, checkId: step.id }, { deps: { mayWriteLead: writer } });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.outcome.state).toMatch(/rules_it_out|does_not_rule_it_out|could_not_check|needs_you|not_run/);
@@ -70,9 +77,9 @@ describe("run_check (rule 6)", () => {
   });
 
   it("a lead no hunt raised is 404; a check the lead does not have is 400", async () => {
-    expect((await call("run_check", { leadId: "00000000-0000-5000-8000-000000000000", checkId: "x" })).status).toBe(404);
+    expect((await call("run_check", { leadId: "00000000-0000-5000-8000-000000000000", checkId: "x" }, { deps: { mayWriteLead: writer } })).status).toBe(404);
     const { leads } = await runHuntsTool(db, UUIDS);
-    const res = await call("run_check", { leadId: leads[0]!.lead.id, checkId: "no_such_check" });
+    const res = await call("run_check", { leadId: leads[0]!.lead.id, checkId: "no_such_check" }, { deps: { mayWriteLead: writer } });
     expect(res.status).toBe(400);
     expect(await res.text()).not.toContain("no_such_check");
   });
@@ -82,7 +89,7 @@ describe("run_check (rule 6)", () => {
     const row = rows.find((r) => r.filingUuid === "cf029e6d-05a0-4451-9efa-8444890a9ec0") as HuntRow;
     const lead = raiseLeads([row], { filings: fx.filings })[0]!;
     await saveLeads(db, [lead]);
-    const res = await call("run_check", { leadId: lead.id, checkId: "pa_amend" }, { deps: { checkContext: async () => fx } });
+    const res = await call("run_check", { leadId: lead.id, checkId: "pa_amend" }, { deps: { checkContext: async () => fx, mayWriteLead: writer } });
     expect(res.status).toBe(200);
     expect((await res.json()).lead.status).toBe("dropped");
     const back = await call("get_lead", { id: lead.id });
@@ -90,6 +97,38 @@ describe("run_check (rule 6)", () => {
     expect(kept.status).toBe("ok");
     expect(kept.lead.status).toBe("dropped");
     expect((await getLead(db, lead.id))?.droppedBy?.checkId).toBe("pa_amend");
+  });
+});
+
+describe("guest limit and ownership (finding 6)", () => {
+  const G = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a55";
+  const spent = async (g: string) => (await db.select().from(spendDaily).where(and(eq(spendDaily.day, easternDay()), eq(spendDaily.who, `guest:${g}`))))[0];
+
+  it("every call counts one reply against the guest's daily cap, with no model spend", async () => {
+    expect((await call("get_lead", { id: "00000000-0000-5000-8000-000000000000" }, { guest: G })).status).toBe(200);
+    expect(await spent(G)).toMatchObject({ replies: 1, cents: 0 });
+    expect(await spent("*")).toBeUndefined(); // nothing added to the overall guest ceiling
+  });
+
+  it("at the cap a call is refused with the limit message and reaches no source", async () => {
+    await db.insert(spendDaily).values({ day: easternDay(), who: `guest:${G}`, cents: 0, replies: GUEST_DAILY_REPLIES });
+    const getFiling = vi.fn(noSources.getFiling);
+    const res = await call("get_filing", { uuid: "00000000-0000-4000-8000-000000000002" }, { guest: G, deps: { sources: { ...noSources, getFiling } } });
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe(PERSON_CAP_MESSAGE);
+    expect(getFiling).not.toHaveBeenCalled();
+  });
+
+  it("run_check from another guest is 403, nothing is charged, and no row changes", async () => {
+    const { leads: raised } = await runHuntsTool(db, UUIDS);
+    const lead = raised[0]!.lead;
+    const step = raised[0]!.steps.find((s) => s.settledBy === "code") ?? raised[0]!.steps[0]!;
+    const before = { lead: await db.select().from(leads).where(eq(leads.id, lead.id)), checks: await db.select().from(checks).where(eq(checks.leadId, lead.id)) };
+    const res = await call("run_check", { leadId: lead.id, checkId: step.id }, { guest: STRANGER });
+    expect(res.status).toBe(403);
+    expect(await db.select().from(leads).where(eq(leads.id, lead.id))).toEqual(before.lead);
+    expect(await db.select().from(checks).where(eq(checks.leadId, lead.id))).toEqual(before.checks);
+    expect(await spent(STRANGER)).toBeUndefined();
   });
 });
 

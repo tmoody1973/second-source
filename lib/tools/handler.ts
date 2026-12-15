@@ -1,6 +1,7 @@
 // POST /api/tools/[name]: the calls the panel's components make (CheckSteps, NearMatch, a filing or lead lookup).
 // Each reuses the code the agent's tools run, validates its arguments with zod, and answers JSON. 400 messages name the
 // field and the rule, never the input. Anything tied to an investigation is checked against the guest cookie, as /api/ask is.
+// Every call counts one reply against the guest's daily cap (no model spend): get_filing can reach lda.gov on a cache miss.
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getFilingTool, type ToolSources } from "@/lib/agent/tools";
@@ -17,6 +18,7 @@ import { flatten } from "@/lib/hunts/parse";
 import { getLead, runCheck } from "@/lib/leads/store";
 import { NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
 import { guestId, type CookieReader } from "@/lib/limits/guest";
+import { charge } from "@/lib/limits/spend";
 import { isRecordRef } from "@/lib/map/check-link";
 import type { LdaFiling } from "@/lib/sources/lda";
 
@@ -26,7 +28,14 @@ export type ToolDeps = {
   sources: ToolSources;
   /** The filings a check reads. Default: every cached LDA filing (the hunts ran over a subset of these). */
   checkContext?: (db: Db, lead: Lead) => Promise<CheckContext>;
+  /**
+   * Whether this guest may write a lead's checks. Leads are app-wide and no lead is tied to an investigation yet, so the
+   * default lets no one (fail closed, finding 6). Who may write is Tarik's call; reads stay open.
+   */
+  mayWriteLead?: (db: Db, guest: string, leadId: string) => Promise<boolean>;
 };
+
+const nobodyYet = async (): Promise<boolean> => false;
 
 type Ctx = ToolDeps & { guest: string; cookie: HeadersInit };
 const ok = (body: unknown, c: Ctx) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...c.cookie } });
@@ -112,5 +121,12 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
     return json(400, `Invalid request. ${[...new Set(issues)].join("; ")}`);
   }
   const guest = guestId(deps.cookies);
-  return call(name, parsed.data, { ...deps, guest: guest.id, cookie: guest.setCookie ? { "set-cookie": guest.setCookie } : {} });
+  const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
+  // Ownership is settled before anything is charged: a refused write costs nothing.
+  if (name === "run_check" && !(await (deps.mayWriteLead ?? nobodyYet)(deps.db, guest.id, (parsed.data as Args<"run_check">).leadId))) {
+    return json(403, "This lead is not tied to an investigation you own, so its checks cannot be run here.", cookie);
+  }
+  const paid = await charge(deps.db, { kind: "guest", id: guest.id }, "tool");
+  if (!paid.ok) return json(429, paid.message, cookie);
+  return call(name, parsed.data, { ...deps, guest: guest.id, cookie });
 }

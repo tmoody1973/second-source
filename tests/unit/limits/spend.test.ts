@@ -24,7 +24,7 @@ const seed = (who: string, cents: number, replies: number, day = DAY) => db.inse
 describe("config", () => {
   it("holds the approved values", () => {
     expect([GUEST_DAILY_REPLIES, USER_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS]).toEqual([30, 150, 2500]);
-    expect(COST_CENTS).toEqual({ first_answer: 5, panel: 1, tap_map: 1, repair: 2 });
+    expect(COST_CENTS).toEqual({ first_answer: 5, panel: 1, tap_map: 1, repair: 2, tool: 0 }); // tool: a panel tool call, no model (Task 19 finding 6)
   });
 });
 

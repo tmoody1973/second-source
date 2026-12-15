@@ -3,8 +3,11 @@ export const GUEST_DAILY_REPLIES = 30;
 export const USER_DAILY_REPLIES = 150;
 export const GUEST_OVERALL_DAILY_CENTS = 2500;
 
-/** What one model call costs against the ceiling, in cents. A repair is the same reply fixed, so it adds no reply (see spend.ts). */
-export const COST_CENTS = { first_answer: 5, panel: 1, tap_map: 1, repair: 2 } as const;
+/**
+ * What one call costs against the ceiling, in cents. A repair is the same reply fixed, so it adds no reply (see spend.ts).
+ * A panel tool call (/api/tools) runs no model: it costs a reply against the person's cap and nothing against the ceiling.
+ */
+export const COST_CENTS = { first_answer: 5, panel: 1, tap_map: 1, repair: 2, tool: 0 } as const;
 export type ChargeKind = keyof typeof COST_CENTS;
 
 export const PERSON_CAP_MESSAGE = "You've used today's free answers. They reset at midnight Eastern.";
