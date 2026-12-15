@@ -1,78 +1,110 @@
-import { parseExpression, split, tokenize, walkAST } from "@openuidev/lang-core";
+import { parseExpression, split, tokenize, walkAST, type ASTNode } from "@openuidev/lang-core";
 
 // Cutting a streamed OpenUI Lang reply into complete statements, and sorting them into map and panel.
+// lang-core is the only lexer here: where a statement ends, what is a string or a comment, and what each
+// argument is all come from its tokenize / split / parseExpression. Two lexers that disagree let text hide.
 
 export type ParsedStatement = {
   name: string;
   component: string;
-  /** Top-level arguments exactly as written (strings keep their quotes). */
+  /** Top-level arguments as lang-core read them, written back canonically (strings JSON-quoted). */
   args: readonly string[];
   text: string;
 };
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);
 
+// lang-core token kinds; its `T` enum is a const enum and cannot be imported. Newline, end of input,
+// a capitalised name (`MapLink`), and an `@name` call.
+const NEWLINE = 0;
+const EOF = 13;
+const TYPE = 17;
+const AT_NAME = 35;
+
+type Token = ReturnType<typeof tokenize>[number];
+const kind = (t: Token): number => t.t as number;
+const isReal = (t: Token): boolean => kind(t) !== NEWLINE && kind(t) !== EOF;
+
+/** Whether this text holds any token for lang-core (comments and whitespace do not). */
+export const hasTokens = (text: string): boolean => tokenize(text).some(isReal);
+
 /**
- * The map components lang-core's own tokenizer and expression parser find anywhere in this statement
- * (inline and nested ones included). lang-core, not a regex, is the authority on what is a map element.
+ * Every map component lang-core finds in this text, one entry per occurrence (an array, so two count as two):
+ * by name token and by its expression parser, whichever finds more. Strings and comments never count.
  */
-export function mapComponentsIn(statement: string): ReadonlySet<string> {
-  const found = new Set<string>();
+export function mapComponentsIn(text: string): readonly string[] {
   try {
-    for (const stmt of split(tokenize(statement))) {
-      walkAST(parseExpression(stmt.tokens), (n) => {
-        if (n.k === "Comp" && MAP_COMPONENTS.has(n.name)) found.add(n.name);
+    const tokens = tokenize(text);
+    const named = tokens.flatMap((t) =>
+      (kind(t) === TYPE || kind(t) === AT_NAME) && typeof t.v === "string" && MAP_COMPONENTS.has(t.v) ? [t.v] : [],
+    );
+    const parsed: string[] = [];
+    for (const st of split(tokens)) {
+      walkAST(parseExpression(st.tokens), (n) => {
+        if (n.k === "Comp" && MAP_COMPONENTS.has(n.name)) parsed.push(n.name);
       });
     }
+    return named.length >= parsed.length ? named : parsed;
   } catch {
     // Fail closed: if lang-core cannot read it, any mention of a map component counts as one.
-    for (const m of statement.matchAll(/Map(?:Node|Link|Canvas)/g)) found.add(m[0]);
+    return [...text.matchAll(/Map(?:Node|Link|Canvas)/g)].map((m) => m[0]);
   }
-  return found;
 }
 
-type Scan = { depth: number; inString: boolean };
-
-function scan(text: string, onTopComma?: (i: number) => void): Scan {
-  let depth = 0;
-  let inString = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inString) {
-      if (c === "\\") i++;
-      else if (c === '"') inString = false;
-    } else if (c === '"') inString = true;
-    else if (c === "(" || c === "[" || c === "{") depth++;
-    else if (c === ")" || c === "]" || c === "}") depth--;
-    else if (c === "," && depth === 0) onTopComma?.(i);
+/** Plain values written back the way lang-core reads them; anything else (operators, state, objects) is null. */
+function canonical(n: ASTNode): string | null {
+  switch (n.k) {
+    case "Str":
+      return JSON.stringify(n.v);
+    case "Num":
+      return Number.isFinite(n.v) ? String(n.v) : null;
+    case "Bool":
+      return String(n.v);
+    case "Null":
+      return "null";
+    case "Ref":
+      return n.n;
+    case "Arr": {
+      const els = n.els.map(canonical);
+      return els.every((e) => e !== null) ? `[${els.join(", ")}]` : null;
+    }
+    case "Comp": {
+      if (n.fn || n.mappedProps) return null;
+      const args = n.args.map(canonical);
+      return args.every((a) => a !== null) ? `${n.name}(${args.join(", ")})` : null;
+    }
+    default:
+      return null;
   }
-  return { depth, inString };
 }
 
-/** Argument tokens at the top level of `inner`; commas inside strings, brackets and calls do not split. */
-export function splitArgs(inner: string): string[] {
-  const cuts: number[] = [];
-  scan(inner, (i) => cuts.push(i));
-  const parts: string[] = [];
-  let from = 0;
-  for (const c of [...cuts, inner.length]) {
-    parts.push(inner.slice(from, c).trim());
-    from = c + 1;
-  }
-  return parts.length === 1 && parts[0] === "" ? [] : parts;
-}
+// The canonical head `name = Component(`, nothing but spaces or tabs before the paren. It reads no strings:
+// it only refuses spellings lang-core accepts but we will not (a NUL, a zero-width space, "$" ...).
+const HEAD = /^\s*([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_]\w*)[ \t]*\(/;
 
-// Canonical form only: lang-core also reads a call with other characters between the name and "(" (a NUL, a
-// zero-width space, "$" ...), which this regex does not. That is why mapComponentsIn, not this regex, decides
-// what counts as a map statement; a map statement this regex cannot read is dropped by checkStream.
-const CALL = /^\s*([A-Za-z_$][\w$]*)\s*=\s*([A-Za-z_]\w*)[ \t]*\(([\s\S]*)\)\s*$/;
-
-/** `name = Component(args)` split into its parts, or null for anything else (a list, a `$state`, a stray line). */
+/**
+ * `name = Component(args)` as lang-core reads it, or null: not exactly one statement, a root that is not a
+ * plain component call, a non-canonical head, or an argument that is not a plain value.
+ */
 export function parseStatement(text: string): ParsedStatement | null {
-  const m = CALL.exec(text);
-  if (!m) return null;
-  return { name: m[1] as string, component: m[2] as string, args: splitArgs(m[3] as string), text };
+  const head = HEAD.exec(text);
+  if (!head) return null;
+  try {
+    const stmts = split(tokenize(text));
+    const st = stmts[0];
+    if (stmts.length !== 1 || st === undefined || st.id !== head[1]) return null;
+    const root = parseExpression(st.tokens);
+    if (root.k !== "Comp" || root.name !== head[2] || root.fn || root.mappedProps) return null;
+    const args = root.args.map(canonical);
+    if (!args.every((a): a is string => a !== null)) return null;
+    return { name: st.id, component: root.name, args, text };
+  } catch {
+    return null;
+  }
 }
+
+/** The name lang-core gives the first statement in this text, or "". */
+export const statementName = (text: string): string => split(tokenize(text))[0]?.id ?? "";
 
 /** The value of a string token such as `"abc"`, or null when the token is not a string. */
 export function stringArg(token: string | undefined): string | null {
@@ -86,25 +118,31 @@ export function stringArg(token: string | undefined): string | null {
 }
 
 /**
- * Statements whose line has ended and whose strings and brackets are closed. A statement still open
- * (cut inside a string, a list or a call, or with no newline yet) stays in `rest` for the next chunk.
+ * Statements lang-core has closed with a newline, in order, plus the lines it skipped (not statements) as their
+ * own entries. A statement still open (inside a string, a list or a call, or with no newline yet) stays in `rest`.
  */
 export function completeStatements(buffer: string): { complete: readonly string[]; rest: string } {
+  const tokens = tokenize(buffer);
   const complete: string[] = [];
-  let start = 0;
-  let from = 0;
-  for (;;) {
-    const nl = buffer.indexOf("\n", from);
-    if (nl === -1) break;
-    const candidate = buffer.slice(start, nl);
-    const s = scan(candidate);
-    if (s.depth <= 0 && !s.inString) {
-      if (candidate.trim() !== "") complete.push(candidate.trim());
-      start = nl + 1;
-    }
-    from = nl + 1;
+  const give = (text: string) => {
+    if (text.trim() !== "") complete.push(text.trim());
+  };
+  let cut = 0;
+  for (const st of split(tokens)) {
+    const start = st.start ?? cut;
+    const end = st.end ?? buffer.length;
+    // The newline before a statement's first token is the one lang-core split on (nothing else on that line
+    // before it can hold a newline), so the statement keeps its whole line.
+    const lineStart = Math.max(cut, buffer.lastIndexOf("\n", start - 1) + 1);
+    give(buffer.slice(cut, lineStart));
+    if (end >= buffer.length) return { complete, rest: buffer.slice(lineStart) };
+    give(buffer.slice(lineStart, end));
+    cut = end + 1;
   }
-  return { complete, rest: buffer.slice(start) };
+  const lastNewline = tokens.filter((t) => kind(t) === NEWLINE && (t.start ?? -1) >= cut).at(-1)?.start;
+  if (lastNewline === undefined) return { complete, rest: buffer.slice(cut) };
+  give(buffer.slice(cut, lastNewline));
+  return { complete, rest: buffer.slice(lastNewline + 1) };
 }
 
 const identifiers = (args: readonly string[]): string[] =>

@@ -4,7 +4,9 @@ import { RELATIONSHIPS, type NodeId, type RecordRef, type Relationship } from "@
 import type { SourceRecord } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
 import { checkLink, isRecordRef } from "./check-link";
-import { canvasRefs, completeStatements, mapComponentsIn, parseStatement, routeOf, stringArg, type ParsedStatement } from "./statements";
+import {
+  canvasRefs, completeStatements, hasTokens, mapComponentsIn, parseStatement, routeOf, statementName, stringArg, type ParsedStatement,
+} from "./statements";
 
 export type CheckDeps = {
   lookup: (refs: readonly RecordRef[]) => Promise<ReadonlyMap<RecordRef, SourceRecord>>;
@@ -62,11 +64,11 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       for (const r of canvasRefs([s])) refs.add(r);
       const p = parseStatement(s);
       // lang-core, not our reader, decides whether this is a map statement; one we cannot read is dropped, never the panel's.
+      // Accepted only as exactly one statement whose root is the one map component in it (counted, not a set).
       const found = mapComponentsIn(s);
-      if (found.size > 0 && !(p && found.size === 1 && found.has(p.component))) {
-        const name = /^\s*([^\s=]+)\s*=/.exec(s)?.[1] ?? "";
-        if (found.has("MapLink")) yield { type: "link_dropped", from: "", to: "", recordRef: "", reason: "malformed" };
-        else yield { type: "statement_dropped", name, reason: "malformed" };
+      if (found.length > 0 && !(p && found.length === 1 && found[0] === p.component)) {
+        if (found.includes("MapLink")) yield { type: "link_dropped", from: "", to: "", recordRef: "", reason: "malformed" };
+        else yield { type: "statement_dropped", name: p?.name ?? statementName(s), reason: "malformed" };
         continue;
       }
       const route = routeOf(s, refs);
@@ -97,9 +99,16 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
   for await (const chunk of source) {
     buffer += chunk;
     const { complete, rest } = completeStatements(buffer);
-    buffer = rest;
-    yield* take(complete);
+    // lang-core may still continue the last statement (a next line starting "?") until a token follows it,
+    // so it waits for one; a lone "/" may yet become a comment. Chunking never changes what is accepted.
+    const settled = complete.length === 0 || (hasTokens(rest) && !rest.trimEnd().endsWith("/"));
+    const held = settled ? [] : complete.slice(-1);
+    buffer = settled ? rest : `${held.join("")}\n${rest}`;
+    yield* take(settled ? complete : complete.slice(0, -1));
   }
-  yield* take(completeStatements(`${buffer}\n`).complete);
+  const last = completeStatements(`${buffer}\n`);
+  yield* take(last.complete);
+  // Text that never became a finished statement is reported, never silently lost (or sent on).
+  if (last.rest.trim() !== "") yield { type: "statement_dropped", name: statementName(last.rest), reason: "malformed" };
   yield* settle(true);
 }

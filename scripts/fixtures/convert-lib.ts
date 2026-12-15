@@ -2,7 +2,7 @@
 // Deterministic and offline. Every node must trace to an identifier a filing carries; otherwise it throws,
 // listing every node it could not place (no guessing, rule 3).
 import { nodeId, parseNodeId, type NodeIdPrefix, type Relationship } from "../../lib/domain";
-import { parseStatement, splitArgs, stringArg } from "../../lib/map/statements";
+import { parseStatement, stringArg } from "../../lib/map/statements";
 import type { LdaFiling } from "../../lib/sources/lda";
 
 export const DROP_REASON = "rule 6: leads come only from the hunts, with their checks";
@@ -165,9 +165,9 @@ export function convertReply(text: string, cache: readonly LdaFiling[], context:
   return { text: rebuilt.join("\n"), dropped, ids, droppedNames: new Set(dropped.map((d) => d.statement)) };
 }
 
-/** Removes dropped statement names from every `[a, b, c]` list on a canvas or list line. */
+/** Removes dropped statement names from every `[a, b, c]` list on a canvas or list line. ponytail: these lists hold bare names, no strings, so a comma split is exact. */
 function withoutNames(line: string, drop: ReadonlySet<string>): string {
-  return line.replace(/\[([^[\]]*)\]/g, (_, inner: string) => `[${splitArgs(inner).filter((n) => !drop.has(n)).join(", ")}]`);
+  return line.replace(/\[([^[\]]*)\]/g, (_, inner: string) => `[${inner.split(",").map((n) => n.trim()).filter((n) => n !== "" && !drop.has(n)).join(", ")}]`);
 }
 
 /** Converts every reply in CONVERSIONS, handing a tap the typed ids of its context reply. */
