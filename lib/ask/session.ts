@@ -1,0 +1,23 @@
+// What the route needs from the agent: the reply's text as it arrives. The real one talks to the eve agent (eve-session.ts);
+// tests pass a fake. A reply that ends abnormally throws a cut-off error after every received chunk was yielded.
+import { GatewayCutOffError } from "@/lib/model/gateway";
+import type { AgentRequest } from "./message";
+
+export type CutOffReason = "no_done" | "length" | "aborted";
+
+export class ReplyCutOff extends Error {
+  readonly code = "reply_cut_off";
+  constructor(readonly reason: CutOffReason) {
+    super(`The reply was cut off (${reason})`);
+    this.name = "ReplyCutOff";
+  }
+}
+
+export type SessionRequest = AgentRequest & { question?: string; nodeId?: string; existingNodeIds: readonly string[] };
+export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
+
+/** The reason when this error is a reply that ended abnormally (ours, or the gateway's); null for any other failure. */
+export function cutOffReason(e: unknown): CutOffReason | null {
+  if (e instanceof ReplyCutOff || e instanceof GatewayCutOffError) return e.reason;
+  return null;
+}

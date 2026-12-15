@@ -1,0 +1,52 @@
+// POST /api/ask as a plain function of a Request and its dependencies, so tests run it with a fake agent and an in-memory database.
+import type { Db } from "@/lib/db/client";
+import { guestId, type CookieReader } from "@/lib/limits/guest";
+import type { RepairRequest } from "@/lib/model/autofix";
+import { encodeEvent, type StreamEvent } from "@/lib/stream/events";
+import { parseBody } from "./body";
+import { ask } from "./run";
+import type { SessionFn } from "./session";
+
+export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; repair: (req: RepairRequest) => Promise<string> };
+
+const json = (status: number, error: string, extra: HeadersInit = {}): Response =>
+  new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
+
+/** One JSON line per event, pulled as the browser reads; if the browser leaves, the pipeline is closed. */
+function ndjson(events: AsyncGenerator<StreamEvent>): ReadableStream<Uint8Array> {
+  const enc = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    async pull(c) {
+      const n = await events.next();
+      if (n.done) c.close();
+      else c.enqueue(enc.encode(encodeEvent(n.value)));
+    },
+    async cancel() {
+      await events.return(undefined);
+    },
+  });
+}
+
+export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Response> {
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return json(400, "Invalid request. The body must be JSON.");
+  }
+  const parsed = parseBody(raw);
+  if (!parsed.ok) return json(400, parsed.message);
+  const guest = guestId(deps.cookies);
+  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id }, session: deps.session, repair: deps.repair });
+  const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
+  if (started.status === "not_found") return json(404, "No such investigation.", cookie);
+  return new Response(ndjson(started.events), {
+    status: 200,
+    headers: {
+      "content-type": "application/x-ndjson; charset=utf-8",
+      "cache-control": "no-store",
+      ...(started.investigationId ? { "x-investigation-id": started.investigationId } : {}),
+      ...cookie,
+    },
+  });
+}

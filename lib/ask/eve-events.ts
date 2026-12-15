@@ -1,0 +1,25 @@
+// Turns an eve delivery stream into the reply's text, in order. Reasoning and tool-input deltas are skipped (a part's kind is on its
+// first delta). Text the model wrote before a tool call (narration) cannot be told from the reply until it is complete, so it streams
+// too; the prompt tells the model to write no text before its last tool call. A stream that ends any other way than a completed turn
+// throws ReplyCutOff after every received chunk was yielded, so checked statements stay (ruling 2).
+import { ReplyCutOff } from "./session";
+
+type Ev = { readonly type: string; readonly data?: unknown };
+
+export async function* replyText(events: AsyncIterable<Ev>): AsyncGenerator<string> {
+  const kinds = new Map<string, string>();
+  let length = false;
+  let outcome: string | null = null;
+  for await (const e of events) {
+    const d = (e.data ?? {}) as Record<string, unknown>;
+    if (e.type === "content.delta") {
+      const part = String(d.partId ?? "");
+      if (typeof d.kind === "string") kinds.set(part, d.kind);
+      if (kinds.get(part) === "text" && typeof d.delta === "string") yield d.delta;
+    } else if (e.type === "model.settled" && d.finishReason === "length") length = true;
+    else if (e.type === "turn.settled") outcome = String(d.outcome ?? "failed");
+  }
+  if (length) throw new ReplyCutOff("length");
+  if (outcome === null) throw new ReplyCutOff("no_done");
+  if (outcome !== "completed") throw new ReplyCutOff("aborted");
+}
