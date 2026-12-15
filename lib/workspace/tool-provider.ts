@@ -1,5 +1,6 @@
 // The one function map the panel's components call (CheckSteps, NearMatch): each name POSTs to /api/tools/<name>.
-// The same object goes to the panel Renderer's toolProvider and to the ToolProvider context (ruling 5c).
+// It goes to the ToolProvider context only, never to the panel Renderer's toolProvider: model-written Query and Mutation
+// statements must not call tools on render (Task 19 fix round 2, I2; supersedes ruling 5c).
 import type { ToolMap } from "@/components/testing/tool-context";
 
 const NAMES = ["get_filing", "get_lead", "get_links", "run_check", "resolve_near_match"] as const;

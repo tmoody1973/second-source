@@ -132,4 +132,23 @@ describe("switching the person (finding 4)", () => {
     expect(screen.getByText("On the record")).toBeTruthy();
     expect(screen.getByText("This panel was built for Reporter. Broadcast applies to the next box you pick.")).toBeTruthy();
   });
+
+  it("a model-written Query in the panel calls no tool: each /api/tools call spends a guest reply (I2)", async () => {
+    const events: StreamEvent[] = [
+      {
+        type: "statements",
+        target: "panel",
+        text: 'root = Panel("Asked as reporter", [t, x])\nt = TierChip("ground_truth")\nq = Query("get_filing", {ref: "lda:2280fc65-a4cc-4736-9acb-dc61c127742a"}, {title: "none yet"})\nx = TextBlock(q.title)\n',
+      },
+      { type: "done" },
+    ];
+    const fetchMock = vi.fn(async (_url: string) => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("On the record")).toBeTruthy());
+    await new Promise((r) => setTimeout(r, 50)); // let any query the renderer starts reach fetch
+    expect(fetchMock.mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/api/tools"))).toEqual([]);
+  });
 });

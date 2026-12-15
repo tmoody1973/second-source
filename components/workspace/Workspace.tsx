@@ -1,6 +1,8 @@
 "use client";
 // The first screen (mockup 01): one sentence in, a map on the left (two-thirds) and a purpose-built panel on the right (480px).
-// No transcript. The map Renderer gets the map library; the panel Renderer gets the person's library and the tool provider.
+// No transcript. The map Renderer gets the map library; the panel Renderer gets the person's library and no toolProvider, so a
+// model-written Query or Mutation runs nothing (I2: each /api/tools call spends a guest reply). The panel's own components
+// (CheckSteps, NearMatch) reach the tools through the ToolProvider context instead.
 import { Renderer, type OpenUIError } from "@openuidev/react-lang";
 import { useCallback, useMemo, useState } from "react";
 import { Legend } from "@/components/map/Legend";
@@ -83,7 +85,7 @@ export function Workspace() {
                         This panel was built for {PERSON_LABELS[inv.panelPerson]}. {PERSON_LABELS[inv.person]} applies to the next box you pick.
                       </p>
                     ) : null}
-                    <Renderer key={inv.panelPerson} response={inv.panel} library={libraryFor(inv.panelPerson)} toolProvider={toolProvider} isStreaming={inv.pending.panel > 0} onError={onError} />
+                    <Renderer key={inv.panelPerson} response={inv.panel} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
                   </>
                 )}
                 <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
