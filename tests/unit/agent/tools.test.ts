@@ -37,6 +37,10 @@ describe("search_lobbying", () => {
     await expect(searchLobbying({}, fake())).rejects.toThrow(/filter/);
   });
 
+  it("refuses a search whose filters are only whitespace", async () => {
+    await expect(searchLobbying({ client_name: "   " }, fake())).rejects.toThrow(/filter/);
+  });
+
   it("returns none when the source was asked and had nothing", async () => {
     const r = await searchLobbying({ client_name: '"NOBODY"' }, fake());
     expect(r.status).toBe("none");
@@ -124,16 +128,15 @@ describe("get_links, run_hunts, get_lead", () => {
   });
   it("run_hunts returns saved leads with their checks, and get_lead finds them again", async () => {
     const ids = await seed();
-    const r = await runHuntsTool(db, ids, "s1");
+    const r = await runHuntsTool(db, ids);
     if (r.status !== "ok") throw new Error("expected ok");
     for (const l of r.leads) {
       expect(l.steps.length).toBeGreaterThan(0);
       expect(l.steps.filter((s) => s.settledBy === "person").every((s) => s.state === "needs_you")).toBe(true);
-      expect(await getLeadTool(db, l.lead.id, "s1")).toMatchObject({ status: "ok" });
-      expect(await getLeadTool(db, l.lead.id, "other")).toEqual({ status: "none" });
+      expect(await getLeadTool(db, l.lead.id)).toMatchObject({ status: "ok" });
     }
   });
   it("run_hunts on nothing in the cache says none, not an empty list of leads that look like a result", async () => {
-    expect((await runHuntsTool(db, ["00000000-0000-4000-8000-000000000000"], "s1")).status).toBe("none");
+    expect((await runHuntsTool(db, ["00000000-0000-4000-8000-000000000000"])).status).toBe("none");
   });
 });

@@ -45,8 +45,8 @@ function shapeOf(text: string): Shape | null {
 }
 
 /** One panel statement from the checked stream, vetted: passed on, replaced by the server's lead statement, or dropped. */
-/** `sessionId`: only leads this request's agent session raised count as supplied. */
-export async function vetPanelStatement(db: Db, text: string, sessionId: string | null): Promise<StreamEvent> {
+/** `supplied`: the lead ids this request's own run_hunts calls raise; any other id is not supplied. */
+export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>): Promise<StreamEvent> {
   const pass: StreamEvent = { type: "statements", target: "panel", text };
   const s = shapeOf(text);
   if (!s) return pass;
@@ -56,8 +56,7 @@ export async function vetPanelStatement(db: Db, text: string, sessionId: string 
   if (!rootIsLead || s.root.k !== "Comp") return pass;
   const first = s.root.args[0];
   const id = first?.k === "Str" ? first.v : null;
-  const loaded = id !== null && UUID.test(id) ? await leadWithSteps(db, id) : null;
-  const found = loaded && sessionId !== null && loaded.lead.row["_session"] === sessionId ? loaded : null;
+  const found = id !== null && UUID.test(id) && supplied.has(id) ? await leadWithSteps(db, id) : null;
   if (!found) return { type: "statement_dropped", name: s.name, reason: "unknown_lead", component: s.root.name };
   return { type: "statements", target: "panel", text: serverStatement(s.name, s.root.name, found) };
 }

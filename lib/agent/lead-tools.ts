@@ -57,15 +57,23 @@ export async function getLinks(db: Db, uuids: readonly string[]) {
 }
 
 /** Runs the six hunts over filings already fetched, saves what they raise, and runs each lead's checks. */
-export const SESSION_KEY = "_session";
-
-/** `sessionId` is the agent session that asked: the leads it raises carry it, so only that request may show them. */
-export async function runHuntsTool(db: Db, uuids: readonly string[], sessionId: string) {
+/** The hunts over cached filings, raised but not saved. Deterministic: the same filings always raise the same lead ids. */
+async function raiseOver(db: Db, uuids: readonly string[]) {
   const { records, missing } = await cachedFilings(db, uuids);
-  if (records.length === 0) return { status: "none" as const, notInCache: missing, leads: [] as readonly LeadWithSteps[] };
   const tables = flatten(records.map((r) => r.payload as LdaFiling));
   const { rows, notRun } = runHunts({ filings: tables.filings, activities: tables.activities, foreign: tables.foreign });
-  const raised = raiseLeads(rows, { filings: tables.filings, activities: tables.activities }).map((l) => ({ ...l, row: { ...l.row, [SESSION_KEY]: sessionId } }));
+  const raised = raiseLeads(rows, { filings: tables.filings, activities: tables.activities });
+  return { records, missing, tables, notRun, raised };
+}
+
+/** The lead ids a run_hunts over these filings raises: what a request whose agent ran that call may show (decision 017). */
+export async function leadIdsFor(db: Db, uuids: readonly string[]): Promise<ReadonlySet<string>> {
+  return new Set((await raiseOver(db, uuids)).raised.map((l) => l.id));
+}
+
+export async function runHuntsTool(db: Db, uuids: readonly string[]) {
+  const { records, missing, tables, notRun, raised } = await raiseOver(db, uuids);
+  if (records.length === 0) return { status: "none" as const, notInCache: missing, leads: [] as readonly LeadWithSteps[] };
   await saveLeads(db, raised);
   const ctx = { filings: tables.filings, activities: tables.activities };
   const leads: LeadWithSteps[] = [];
@@ -81,7 +89,7 @@ export async function runHuntsTool(db: Db, uuids: readonly string[], sessionId: 
   };
 }
 
-export async function getLeadTool(db: Db, id: string, sessionId: string) {
+export async function getLeadTool(db: Db, id: string) {
   const l = await leadWithSteps(db, id);
-  return l && l.lead.row[SESSION_KEY] === sessionId ? { status: "ok" as const, ...l } : { status: "none" as const };
+  return l ? { status: "ok" as const, ...l } : { status: "none" as const };
 }

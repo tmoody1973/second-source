@@ -318,6 +318,15 @@ describe("POST /api/ask: fix round 1", () => {
     spy.mockRestore();
   });
 
+  it("a reply with an apostrophe in narration keeps its statements, and a broken panel is still repaired", async () => {
+    const es = await events(await post(db, fakeSession(`I'll search the lobbying filings first.\n${reply(REPORTER)}`), FIRST));
+    expect(statements(es, "map").filter((s) => s.includes("MapNode(")).length).toBe(12);
+    const repairs = fakeRepair();
+    const broken = `Here's the map.\nroot = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = StatTile(5)`;
+    await events(await post(db, fakeSession(broken), FIRST, { repair: repairs }));
+    expect(repairs.calls).toHaveLength(1);
+  });
+
   it("does not call repair for an error that sits only in a map statement", async () => {
     const repairs = fakeRepair();
     const bad = reply(NO_RECORDS).replace("map = MapCanvas([], [])", 'n1 = MapNode("client:70592")\nmap = MapCanvas([n1], [])');
@@ -327,32 +336,46 @@ describe("POST /api/ask: fix round 1", () => {
   });
 });
 
-describe("POST /api/ask: leads must come from this request's hunts", () => {
+describe("POST /api/ask: leads are vetted per session", () => {
   const LEAD = (id: string) => `root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [lead])\nlead = LeadCard("${id}", "Mine", "Pattern", [], "open", [])`;
-  const seed = async (session: string) => {
+  const ids = () => [...cachedRecords().keys()].map((r) => r.replace("lda:", ""));
+  const seed = async (): Promise<string> => {
     await seedCache(db);
-    const ids = [...cachedRecords().keys()].map((r) => r.replace("lda:", ""));
-    const r = await runHuntsTool(db, ids, session);
+    const r = await runHuntsTool(db, ids());
     if (r.status !== "ok" || r.leads.length === 0) throw new Error("no lead raised");
     return r.leads[0]?.lead.id as string;
   };
-  const withSession = (id: string, text: string): SessionFn => async function* (req) {
-    req.onSession(id);
+  /** A session whose agent ran run_hunts over `uuids` (or nothing), then wrote `text`. */
+  const withHunts = (uuids: readonly string[], text: string): SessionFn => async function* (req) {
+    if (uuids.length > 0) req.onHunts(uuids);
     yield* fakeSession(text)(req);
   };
 
-  it("a lead raised by this request's session is shown, built from the saved lead", async () => {
-    const id = await seed("sess-1");
-    const es = await events(await post(db, withSession("sess-1", LEAD(id)), FIRST));
+  it("a lead from this request's own run_hunts is shown, built from the saved lead", async () => {
+    const id = await seed();
+    const es = await events(await post(db, withHunts(ids(), LEAD(id)), FIRST));
     const panel = statements(es, "panel").join("");
     expect(panel).toContain(id);
     expect(panel).not.toContain('"Mine"');
     expect(es.some((e) => e.type === "statement_dropped" && e.reason === "unknown_lead")).toBe(false);
   });
 
-  it("a real lead raised in some other session is dropped", async () => {
-    const id = await seed("sess-other");
-    const es = await events(await post(db, withSession("sess-1", LEAD(id)), FIRST));
+  it("a real lead the agent never hunted for in this request is dropped", async () => {
+    const id = await seed();
+    const es = await events(await post(db, withHunts([], LEAD(id)), FIRST));
     expect(es).toContainEqual({ type: "statement_dropped", name: "lead", reason: "unknown_lead", component: "LeadCard" });
+  });
+
+  it("two guests hunting the same filings, interleaved, each keep their own LeadCard", async () => {
+    const id = await seed();
+    await runHuntsTool(db, ids()); // a second session hunts the same filings after the first
+    const [a, b] = await Promise.all([
+      post(db, withHunts(ids(), LEAD(id)), FIRST, { cookie: GUEST }),
+      post(db, withHunts(ids(), LEAD(id)), FIRST, { cookie: "a1b2c3d4-0000-4000-8000-000000000002" }),
+    ]);
+    for (const es of await Promise.all([events(a), events(b)])) {
+      expect(statements(es, "panel").join("")).toContain(id);
+      expect(es.some((e) => e.type === "statement_dropped" && e.reason === "unknown_lead")).toBe(false);
+    }
   });
 });

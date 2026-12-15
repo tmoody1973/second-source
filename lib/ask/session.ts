@@ -19,8 +19,8 @@ export type SessionRequest = AgentRequest & {
   existingNodeIds: readonly string[];
   /** Aborted when the browser leaves; the real session cancels the agent's turn. */
   signal: AbortSignal;
-  /** Called once with the agent session's id: leads the hunts raise in it are the ones this request may show. */
-  onSession: (id: string) => void;
+  /** Called with the filings of each run_hunts call the agent makes: the leads those hunts raise are the ones this request may show. */
+  onHunts: (filingUuids: readonly string[]) => void;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 

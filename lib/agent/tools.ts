@@ -81,7 +81,7 @@ export function filingView(f: LdaFiling, ref: RecordRef) {
 
 export async function searchLobbying(q: LdaFilingQuery, d: ToolDeps) {
   // An unfiltered search would page through the whole register; ask for a name, year, id or topic instead.
-  if (!Object.values(q).some((v) => v !== undefined && v !== "")) throw new Error("search_lobbying needs at least one filter (a name, year, id or topic)");
+  if (!Object.values(q).some((v) => v !== undefined && String(v).trim() !== "")) throw new Error("search_lobbying needs at least one filter (a name, year, id or topic)");
   const record = filingRecord(d);
   return through(d, "lda", { source: "lda", query: JSON.stringify(q) }, () => d.sources.searchFilings(q), record, filingView);
 }

@@ -37,3 +37,40 @@ describe("checkStream: prose is never a statement", () => {
     expect(es.some((e) => e.type === "statement_dropped")).toBe(false);
   });
 });
+
+describe("checkStream: prose that would break the tokenizer", () => {
+  const PROSE = ["I'll search the lobbying filings first.", "Here's the map.", 'He said "hello and then left', "Checking the (filings now", "It's [open"];
+  const lines = reply(NO_RECORDS).split("\n");
+  const spots: [string, (p: string) => string][] = [
+    ["before", (p) => `${p}\n${lines.join("\n")}`],
+    ["between", (p) => [lines[0], p, ...lines.slice(1)].join("\n")],
+    ["after", (p) => `${lines.join("\n")}\n${p}\n`],
+  ];
+  const canon = async () => (await run(reply(NO_RECORDS), 1000)).filter((e) => e.type !== "statement_dropped");
+
+  for (const p of PROSE) {
+    for (const [where, build] of spots) {
+      it(`${p} ${where} the statements: every real statement still arrives, at any chunk size`, async () => {
+        const base = await canon();
+        for (const size of [1, 2, 3, 5, 8, 13, 21, 34, 64]) {
+          const es = await run(build(p), size);
+          expect(es.filter((e) => e.type !== "statement_dropped")).toEqual(base);
+          expect(es.filter((e) => e.type === "statement_dropped").every((e) => e.type === "statement_dropped" && e.reason === "prose")).toBe(true);
+        }
+      });
+    }
+  }
+
+  it("a statement's own multi-line string and brackets pass untouched", async () => {
+    const text = 'root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = TextBlock("line one\nit\'s line two (open\nline three")\n';
+    for (const size of [1, 4, 64]) expect(panelTexts(await run(text, size)).join("")).toContain("it's line two (open");
+  });
+
+  it("a reply with text but no accepted statement says so, instead of going silent", async () => {
+    const es = await run("I'll look into that and get back to you.\n", 5);
+    expect(es).toContainEqual({ type: "statement_dropped", name: "reply", reason: "no_statements" });
+  });
+  it("an empty reply says nothing here (the route reports it)", async () => {
+    expect(await run("  \n", 5)).toEqual([]);
+  });
+});

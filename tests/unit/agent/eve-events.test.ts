@@ -45,3 +45,13 @@ describe("replyText: steps", () => {
     expect(r.out.join("")).toBe("root");
   });
 });
+
+describe("replyText: run_hunts inputs", () => {
+  it("reports the filings each run_hunts call was asked about", async () => {
+    const seen: string[][] = [];
+    const call = { type: "call.requested", data: { callId: "c1", capability: { name: "run_hunts" }, input: { filing_uuids: ["u1", "u2"] } } };
+    const other = { type: "call.requested", data: { callId: "c2", capability: { name: "search_lobbying" }, input: { client_name: "x" } } };
+    await collect(replyText(of(call, other, settled("completed")), (uuids) => seen.push([...uuids])));
+    expect(seen).toEqual([["u1", "u2"]]);
+  });
+});

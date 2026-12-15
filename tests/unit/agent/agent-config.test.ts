@@ -14,7 +14,7 @@ describe("the agent exposes exactly our tools", () => {
   it("turns the built-in tools off", () => {
     expect((agent as { defaultTools?: unknown }).defaultTools).toBe(false);
   });
-  it("has our eight tools, and only disables the subagent tool that defaultTools does not cover", () => {
+  it("has our eight tools, and disables the built-in subagent tool (decision 014)", () => {
     const files = readdirSync("agent/tools").map((f) => f.replace(/\.ts$/, "")).sort();
     expect(files.filter((f) => f !== "agent")).toEqual(OUR_TOOLS);
     expect(files.filter((f) => f === "agent")).toEqual(["agent"]);

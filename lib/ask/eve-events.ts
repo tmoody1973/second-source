@@ -6,7 +6,8 @@ import { ReplyCutOff } from "./session";
 
 type Ev = { readonly type: string; readonly data?: unknown };
 
-export async function* replyText(events: AsyncIterable<Ev>): AsyncGenerator<string> {
+/** `onHunts` hears the filings every run_hunts call was asked about, so the route can tell which leads this request's agent raised. */
+export async function* replyText(events: AsyncIterable<Ev>, onHunts?: (filingUuids: readonly string[]) => void): AsyncGenerator<string> {
   const kinds = new Map<string, string>();
   let last: string | null = null; // the text part that wrote last; a new one starts on its own line
   let length = false;
@@ -20,6 +21,10 @@ export async function* replyText(events: AsyncIterable<Ev>): AsyncGenerator<stri
         yield last !== null && last !== part ? `\n${d.delta}` : d.delta;
         last = part;
       }
+    } else if (e.type === "call.requested") {
+      const name = (d.capability as { name?: unknown } | undefined)?.name;
+      const uuids = (d.input as { filing_uuids?: unknown } | undefined)?.filing_uuids;
+      if (name === "run_hunts" && Array.isArray(uuids)) onHunts?.(uuids.filter((u): u is string => typeof u === "string"));
     } else if (e.type === "model.settled" && d.finishReason === "length") length = true;
     else if (e.type === "turn.settled") outcome = String(d.outcome ?? "failed");
   }

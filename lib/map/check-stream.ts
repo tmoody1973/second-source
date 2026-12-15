@@ -5,6 +5,7 @@ import type { SourceRecord } from "@/lib/records/cache";
 import type { StreamEvent } from "@/lib/stream/events";
 import { MODEL_NODE_KINDS } from "./schema";
 import { checkLink, isRecordRef } from "./check-link";
+import { createProseFilter } from "./prose";
 import {
   canvasRefs, completeStatements, hasTokens, mapComponentsIn, parseStatement, routeOf, statementName, stringArg, type ParsedStatement,
 } from "./statements";
@@ -15,7 +16,6 @@ export type CheckDeps = {
   existingNodeIds: ReadonlySet<string>;
 };
 
-const STATEMENT_HEAD = /^\s*[A-Za-z_$][\w$]*\s*=\s*[A-Z][\w$]*\s*\(/;
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
 const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
 
@@ -81,11 +81,6 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         else yield { type: "statement_dropped", name: p?.name ?? statementName(s), reason: "malformed" };
         continue;
       }
-      // Text with no `name = Component(` head is the model talking, not a statement: dropped, never routed to the panel.
-      if (hasTokens(s) && !STATEMENT_HEAD.test(s)) {
-        yield { type: "statement_dropped", name: "prose", reason: "prose" };
-        continue;
-      }
       const route = routeOf(s, refs);
       if (route === "skip") continue;
       if (route === "panel" || !p) {
@@ -122,8 +117,13 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     yield* settle(false);
   }
 
-  for await (const chunk of source) {
-    buffer += chunk;
+  const prose = createProseFilter();
+  let sawText = false;
+  let accepted = 0; // statements events sent on; a reply with text, none and nothing else said about it is reported, not left empty
+  let reported = false;
+
+  async function* feed(text: string): AsyncGenerator<StreamEvent> {
+    buffer += text;
     const { complete, rest } = completeStatements(buffer);
     // lang-core may still continue a statement (a next line starting "?", even past comment lines) until a token follows
     // it, so everything from the last token-bearing entry on waits; a lone "/" may yet become a comment. A comment-only
@@ -134,9 +134,33 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     buffer = cut === complete.length ? rest : `${complete.slice(cut).join("\n")}\n${rest}`;
     yield* take(complete.slice(0, cut));
   }
+  async function* counted(events: AsyncIterable<StreamEvent>): AsyncGenerator<StreamEvent> {
+    for await (const e of events) {
+      if (e.type === "statements") accepted++;
+      else reported = true;
+      yield e;
+    }
+  }
+  const dropProse = function* (n: number): Generator<StreamEvent> {
+    for (let i = 0; i < n; i++) yield { type: "statement_dropped", name: "prose", reason: "prose" };
+  };
+
+  for await (const chunk of source) {
+    if (chunk.trim() !== "") sawText = true;
+    const { text, dropped } = prose.push(chunk);
+    yield* dropProse(dropped);
+    yield* counted(feed(text));
+  }
+  const tail = prose.end();
+  yield* dropProse(tail.dropped);
+  yield* counted(feed(tail.text));
   const last = completeStatements(`${buffer}\n`);
-  yield* take(last.complete);
+  yield* counted(take(last.complete));
   // Text that never became a finished statement is reported, never silently lost (or sent on).
-  if (last.rest.trim() !== "") yield { type: "statement_dropped", name: statementName(last.rest), reason: "malformed" };
-  yield* settle(true);
+  if (last.rest.trim() !== "") {
+    reported = true;
+    yield { type: "statement_dropped", name: statementName(last.rest), reason: "malformed" };
+  }
+  yield* counted(settle(true));
+  if (sawText && accepted === 0 && !reported) yield { type: "statement_dropped", name: "reply", reason: "no_statements" };
 }

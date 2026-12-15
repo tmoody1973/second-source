@@ -7,12 +7,14 @@ import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { charge, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
+import { stripProse } from "@/lib/map/prose";
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import { getRecords } from "@/lib/records/cache";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { NodeKind, Tier } from "@/lib/domain";
 import type { AskBody } from "./body";
+import { leadIdsFor } from "../agent/lead-tools";
 import { vetPanelStatement } from "./leads";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
 import { cutOffReason, type CutOffReason, type SessionFn } from "./session";
@@ -24,7 +26,7 @@ export type AskStart =
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
 
 type Clock = { t0: number; firstStatementsMs: number | null };
-type Tally = { sessionId: string | null; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { hunted: Set<string>; supplied: { forCount: number; ids: ReadonlySet<string> }; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 const tierOf = (t: string | null): Tier => (t === "ground_truth" ? "ground_truth" : "tentative");
 
@@ -56,18 +58,19 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
 const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: Math.round(performance.now() - c.t0) } });
 
 async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
-  const tally: Tally = { sessionId: null, nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+  const tally: Tally = { hunted: new Set(), supplied: { forCount: -1, ids: new Set() }, nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   try {
-    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onSession: (id) => { tally.sessionId = id; } }), new Set(known), maxNew, clock);
+    const first = yield* pass(tally, deps, deps.session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts: (uuids) => uuids.forEach((u) => tally.hunted.add(u)) }), new Set(known), maxNew, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
       yield { type: "error", message: "The model returned no reply." };
     } else {
-      const errors = replyErrors(body.kind, body.person, first.reply);
+      const reply = stripProse(first.reply); // narration never reaches lang-core, so it cannot hide a real error
+      const errors = replyErrors(body.kind, body.person, reply);
       let finalPanel = tally.panel;
-      if (touchesPanel(errors)) finalPanel = yield* repairOnce(body, deps, tally, first.reply, known, maxNew, clock);
+      if (touchesPanel(errors)) finalPanel = yield* repairOnce(body, deps, tally, reply, known, maxNew, clock);
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
     }
   } catch (e) {
@@ -82,6 +85,12 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     }
   }
   yield done(clock);
+}
+
+/** The lead ids this request's run_hunts calls raise, worked out again from the cache (deterministic) when the set of filings grew. */
+async function suppliedLeads(db: Db, t: Tally): Promise<ReadonlySet<string>> {
+  if (t.supplied.forCount !== t.hunted.size) t.supplied = { forCount: t.hunted.size, ids: t.hunted.size === 0 ? new Set() : await leadIdsFor(db, [...t.hunted]) };
+  return t.supplied.ids;
 }
 
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
@@ -105,7 +114,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
   for await (const e of checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing })) {
-    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, t.sessionId) : e;
+    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t)) : e;
     note(t, out);
     if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = Math.round(performance.now() - clock.t0);
     yield out;
