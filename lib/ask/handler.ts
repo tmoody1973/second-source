@@ -9,11 +9,11 @@ import type { SessionFn } from "./session";
 
 export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; repair: (req: RepairRequest) => Promise<string> };
 
-const json = (status: number, error: string, extra: HeadersInit = {}): Response =>
+export const json = (status: number, error: string, extra: HeadersInit = {}): Response =>
   new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 
 /** One JSON line per event, pulled as the browser reads; if the browser leaves, the pipeline is closed. */
-function ndjson(events: AsyncGenerator<StreamEvent>, abort: AbortController): ReadableStream<Uint8Array> {
+export function ndjson(events: AsyncGenerator<StreamEvent>, abort: AbortController): ReadableStream<Uint8Array> {
   const enc = new TextEncoder();
   return new ReadableStream<Uint8Array>({
     async pull(c) {

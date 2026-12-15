@@ -1,0 +1,85 @@
+// The tap pipeline (decision 017): the server's own saved map and the tapped node's records go to the model; the browser sees only
+// map statements the record check let through. Map only: a panel-shaped statement is dropped. A cut-off reply is not repaired.
+import type { Db } from "@/lib/db/client";
+import { mapRowOf } from "@/lib/ask/map-rows";
+import { persistMap, type MapLinkRow, type MapNodeRow } from "@/lib/ask/persist";
+import { cutOffReason } from "@/lib/ask/session";
+import type { ToolSources } from "@/lib/agent/tools";
+import { charge, type Who } from "@/lib/limits/spend";
+import { checkStream } from "@/lib/map/check-stream";
+import { statementName } from "@/lib/map/statements";
+import { savedMap, tapContext } from "@/lib/map/tap-context";
+import type { ChatMessage } from "@/lib/model/gateway";
+import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
+import { promptFor } from "@/lib/openui/prompts";
+import { getRecords } from "@/lib/records/cache";
+import type { StreamEvent } from "@/lib/stream/events";
+import type { TapBody } from "./body";
+
+export type TapChat = (req: { messages: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<string>;
+export type TapRunDeps = { db: Db; who: Who; chat: TapChat; sources?: ToolSources; signal: AbortSignal };
+export type TapStart =
+  | { status: "not_found" }
+  | { status: "bad_node" }
+  | { status: "ok"; events: AsyncGenerator<StreamEvent> };
+
+type Clock = { t0: number; firstStatementsMs: number | null };
+const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: Math.round(performance.now() - c.t0) } });
+const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
+
+async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
+  yield* events;
+}
+
+export async function tap(body: TapBody, deps: TapRunDeps): Promise<TapStart> {
+  const clock: Clock = { t0: performance.now(), firstStatementsMs: null };
+  // Ownership and the node are settled before anything is charged.
+  const saved = await savedMap(deps.db, `${deps.who.kind}:${deps.who.id}`, body.investigationId);
+  if (saved === null) return { status: "not_found" };
+  if (!saved.nodeIds.includes(body.nodeId)) return { status: "bad_node" };
+  const paid = await charge(deps.db, deps.who, "tap_map");
+  if (!paid.ok) return { status: "ok", events: single({ type: "limit", reason: paid.reason, message: paid.message }, done(clock)) };
+  return { status: "ok", events: stream(body, deps, saved, clock) };
+}
+
+async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string; nodeIds: readonly string[] }, clock: Clock): AsyncGenerator<StreamEvent> {
+  const nodes = new Map<string, MapNodeRow>();
+  const links: MapLinkRow[] = [];
+  try {
+    const ctx = await tapContext(deps.db, body.nodeId, saved.program, { sources: deps.sources });
+    const messages: ChatMessage[] = [{ role: "system", content: promptFor("tap_map", body.person) }, ...ctx.messages];
+    let cutOff: ReturnType<typeof cutOffReason> = null;
+    async function* tee(): AsyncGenerator<string> {
+      try {
+        yield* deps.chat({ messages, signal: deps.signal });
+      } catch (e) {
+        cutOff = deps.signal.aborted ? "aborted" : cutOffReason(e);
+        if (cutOff === null) throw e;
+      }
+    }
+    const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
+    for await (const e of checkStream(tee(), { lookup, maxNewNodes: TAP_MAX_NEW_NODES, existingNodeIds: new Set(saved.nodeIds) })) {
+      if (e.type === "statements" && e.target === "panel") {
+        yield { type: "statement_dropped", name: statementName(e.text), reason: "malformed" }; // a tap draws boxes only
+        continue;
+      }
+      const { node, link } = mapRowOf(e);
+      if (node) nodes.set(node.id, node);
+      if (link) links.push(link);
+      if (e.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = Math.round(performance.now() - clock.t0);
+      yield e;
+    }
+    if (cutOff) yield { type: "reply_cut_off", reason: cutOff };
+  } catch (e) {
+    // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
+    console.error(`tap: stream failed (${errorClass(e)})`);
+    yield { type: "error", message: "The tap could not be completed. Try again." };
+  } finally {
+    try {
+      await persistMap(deps.db, body.investigationId, [...nodes.values()], links);
+    } catch (e) {
+      console.error(`tap: saving the map failed (${errorClass(e)})`);
+    }
+  }
+  yield done(clock);
+}

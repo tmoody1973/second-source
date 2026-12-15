@@ -7,7 +7,7 @@ const MAX_TOKENS = 8000;
 
 export type ChatModel = "anthropic/claude-sonnet-5.5" | "google/gemini-3.8-flash";
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-export type ChatRequest = { model: ChatModel; messages: readonly ChatMessage[]; fetchImpl?: typeof fetch };
+export type ChatRequest = { model: ChatModel; messages: readonly ChatMessage[]; fetchImpl?: typeof fetch; /** Aborts the upstream request when the caller leaves. */ signal?: AbortSignal };
 
 /** Anthropic system turns become one text block marked as a cache point (Phase 0: about a third off Sonnet's cost). */
 function wireMessages(model: ChatModel, messages: readonly ChatMessage[]): readonly unknown[] {
@@ -57,7 +57,7 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void
   try {
     res = await (req.fetchImpl ?? fetch)(URL, {
       method: "POST",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: req.signal ? AbortSignal.any([req.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model: req.model, messages: wireMessages(req.model, req.messages), stream: true, reasoning_effort: "low", max_tokens: MAX_TOKENS }),
     });

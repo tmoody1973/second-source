@@ -1,0 +1,105 @@
+// What a tap sends the model: the tapped node's filed records (from the record cache, fetched through the source clients on a
+// miss) and Phase 0's tap shape (scripts/phase0/mdl/tap.mjs), with Phase 1 typed ids and lda:<uuid> refs (decision 019).
+// The existing map is the server's saved, checked map, never the browser's (task 18, ruling 1).
+import { and, eq, sql } from "drizzle-orm";
+import type { Db } from "@/lib/db/client";
+import { investigationNodes, investigations, nodes, sourceRecords } from "@/lib/db/schema";
+import { parseNodeId } from "@/lib/domain";
+import { filingView, searchLobbying, type ToolSources } from "@/lib/agent/tools";
+import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
+import type { ChatMessage } from "@/lib/model/gateway";
+import type { SourceRecord } from "@/lib/records/cache";
+import { billMatches, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+
+/** The MapNode statements of what is already on the map, as lang-core text. */
+export type MapProgram = string;
+export type SavedMap = { program: MapProgram; nodeIds: readonly string[] };
+
+const MAX_RECORDS_SENT = 40;
+const q = (s: string): string => JSON.stringify(s);
+
+/** The investigation's saved map, or null when it is not this owner's (or does not exist). */
+export async function savedMap(db: Db, owner: string, investigationId: string): Promise<SavedMap | null> {
+  const [inv] = await db.select({ id: investigations.id }).from(investigations).where(and(eq(investigations.id, investigationId), eq(investigations.owner, owner)));
+  if (!inv) return null;
+  const rows = await db
+    .select({ id: nodes.id, kind: nodes.schema, name: nodes.name, tier: nodes.tier })
+    .from(investigationNodes)
+    .innerJoin(nodes, eq(nodes.id, investigationNodes.nodeId))
+    .where(eq(investigationNodes.investigationId, investigationId))
+    .orderBy(nodes.id);
+  const lines = rows.map((r, i) => `n${i + 1} = MapNode(${q(r.id)}, ${q(r.kind)}, ${q(r.name)}, null, ${q(r.tier === "ground_truth" ? "ground_truth" : "tentative")})`);
+  const program = [...lines, `map = MapCanvas([${rows.map((_, i) => `n${i + 1}`).join(", ")}], [])`].join("\n");
+  return { program, nodeIds: rows.map((r) => r.id) };
+}
+
+function billRef(identifier: string): BillRef | null {
+  const m = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(identifier);
+  return m ? { type: m[1] as BillRef["type"], number: Number(m[2]), congress: Number(m[3]) } : null;
+}
+
+type Row = typeof sourceRecords.$inferSelect;
+const toRecord = (r: Row): SourceRecord => ({ ref: r.ref as SourceRecord["ref"], source: "lda", nativeId: r.recordId, url: r.url, fetchedAt: r.fetchedAt.toISOString(), payload: r.payload });
+
+/** Cached lobbying filings that name this node: by filed id for a client, registrant or lobbyist; by the bill's own number for a bill. */
+async function cachedFor(db: Db, node: string): Promise<readonly SourceRecord[]> {
+  const p = parseNodeId(node);
+  if (!p) return [];
+  const lda = eq(sourceRecords.source, "lda");
+  const id = Number(p.identifier);
+  let rows: Row[] = [];
+  if ((p.kind === "client" || p.kind === "registrant") && Number.isInteger(id)) {
+    rows = await db.select().from(sourceRecords).where(and(lda, sql`${sourceRecords.payload}->${p.kind}->>'id' = ${String(id)}`));
+  } else if (p.kind === "lobbyist" && Number.isInteger(id)) {
+    rows = await db.select().from(sourceRecords).where(and(lda, sql`jsonb_path_exists(${sourceRecords.payload}, '$.lobbying_activities[*].lobbyists[*].lobbyist ? (@.id == $id)', ${JSON.stringify({ id })}::jsonb)`));
+  } else if (p.kind === "bill") {
+    const b = billRef(p.identifier);
+    if (!b) return [];
+    rows = (await db.select().from(sourceRecords).where(and(lda, sql`${sourceRecords.payload}::text like ${`%${b.number}%`}`))).filter((r) => billMatches(r.payload as LdaFiling, b));
+  }
+  return rows.map(toRecord);
+}
+
+/** The source query that would fetch this node's filings; only the filters Phase 0 verified. */
+function queryFor(node: string): LdaFilingQuery | null {
+  const p = parseNodeId(node);
+  const id = Number(p?.identifier);
+  if (!p || !Number.isInteger(id)) return null;
+  if (p.kind === "client") return { client_id: id };
+  if (p.kind === "registrant") return { registrant_id: id };
+  return null;
+}
+
+const NO_RECORDS_TEXT = "Records: none found for this node. Write no new statements; the app shows NoRecords for it and draws nothing.";
+
+export type TapDeps = { sources?: ToolSources };
+
+export async function tapContext(
+  db: Db,
+  node: string,
+  existing: MapProgram,
+  deps: TapDeps = {},
+): Promise<{ records: readonly SourceRecord[]; messages: ChatMessage[] }> {
+  let records = await cachedFor(db, node);
+  const query = queryFor(node);
+  if (records.length === 0 && query && deps.sources) {
+    await searchLobbying(query, { db, sources: deps.sources }); // fills the cache; a source that did not answer leaves it empty
+    records = await cachedFor(db, node);
+  }
+  const sent = records.slice(0, MAX_RECORDS_SENT);
+  const views = sent.map((r) => filingView(r.payload as LdaFiling, r.ref));
+  const recordsText = sent.length === 0
+    ? NO_RECORDS_TEXT
+    : `Records for this node (the record cache, JSON; ref is each record's ID and is what a MapLink cites):\n${JSON.stringify(views)}`;
+  const tap =
+    `Action: go deeper. The person tapped node "${node}". Expand from this node: add the new nodes and links the records support. ` +
+    `Output only new or changed statements, at most ${TAP_MAX_NEW_NODES} new nodes.`;
+  return {
+    records: sent,
+    messages: [
+      { role: "user", content: recordsText },
+      { role: "assistant", content: existing },
+      { role: "user", content: tap },
+    ],
+  };
+}

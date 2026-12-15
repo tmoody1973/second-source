@@ -8,14 +8,13 @@ import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { charge, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
 import { stripProse } from "@/lib/map/prose";
-import { parseStatement, stringArg } from "@/lib/map/statements";
 import { getRecords } from "@/lib/records/cache";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { StreamEvent } from "@/lib/stream/events";
-import type { NodeKind, Tier } from "@/lib/domain";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
 import { vetPanelStatement } from "./leads";
+import { mapRowOf } from "./map-rows";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
 import { cutOffReason, type CutOffReason, type SessionFn } from "./session";
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
@@ -28,7 +27,6 @@ export type AskStart =
 type Clock = { t0: number; firstStatementsMs: number | null };
 type Tally = { hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
-const tierOf = (t: string | null): Tier => (t === "ground_truth" ? "ground_truth" : "tentative");
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
   yield* events;
@@ -137,18 +135,12 @@ function note(t: Tally, e: StreamEvent): void {
     t.panel.push(e.text);
     return;
   }
-  const p = parseStatement(e.text);
-  if (!p) return;
-  if (p.component === "MapNode") {
-    const [id, kind, label] = [stringArg(p.args[0]), stringArg(p.args[1]), stringArg(p.args[2])];
-    if (id !== null && kind !== null && label !== null) {
-      t.nodes.set(id, { id, kind: kind as NodeKind, label, tier: tierOf(stringArg(p.args[4])) });
-      t.added += 1;
-    }
-  } else if (p.component === "MapLink") {
-    const [from, to] = [stringArg(p.args[0]), stringArg(p.args[1])];
-    if (from !== null && to !== null) t.links.push({ from, to, tier: tierOf(stringArg(p.args[4])) });
+  const { node, link } = mapRowOf(e);
+  if (node) {
+    t.nodes.set(node.id, node);
+    t.added += 1;
   }
+  if (link) t.links.push(link);
 }
 
 /** One Autofix call, only if the day's cap allows it. Returns the panel statements the browser now holds. */
