@@ -1,0 +1,137 @@
+// What each eve tool does, as plain functions over the shared lib/ code. agent/tools/*.ts wrap these with a description and a
+// zod input schema; tests call them with fake sources. Every tool writes the records it fetched to the cache (lib/records/cache)
+// and hands the model each one with its ref, so a MapLink can cite it. A source that did not answer comes back as
+// could_not_check, never as an empty list (data rule 1).
+import type { Db } from "@/lib/db/client";
+import type { RecordRef } from "@/lib/domain";
+import { ldaPrintUrl } from "@/lib/hunts/common";
+import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
+import type { CongressBill, CongressBillRef } from "@/lib/sources/congress";
+import type { FecReceipt } from "@/lib/sources/fec";
+import type { LdaFiling, LdaFilingQuery } from "@/lib/sources/lda";
+import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
+import type { SourceName, SourceResult } from "@/lib/sources/result";
+
+export type ToolSources = {
+  searchFilings: (q: LdaFilingQuery) => Promise<SourceResult<LdaFiling>>;
+  getFiling: (uuid: string) => Promise<SourceResult<LdaFiling>>;
+  getBill: (b: CongressBillRef) => Promise<SourceResult<CongressBill>>;
+  getReceipts: (q: { committeeIds: readonly string[]; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
+};
+export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number };
+
+export type CouldNotCheckResult = { status: "could_not_check"; source: SourceName; reason: string; retryAfterSec?: number };
+export type ToolResult<T> =
+  | { status: "ok"; source: SourceName; fetchedAt: string; records: readonly T[]; truncated?: boolean }
+  | { status: "none"; source: SourceName; fetchedAt: string }
+  | CouldNotCheckResult;
+
+const MAX_AGE_HOURS = 24;
+const TEXT_CAP = 700;
+const nowIso = (d: ToolDeps): string => (d.now ?? (() => new Date().toISOString()))();
+const cap = (s: unknown): string => (typeof s === "string" ? s.slice(0, TEXT_CAP) : "");
+
+/** Runs one source call through the record cache and shapes the answer the model sees. */
+async function through<T, V>(
+  d: ToolDeps,
+  source: SourceName,
+  key: { source: SourceName; query: string },
+  fetcher: () => Promise<SourceResult<T>>,
+  toRecord: (row: T) => SourceRecord,
+  view: (row: T, ref: RecordRef) => V,
+): Promise<ToolResult<V>> {
+  const r = await cached(d.db, key, fetcher, toRecord, d.maxAgeHours ?? MAX_AGE_HOURS);
+  if (r.status === "could_not_check") {
+    return { status: "could_not_check", source: r.source, reason: r.reason, ...(r.retryAfterSec !== undefined ? { retryAfterSec: r.retryAfterSec } : {}) };
+  }
+  if (r.status === "none") return { status: "none", source, fetchedAt: r.fetchedAt };
+  return { status: "ok", source, fetchedAt: r.fetchedAt, records: r.rows.map((x) => view(x, toRecord(x).ref)), ...(r.truncated ? { truncated: true } : {}) };
+}
+
+// ---- lobbying filings ----
+type Filing = LdaFiling & { filing_document_url?: string | null };
+export const filingRecord = (d: ToolDeps) => (f: LdaFiling): SourceRecord => {
+  const url = (f as Filing).filing_document_url || ldaPrintUrl(f.filing_uuid);
+  return { ref: refFor("lda", f.filing_uuid), source: "lda", nativeId: f.filing_uuid, url, fetchedAt: nowIso(d), payload: f };
+};
+
+type Lobbyist = { id?: number; first_name?: string; last_name?: string };
+/** The parts of a filing the model needs to write nodes and links: who, when, how much, what it says, and its ref. */
+export function filingView(f: LdaFiling, ref: RecordRef) {
+  return {
+    ref,
+    filingType: f.filing_type,
+    year: f.filing_year,
+    period: f.filing_period,
+    posted: f.dt_posted,
+    registrant: f.registrant ? { id: f.registrant.id, name: f.registrant.name } : null,
+    client: f.client ? { id: f.client.id, name: f.client.name } : null,
+    income: f.income ?? null,
+    expenses: f.expenses ?? null,
+    amountNote: "whole filing, all issues",
+    activities: (f.lobbying_activities ?? []).map((a) => ({
+      issueCode: a.general_issue_code,
+      description: cap(a.description),
+      lobbyists: ((a as { lobbyists?: { lobbyist?: Lobbyist }[] }).lobbyists ?? []).flatMap((l) =>
+        l.lobbyist?.id !== undefined ? [{ id: l.lobbyist.id, name: `${l.lobbyist.first_name ?? ""} ${l.lobbyist.last_name ?? ""}`.trim() }] : [],
+      ),
+    })),
+  };
+}
+
+export async function searchLobbying(q: LdaFilingQuery, d: ToolDeps) {
+  const record = filingRecord(d);
+  return through(d, "lda", { source: "lda", query: JSON.stringify(q) }, () => d.sources.searchFilings(q), record, filingView);
+}
+
+export async function getFilingTool(uuid: string, d: ToolDeps) {
+  return through(d, "lda", { source: "lda", query: `filing/${uuid}` }, () => d.sources.getFiling(uuid), filingRecord(d), filingView);
+}
+
+// ---- bills ----
+export async function getBillTool(b: CongressBillRef, d: ToolDeps) {
+  const id = `${b.congress}-${b.type.toLowerCase()}-${b.number}`;
+  const toRecord = (bill: CongressBill): SourceRecord => {
+    if (!bill.legislationUrl) throw new Error(`bill ${id} carries no legislationUrl`);
+    return { ref: refFor("congress", id), source: "congress", nativeId: id, url: bill.legislationUrl, fetchedAt: nowIso(d), payload: bill };
+  };
+  const view = (bill: CongressBill, ref: RecordRef) => ({
+    ref, congress: bill.congress, type: bill.type, number: bill.number, title: bill.title, introduced: bill.introducedDate,
+    sponsors: bill.sponsors.map((s) => ({ bioguideId: s.bioguideId, name: s.fullName })), latestAction: bill.latestAction,
+    note: "Evidence for the panel only: a bill record is not a lobbying filing and never backs a map link.",
+  });
+  return through(d, "congress", { source: "congress", query: `bill/${b.congress}/${b.type.toLowerCase()}/${b.number}` }, () => d.sources.getBill(b), toRecord, view);
+}
+
+// ---- committee money ----
+export async function getCommitteeMoney(q: { committeeId: string; twoYearPeriod: number }, d: ToolDeps) {
+  const toRecord = (x: FecReceipt): SourceRecord => {
+    if (!x.pdf_url) throw new Error(`receipt ${x.sub_id} has no filing image`);
+    return { ref: refFor("fec", x.sub_id), source: "fec", nativeId: x.sub_id, url: x.pdf_url, fetchedAt: nowIso(d), payload: x };
+  };
+  const fetcher = async (): Promise<SourceResult<FecReceipt>> => {
+    const r = await d.sources.getReceipts({ committeeIds: [q.committeeId], twoYearPeriod: q.twoYearPeriod });
+    if (r.status !== "ok") return r;
+    const rows = r.rows.filter((x) => x.pdf_url); // a row with no filing image cannot be cited
+    return rows.length === 0 ? { status: "none", fetchedAt: r.fetchedAt } : { ...r, rows };
+  };
+  const view = (x: FecReceipt, ref: RecordRef) => ({
+    ref, committeeId: x.committee_id, committeeName: x.committee_name, contributor: x.contributor_name, amountUsd: x.amount, date: x.date, filedBy: x.filedBy,
+    note: "Evidence for the panel only; label who filed it.",
+  });
+  return through(d, "fec", { source: "fec", query: `receipts/${q.committeeId}/${q.twoYearPeriod}` }, fetcher, toRecord, view);
+}
+
+// ---- members (the bundled congress-legislators snapshot; no per-record ref: it is a roster, not a filing) ----
+export type MemberLookup = { byBioguide: (id: string) => Legislator | null; memberMoneyStatus: typeof memberMoneyStatus; load: () => Promise<unknown> };
+export async function getMemberTool(bioguide: string, l: MemberLookup) {
+  await l.load();
+  const m = l.byBioguide(bioguide);
+  if (!m) return { status: "none" as const, source: "legislators" as const };
+  return {
+    status: "ok" as const,
+    source: "legislators" as const,
+    member: { bioguide: m.bioguide, name: m.name, party: m.party, state: m.state, chamber: m.chamber, fecCandidateIds: m.fec },
+    campaignRecords: l.memberMoneyStatus(m), // appointed_no_campaign_records means "appointed; no campaign records", never $0
+  };
+}

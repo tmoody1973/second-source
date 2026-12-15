@@ -1,0 +1,84 @@
+// The tools that work on saved filings rather than on a source: the typed links a filing shows, the six hunts, and a saved lead.
+import type { Db } from "@/lib/db/client";
+import { nodeId, type NodeId, type Relationship } from "@/lib/domain";
+import { runHunts } from "@/lib/hunts";
+import { flatten } from "@/lib/hunts/parse";
+import { saveLeads } from "@/lib/leads/store";
+import { raiseLeads } from "@/lib/leads/raise";
+import { leadWithSteps, runLeadChecks, type LeadWithSteps } from "@/lib/leads/steps";
+import { checkLink } from "@/lib/map/check-link";
+import { getRecords, refFor, type SourceRecord } from "@/lib/records/cache";
+import type { LdaFiling } from "@/lib/sources/lda";
+
+const MAX_LEADS_RETURNED = 12;
+
+async function cachedFilings(db: Db, uuids: readonly string[]): Promise<{ records: readonly SourceRecord[]; missing: readonly string[] }> {
+  const refs = uuids.map((u) => refFor("lda", u));
+  const have = await getRecords(db, refs);
+  return { records: refs.flatMap((r) => (have.has(r) ? [have.get(r) as SourceRecord] : [])), missing: uuids.filter((_, i) => !have.has(refs[i] as never)) };
+}
+
+/** Bills a filing's own text names ("S. 1367", "H.R. 2794"), in the Congress its filing year falls in. */
+function billsNamed(f: LdaFiling): readonly NodeId[] {
+  const congress = Math.floor((f.filing_year - 1789) / 2) + 1;
+  const text = (f.lobbying_activities ?? []).map((a) => `${a.description ?? ""}`).join("\n");
+  const ids = new Set<NodeId>();
+  for (const m of text.matchAll(/\b(S\.?|H\.?\s?R\.?|S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?)\s*(\d{1,5})\b/gi)) {
+    const kind = (m[1] ?? "").toLowerCase().replace(/[.\s]/g, "");
+    const type = kind === "s" ? "s" : kind === "hr" ? "hr" : kind === "sjres" ? "sjres" : "hjres";
+    ids.add(nodeId("bill", `${type}${Number(m[2])}-${congress}`));
+  }
+  return [...ids];
+}
+
+export type LinkCandidate = { from: string; to: string; relationship: Relationship; recordRef: string; verdict: "solid" | "dropped"; reason?: string };
+
+/** The links each cached filing can back, already run through the same check the server applies to the model's own lines. */
+export async function getLinks(db: Db, uuids: readonly string[]) {
+  const { records, missing } = await cachedFilings(db, uuids);
+  const out: LinkCandidate[] = [];
+  for (const rec of records) {
+    const f = rec.payload as LdaFiling;
+    if (f.registrant?.id == null || f.client?.id == null) continue;
+    const [reg, cli] = [nodeId("registrant", String(f.registrant.id)), nodeId("client", String(f.client.id))];
+    const pairs: [NodeId, NodeId, Relationship][] = [[reg, cli, "hired"]];
+    for (const b of billsNamed(f)) pairs.push([cli, b, "lobbied_on"]);
+    for (const a of f.lobbying_activities ?? []) {
+      for (const l of (a as { lobbyists?: { lobbyist?: { id?: number } }[] }).lobbyists ?? []) {
+        if (l.lobbyist?.id !== undefined) pairs.push([cli, nodeId("lobbyist", String(l.lobbyist.id)), "lists_lobbyist"]);
+      }
+    }
+    for (const [from, to, relationship] of pairs) {
+      const v = checkLink({ from, to, relationship, recordRef: rec.ref }, rec);
+      out.push({ from, to, relationship, recordRef: rec.ref, verdict: v.verdict === "solid" ? "solid" : "dropped", ...(v.verdict === "dropped" ? { reason: v.reason } : {}) });
+    }
+  }
+  return { status: "ok" as const, links: out, notInCache: missing };
+}
+
+/** Runs the six hunts over filings already fetched, saves what they raise, and runs each lead's checks. */
+export async function runHuntsTool(db: Db, uuids: readonly string[]) {
+  const { records, missing } = await cachedFilings(db, uuids);
+  if (records.length === 0) return { status: "none" as const, notInCache: missing, leads: [] as readonly LeadWithSteps[] };
+  const tables = flatten(records.map((r) => r.payload as LdaFiling));
+  const { rows, notRun } = runHunts({ filings: tables.filings, activities: tables.activities, foreign: tables.foreign });
+  const raised = raiseLeads(rows, { filings: tables.filings, activities: tables.activities });
+  await saveLeads(db, raised);
+  const ctx = { filings: tables.filings, activities: tables.activities };
+  const leads: LeadWithSteps[] = [];
+  for (const lead of raised.slice(0, MAX_LEADS_RETURNED)) leads.push(await runLeadChecks(db, ctx, lead));
+  return {
+    status: "ok" as const,
+    hunted: records.length,
+    notRun,
+    notInCache: missing,
+    leadCount: raised.length,
+    leads,
+    note: "Copy a lead's id, headline and check questions exactly. Never write a lead of your own.",
+  };
+}
+
+export async function getLeadTool(db: Db, id: string) {
+  const l = await leadWithSteps(db, id);
+  return l ? { status: "ok" as const, ...l } : { status: "none" as const };
+}
