@@ -17,17 +17,31 @@ export function leadIdFor(patternId: PatternId, row: Readonly<Record<string, str
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-function lobbyistId(filingUuid: string, name: string, activities: readonly ActivityRow[] | undefined): string | null {
+type ByFiling = ReadonlyMap<string, readonly ActivityRow[]>;
+
+/** Activity rows grouped by filing, built once per raiseLeads call. ponytail: was a scan of every activity per revolving-door row. */
+function byFiling(activities: readonly ActivityRow[] | undefined): ByFiling | undefined {
+  if (!activities) return undefined;
+  const out = new Map<string, ActivityRow[]>();
+  for (const a of activities) {
+    const list = out.get(a.filing_uuid);
+    if (list) list.push(a); // local to this build; nothing outside sees it until it is returned read-only
+    else out.set(a.filing_uuid, [a]);
+  }
+  return out;
+}
+
+function lobbyistId(filingUuid: string, name: string, activities: ByFiling | undefined): string | null {
   if (!activities) return null;
   const ids = new Set<string>();
-  for (const a of activities) {
-    if (a.filing_uuid === filingUuid && a.lobbyist_id !== "" && pyStrip(`${a.lobbyist_first_name} ${a.lobbyist_last_name}`) === name) ids.add(a.lobbyist_id);
+  for (const a of activities.get(filingUuid) ?? []) {
+    if (a.lobbyist_id !== "" && pyStrip(`${a.lobbyist_first_name} ${a.lobbyist_last_name}`) === name) ids.add(a.lobbyist_id);
   }
   return ids.size === 1 ? [...ids][0] : null;
 }
 
 /** Rule 3: a subject is always a filed identifier, never a name. */
-function subjectOf(h: HuntRow, f: FilingRow, activities: readonly ActivityRow[] | undefined): NodeId {
+function subjectOf(h: HuntRow, f: FilingRow, activities: ByFiling | undefined): NodeId {
   switch (h.patternId) {
     case "one_shot_whale":
     case "foreign_principal":
@@ -44,6 +58,7 @@ function subjectOf(h: HuntRow, f: FilingRow, activities: readonly ActivityRow[] 
 /** One open lead per hunt row. No verdict is set here; verdict() is the only place that sets one. */
 export function raiseLeads(rows: readonly HuntRow[], tables: RaiseTables): readonly Lead[] {
   const byUuid = new Map(tables.filings.map((f) => [f.filing_uuid, f]));
+  const activities = byFiling(tables.activities);
   return rows.map((h) => {
     const f = byUuid.get(h.filingUuid);
     if (!f) throw new Error(`Hunt row cites filing ${h.filingUuid}, which is not in the filings table`);
@@ -54,7 +69,7 @@ export function raiseLeads(rows: readonly HuntRow[], tables: RaiseTables): reado
       patternId: h.patternId,
       plainName: PLAIN_NAMES[h.patternId],
       headline: headlineFor(h.patternId, h.row),
-      subjectNodeId: subjectOf(h, f, tables.activities),
+      subjectNodeId: subjectOf(h, f, activities),
       evidenceRefs,
       status: "open",
       row: h.row,

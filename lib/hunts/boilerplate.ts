@@ -82,7 +82,9 @@ export function boilerplate(activities: readonly Row[], opts: BoilerplateOptions
     const id = JSON.stringify([key, text(a.filing_uuid), text(a.registrant_name), text(a.client_name)]);
     if (seen.has(id)) continue;
     seen.add(id);
-    groups.set(key, [...(groups.get(key) ?? []), a]);
+    const group = groups.get(key);
+    if (group) group.push(a); // local accumulator; was a copy per row (quadratic in the group size)
+    else groups.set(key, [a]);
     const f = forms.get(key) ?? new Map<string, number>();
     f.set(desc, (f.get(desc) ?? 0) + 1);
     forms.set(key, f);
@@ -92,9 +94,11 @@ export function boilerplate(activities: readonly Row[], opts: BoilerplateOptions
   for (const [key, rows] of groups) {
     const filingIds = new Set(rows.map((r) => text(r.filing_uuid)));
     if (filingIds.size < minCopies) continue;
+    const firstRow = new Map<string, Row>(); // the first row of each filing, as rows.find gave it, without a scan per filing
+    for (const r of rows) if (!firstRow.has(text(r.filing_uuid))) firstRow.set(text(r.filing_uuid), r);
     const regs = new Map<string, number>();
     for (const uuid of filingIds) {
-      const reg = text(rows.find((r) => text(r.filing_uuid) === uuid)?.registrant_name);
+      const reg = text(firstRow.get(uuid)?.registrant_name);
       regs.set(reg, (regs.get(reg) ?? 0) + 1);
     }
     const clients = new Set(rows.map((r) => text(r.client_name)));

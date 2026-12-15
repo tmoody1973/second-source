@@ -22,9 +22,14 @@ describe("mergeMap (decision 001: never a broken map)", () => {
     const text = reply(REPORTER);
     const started = performance.now();
     let widest = 0;
+    // mergeMap and the parse are pure: offsets that complete the same statements give the same program, so each distinct one is
+    // read once (the assertions still run at every offset). ponytail: keeps this under the 5 s budget on a loaded CI machine.
+    const seen = new Map<string, ReturnType<typeof read>>();
     for (let i = 0; i <= text.length; i++) {
-      const program = mergeMap("", splitByRoot(completeStatements(text.slice(0, i)).complete).map);
-      const m = read(program);
+      const map = splitByRoot(completeStatements(text.slice(0, i)).complete).map;
+      const key = map.join("\n");
+      const m = seen.get(key) ?? read(mergeMap("", map));
+      seen.set(key, m);
       expect(m.errors, `offset ${i}`).toEqual([]);
       expect(m.unresolved, `offset ${i}`).toEqual([]);
       const ids = new Set(m.nodes);
@@ -35,7 +40,7 @@ describe("mergeMap (decision 001: never a broken map)", () => {
     }
     console.log(`every-offset merge test: ${text.length + 1} offsets in ${Math.round(performance.now() - started)} ms`);
     expect(widest).toBe(12);
-  });
+  }, 30_000); // one lang-core tokenize per offset (4,838) is the test itself; ~2.5 s alone, more on a loaded machine
 
   it("at full length the map has the node set of the uncut reply", () => {
     const text = reply(REPORTER);

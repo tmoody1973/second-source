@@ -17,7 +17,7 @@ describe("checkStream: chunking never changes what is accepted (ruling 1)", () =
     const text = reply(REPORTER);
     const whole = await run(text, 100_000);
     for (let size = 1; size <= 64; size++) expect(await run(text, size), `chunk ${size}`).toEqual(whole);
-  });
+  }, 30_000); // 65 full runs of the first answer through checkStream; under a second alone, more on a loaded machine
 
   it("a comment between a statement and a `?` continuation gives the same events at every chunk size", async () => {
     // lang-core continues the node line with the `?` line even across a comment; held back, the statement is judged once.
