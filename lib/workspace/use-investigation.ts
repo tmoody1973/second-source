@@ -1,11 +1,11 @@
 "use client";
 // The workspace's one hook: asks, taps, switches the person, retries a source. Each request streams NDJSON events
 // (lib/stream/events.ts) into the pure state in ./investigation.ts. There is no transcript: only the map and the panel.
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
 import type { Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
-import { applyEvent, channelOf, initialState, startPanel, type InvestigationState } from "./investigation";
+import { applyEvent, channelOf, clickBox, drawingEnded, drawingEvent, drawingStarted, initialState, noDrawing, startPanel, type Drawing, type InvestigationState } from "./investigation";
 
 type Kind = "first" | "tap" | "panel";
 type Spec = { kind: Kind; url: "/api/ask" | "/api/tap"; body: Record<string, unknown> };
@@ -38,11 +38,21 @@ export function useInvestigation() {
   const controllers = useRef(new Set<AbortController>());
   const panelAbort = useRef<AbortController | null>(null);
   const retries = useRef(new Map<string, Spec>());
+  const drawing = useRef<Drawing>(noDrawing); // boxes unfinished streams drew, and a click waiting on one (Task 20b fix round 1)
+  const streamSeq = useRef(0);
+  const sendHeld = useRef<(nodeId: string) => void>(() => undefined);
 
   const run = useCallback(async (spec: Spec, controller = new AbortController()) => {
     const mine = epoch.current;
     const gen = panelGen.current;
     const current = () => epoch.current === mine && !controller.signal.aborted;
+    const draws = spec.kind !== "panel" ? `${spec.kind}-${++streamSeq.current}` : null; // a first answer or a tap draws boxes
+    if (draws) drawing.current = drawingStarted(drawing.current, draws);
+    let sawDone = false;
+    const drew = (events: readonly StreamEvent[]) => {
+      if (events.some((e) => e.type === "done")) sawDone = true;
+      if (draws) drawing.current = events.reduce((d, e) => drawingEvent(d, draws, e), drawing.current);
+    };
     let limited = false; // after a limit, nothing more from this stream is drawn
     const accept = (e: StreamEvent) => {
       if (e.type === "statements" && limited) return false;
@@ -51,6 +61,7 @@ export function useInvestigation() {
       return !writesPanel(e) || gen === panelGen.current;
     };
     const apply = (events: readonly StreamEvent[]) => {
+      drew(events);
       const kept = events.filter(accept);
       if (kept.length > 0 && current()) setState((s) => kept.reduce(applyEvent, s));
     };
@@ -79,6 +90,12 @@ export function useInvestigation() {
     } finally {
       controllers.current.delete(controller);
       if (epoch.current === mine) setState((s) => bump(s, spec.kind, -1));
+      if (draws && epoch.current === mine) {
+        if (!sawDone) drew([fail(REFUSED)]); // no done (refused, unreachable, left): its boxes may not be saved
+        const ended = drawingEnded(drawing.current, draws);
+        drawing.current = ended.drawing;
+        if (ended.send !== null) sendHeld.current(ended.send); // that stream has saved its boxes now
+      }
     }
   }, []);
 
@@ -101,6 +118,7 @@ export function useInvestigation() {
       panelGen.current += 1;
       controllers.current.forEach((c) => c.abort());
       retries.current.clear();
+      drawing.current = noDrawing; // the old investigation's streams and any held click go with it
       const person = live.current.person;
       live.current = { investigationId: null, person, selectedNodeId: null, question };
       setState(initialState(person));
@@ -109,18 +127,40 @@ export function useInvestigation() {
     [run],
   );
 
-  const tap = useCallback(
+  const select = useCallback((nodeId: string) => {
+    live.current.selectedNodeId = nodeId;
+    setState((s) => ({ ...s, selectedNodeId: nodeId }));
+  }, []);
+
+  /** Selects a box the server has saved and asks for its panel and its branch. */
+  const send = useCallback(
     (nodeId: string) => {
       const { investigationId, person } = live.current;
       if (investigationId === null) return;
-      live.current.selectedNodeId = nodeId;
-      setState((s) => ({ ...s, selectedNodeId: nodeId }));
-      // ponytail: only filed entities can be tapped (the routes take client, registrant, lobbyist or bill ids); a lead box is selected, nothing more
-      if (!TYPED_NODE_ID.test(nodeId)) return;
+      select(nodeId);
       requestPanel(nodeId, investigationId, person);
       void run({ kind: "tap", url: "/api/tap", body: { person, investigationId, nodeId } });
     },
-    [requestPanel, run],
+    [requestPanel, run, select],
+  );
+  useEffect(() => {
+    sendHeld.current = send;
+  }, [send]);
+
+  const tap = useCallback(
+    (nodeId: string) => {
+      if (live.current.investigationId === null) return;
+      // ponytail: only filed entities can be tapped (the routes take client, registrant, lobbyist or bill ids); a lead box is selected, nothing more
+      if (!TYPED_NODE_ID.test(nodeId)) {
+        drawing.current = { ...drawing.current, held: null }; // a newer click replaces a held one
+        return select(nodeId);
+      }
+      // A box an unfinished stream drew is not saved yet: the click waits for that stream's done (Task 20b fix round 1).
+      const c = clickBox(drawing.current, nodeId);
+      drawing.current = c.drawing;
+      if (c.send) send(nodeId);
+    },
+    [select, send],
   );
 
   const setPerson = useCallback(

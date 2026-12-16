@@ -180,6 +180,43 @@ describe("useInvestigation: taps (Review Focus 4)", () => {
   });
 });
 
+describe("useInvestigation: a click on a box still being drawn (Task 20b fix round 1)", () => {
+  const BOX = "registrant:314237"; // drawn by the first answer
+  async function drawing() {
+    const hook = renderHook(() => useInvestigation());
+    act(() => void hook.result.current.ask("Who started lobbying on AI bills this year?"));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    act(() => calls[0]!.send(...FIRST.filter((e) => e.type !== "done")));
+    await waitFor(() => expect(nodeIds(hook.result.current.map)).toContain(BOX));
+    act(() => void hook.result.current.tap(BOX));
+    return hook;
+  }
+
+  it("is held while the first answer streams, then its panel and tap go out after done", async () => {
+    const hook = await drawing();
+    expect(calls).toHaveLength(1);
+    expect(hook.result.current.selectedNodeId).toBeNull();
+    act(() => {
+      calls[0]!.send(DONE);
+      calls[0]!.end();
+    });
+    await waitFor(() => expect(calls).toHaveLength(3));
+    expect(calls.slice(1).map((c) => [c.url, c.body.nodeId])).toEqual(expect.arrayContaining([["/api/tap", BOX], ["/api/ask", BOX]]));
+    expect(hook.result.current.selectedNodeId).toBe(BOX);
+  });
+
+  it("is dropped when that stream ends in an error: no request, nothing new for the box", async () => {
+    const hook = await drawing();
+    act(() => {
+      calls[0]!.send({ type: "error", message: "The answer could not be completed. Try again." }, DONE);
+      calls[0]!.end();
+    });
+    await waitFor(() => expect(hook.result.current.pending).toEqual({ tap: 0, panel: 0 }));
+    expect(calls).toHaveLength(1);
+    expect(hook.result.current.selectedNodeId).toBeNull();
+  });
+});
+
 describe("useInvestigation: person and retry", () => {
   it("setPerson re-requests only the panel for the selected node", async () => {
     const hook = await answered();

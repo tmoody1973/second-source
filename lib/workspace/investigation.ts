@@ -105,6 +105,43 @@ export const startPanel = (s: InvestigationState, person: Person): Investigation
 // ponytail: a line-by-line read of the map program; fine at the 100s of statements one investigation reaches.
 const components = (map: MapProgram) => map.split("\n").flatMap((l) => parseStatement(l) ?? []);
 
+// ---- Clicks on boxes still being drawn (Task 20b fix round 1) ----
+// The server saves a stream's boxes only as that stream ends, and /api/tap and the panel refuse a box not yet saved. So a click
+// on a box an unfinished stream drew waits for that stream's done; if the stream fails, the click is dropped and nothing is sent.
+
+/** Each unfinished map-drawing stream's boxes, and the one click waiting on one of them. */
+export type Drawing = {
+  streams: Readonly<Record<string, { nodes: readonly string[]; failed: boolean }>>;
+  held: { nodeId: string; stream: string } | null;
+};
+export const noDrawing: Drawing = { streams: {}, held: null };
+
+export const drawingStarted = (d: Drawing, stream: string): Drawing => ({ ...d, streams: { ...d.streams, [stream]: { nodes: [], failed: false } } });
+
+/** One event of a drawing stream: a MapNode adds its box; an error or a cut-off reply means its boxes may not be saved. */
+export function drawingEvent(d: Drawing, stream: string, e: StreamEvent): Drawing {
+  const s = d.streams[stream];
+  if (!s) return d;
+  if (e.type === "error" || e.type === "reply_cut_off") return { ...d, streams: { ...d.streams, [stream]: { ...s, failed: true } } };
+  if (e.type !== "statements" || e.target !== "map") return d;
+  const ids = components(e.text).flatMap((p) => (p.component === "MapNode" && stringArg(p.args[0]) ? [stringArg(p.args[0]) as string] : []));
+  return ids.length === 0 ? d : { ...d, streams: { ...d.streams, [stream]: { ...s, nodes: [...s.nodes, ...ids] } } };
+}
+
+/** A click on a box: sent now, unless an unfinished stream drew it. Either way it replaces any click already waiting. */
+export function clickBox(d: Drawing, nodeId: string): { drawing: Drawing; send: boolean } {
+  const stream = Object.keys(d.streams).find((k) => d.streams[k]?.nodes.includes(nodeId));
+  return stream === undefined ? { drawing: { ...d, held: null }, send: true } : { drawing: { ...d, held: { nodeId, stream } }, send: false };
+}
+
+/** A drawing stream ended: the box whose click was waiting on it, if the stream did not fail; otherwise nothing. */
+export function drawingEnded(d: Drawing, stream: string): { drawing: Drawing; send: string | null } {
+  const s = d.streams[stream];
+  const rest = Object.fromEntries(Object.entries(d.streams).filter(([k]) => k !== stream));
+  const mine = d.held?.stream === stream;
+  return { drawing: { streams: rest, held: mine ? null : d.held }, send: mine && s && !s.failed ? (d.held as { nodeId: string }).nodeId : null };
+}
+
 export function mapCounts(map: MapProgram): { nodes: number; leads: number } {
   const nodes = components(map).filter((p) => p.component === "MapNode");
   return { nodes: nodes.length, leads: nodes.filter((p) => stringArg(p.args[1]) === "lead").length };
