@@ -141,6 +141,9 @@ describe("POST /api/ask kind panel", { timeout: 60_000 }, () => { // each panel 
     const g = guest();
     const res = await post(db, fakeSession(""), { kind: "panel", person: "reporter", investigationId: await mapWith(db, ["client:70592"], g), nodeId: NODE }, { cookie: g, panelSession: panelSession(db, fakeChat(PANEL)) });
     expect(res.status).toBe(400);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ error: "That box is not saved on this map yet. Try again once the map finishes drawing." });
+    expect(text).not.toContain("18422"); // the node is not echoed
     expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
   });
 

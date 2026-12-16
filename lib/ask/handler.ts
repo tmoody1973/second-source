@@ -10,6 +10,9 @@ import type { SessionFn } from "./session";
 
 export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string> };
 
+/** A box the server has not saved on this investigation's map (yet: a stream still drawing saves its boxes as it ends). Echoes nothing. */
+export const NOT_SAVED = "That box is not saved on this map yet. Try again once the map finishes drawing.";
+
 export const json = (status: number, error: string, extra: HeadersInit = {}): Response =>
   new Response(JSON.stringify({ error }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 
@@ -43,7 +46,7 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal });
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
-  if (started.status === "bad_node") return json(400, "That box is not on this map.", cookie);
+  if (started.status === "bad_node") return json(400, NOT_SAVED, cookie);
   return new Response(ndjson(started.events, abort), {
     status: 200,
     headers: {

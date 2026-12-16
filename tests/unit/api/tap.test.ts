@@ -116,6 +116,9 @@ describe("POST /api/tap: the server's map, not the browser's", () => {
     const id = await seeded(g);
     const res = await post(g, { ...body(id, "client:123456789"), map: 'n = MapNode("client:123456789", "organization", "x", null, "tentative")' }, fakeChat(""));
     expect(res.status).toBe(400);
+    const text = await res.text();
+    expect(JSON.parse(text)).toEqual({ error: "That box is not saved on this map yet. Try again once the map finishes drawing." });
+    expect(text).not.toContain("123456789"); // the node is not echoed
     expect(await spent(g)).toBeUndefined();
   });
 
