@@ -160,7 +160,9 @@ describe("the workspace", () => {
     const who = screen.getByRole("combobox", { name: "Viewing as" }) as HTMLSelectElement;
     expect([...who.options].map((o) => o.value)).toEqual(["everyone", "reporter", "broadcast"]); // Everyone first and chosen; the unbuilt three are hidden (Task 31)
     expect(who.value).toBe("everyone");
-    expect(screen.getByText("Map · 0 nodes · 0 leads")).toBeTruthy();
+    // T30a: an empty map says nothing about counts; the box shows a real question to start from
+    expect(screen.queryByText(/0 nodes/)).toBeNull();
+    expect((screen.getByRole("textbox", { name: /Ask a question/ }) as HTMLInputElement).placeholder).toBe("Try: Who lobbied on the NO FAKES Act (S. 1367)?");
     expect(container.textContent).not.toMatch(/Acme|Sen\. Example|J\. Sample/);
   });
 

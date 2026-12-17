@@ -151,7 +151,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
         <main className="flex min-h-0 flex-1">
           <WordingProvider value={mapWords}>
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={expanded} className="relative min-w-0 flex-1 bg-ground">
-            <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div>
+            {inv.map !== "" || inv.work !== null ? <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div> : null}
             {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
             {inv.map === "" ? (
               <div className="absolute bottom-5 left-6"><Legend /></div>
@@ -166,7 +166,8 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
           </section>
           </WordingProvider>
           {/* The 480px column stays in the row while the panel is expanded over the page, so the map does not move. */}
-          <div className="flex w-[480px] shrink-0">
+          {/* 400px below 1280 wide, so a 1024 screen still gives the map most of the width (T30a); 480px from xl up (mockup 01). */}
+          <div className="flex w-[400px] shrink-0 xl:w-[480px]">
           {expanded ? <div data-testid="panel-backdrop" aria-hidden="true" className="fixed inset-0 z-30 bg-ground/85" /> : null}
           <aside
             ref={dialogRef}

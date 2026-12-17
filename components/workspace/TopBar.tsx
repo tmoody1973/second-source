@@ -12,7 +12,7 @@ export function TopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen
   return (
     <header className="flex h-16 shrink-0 items-center gap-5 border-b border-rule bg-panel px-6">
       <h1 className="m-0 shrink-0 text-[22px] leading-none font-normal">Second Source</h1>
-      <AskBox key={initialQuestion} initial={initialQuestion} compact label="Ask a question, or enter a bill, name or company" onSubmit={onAsk} />
+      <AskBox key={initialQuestion} initial={initialQuestion} compact label="Ask a question, or enter a bill, name or company" placeholder="Try: Who lobbied on the NO FAKES Act (S. 1367)?" onSubmit={onAsk} />
       <div className="ml-auto flex shrink-0 items-center gap-4">
         {onCode ? (
           <button

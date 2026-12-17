@@ -11,9 +11,11 @@ type AskBoxProps = {
   compact?: boolean;
   /** Text already in the box, not yet asked (the walkthrough's last screen, Task 32a). */
   initial?: string;
+  /** A real question to start from (T30a); the label still names the field. */
+  placeholder?: string;
 };
 
-export function AskBox({ onSubmit, label = "Ask or enter a name", compact = false, initial = "" }: AskBoxProps) {
+export function AskBox({ onSubmit, label = "Ask or enter a name", compact = false, initial = "", placeholder }: AskBoxProps) {
   const id = useId();
   const [text, setText] = useState(initial);
   const tooLong = text.length > ASK_LIMIT;
@@ -30,9 +32,10 @@ export function AskBox({ onSubmit, label = "Ask or enter a name", compact = fals
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          placeholder={placeholder}
           aria-invalid={tooLong}
           aria-describedby={tooLong ? `${id}-limit` : undefined}
-          className={`h-11 min-w-0 flex-1 rounded-none border-2 border-bone bg-panel text-bone ${compact ? "px-3.5 text-[15px]" : "px-2.5 text-sm"}`}
+          className={`h-11 min-w-0 flex-1 rounded-none border-2 border-bone bg-panel text-bone placeholder:text-mute ${compact ? "px-3.5 text-[15px]" : "px-2.5 text-sm"}`}
         />
         <button type="submit" disabled={tooLong} className="h-11 min-w-11 rounded-none border-2 border-bone bg-panel px-4 text-[13px] font-medium uppercase tracking-[0.06em] text-bone disabled:text-mute">
           Submit
