@@ -106,3 +106,20 @@ describe("the side panel once the answer has finished", () => {
     expect(body).toMatchObject({ kind: "first_answer", question: QUESTION });
   });
 });
+
+// T30a: while a picked box's panel is on its way, the side panel shows its shape, never a blank column.
+describe("the side panel while a box's panel is built", () => {
+  it("says which box and shows a skeleton that screen readers skip", async () => {
+    const first = streamed([...MAP.map((text): StreamEvent => ({ type: "statements", target: "map", text })), { type: "done" }]);
+    const fetchMock = vi.fn(async (url: string) => (url === "/api/ask" && fetchMock.mock.calls.length === 1 ? first.res : streamed([], true).res));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Workspace />);
+    ask();
+    await waitFor(() => expect(screen.getByRole("button", { name: /^DLA PIPER/ })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /^DLA PIPER/ }));
+    await waitFor(() => expect(side().getByText("Building the panel for DLA PIPER LLP (US).")).toBeTruthy());
+    const skeleton = side().getByTestId("panel-skeleton");
+    expect(skeleton.getAttribute("aria-hidden")).toBe("true");
+    expect(skeleton.className).toContain("motion-safe:animate-pulse");
+  });
+});

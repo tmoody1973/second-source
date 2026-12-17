@@ -59,6 +59,19 @@ function emptyPhase(inv: InvestigationState, subject: string, shown: number | nu
 
 const EMPTY_TEXT = "m-0 text-sm text-bone";
 
+/** The panel's shape while it is built (T30a): a heading, four figure tiles and a few lines, so the column is never blank. */
+function PanelSkeleton() {
+  return (
+    <div data-testid="panel-skeleton" aria-hidden="true" className="mt-4 flex flex-col gap-4 motion-safe:animate-pulse">
+      <div className="h-8 w-2/3 bg-rule" />
+      <div className="grid grid-cols-2 gap-2">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-20 border border-rule" />)}
+      </div>
+      {[90, 75, 82].map((w) => <div key={w} className="h-3 bg-rule" style={{ width: `${w}%` }} />)}
+    </div>
+  );
+}
+
 function PanelEmpty({ phase }: { phase: EmptyPhase }) {
   if (phase.kind === "working" || phase.kind === "failed") return null;
   return (
@@ -66,6 +79,7 @@ function PanelEmpty({ phase }: { phase: EmptyPhase }) {
       <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Side panel</p>
       {phase.kind === "intro" ? <p className={EMPTY_TEXT}>Ask a question above. The map draws what the filings show, and this panel explains the box you pick.</p> : null}
       {phase.kind === "panel" ? <p role="status" className={EMPTY_TEXT}>Building the panel for {phase.subject}.</p> : null}
+      {phase.kind === "panel" ? <PanelSkeleton /> : null}
       {phase.kind === "finished" ? (
         <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.shown !== null && phase.shown < phase.boxes ? `${phase.shown} of ${phase.boxes} boxes` : phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>
       ) : null}
