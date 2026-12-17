@@ -26,6 +26,14 @@ describe("branchView", () => {
     expect(screenTop(0, v)).toBeGreaterThanOrEqual(FIT_PAD.top - 0.5);
   });
 
+  // T30a: a first answer too big for a 1024 screen was centred, so its subject, the top-left box, sat above the canvas.
+  it("with no tapped box, a map too big to fit keeps its top-left corner, where the subject is, in view", () => {
+    const v = branchView({ x: 0, y: 0, width: 1200, height: 1400 }, null, 600, 500);
+    expect(v.zoom).toBe(READABLE_ZOOM);
+    expect(screenTop(0, v)).toBeGreaterThanOrEqual(FIT_PAD.top - 0.5);
+    expect(0 * v.zoom + v.x).toBeGreaterThanOrEqual(FIT_PAD.left - 0.5);
+  });
+
   it("keeps a tapped box at the bottom of a tall branch in view", () => {
     const tapped = box(0, 816);
     const v = branchView({ x: 0, y: 0, width: 496, height: 888 }, tapped, W, H);

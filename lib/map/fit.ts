@@ -38,8 +38,9 @@ function keep(offset: number, start: number, size: number, zoom: number, lo: num
  */
 export function branchView(branch: Rect, tapped: Rect | null, width: number, height: number): Viewport {
   const centred = getViewportForBounds(branch, width, height, READABLE_ZOOM, MAX_ZOOM, FIT_PADDING);
-  if (tapped === null) return centred;
   const { zoom } = centred;
+  // T30a: with no tapped box (a first answer), keep the layout's top-left corner, where the subject sits, inside the canvas.
+  if (tapped === null) return { zoom, x: Math.max(centred.x, FIT_PAD.left - branch.x * zoom), y: Math.max(centred.y, FIT_PAD.top - branch.y * zoom) };
   return {
     zoom,
     x: keep(centred.x, tapped.x, tapped.width, zoom, FIT_PAD.left, width - FIT_PAD.right),
