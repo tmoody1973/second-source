@@ -19,6 +19,7 @@ import { mapCounts, mapStreaming, nodeLabel, type InvestigationState } from "@/l
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
+import { outsideInPanel as outsideInPanelFor } from "@/lib/workspace/panel-root";
 import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
@@ -89,8 +90,6 @@ function PanelEmpty({ phase }: { phase: EmptyPhase }) {
 
 const NO_WEB: WebCaps = { search: false, check: false };
 
-/** The last `root = X(...)` wins in OpenUI Lang: a Panel root draws "Outside the filings" as a tab, any other root below it. */
-const rootIsPanel = (program: string): boolean => [...program.matchAll(/^root\s*=\s*(\w+)\(/gm)].at(-1)?.[1] === "Panel";
 
 /** The dials (Task 23) belong to the rows they were set on: a new panel's rows start them open again, with no effect. */
 function useDials(rows: PanelRows | null) {
@@ -148,7 +147,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const panelWords = useMemo(() => ({ plain: plainFor(inv.panelPerson) && !official, bill: inv.selectedNodeId?.startsWith("bill:") === true }), [inv.panelPerson, inv.selectedNodeId, official]);
   const outside = web.search && canGoDeeper && inv.investigationId !== null && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
   const outsideView = useMemo(() => (outside ? <Renderer key={inv.selectedNodeId} response={outside} library={libraryFor(inv.panelPerson)} /> : null), [outside, inv.selectedNodeId, inv.panelPerson]);
-  const outsideInPanel = rootIsPanel(inv.panel);
+  const outsideInPanel = outsideInPanelFor(inv.panel, failed);
   // The dials (Task 23): the server's figure statements written again from the rows the dials keep, after the panel's own, so
   // the later statement under each name is the one drawn. No request, no model call. Broadcast's large panel has none.
   const rows = inv.panelPerson === "broadcast" ? null : inv.panelRows;

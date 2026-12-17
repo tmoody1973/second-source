@@ -156,7 +156,14 @@ function careerLine(rows: readonly FactRow[], lobbyistId: number): string | null
 const of = (x: { shown: number; of: number }, what: string): string => (x.shown < x.of ? `The ${x.shown} most recent of ${x.of} ${what}.` : "");
 
 /** Everyone's panel (Task 31): the code-written summary first, and a bill's line from its Congress.gov record when the app holds it. */
-export type PlainOptions = { readonly plain: boolean; readonly bill?: BillFacts | null; /** YYYY-MM-DD; today when absent. */ readonly today?: string };
+export type PlainOptions = {
+  readonly plain: boolean;
+  readonly bill?: BillFacts | null;
+  /** YYYY-MM-DD; today when absent. */
+  readonly today?: string;
+  /** The dials leave some filings out (review M2): the summary starts "In the forms shown:". */
+  readonly filtered?: boolean;
+};
 
 /** The bill card's props as positional arguments, in the schema's key order (OpenUI Lang reads them by position). */
 const CARD_KEYS = Object.keys(billTimelineProps.shape) as (keyof BillTimelineProps)[];
@@ -187,7 +194,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   if (withCard) add("bill_card", [billCardStatement(withCard)]);
   if (plain?.plain) {
     const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
-    add("summary", [call("summary", "TextBlock", [summarySentence(subject, name, rows, f)])]);
+    add("summary", [call("summary", "TextBlock", [`${plain.filtered ? "In the forms shown: " : ""}${summarySentence(subject, name, rows, f)}`])]);
     if (subject === "bill" && plain.bill && !withCard) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill, plain.today ?? new Date().toISOString().slice(0, 10))])]);
   }
 

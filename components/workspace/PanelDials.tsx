@@ -6,7 +6,7 @@ import { useId } from "react";
 import { formatUsd } from "@/components/evidence/style";
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
 import { applyDials, dialBounds, isOpen, OPEN_DIALS, type Dials, type LeftOut } from "@/lib/panel/dials";
-import { usePlain } from "@/lib/plain/wording-context";
+import { usePlain, useWords } from "@/lib/plain/wording-context";
 import type { PanelRows } from "@/lib/stream/events";
 
 const LABEL = "text-xs text-mute"; // mockup 01: small sentence-case labels in a 1px rule box
@@ -17,11 +17,11 @@ const amountDial = (nodeId: string): boolean => {
   return kind !== undefined && (kindOfPrefix(kind) === "organization" || kindOfPrefix(kind) === "lobbying_firm");
 };
 
-function leftOutText(out: LeftOut, amended: number, d: Dials, plain: boolean): string {
+function leftOutText(out: LeftOut, amended: number, twinsOut: number, d: Dials, plain: boolean, w: (t: string) => string): string {
   const parts = [
     out.noDate > 0 ? `${out.noDate} with no posting date` : null,
-    out.before > 0 ? `${out.before} posted before ${d.from}` : null,
-    out.after > 0 ? `${out.after} posted after ${d.to}` : null,
+    out.before > 0 ? w(`${out.before} posted before ${d.from}`) : null,
+    out.after > 0 ? w(`${out.after} posted after ${d.to}`) : null,
     out.noAmount > 0 ? `${out.noAmount} with no ${plain ? "dollar " : ""}amount` : null,
     out.below > 0 ? `${out.below} under ${formatUsd(d.minAmount)}` : null,
   ].filter((p) => p !== null);
@@ -31,14 +31,18 @@ function leftOutText(out: LeftOut, amended: number, d: Dials, plain: boolean): s
   const amends = amended === 0 ? "" : amended === 1
     ? ` 1 of these is an amendment; the ${forms[0]} it replaced is not shown.`
     : ` ${amended} of these are amendments; the ${forms[1]} they replaced are not shown.`;
-  return ` Left out: ${parts.join("; ")}.${amends}`;
+  // Review M1: a kept twin of a left-out filing counts here as new money; over every filing it counts once.
+  const one = plain ? "form" : "filing";
+  const twins = twinsOut === 0 ? "" : ` ${twinsOut} ${twinsOut === 1 ? `${one} shown repeats` : `${one}s shown repeat`} the amount of one left out; over all the ${one}s that amount counts once.`;
+  return ` Left out: ${parts.join("; ")}.${amends}${twins}`;
 }
 
 export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: Dials; onChange: (d: Dials) => void }) {
   const id = useId();
   const plain = usePlain();
+  const w = useWords();
   const bounds = dialBounds(data.rows);
-  const { rows, out, amended } = applyDials(data.rows, dials);
+  const { rows, out, amended, twinsOut } = applyDials(data.rows, dials);
   const what = plain ? "forms" : "filings";
   const total = data.rows.length;
   // Review I1: when the server sent only the most recent filings, every line names them and the total on record.
@@ -83,7 +87,7 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
       ) : null}
       <div className="flex items-start justify-between gap-3">
         <p role="status" className="m-0 text-[13px] text-bone">
-          {isOpen(dials) ? allText : `${someText(rows.length)}${leftOutText(out, amended, dials, plain)}`}
+          {isOpen(dials) ? allText : `${someText(rows.length)}${leftOutText(out, amended, twinsOut, dials, plain, w)}`}
         </p>
         <button
           type="button"
@@ -94,6 +98,8 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
           {plain ? "Show everything" : "Reset"}
         </button>
       </div>
+      {/* Review M3: the leads, the sources and any model-written list are not filtered. */}
+      {isOpen(dials) ? null : <p className="m-0 text-xs text-mute">{`These change the counted figures. Leads and sources still show every ${plain ? "form" : "filing"}.`}</p>}
       {rows.length === 0 ? <p className="m-0 border border-rule p-3 text-sm font-semibold text-bone">{`${plain ? "No forms found" : "No records found"} for these dates and amounts${onRecord ? ` in ${onRecord}` : ""}.`}</p> : null}
     </fieldset>
   );

@@ -104,7 +104,7 @@ describe("dialOverrides", () => {
 
   it("Everyone: the summary sentence is written again from what is left", () => {
     const text = dialOverrides(NODE, RADIUS, null, true, { ...OPEN_DIALS, from: "2026-07-01" }) as string;
-    expect(text).toMatch(/^summary = TextBlock\("RADIUS ADVOCACY, LLC, a lobbying firm, reported being paid \$1,450,000 /m);
+    expect(text).toMatch(/^summary = TextBlock\("In the forms shown: RADIUS ADVOCACY, LLC, a lobbying firm, reported being paid \$1,450,000 /m);
   });
 
   // Review I1: a cut panel (40 of 120 sent) under a filter covers what is kept, of those 40, and says so.
@@ -115,5 +115,25 @@ describe("dialOverrides", () => {
     expect(text).not.toContain("every figure covers those 57 only");
     const plain = dialOverrides(NODE, RADIUS, cut, true, { ...OPEN_DIALS, from: "2026-07-01" }) as string;
     expect(plain).toMatch(/^summary = TextBlock\(".* This counts only 38 of the 57 most recent of 120 lobbying forms\."\)$/m);
+  });
+});
+
+// Task 23 review M1: twins posted Jul 10 and Jul 25 with one amount; "from Jul 16" keeps only the later one, which then counts
+// as new money. The dials say a kept form repeats the amount of one they leave out.
+describe("a repeated amount split by the dates (T30a, review M1)", () => {
+  const [a, b] = ["lda:f589b972-1edf-43a7-a5af-dcc93f09e091", "lda:e694f503-df57-4f74-90e0-32ed7488135d"];
+  const rows = RADIUS.map((r) => (r.ref === a ? { ...r, date: "2026-07-10" } : r.ref === b ? { ...r, date: "2026-07-25" } : r));
+  it("counts the kept forms whose twin is left out", () => {
+    expect(applyDials(rows, { ...OPEN_DIALS, from: "2026-07-16" }).twinsOut).toBe(1);
+    expect(applyDials(rows, OPEN_DIALS).twinsOut).toBe(0);
+    expect(applyDials(rows, { ...OPEN_DIALS, from: "2026-07-01" }).twinsOut).toBe(0); // both kept: counted once, as ever
+  });
+});
+
+// Review M2: under a dial, Everyone's summary is about the forms shown, and says so.
+describe("Everyone's summary under the dials (T30a, review M2)", () => {
+  it("starts 'In the forms shown:'", () => {
+    const text = dialOverrides(NODE, RADIUS, null, true, { ...OPEN_DIALS, from: "2026-07-01" }) as string;
+    expect(text).toMatch(/^summary = TextBlock\("In the forms shown: RADIUS ADVOCACY, LLC, a lobbying firm, /m);
   });
 });

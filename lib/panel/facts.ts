@@ -88,6 +88,9 @@ function repeatsOf(rows: readonly CountedRow[]): Facts["repeats"] {
   return { groups: sets.length, filings: sets.reduce((n, g) => n + g.length, 0), extra };
 }
 
+/** The filings whose amount repeats an earlier twin's, and so are not counted again (the dials' review M1 reads them). */
+export const repeatExtra = (rows: readonly CountedRow[]): readonly RecordRef[] => repeatsOf(rows)?.extra ?? [];
+
 /** Adds cents as integers, so 0.1 + 0.2 sums the way the filing's figures do. */
 export const sum = (rows: readonly CountedRow[]): Sum => ({
   total: rows.reduce((cents, r) => cents + Math.round((r.amountUsd ?? 0) * 100), 0) / 100,

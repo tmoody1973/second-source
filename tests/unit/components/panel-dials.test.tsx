@@ -114,3 +114,25 @@ describe("PanelDials", () => {
   });
 });
 
+
+describe("PanelDials, what the dials do not cover (T30a, review M1 and M3)", () => {
+  it("says a kept form repeats the amount of one left out, which counts once over all the filings", () => {
+    const [a, b] = ["lda:f589b972-1edf-43a7-a5af-dcc93f09e091", "lda:e694f503-df57-4f74-90e0-32ed7488135d"];
+    const rows = { ...ROWS, rows: ROWS.rows.map((r) => (r.ref === a ? { ...r, date: "2026-07-10" } : r.ref === b ? { ...r, date: "2026-07-25" } : r)) };
+    draw({ ...OPEN_DIALS, from: "2026-07-16" }, { rows });
+    expect(screen.getByRole("status").textContent).toContain(" 1 filing shown repeats the amount of one left out; over all the filings that amount counts once.");
+  });
+
+  it("says, under a dial, that it changes the counted figures and not the leads or sources", () => {
+    draw({ ...OPEN_DIALS, from: "2026-07-01" });
+    expect(screen.getByText("These change the counted figures. Leads and sources still show every filing.")).toBeTruthy();
+    cleanup();
+    draw(OPEN_DIALS);
+    expect(screen.queryByText(/still show every/)).toBeNull();
+  });
+
+  it("Everyone reads the left-out dates the way people say them", () => {
+    draw({ ...OPEN_DIALS, from: "2026-07-01" }, { plain: true });
+    expect(screen.getByText("Showing 38 of 57 forms. Left out: 19 posted before Jul 1, 2026.")).toBeTruthy();
+  });
+});
