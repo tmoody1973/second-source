@@ -35,7 +35,7 @@ export function CodeDrawer({ code, onClose }: { code: readonly CodeLine[]; onClo
           {code.map((c, i) => (
             <li key={i} className="flex gap-3">
               <span className="w-12 shrink-0 pt-px font-mono text-[11px] uppercase tracking-wider text-mute">{c.target}</span>
-              <pre className="m-0 min-w-0 flex-1 whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-bone">{c.text.trimEnd()}</pre>
+              <pre className="m-0 min-w-0 flex-1 whitespace-pre-wrap font-mono [overflow-wrap:anywhere] text-xs leading-relaxed text-bone">{c.text.trimEnd()}</pre>
             </li>
           ))}
         </ol>
