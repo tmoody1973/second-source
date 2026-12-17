@@ -28,6 +28,8 @@ export type FactRow = {
   readonly amountKind: "income" | "expenses" | null;
   /** The client reads "A on behalf of B" or "OBO" (decision 012). */
   readonly onBehalfOf: boolean;
+  /** The filing's client_self_select: the registrant files for itself. Absent on rows built before Task 32a. */
+  readonly selfFiled?: boolean;
   readonly lobbyists: readonly Party[];
 };
 

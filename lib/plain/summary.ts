@@ -71,13 +71,37 @@ function subcontractSentence(rows: readonly FactRow[], f: Facts, after: boolean)
   return ` ${after ? "Another " : ""}${usd(f.subcontracts.total)} was reported by ${by} hired through another firm; it is not added in, so no dollar is counted twice.`;
 }
 
+/** In-house: the filing marks it (client_self_select); a row without the mark falls back to the filer and client names. */
+const ownFiling = (r: FactRow): boolean => r.selfFiled ?? (r.firm !== null && r.client !== null && r.firm.name.toUpperCase() === r.client.name.toUpperCase());
+
+/**
+ * Expenses as their filer reported them, one sentence per filer (review I1): the registrant files, so the registrant is
+ * named. Its own spending reads "on its own lobbying"; an affiliate filing for a client names the client as the client.
+ */
+function spentSentences(spent: readonly FactRow[]): string[] {
+  const groups = new Map<string, FactRow[]>();
+  for (const r of spent) {
+    const k = `${r.firm?.id ?? "?"}|${ownFiling(r)}`;
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  return [...groups.values()].map((g) => {
+    const filer = g[0]?.firm?.name ?? "The filer";
+    const head = `${filer} reported spending ${usd(sum(g).total)}`;
+    if (ownFiling(g[0] as FactRow)) return `${head} on its own lobbying${sp(when(g))}.`;
+    const clients = distinct(g, "client");
+    const on = g.length === 1 ? "a form that names" : `${count(g.length, "form")} that name`;
+    const who = clients.length === 1 ? `${clients[0]?.name} as the client` : count(clients.length, "client");
+    return `${head} on lobbying${sp(when(g))}, on ${on} ${who}.`;
+  });
+}
+
 function moneySentences(subject: "client" | "registrant", name: string, rows: readonly FactRow[], f: Facts): string {
   const money = countedRows(rows, subject);
   const income = money.filter((r) => r.amountKind === "income");
   const spent = money.filter((r) => r.amountKind === "expenses");
   const parts = [
     ...(income.length > 0 ? [paidSentence(subject, name, income)] : []),
-    ...(spent.length > 0 ? [`${name} reported spending ${usd(sum(spent).total)} on its own lobbying${sp(when(spent))}.`] : []),
+    ...spentSentences(spent),
   ];
   if (parts.length > 0) return parts.join(" ") + subcontractSentence(rows, f, true);
   const months = sp(when(rows));

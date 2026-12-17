@@ -60,6 +60,7 @@ export function factRow(f: LdaFiling, ref: RecordRef): FactRow {
     amountUsd: amount.usd !== null && Number.isFinite(amount.usd) ? amount.usd : null,
     amountKind: amount.usd !== null && Number.isFinite(amount.usd) ? amount.kind : null,
     onBehalfOf: OBO.test(f.client?.name ?? ""),
+    ...(typeof f.client?.client_self_select === "boolean" ? { selfFiled: f.client.client_self_select } : {}),
     lobbyists: lobbyistsOf(f),
   };
 }

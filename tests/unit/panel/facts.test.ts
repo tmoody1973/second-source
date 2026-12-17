@@ -36,6 +36,14 @@ describe("factRows", () => {
     expect(rr).toMatchObject({ typeWords: "Registration", amountUsd: null, amountKind: null, firm: { id: 76855 }, client: { id: 70592 } });
   });
 
+  it("carries the filing's own self-filed mark, and leaves it out when the filing gives none (review I1)", () => {
+    const base = RADIUS[0]?.payload as LdaFiling;
+    const withMark = (v: unknown) => factRows([rec({ ...base, client: { ...(base.client as { id: number }), client_self_select: v } as LdaFiling["client"] })])[0];
+    expect(withMark(true)?.selfFiled).toBe(true);
+    expect(withMark(false)?.selfFiled).toBe(false);
+    expect(withMark(null)).not.toHaveProperty("selfFiled");
+  });
+
   it("names filing types in lda.gov's words", () => {
     expect(["RR", "RA", "Q2", "Q2Y", "2A", "3T", "1@", "YY", "MMY"].map(typeWords)).toEqual([
       "Registration", "Registration amendment", "Report", "Report", "Amendment", "Termination", "Termination amendment", "Report", "Report",

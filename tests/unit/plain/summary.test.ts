@@ -53,6 +53,25 @@ describe("summarySentence: who filed", () => {
     expect(say("registrant", "Northwind Robotics", own)).toBe("Northwind Robotics reported spending $410,000 on its own lobbying from July to September 2026.");
   });
 
+  it("an affiliate files expenses for the client: the filer is named, and the client is never said to have filed (review I1)", () => {
+    const aff = { firm: { id: 50, name: "Northwind Government Affairs" }, client: { id: 51, name: "Northwind Holdings" }, amountKind: "expenses" as const, amountUsd: 300000, selfFiled: false };
+    const one = [row(aff)];
+    const want = "Northwind Government Affairs reported spending $300,000 on lobbying from July to September 2026, on a form that names Northwind Holdings as the client.";
+    expect(say("client", "Northwind Holdings", one)).toBe(want);
+    expect(say("registrant", "Northwind Government Affairs", one)).toBe(want);
+    expect(say("client", "Northwind Holdings", [...one, row({ ...aff, period: "Q2 2026", amountUsd: 100000 })])).toBe(
+      "Northwind Government Affairs reported spending $400,000 on lobbying from April to September 2026, on 2 forms that name Northwind Holdings as the client.",
+    );
+    expect(say("client", "Northwind Holdings", one)).not.toMatch(/^Northwind Holdings reported|its own/);
+  });
+
+  it("the filing's own self-filed mark wins over the names, either way (review I1)", () => {
+    const own = row({ firm: { id: 9, name: "NORTHWIND ROBOTICS INC" }, client: { id: 8, name: "Northwind Robotics" }, amountKind: "expenses", amountUsd: 410000, selfFiled: true });
+    expect(say("client", "Northwind Robotics", [own])).toBe("NORTHWIND ROBOTICS INC reported spending $410,000 on its own lobbying from July to September 2026.");
+    const notOwn = row({ firm: { id: 9, name: "Northwind Robotics" }, client: { id: 8, name: "Northwind Robotics" }, amountKind: "expenses", amountUsd: 410000, selfFiled: false });
+    expect(say("client", "Northwind Robotics", [notOwn])).toMatch(/on a form that names Northwind Robotics as the client\.$/);
+  });
+
   it("several firms for one client: a total, the firms counted, never one firm credited with it", () => {
     const rows = [row({}), row({ firm: { id: 3, name: "Harbor Policy" }, amountUsd: 50000 })];
     expect(say("client", "Anthropic", rows)).toBe("2 lobbying firms reported that Anthropic paid them $200,000 in total for lobbying from July to September 2026.");

@@ -19,7 +19,7 @@ export type LdaFiling = {
   expenses?: string | null;
   dt_posted?: string;
   registrant?: { id: number; name?: string };
-  client?: { id: number; name?: string };
+  client?: { id: number; name?: string; client_self_select?: boolean };
   lobbying_activities?: readonly LdaActivity[];
   /** uuids of filings this one replaced (set by applyAmendments). */
   amends?: readonly string[];
