@@ -34,7 +34,7 @@ export function panelSpec(children: readonly Part[], size: "normal" | "large" = 
     name: "Panel",
     description: d.PANEL_DESCRIPTION,
     props: d.panelProps(children),
-    component: ({ props, renderNode }: ComponentRenderProps<{ title: string; children: unknown[]; tag?: string }>) => {
+    component: function PanelView({ props, renderNode }: ComponentRenderProps<{ title: string; children: unknown[]; tag?: string }>) {
       // Each child keeps its element node, so the Panel can put it in its tab (Task 23).
       // Keyed and marked by statement name: "Show the code" lights a piece from its line, and a piece keeps its mount (and
       // plays its entrance once) when a statement before it arrives later.
