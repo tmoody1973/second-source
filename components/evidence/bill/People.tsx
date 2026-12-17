@@ -82,14 +82,18 @@ export function Cosponsors({ list }: { list: readonly BillCosponsorProps[] }) {
       </button>
       <ul id={id} aria-label="Co-sponsors" hidden={!open} className="flex flex-col">
         {list.map((c) => (
-          <li key={c.bioguideId} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-rule py-2 text-[13px]">
-            <span className={c.withdrawn ? "text-mute line-through" : "font-semibold"}>{c.name}</span>
-            <span className="text-mute">{partyState(c, plain)}</span>
-            <span className="ml-auto font-mono text-xs text-mute">
-              {c.date ? (plain ? `Signed on ${billDate(c.date, true)}` : `Signed ${c.date}`) : plain ? "Date not on record" : "No date"}
-            </span>
-            {c.original ? <span className={BADGE}>{plain ? "From the start" : "Original"}</span> : null}
-            {c.withdrawn ? <span className={`${BADGE} border-coral`}>{plain ? `Withdrew ${billDate(c.withdrawn, true)}` : `Withdrew ${c.withdrawn}`}</span> : null}
+          <li key={c.bioguideId} className="flex flex-col gap-1 border-b border-rule py-2 text-[13px]">
+            <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+              <span className={c.withdrawn ? "text-mute line-through" : "font-semibold"}>{c.name}</span>
+              <span className="text-mute">{partyState(c, plain)}</span>
+            </p>
+            <p className="m-0 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-mute">
+                {c.date ? (plain ? `Signed on ${billDate(c.date, true)}` : `Signed ${c.date}`) : plain ? "Date not on record" : "No date"}
+              </span>
+              {c.original ? <span className={BADGE}>{plain ? "From the start" : "Original"}</span> : null}
+              {c.withdrawn ? <span className={`${BADGE} border-coral`}>{plain ? `Withdrew ${billDate(c.withdrawn, true)}` : `Withdrew ${c.withdrawn}`}</span> : null}
+            </p>
           </li>
         ))}
       </ul>
