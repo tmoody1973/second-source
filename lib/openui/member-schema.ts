@@ -30,7 +30,8 @@ export const memberProfile = z.object({
   chamber: z.enum(["Senate", "House"]).optional(),
   /** What this member did on the bill, from its Congress.gov record. */
   role: z.object({ kind: z.enum(["sponsor", "cosponsor"]), date: day.optional(), original: z.boolean().optional(), withdrawn: day.optional() }),
-  bill: z.object({ label: z.string(), congress: z.number().int() }),
+  /** The bill this card was opened from; `node` is its box on the map (bill:s1367-119), what the web search is asked about. */
+  bill: z.object({ label: z.string(), congress: z.number().int(), node: z.string().regex(/^bill:(s|hr|sjres|hjres)\d+-\d+$/) }),
   roster: z
     .object({
       /** The day the snapshot was taken. */

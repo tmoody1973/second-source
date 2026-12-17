@@ -106,7 +106,7 @@ function profile(m: BillMember, role: MemberProfileProps["role"], b: CongressBil
     ...(typeof m.district === "number" && m.district > 0 ? { district: m.district } : {}),
     ...(chamber ? { chamber } : {}),
     role,
-    bill: { label: billNumberLabel(b.type.toLowerCase(), String(b.number)), congress: b.congress },
+    bill: { label: billNumberLabel(b.type, String(b.number)), congress: b.congress, node: `bill:${b.type.toLowerCase()}${b.number}-${b.congress}` },
     ...(r ? { roster: { asOf: ROSTER_AS_OF, ...(r.website ? { website: r.website } : {}), accounts: accounts(r.social), committees: committees(r, referred) } } : {}),
   };
 }

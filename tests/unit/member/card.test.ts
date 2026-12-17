@@ -27,6 +27,7 @@ describe("memberProfiles", () => {
     expect(ps).toHaveLength(1 + b.cosponsors.length);
     expect(ps[0]).toMatchObject({ bioguideId: "C001088", name: "Sen. Christopher A. Coons", lastName: "Coons", party: "D", state: "DE", chamber: "Senate" });
     expect(ps[0]!.role).toEqual({ kind: "sponsor", date: "2025-04-09" });
+    expect(ps[0]!.bill).toEqual({ label: "S. 1367", congress: 119, node: "bill:s1367-119" });
     for (const p of ps) expect(memberProfile.safeParse(p).success).toBe(true);
     expect(ps.slice(1).every((p) => p.role.kind === "cosponsor")).toBe(true);
   });

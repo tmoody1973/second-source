@@ -140,6 +140,19 @@ describe("the bill card statement", () => {
     expect(JSON.stringify(parsed)).toContain('"BillTimeline"');
   });
 
+  it("writes each member card as a MemberProfile inside the card, readable by the library, and keeps them out of the model's copy", () => {
+    const coons = { bioguideId: "C001088", name: "Sen. Christopher A. Coons", lastName: "Coons", party: "D", state: "DE", chamber: "Senate", role: { kind: "sponsor", date: "2025-04-09" }, bill: { label: "S. 1367", congress: 119, node: "bill:s1367-119" } };
+    const fig = panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, undefined, { ...CARD, members: [coons] }) as NonNullable<ReturnType<typeof panelFigures>>;
+    const line = fig.byName.get("bill_card")!;
+    expect(line).toContain('[MemberProfile("C001088", "Sen. Christopher A. Coons", "Coons", "D", "DE", null, "Senate", {kind: "sponsor", date: "2025-04-09"}, {label: "S. 1367", congress: 119, node: "bill:s1367-119"})]');
+    const parsed = createParser(libraryForCheck("reporter", "panel").toJSONSchema(), "Panel").parse(fig.text);
+    expect(parsed.meta.errors.filter((e) => e.severity !== "warning")).toEqual([]);
+    expect(JSON.stringify(parsed)).toContain('"typeName":"MemberProfile"');
+    expect(fig.modelText).not.toContain("MemberProfile");
+    expect(fig.modelText).toContain("bill_card = BillTimeline(");
+    expect(fig.text).toContain("MemberProfile(");
+  });
+
   it("not on a node that is not a bill", () => {
     expect(panelFigures("registrant:400599826", RADIUS, null, undefined, CARD)?.order).not.toContain("bill_card");
   });
@@ -176,6 +189,8 @@ describe("the model's root keeps the summary first (Task 31)", () => {
     const mine = 'card = BillTimeline({label: "S. 1", congress: 119, url: "https://www.congress.gov/x"}, "ok")';
     expect(await vetPanelStatement(db, mine, new Set())).toEqual({ type: "statement_dropped", name: "card", reason: "model_wrote_figure", component: "BillTimeline" });
     expect(await vetPanelStatement(db, `x = Section("S", "", [${mine.slice(7)}])`, new Set(), figures)).toMatchObject({ type: "statement_dropped", component: "BillTimeline" });
+    const member = 'm = MemberProfile("C001088", "Sen. X", null, "D", "DE")';
+    expect(await vetPanelStatement(db, member, new Set())).toMatchObject({ type: "statement_dropped", component: "MemberProfile" });
     const server = "bill_card = BillTimeline({})\n";
     expect(await vetPanelStatement(db, "bill_card = BillTimeline({})", new Set(), new Map([["bill_card", server]]))).toEqual({ type: "statements", target: "panel", text: server });
   });

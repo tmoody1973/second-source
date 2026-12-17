@@ -3,6 +3,7 @@
 // onHunts exactly as an agent's run_hunts call is, so lead vetting and lead_hunts work as on the agent path.
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import { billCard } from "@/lib/bill/card";
+import { rosterEntry } from "@/lib/member/roster";
 import type { BillLoader } from "@/lib/bill/load";
 import type { Db } from "@/lib/db/client";
 import type { ChatMessage, ChatModel } from "@/lib/model/gateway";
@@ -37,7 +38,7 @@ async function cardFor(load: BillLoader | undefined, nodeId: string | undefined)
   if (!load || !nodeId) return null;
   try {
     const got = await load(nodeId);
-    return got ? billCard({ nodeId, result: got.bill, lobbying: got.lobbying, today: new Date().toISOString().slice(0, 10) }) : null;
+    return got ? billCard({ nodeId, result: got.bill, lobbying: got.lobbying, today: new Date().toISOString().slice(0, 10), roster: rosterEntry }) : null;
   } catch (e) {
     console.error(`panel: the bill card failed (${e instanceof Error ? e.constructor.name : typeof e})`);
     return null;
@@ -69,7 +70,7 @@ export function panelSession(db: Db, chat: PanelChat, loadBill?: BillLoader): Se
       yield figures.text;
     }
     const written = figures
-      ? `The app has already written these statements from the records; every figure in them is counted in code:\n${figures.text}\nThey are on screen now. Write your own root = Panel(...) listing them by name (${figures.order.join(", ")}) in the order the recipe and the question call for, then anything you add. Never write these statements again, and never write a StatTile or Bars.`
+      ? `The app has already written these statements from the records; every figure in them is counted in code:\n${figures.modelText}\nThey are on screen now. Write your own root = Panel(...) listing them by name (${figures.order.join(", ")}) in the order the recipe and the question call for, then anything you add. Never write these statements again, and never write a StatTile or Bars.`
       : "The app wrote no figures for this node: write no StatTile or Bars.";
     const t0 = performance.now();
     let leads: string;

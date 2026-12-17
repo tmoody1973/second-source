@@ -5,6 +5,7 @@ import { z } from "zod";
 import * as ev from "./evidence-schema";
 import { billTimelineProps } from "./bill-schema";
 import { callSheetProps } from "./call-sheet-schema";
+import { memberProfile as memberProfileProps } from "./member-schema";
 import * as tt from "./testing-schema";
 
 export type Def<T extends object = object> = { readonly name: string; readonly description: string; readonly props: z.ZodType<T> };
@@ -62,8 +63,17 @@ export const billTimeline = def(
   "A bill: its number and title, Congress's summary, its sponsor and co-sponsors, where it is in the process, and the lobbying forms that name it per quarter.",
   billTimelineProps,
 );
+/**
+ * A member card behind the bill card: a sponsor or co-sponsor, with the congress-legislators snapshot's committees, website and
+ * accounts for that bioguide id (lib/member/card.ts). Written by the server inside BillTimeline; never offered to the model.
+ */
+export const memberProfile = def(
+  "MemberProfile",
+  "A member of Congress on a bill: photo, chamber, party, state, committees, official website and accounts, and what they did on the bill.",
+  memberProfileProps,
+);
 /** Components only the server writes: the check library accepts them, the prompt library never lists them. */
-export const serverOnlyDefs: readonly Def[] = [billTimeline];
+export const serverOnlyDefs: readonly Def[] = [billTimeline, memberProfile];
 
 export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, tierChip, nearMatch, entityPicker];
 

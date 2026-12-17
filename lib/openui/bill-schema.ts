@@ -88,6 +88,11 @@ export const billTimelineProps = z.object({
       }),
     ])
     .optional(),
+  /**
+   * The member cards: one MemberProfile(...) per sponsor and co-sponsor (lib/openui/member-schema.ts), written by the server.
+   * Typed loosely here because each is a component element; the card parses each against memberProfile before drawing it.
+   */
+  members: z.array(z.unknown()).optional(),
 });
 
 export type BillTimelineProps = z.infer<typeof billTimelineProps>;

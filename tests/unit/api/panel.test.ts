@@ -110,6 +110,21 @@ describe("panelSession", { timeout: 60_000 }, () => {
     expect(asked.filter((id) => !id.startsWith("bill:"))).toEqual([NODE]);
   });
 
+  it("the bill card carries a member card per sponsor and co-sponsor on screen, but the model is shown none of them", async () => {
+    const records = await nodeRecords(db, NODE);
+    const bill = { congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025", introducedDate: "2025-04-09", sponsors: [{ bioguideId: "C001088", fullName: "Sen. Coons, Christopher A. [D-DE]", party: "D", state: "DE", lastName: "Coons" }], cosponsors: [], committees: [], actions: [], latestAction: null, summaries: [] };
+    const loader = async () => ({ bill: { status: "ok", bill, fetchedAt: "2026-12-17T00:00:00.000Z" }, lobbying: { status: "not_counted", reason: "late" } }) as never;
+    const calls: Calls = [];
+    let out = "";
+    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: "bill:s1367-119", existingNodeIds: [], signal: new AbortController().signal, onHunts: () => undefined, records };
+    for await (const c of panelSession(db, fakeChat(PANEL, calls), loader)(req)) out += c;
+    expect(out).toContain('[MemberProfile("C001088", "Sen. Christopher A. Coons", "Coons", "D", "DE"');
+    expect(out).toContain('website: "https://www.coons.senate.gov"');
+    const user = calls[0]?.messages.at(-1)?.content ?? "";
+    expect(user).toContain("bill_card = BillTimeline(");
+    expect(user).not.toContain("MemberProfile");
+  });
+
   it("a loader that throws leaves the bill card out and the panel is still written", async () => {
     const records = await nodeRecords(db, NODE);
     let out = "";

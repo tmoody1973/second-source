@@ -13,7 +13,7 @@ const LEAD_COMPONENTS = new Set(["LeadCard", "CheckSteps"]);
 /** Figures the server computes for a tap's panel (decision 021): the model never writes one of its own there. */
 const FIGURE_COMPONENTS = new Set(["StatTile", "Bars"]);
 /** Components only the server writes (the bill card): one the model writes is dropped wherever it appears. */
-const SERVER_ONLY = new Set(["BillTimeline"]);
+const SERVER_ONLY = new Set(["BillTimeline", "MemberProfile"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const stepLiteral = (s: LeadStep) => ({ id: s.id, question: s.question, state: s.state, settledBy: s.settledBy, resultText: s.resultText, evidenceRefs: s.evidenceRefs });

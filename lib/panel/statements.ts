@@ -5,6 +5,7 @@
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
 import { billTimelineProps, type BillTimelineProps } from "@/lib/openui/bill-schema";
 import { literal } from "@/lib/openui/literal";
+import { memberProfile, type MemberProfileProps } from "@/lib/openui/member-schema";
 import { NODE_KIND_DEFAULTS } from "@/lib/openui/prompts";
 import { billLine, summarySentence, type BillFacts } from "@/lib/plain/summary";
 import { countsSubcontracts, panelFacts, type FactRow, type Facts, type PartyTotal, type SubjectKind } from "./facts";
@@ -12,6 +13,8 @@ import { countsSubcontracts, panelFacts, type FactRow, type Facts, type PartyTot
 export type PanelFigures = {
   /** Statements in stream order, the provisional root last. */
   readonly text: string;
+  /** The same statements as the model is shown them: the bill card without its member cards, which it only lists by name. */
+  readonly modelText: string;
   /** Every statement but the root, by name: what the model may reference and never rewrite. */
   readonly byName: ReadonlyMap<string, string>;
   /** The provisional root's children, in the recipe's order. */
@@ -25,10 +28,15 @@ const AMOUNT_NOTE = "whole filing, all issues";
 
 const usd = (n: number): string => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 const plural = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-const call = (name: string, component: string, args: readonly unknown[]): string => {
+/** An argument already written as OpenUI Lang (a nested component call), passed through as is. */
+class Lang {
+  constructor(readonly text: string) {}
+}
+const argsOf = (args: readonly unknown[]): string => {
   const last = args.findLastIndex((a) => a !== undefined);
-  return `${name} = ${component}(${args.slice(0, last + 1).map((a) => (a === undefined ? "null" : literal(a))).join(", ")})`;
+  return args.slice(0, last + 1).map((a) => (a === undefined ? "null" : a instanceof Lang ? a.text : literal(a))).join(", ");
 };
+const call = (name: string, component: string, args: readonly unknown[]): string => `${name} = ${component}(${argsOf(args)})`;
 /** A list of statement references, written bare (lang-core reads `[a, b]` as references to a and b). */
 const refs = (names: readonly string[]): string => `[${names.join(", ")}]`;
 const section = (name: string, title: string, subtitle: string, children: readonly string[], columns?: 2): string =>
@@ -152,6 +160,8 @@ export type PlainOptions = { readonly plain: boolean; readonly bill?: BillFacts 
 
 /** The bill card's props as positional arguments, in the schema's key order (OpenUI Lang reads them by position). */
 const CARD_KEYS = Object.keys(billTimelineProps.shape) as (keyof BillTimelineProps)[];
+const MEMBER_KEYS = Object.keys(memberProfile.shape) as (keyof MemberProfileProps)[];
+const memberCalls = (ms: readonly unknown[]): Lang => new Lang(`[${ms.map((m) => `MemberProfile(${argsOf(MEMBER_KEYS.map((k) => (m as MemberProfileProps)[k]))})`).join(", ")}]`);
 
 /**
  * The figure statements for a client, registrant, lobbyist or bill node; null for any other kind (no recipe).
@@ -170,7 +180,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   };
 
   const withCard = subject === "bill" && card ? card : null;
-  if (withCard) add("bill_card", [call("bill_card", "BillTimeline", CARD_KEYS.map((k) => withCard[k]))]);
+  if (withCard) add("bill_card", [call("bill_card", "BillTimeline", CARD_KEYS.map((k) => (k === "members" && withCard.members ? memberCalls(withCard.members) : withCard[k])))]);
   if (plain?.plain) {
     const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
     add("summary", [call("summary", "TextBlock", [summarySentence(subject, name, rows, f)])]);
@@ -219,5 +229,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   const tag = NODE_KIND_DEFAULTS.find((d) => d.kind === kindOfPrefix(p.kind))?.tag;
   const root = `root = Panel(${literal(titleOf(subject, p.identifier, rows))}, ${refs(order)}${tag ? `, ${literal(tag)}` : ""})`;
   const byName = new Map(stmts.map((s) => [s.slice(0, s.indexOf(" =")), `${s}\n`]));
-  return { text: [...stmts, root].map((s) => `${s}\n`).join(""), byName, order, facts: f };
+  const text = [...stmts, root].map((s) => `${s}\n`).join("");
+  const short = withCard ? `${call("bill_card", "BillTimeline", CARD_KEYS.map((k) => (k === "members" ? undefined : withCard[k])))}\n` : null;
+  return { text, modelText: short ? text.replace(byName.get("bill_card")!, () => short) : text, byName, order, facts: f };
 }

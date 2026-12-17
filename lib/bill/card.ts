@@ -6,6 +6,8 @@ import type { BillTimelineProps, BillMemberProps } from "@/lib/openui/bill-schem
 import type { FactRow } from "@/lib/panel/facts";
 import { billNumberLabel } from "@/lib/plain/summary";
 import type { BillMember, BillSummary, CongressBill } from "@/lib/sources/congress";
+import { memberProfiles } from "@/lib/member/card";
+import type { Roster } from "@/lib/member/roster";
 import { billTrack } from "./track";
 
 export type BillResult =
@@ -99,9 +101,16 @@ function quarters(l: BillLobbying): NonNullable<BillTimelineProps["lobbying"]> {
   return { quarters: counted, noQuarter: l.rows.filter((r) => r.periodKey === null || r.period === null).length, counted: l.rows.length, searched: [...l.searched] };
 }
 
-export type BillCardInput = { readonly nodeId: string; readonly result: BillResult; readonly lobbying: BillLobbying; /** YYYY-MM-DD */ readonly today: string };
+export type BillCardInput = {
+  readonly nodeId: string;
+  readonly result: BillResult;
+  readonly lobbying: BillLobbying;
+  /** YYYY-MM-DD */ readonly today: string;
+  /** The congress-legislators lookup for the member cards (lib/member/roster.ts); without it the card has none. */
+  readonly roster?: Roster;
+};
 
-export function billCard({ nodeId, result, lobbying: counted, today }: BillCardInput): BillTimelineProps {
+export function billCard({ nodeId, result, lobbying: counted, today, roster }: BillCardInput): BillTimelineProps {
   const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId);
   if (!m) throw new Error(`not a bill node: ${nodeId}`);
   const [type, number, congress] = [m[1] as string, m[2] as string, Number(m[3])];
@@ -134,5 +143,6 @@ export function billCard({ nodeId, result, lobbying: counted, today }: BillCardI
       steps: track.steps.map((s) => ({ ...s, date: s.date ?? undefined, action: s.action ?? undefined })),
     },
     ...(lobbying ? { lobbying } : {}),
+    ...(roster ? { members: memberProfiles(b, roster) } : {}),
   };
 }
