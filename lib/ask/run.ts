@@ -26,6 +26,8 @@ import { mapRowOf } from "./map-rows";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
 import { cutOffReason, type CutOffReason, type SessionFn, type SessionRequest } from "./session";
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
+import { billScope, scopeEvent, type BillScope } from "./bill-scope";
+import { getBillTool } from "../agent/tools";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal };
@@ -36,7 +38,7 @@ export type AskStart =
 
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
-type Tally = { figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -92,11 +94,14 @@ async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string
 }
 
 async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined): AsyncGenerator<StreamEvent> {
-  const tally: Tally = { hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+  // A bill question's Congress, from the question alone (the owner's S. 1367 bug): the agent is told it, the screen says it.
+  const scope: BillScope | null = body.kind === "first_answer" ? billScope(body.question ?? "", new Date()) : null;
+  const tally: Tally = { ...(scope ? { only: new Set(scope.ids) } : {}), hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   try {
+    if (scope) yield scopeEvent(scope);
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
     const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
     const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
@@ -104,8 +109,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const onActivity: SessionRequest["onActivity"] = (a) => side.push({ type: "activity", atMs: since(clock), ...a });
     const bills: BillRef[] = [];
     const onBill = (b: BillRef) => void bills.push(b);
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill }), new Set(known), maxNew, clock, side);
-    if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, bills, known, clock);
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill }), new Set(known), maxNew, clock, side);
+    if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -177,7 +182,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
     }
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
-  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing }), side)) {
+  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}) }), side)) {
     if ("side" in x) {
       yield x.side;
       continue;
@@ -206,12 +211,14 @@ function note(t: Tally, e: StreamEvent): void {
   if (link) t.links.push(link);
 }
 
-/** The first bill the agent looked up, added from its record when the model left its box out (Task 24b, rule 2). */
+/** The asked bill (the question's, else the first the agent looked up), added from its record when the model left its box out (Task 24b, rule 2). */
 async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
-  const bill = bills[0]; // ponytail: the first get_bill is the asked-about one; a question about two bills gets only the first
+  const bill = bills[0]; // ponytail: the first bill is the asked-about one; a question about two bills gets only the first
   if (!bill) return;
   const nodeIds = new Set([...known, ...t.nodes.keys()]);
   const solidRefs = t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
+  // The agent may have looked up another Congress's bill of the same number: the asked one is fetched here (cached).
+  if (deps.sources && (await getRecords(deps.db, [billRecordRef(bill)])).size === 0) await getBillTool(bill, { db: deps.db, sources: deps.sources });
   const records = await getRecords(deps.db, [billRecordRef(bill), ...solidRefs]);
   const record = records.get(billRecordRef(bill));
   const text = missingBillStatements(bill, record?.source === "congress" ? (record.payload as CongressBill) : null, { nodeIds, solidRefs }, records);

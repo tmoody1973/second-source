@@ -48,6 +48,9 @@ export type StreamEvent =
   | { type: "error"; message: string }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
+  // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers
+  // start over every Congress). Written by the server from the question alone, before the agent runs.
+  | { type: "bill_scope"; text: string; other: { label: string; question: string } }
   // atMs: ms since the request began, when the server saw it.
   | ({ type: "activity"; atMs: number } & Activity);
 

@@ -52,3 +52,92 @@ describe("POST /api/ask: the asked-about bill", () => {
     expect(mapText(await events(await post(db, session, FIRST)))).not.toContain("bill:");
   });
 });
+
+describe("POST /api/ask: a bare bill number (the owner's S. 1367 bug)", () => {
+  const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on S. 1367?" } as const;
+  const WITH_OTHER_BILLS = [
+    "root = Stack([map, panel])",
+    "map = MapCanvas([n1, n2, b1, b2], [l1, l2, l3])",
+    'n1 = MapNode("registrant:48827", "lobbying_firm", "OGR", null, "tentative")',
+    'n2 = MapNode("client:155665", "organization", "RECORDING INDUSTRY ASSOCIATION OF AMERICA", null, "tentative")',
+    'b1 = MapNode("bill:s1367-119", "bill", "S. 1367", null, "tentative")',
+    'b2 = MapNode("bill:hr2794-119", "bill", "H.R. 2794", null, "tentative")',
+    `l1 = MapLink("registrant:48827", "client:155665", "hired", "${RIAA.ref}", "tentative", null, null, "2026-04-20")`,
+    `l2 = MapLink("client:155665", "bill:s1367-119", "lobbied_on", "${RIAA.ref}", "tentative", null, null, "2026-04-20")`,
+    `l3 = MapLink("client:155665", "bill:hr2794-119", "lobbied_on", "${RIAA.ref}", "tentative", null, null, "2026-04-20")`,
+    'panel = Panel("S. 1367", [t])',
+    't = TextBlock("A record-based sentence.")',
+  ].join("\n");
+
+  it("says on screen which Congress it picked, and tells the agent the same before it runs", async () => {
+    let scope: unknown = null;
+    const session: SessionFn = async function* (req) {
+      scope = req.billScope;
+      yield REPLY;
+    };
+    const es = await events(await post(db, session, ASKED));
+    expect(scope).toMatchObject({ congress: 119, ids: ["bill:s1367-119"], named: false });
+    expect(es).toContainEqual({
+      type: "bill_scope",
+      text: "Showing S. 1367 from the current Congress (2025-2026). Bill numbers start over every two years.",
+      other: { label: "Search S. 1367 from 2023-2024 instead", question: "Who lobbied on S. 1367 in the 118th Congress?" },
+    });
+  });
+
+  it("draws the asked bill and leaves off the other bills the same filings name; the filings stay on their lines", async () => {
+    const session: SessionFn = async function* () {
+      yield WITH_OTHER_BILLS;
+    };
+    const es = await events(await post(db, session, ASKED));
+    const map = mapText(es);
+    expect(map).toContain('MapNode("bill:s1367-119"');
+    expect(map).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
+    expect(map).toMatch(/MapLink\("registrant:48827", "client:155665", "hired", "lda:00378105/);
+    expect(map).not.toContain("bill:hr2794-119");
+    expect(es.filter((e) => e.type === "link_dropped" || e.type === "statement_dropped")).toEqual([]);
+  });
+
+  it("keeps a companion the question names", async () => {
+    const session: SessionFn = async function* () {
+      yield WITH_OTHER_BILLS;
+    };
+    const map = mapText(await events(await post(db, session, { ...ASKED, question: "Who lobbied on S. 1367 and H.R. 2794?" })));
+    expect(map).toContain('MapNode("bill:hr2794-119"');
+  });
+
+  it("puts the asked bill on the map even when the agent looked up another Congress's", async () => {
+    const session: SessionFn = async function* (req) {
+      req.onBill?.({ congress: 110, type: "s", number: 1367 });
+      yield REPLY;
+    };
+    expect(mapText(await events(await post(db, session, ASKED)))).toContain('MapNode("bill:s1367-119", "bill", "S. 1367 NO FAKES Act of 2025"');
+  });
+
+  it("fetches the asked bill's record when no one has looked it up yet", async () => {
+    const fresh = await createTestDb();
+    await putRecords(fresh, [RIAA]);
+    const asked: unknown[] = [];
+    const sources = {
+      searchFilings: async () => ({ status: "none" as const, fetchedAt: "x" }),
+      getFiling: async () => ({ status: "none" as const, fetchedAt: "x" }),
+      getReceipts: async () => ({ status: "none" as const, fetchedAt: "x" }),
+      getBill: async (b: unknown) => (asked.push(b), { status: "ok" as const, fetchedAt: "x", rows: [{ ...(BILL_RECORD.payload as object), legislationUrl: BILL_RECORD.url } as never] }),
+    };
+    const session: SessionFn = async function* () {
+      yield REPLY;
+    };
+    const map = mapText(await events(await post(fresh, session, ASKED, { sources })));
+    expect(asked).toEqual([{ congress: 119, type: "s", number: 1367 }]);
+    expect(map).toContain('MapNode("bill:s1367-119", "bill", "S. 1367 NO FAKES Act of 2025"');
+  }, 60_000);
+
+  it("a question with no bill number gets no bill_scope and keeps every bill box", async () => {
+    const session: SessionFn = async function* () {
+      yield WITH_OTHER_BILLS;
+    };
+    const es = await events(await post(db, session, FIRST));
+    expect(es.some((e) => e.type === "bill_scope")).toBe(false);
+    expect(mapText(es)).toContain("bill:hr2794-119");
+  });
+});
+
