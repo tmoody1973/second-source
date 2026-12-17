@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import data from "@/lib/learn/no-fakes.json";
 import { noFakesStory, storyText, type LearnStory } from "@/lib/learn/story";
+import { verdict } from "@/lib/learn/verdict";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const PRINT = /^https:\/\/lda\.gov\/filings\/public\/filing\/([0-9a-f-]{36})\/print\/$/;
@@ -38,6 +39,10 @@ describe("the saved records behind the story", () => {
 });
 
 describe("the story, written by code from those records", () => {
+  it("is plain data, so a server page can hand it to the browser", () => {
+    expect(JSON.parse(JSON.stringify(story))).toEqual(story);
+  });
+
   it("every fact on a screen links to the filing or record it came from", () => {
     const sources = [story.count.source, ...story.featured.map((f) => f.url), story.thread.url, story.inHouse.url];
     for (const u of sources) {
@@ -82,7 +87,8 @@ describe("the story, written by code from those records", () => {
 
   it("the guesses are three, and the closest one says so", () => {
     expect(story.guesses.map((g) => g.label)).toEqual(["About 5", "About 20", "About 60"]);
-    expect(story.verdict(60)).toBe("You guessed about 60. Close: the forms name 58.");
-    expect(story.verdict(5)).toBe("You guessed about 5. The forms name 58.");
+    expect(verdict(story, 60)).toBe("You guessed about 60. Close: the forms name 58.");
+    expect(verdict(story, 5)).toBe("You guessed about 5. The forms name 58.");
+    expect(verdict(story, null)).toBe("The forms name 58.");
   });
 });

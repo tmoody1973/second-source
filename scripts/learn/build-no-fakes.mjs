@@ -64,6 +64,8 @@ const out = {
     latestAction: { date: bill.latestAction.actionDate, text: bill.latestAction.text },
     actions: cg["bill/119/s/1367/actions"].actions.map((a) => ({ date: a.actionDate, text: a.text })),
     summary: firstSentence,
+    // Plain words for that sentence, written by hand once and shown beside the quote it shortens (Task 32a).
+    gloss: "A proposed law about AI-made copies of a person’s voice or face.",
     summarySource: "https://api.congress.gov/v3/bill/119/s/1367/summaries",
     url: bill.legislationUrl,
     source: "https://api.congress.gov/v3/bill/119/s/1367",

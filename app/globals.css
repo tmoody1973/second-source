@@ -127,7 +127,13 @@
 }
 .map-settling .react-flow__edge,
 .map-settling .react-flow__edgelabel-renderer { animation: map-settle 240ms ease-out 360ms backwards; }
+/* The walkthrough (Task 32a): each new screen's words fade up once; the map's new column uses map-box-in. */
+@keyframes learn-step-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.learn-step-in { animation: learn-step-in 280ms ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
+  .learn-step-in,
   .map-box-in,
   .map-line-draw,
   .map-line-fade { animation: none; }

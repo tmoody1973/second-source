@@ -8,6 +8,7 @@ import { panelFacts, type FactRow } from "@/lib/panel/facts";
 import { billLine, monthsPhrase, summarySentence } from "@/lib/plain/summary";
 import { plainText } from "@/lib/plain/words";
 import data from "./no-fakes.json";
+import { verdict } from "./verdict";
 
 export type StoryLink = { readonly name: string; readonly url: string };
 
@@ -20,14 +21,14 @@ export type LearnStory = {
     readonly line: string;
     /** Congress's researchers' own first sentence, quoted. */
     readonly summary: string;
+    /** That sentence in plain words, shown beside it. */
+    readonly gloss: string;
     readonly url: string;
     /** Other bills with the same short title: "H.R. 2794, S. 4591 and H.R. 8915". */
     readonly namesakes: string;
     readonly latestAction: string;
   };
   readonly guesses: readonly { readonly label: string; readonly value: number }[];
-  /** "You guessed about 20. The forms name 58." */
-  readonly verdict: (guess: number) => string;
   readonly count: { readonly names: number; readonly forms: number; readonly months: string; readonly how: string; readonly source: string };
   readonly featured: readonly StoryLink[];
   readonly inHouse: StoryLink;
@@ -112,12 +113,12 @@ export function noFakesStory(): LearnStory {
       title: b.title,
       line: billLine({ congress: b.congress, type: b.type, number: b.number, title: b.title, latestAction: { actionDate: b.latestAction.date, text: b.latestAction.text }, actions: b.actions }),
       summary: b.summary,
+      gloss: b.gloss,
       url: b.url,
       namesakes: listWords(b.namesakes.map((n) => billLabel(n.type, n.number))),
       latestAction: `${dateWords(b.latestAction.date)}: “${b.latestAction.text}”`,
     },
     guesses: GUESSES,
-    verdict: (g) => `You guessed about ${g}. ${Math.abs(g - names) <= names * 0.2 ? "Close: the" : "The"} forms name ${names}.`,
     count: {
       names,
       forms: reports.length,
@@ -145,6 +146,6 @@ export function noFakesStory(): LearnStory {
 
 /** Every sentence the story puts on a screen, for the wording checks. */
 export const storyText = (s: LearnStory): string[] => [
-  s.bill.line, s.bill.summary, s.bill.latestAction, s.count.how, s.verdict(20),
+  s.bill.line, s.bill.summary, s.bill.gloss, s.bill.latestAction, s.count.how, verdict(s, 20),
   s.thread.sentence, s.thread.box, s.thread.caveat, s.unknowns.contacted,
 ];
