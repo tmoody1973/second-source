@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export default defineTool({
   description:
-    "Search Lobbying Disclosure Act filings (lda.senate.gov). Returns each filing with its ref (cite it in a MapLink), client, registrant, amount (whole filing, all issues) and activities. Use quoted names for exact matches. A could_not_check or none answer is the answer: say so and draw nothing.",
+    "Search Lobbying Disclosure Act filings (lda.senate.gov). Returns each filing with its ref (cite it in a MapLink), client, registrant, amount (whole filing, all issues) and activities, and `hunts`: the six lead hunts already run over the first 40 filings, with each saved lead and the checks that could rule it out (show a lead only by its returned id; never write a lead of your own). Use quoted names for exact matches. A could_not_check or none answer is the answer: say so and draw nothing.",
   inputSchema: z.object({
     client_name: z.string().max(200).optional(),
     registrant_name: z.string().max(200).optional(),
@@ -15,7 +15,7 @@ export default defineTool({
     registrant_id: z.number().int().optional(),
   }),
   async execute(input) {
-    const [{ searchLobbying }, { toolDeps }] = await Promise.all([import("../../lib/agent/tools"), import("../lib/deps")]);
-    return searchLobbying(input, toolDeps());
+    const [{ searchAndHunt }, { toolDeps }] = await Promise.all([import("../../lib/agent/lead-tools"), import("../lib/deps")]);
+    return searchAndHunt(input, toolDeps());
   },
 });

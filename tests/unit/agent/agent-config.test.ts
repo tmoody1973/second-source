@@ -38,3 +38,17 @@ describe("dynamic model and instructions", () => {
     expect(modelOf({ turn: null })).toBe(MODEL_FOR.first_answer);
   });
 });
+
+// Task 29: the search hunts what it returned, so the agent is no longer told to spend a step on run_hunts.
+describe("the first-answer message", () => {
+  it("says each search runs the hunts, and no longer asks for a run_hunts step", () => {
+    const m = buildMessage({ kind: "first_answer", person: "reporter", question: "q", existingNodeIds: [] });
+    expect(m).toMatch(/each search_lobbying call also runs the lead hunts/i);
+    expect(m).not.toMatch(/run run_hunts/);
+  });
+  it("search_lobbying's description says its result carries the hunts", async () => {
+    const tool = (await import("@/agent/tools/search_lobbying")).default as { description?: string };
+    expect(tool.description).toMatch(/hunts/);
+  });
+});
+

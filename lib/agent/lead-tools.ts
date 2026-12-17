@@ -8,7 +8,8 @@ import { raiseLeads } from "@/lib/leads/raise";
 import { leadWithSteps, runLeadChecks, type LeadWithSteps } from "@/lib/leads/steps";
 import { checkLink } from "@/lib/map/check-link";
 import { getRecords, refFor, type SourceRecord } from "@/lib/records/cache";
-import type { LdaFiling } from "@/lib/sources/lda";
+import type { LdaFiling, LdaFilingQuery } from "@/lib/sources/lda";
+import { searchLobbying, type ToolDeps } from "./tools";
 
 const MAX_LEADS_RETURNED = 12;
 
@@ -87,6 +88,27 @@ export async function runHuntsTool(db: Db, uuids: readonly string[]) {
     leads,
     note: "Copy a lead's id, headline and check questions exactly. Never write a lead of your own.",
   };
+}
+
+/** run_hunts' own input limit (agent/tools/run_hunts.ts); lib/ask/eve-events.ts reads the same number back. */
+export const MAX_HUNTED = 40;
+const HUNTS_FAILED = { status: "failed" as const, note: "The lead hunts did not run on these filings. Show no lead." };
+
+/**
+ * search_lobbying for the agent: the filings, and the hunts over the first MAX_HUNTED of them, in one tool call (Task 29: a
+ * separate run_hunts step cost a model step of about 5 s spent writing the uuids back). `filingUuids` says what was hunted, so
+ * the route knows which leads this request may show. Hunts that fail leave the filings standing and supply no lead.
+ */
+export async function searchAndHunt(q: LdaFilingQuery, d: ToolDeps, hunt: typeof runHuntsTool = runHuntsTool) {
+  const found = await searchLobbying(q, d);
+  if (found.status !== "ok") return found;
+  const filingUuids = found.records.slice(0, MAX_HUNTED).map((r) => r.ref.replace(/^lda:/, ""));
+  try {
+    return { ...found, hunts: { ...(await hunt(d.db, filingUuids)), filingUuids } };
+  } catch (e) {
+    console.error(`search_lobbying: the hunts failed (${e instanceof Error ? e.constructor.name : typeof e})`);
+    return { ...found, hunts: HUNTS_FAILED };
+  }
 }
 
 export async function getLeadTool(db: Db, id: string) {

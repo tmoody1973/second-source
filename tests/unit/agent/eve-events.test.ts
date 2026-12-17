@@ -69,3 +69,29 @@ describe("replyText: run_hunts calls", () => {
     expect(seen).toEqual([["c1", [uuid(1)]], ["c1", null]]);
   });
 });
+
+// Task 29: each lobbying search runs the hunts over the filings it returned, so the agent needs no separate run_hunts step.
+describe("replyText: hunts that came with a lobbying search", () => {
+  const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const searched = (callId: string, output: unknown, outcome = "completed") => ({ type: "call.settled", data: { callId, outcome, output } });
+  const listen = async (...es: { type: string; data?: Record<string, unknown> }[]) => {
+    const seen: [string, readonly string[] | null][] = [];
+    await collect(replyText(of({ type: "call.requested", data: { callId: "s1", capability: { name: "search_lobbying" }, input: { client_name: "x" } } }, ...es, settled("completed")), (id, u) => seen.push([id, u])));
+    return seen;
+  };
+  it("reports the filings a search hunted over, under the search's call id", async () => {
+    expect(await listen(searched("s1", { status: "ok", records: [], hunts: { status: "ok", filingUuids: [uuid(1), uuid(2)] } }))).toEqual([["s1", [uuid(1), uuid(2)]]]);
+  });
+  it("reports nothing when the hunts did not run, or the filings are not uuids or over the limit", async () => {
+    expect(await listen(searched("s1", { status: "ok", records: [] }))).toEqual([]);
+    expect(await listen(searched("s1", { status: "ok", hunts: { status: "failed", filingUuids: [uuid(1)] } }))).toEqual([]);
+    expect(await listen(searched("s1", { status: "ok", hunts: { status: "ok", filingUuids: ["nope"] } }))).toEqual([]);
+    expect(await listen(searched("s1", { status: "ok", hunts: { status: "ok", filingUuids: Array.from({ length: 41 }, (_, i) => uuid(i + 1)) } }))).toEqual([]);
+  });
+  it("a search from another tool name supplies nothing", async () => {
+    const seen: [string, readonly string[] | null][] = [];
+    await collect(replyText(of({ type: "call.requested", data: { callId: "g1", capability: { name: "get_filing" }, input: {} } }, searched("g1", { status: "ok", hunts: { status: "ok", filingUuids: [uuid(1)] } }), settled("completed")), (id, u) => seen.push([id, u])));
+    expect(seen).toEqual([]);
+  });
+});
+

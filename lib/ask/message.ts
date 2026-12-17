@@ -13,7 +13,7 @@ export function buildMessage(r: AgentRequest & { question?: string; nodeId?: str
     ...(r.nodeId ? [`Selected node: ${r.nodeId}`] : []),
     `Question: ${(r.question ?? "").trim() || "Show what the records say about this node."}`,
     ...(r.existingNodeIds && r.existingNodeIds.length > 0 ? [`Already on the map (do not write these nodes again): ${r.existingNodeIds.join(", ")}`] : []),
-    "Fetch the records you need with your tools first. For a first answer, run run_hunts on the filings you found. Write no text until your last tool call is done.",
+    "Fetch the records you need with your tools first. Each search_lobbying call also runs the lead hunts over the filings it returns and gives you their leads, so you do not need run_hunts for those filings. Write no text until your last tool call is done.",
     "Then reply with OpenUI Lang only, as your instructions describe, and no other text.",
   ].join("\n");
 }

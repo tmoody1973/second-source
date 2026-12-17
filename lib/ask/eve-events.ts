@@ -9,11 +9,20 @@ type Ev = { readonly type: string; readonly data?: unknown };
 /** Called with a run_hunts call's id and its filings; again with null if that call then settled badly (take it back). */
 export type HuntsListener = (callId: string, filingUuids: readonly string[] | null) => void;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_FILINGS = 40; // run_hunts' own input limit (agent/tools/run_hunts.ts)
+const MAX_FILINGS = 40; // run_hunts' own input limit (agent/tools/run_hunts.ts), and what a search hunts over (MAX_HUNTED)
+const huntable = (uuids: unknown): uuids is string[] =>
+  Array.isArray(uuids) && uuids.length > 0 && uuids.length <= MAX_FILINGS && uuids.every((u) => typeof u === "string" && UUID.test(u));
 
-/** `onHunts` hears the filings of every run_hunts call that really ran, so the route knows which leads this request's agent raised. */
+/** The filings a search_lobbying call hunted over (lib/agent/lead-tools.ts searchAndHunt), or null when its hunts did not run. */
+function searchHunted(output: unknown): string[] | null {
+  const h = (output as { hunts?: { status?: unknown; filingUuids?: unknown } } | null | undefined)?.hunts;
+  return h?.status === "ok" && huntable(h.filingUuids) ? h.filingUuids : null;
+}
+
+/** `onHunts` hears the filings of every run_hunts call that really ran, and of every search whose hunts ran, so the route knows which leads this request's agent raised. */
 export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener): AsyncGenerator<string> {
   const kinds = new Map<string, string>();
+  const tools = new Map<string, string>(); // call id to tool name
   let last: string | null = null; // the text part that wrote last; a new one starts on its own line
   let length = false;
   let outcome: string | null = null;
@@ -29,10 +38,12 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
     } else if (e.type === "call.requested") {
       const name = (d.capability as { name?: unknown } | undefined)?.name;
       const uuids = (d.input as { filing_uuids?: unknown } | undefined)?.filing_uuids;
-      const ok = Array.isArray(uuids) && uuids.length > 0 && uuids.length <= MAX_FILINGS && uuids.every((u) => typeof u === "string" && UUID.test(u));
-      if (name === "run_hunts" && ok && d.inputError === undefined) onHunts?.(String(d.callId), uuids as string[]);
+      if (typeof name === "string") tools.set(String(d.callId), name);
+      if (name === "run_hunts" && huntable(uuids) && d.inputError === undefined) onHunts?.(String(d.callId), uuids);
     } else if (e.type === "call.settled") {
-      if (d.outcome !== "completed") onHunts?.(String(d.callId), null);
+      const hunted = d.outcome === "completed" && tools.get(String(d.callId)) === "search_lobbying" ? searchHunted(d.output) : null;
+      if (hunted) onHunts?.(String(d.callId), hunted);
+      else if (d.outcome !== "completed") onHunts?.(String(d.callId), null);
     } else if (e.type === "model.settled" && d.finishReason === "length") length = true;
     else if (e.type === "turn.settled") outcome = String(d.outcome ?? "failed");
   }

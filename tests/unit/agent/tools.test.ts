@@ -5,7 +5,7 @@ import type { RecordRef } from "@/lib/domain";
 import type { LdaFiling } from "@/lib/sources/lda";
 import type { SourceResult } from "@/lib/sources/result";
 import { getBillTool, getCommitteeMoney, getFilingTool, getMemberTool, searchLobbying, type ToolDeps, type ToolSources } from "@/lib/agent/tools";
-import { getLeadTool, getLinks, runHuntsTool } from "@/lib/agent/lead-tools";
+import { getLeadTool, getLinks, runHuntsTool, searchAndHunt } from "@/lib/agent/lead-tools";
 import { cachedRecords } from "../map/helpers";
 
 let db: Db;
@@ -140,3 +140,31 @@ describe("get_links, run_hunts, get_lead", () => {
     expect((await runHuntsTool(db, ["00000000-0000-4000-8000-000000000000"])).status).toBe("none");
   });
 });
+
+// Task 29: the agent spent a whole model step (5 s) writing 40 uuids back into run_hunts. The search now hunts what it returned.
+describe("search_lobbying with its hunts", () => {
+  it("returns the filings, and the hunts over the first 40 of them with the uuids it hunted", async () => {
+    const fs = filings();
+    const r = await searchAndHunt({ filing_year: 2026 }, fake({ searchFilings: async () => hit(fs) }));
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.records.length).toBe(fs.length);
+    const uuids = r.records.slice(0, 40).map((x) => x.ref.replace(/^lda:/, ""));
+    expect(r.hunts).toMatchObject({ status: "ok", filingUuids: uuids });
+    expect(r.hunts.status === "ok" && r.hunts.leads.length).toBeGreaterThan(0);
+  });
+  it("no records and could_not_check come back as they are, with no hunts", async () => {
+    expect(await searchAndHunt({ client_name: "x" }, fake())).toEqual({ status: "none", source: "lda", fetchedAt: "2026-12-15T00:00:00.000Z" });
+    const down = await searchAndHunt({ client_name: "y" }, fake({ searchFilings: async () => ({ status: "could_not_check", source: "lda", reason: "timeout" }) }));
+    expect(down).toEqual({ status: "could_not_check", source: "lda", reason: "timeout" });
+  });
+  it("hunts that fail leave the filings standing and say the hunts did not run", async () => {
+    const fs = filings();
+    const r = await searchAndHunt({ filing_year: 2026 }, fake({ searchFilings: async () => hit(fs) }), async () => {
+      throw new Error("db down");
+    });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.records.length).toBe(fs.length);
+    expect(r.hunts).toEqual({ status: "failed", note: "The lead hunts did not run on these filings. Show no lead." });
+  });
+});
+
