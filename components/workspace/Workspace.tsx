@@ -43,7 +43,8 @@ function emptyPhase(inv: InvestigationState, subject: string): EmptyPhase {
   if (inv.work === null && inv.investigationId === null) return { kind: "intro" };
   if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
   if (inv.pending.panel > 0) return { kind: "panel", subject };
-  if (inv.work?.phase === "failed" || inv.notices.some((n) => n.channel === "panel" && n.event.type === "error")) return { kind: "failed" }; // the error and its Try again show below
+  // the error and its Try again, or the spending limit's notice, show below
+  if (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.notices.some((n) => n.channel === "panel" && n.event.type === "error")) return { kind: "failed" };
   return { kind: "finished", boxes: mapCounts(inv.map).nodes };
 }
 

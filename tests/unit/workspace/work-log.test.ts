@@ -28,7 +28,7 @@ describe("the working view's rows", () => {
     expect(rows(l, 10_000)).toEqual([
       "done | Read the question | 1.3 s",
       "done | Searched lobbying filings · Senate LDA · 41 found | 3.1 s",
-      "done | Ran the lead hunts · 12 leads",
+      "done | Ran the lead hunts · 12 possible leads",
       "done | Read what came back | 4.0 s",
       "running | Drawing the map · 2 boxes so far | 1.0 s",
       "waiting | Build your panel",
@@ -80,6 +80,42 @@ describe("the working view's rows", () => {
     ]);
     expect(l.phase).toBe("failed");
     expect(rows(l)).toEqual(["failed | Stopped: Searching lobbying filings · Senate LDA | 4.9 s", "none | No map drawn", "none | No panel built"]);
+  });
+});
+
+describe("fix round 1", () => {
+  it("hunt counts read 'possible leads', so they never contradict the map's leads; partial coverage is named", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "done", { source: "lda", count: 41, truncated: true }), 4700],
+      [act("c1:hunts", "hunts", "done", { count: 18, hunted: 40, of: 41 }), 4700],
+      [act("c2:hunts", "hunts", "done", { count: 0, hunted: 3, of: 3 }), 4800],
+      [act("c3", "run_hunts", "done", { count: 1, hunted: 5, of: 5 }), 4900],
+    ]);
+    expect(rows(l).slice(0, 4).map((r) => r.replace(/ \| [\d.]+ s$/, ""))).toEqual([
+      "done | Searched lobbying filings · Senate LDA · first 41 returned",
+      "done | Ran the lead hunts on 40 of 41 filings · 18 possible leads",
+      "done | Ran the lead hunts · no possible leads",
+      "done | Ran the lead hunts · 1 possible lead",
+    ]);
+  });
+
+  it("a step still running when the answer is done reads 'Stopped', never 'Now' and never 'Could not check'", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "running", { source: "lda" }), 1000],
+      [act("c2", "get_bill", "failed", { source: "congress", detail: "S. 1367" }), 1500],
+      [{ type: "done" }, 9000],
+    ]);
+    expect(rows(l).slice(0, 2)).toEqual(["failed | Stopped: Searching lobbying filings · Senate LDA | 8.0 s", "could_not_check | Could not check S. 1367 · Congress.gov"]);
+  });
+
+  it("an answer refused by the spending limit says it did not run, not 'Finished'", () => {
+    const l = feed([
+      [{ type: "limit", reason: "person_cap", message: "You have used today's answers." }, 300],
+      [{ type: "done" }, 310],
+    ]);
+    expect(l.phase).toBe("refused");
+    expect(workSummary(l)).toBe("Not run · spending limit");
+    expect(rows(l)).toEqual(["none | No map drawn", "none | No panel built"]);
   });
 });
 

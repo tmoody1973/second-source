@@ -55,7 +55,7 @@ export function Working({ log }: { log: WorkLog }) {
   return (
     <details className="border-b border-rule px-6 py-3">
       <summary className="flex min-h-11 cursor-pointer items-center font-mono text-xs uppercase tracking-[0.06em] text-mute">
-        {workSummary(log)} · {log.phase === "failed" ? "see what ran" : "see how"}
+        {workSummary(log)} · {log.phase === "done" ? "see how" : "see what ran"}
       </summary>
       <div className="pt-2 pb-3"><List rows={rows} /></div>
     </details>

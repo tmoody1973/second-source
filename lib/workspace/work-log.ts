@@ -5,8 +5,10 @@
 import type { SourceName } from "@/lib/sources/result";
 import type { Activity, ActivityState, StreamEvent } from "@/lib/stream/events";
 
-type Entry = Activity & { startMs: number; endMs: number | null; first: boolean };
-type Phase = "running" | "done" | "failed";
+/** `stopped`: still running when the answer ended, so closed by the end, not by its own result. */
+type Entry = Activity & { startMs: number; endMs: number | null; first: boolean; stopped?: true };
+/** `refused`: the spending limit stopped the answer before any work. */
+type Phase = "running" | "done" | "failed" | "refused";
 export type WorkLog = {
   question: string;
   /** The browser's performance.now() when the question was sent; every time in the log counts from it. */
@@ -26,14 +28,25 @@ export const startWork = (question: string, t0 = 0): WorkLog => ({ question, t0,
 const SOURCE_LABEL: Record<SourceName, string> = { lda: "Senate LDA", congress: "Congress.gov", fec: "FEC", senate: "Senate votes", legislators: "congress-legislators" };
 const MAP_NODE = /^\s*[A-Za-z_][\w]*\s*=\s*MapNode\(/gm;
 
-/** Closes every step still running at `at`, with `state`. */
-const closeRunning = (es: readonly Entry[], at: number, state: ActivityState, step?: Entry["step"]): readonly Entry[] =>
-  es.map((x) => (x.endMs === null && (step === undefined || x.step === step) ? { ...x, state, endMs: at } : x));
+/** Closes the model steps still running at `at` as done: the model is writing now, or the answer is done. */
+const closeModel = (es: readonly Entry[], at: number): readonly Entry[] => es.map((x) => (x.endMs === null && x.step === "model" ? { ...x, state: "done", endMs: at } : x));
+/** Closes every other step still running at `at` as stopped: its own result never came. */
+const stopRunning = (es: readonly Entry[], at: number): readonly Entry[] => es.map((x) => (x.endMs === null ? { ...x, state: "failed", endMs: at, stopped: true } : x));
 
 function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
-  const { id, step, state, source, count, detail } = a;
+  const { id, step, state, source, count, detail, truncated, hunted, of } = a;
   const was = l.entries.find((x) => x.id === id);
-  const next: Entry = { id, step, state, ...(source ? { source } : {}), ...(count !== undefined ? { count } : {}), ...((detail ?? was?.detail) ? { detail: detail ?? was?.detail } : {}), startMs: was?.startMs ?? at, endMs: state === "running" ? null : at, first: was?.first ?? (step === "model" && !l.entries.some((x) => x.step === "model")) };
+  const next: Entry = {
+    id, step, state,
+    ...(source ? { source } : {}),
+    ...(count !== undefined ? { count } : {}),
+    ...((detail ?? was?.detail) ? { detail: detail ?? was?.detail } : {}),
+    ...(truncated ? { truncated } : {}),
+    ...(hunted !== undefined && of !== undefined ? { hunted, of } : {}),
+    startMs: was?.startMs ?? at,
+    endMs: state === "running" ? null : at,
+    first: was?.first ?? (step === "model" && !l.entries.some((x) => x.step === "model")),
+  };
   return { ...l, entries: was ? l.entries.map((x) => (x.id === id ? next : x)) : [...l.entries, next] };
 }
 
@@ -43,16 +56,18 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
     case "activity":
       return withActivity(l, e, at);
     case "statements": {
-      if (e.target === "panel") return l.panelStartMs === null ? { ...l, panelStartMs: at, entries: closeRunning(l.entries, at, "done", "model") } : l;
+      if (e.target === "panel") return l.panelStartMs === null ? { ...l, panelStartMs: at, entries: closeModel(l.entries, at) } : l;
       const n = [...e.text.matchAll(MAP_NODE)].length;
       if (l.mapStartMs !== null) return { ...l, boxes: l.boxes + n };
-      return { ...l, boxes: n, mapStartMs: at, entries: closeRunning(l.entries, at, "done", "model") }; // the model is writing now
+      return { ...l, boxes: n, mapStartMs: at, entries: closeModel(l.entries, at) }; // the model is writing now
     }
     case "done":
-      return l.phase === "running" ? { ...l, phase: "done", endMs: at, entries: closeRunning(l.entries, at, "done", "model") } : l;
+      return l.phase === "running" ? { ...l, phase: "done", endMs: at, entries: stopRunning(closeModel(l.entries, at), at) } : l;
+    case "limit": // the spending limit: the server says so, then done; nothing ran
+      return l.phase === "running" ? { ...l, phase: "refused", endMs: at, entries: stopRunning(l.entries, at) } : l;
     case "error":
     case "reply_cut_off":
-      return l.phase === "running" ? { ...l, phase: "failed", endMs: at, entries: closeRunning(l.entries, at, "failed") } : l;
+      return l.phase === "running" ? { ...l, phase: "failed", endMs: at, entries: stopRunning(l.entries, at) } : l;
     default:
       return l;
   }
@@ -90,21 +105,26 @@ function words(x: Entry): [string, string, string] {
   }
 }
 
+// Hunts raise possible leads; "leads" alone is what the map's status line counts (fix round 1: "18 leads" beside "0 leads").
 function countWords(x: Entry): string {
   if (x.count === undefined) return "";
-  if (x.step === "search_lobbying") return x.count === 0 ? " · no records found" : ` · ${x.count} found`;
-  if (x.step === "hunts" || x.step === "run_hunts") return ` · ${x.count === 0 ? "no leads" : plural(x.count, "lead", "leads")}`;
+  if (x.step === "search_lobbying") return x.count === 0 ? " · no records found" : x.truncated ? ` · first ${x.count} returned` : ` · ${x.count} found`;
+  if (x.step === "hunts" || x.step === "run_hunts") return ` · ${x.count === 0 ? "no possible leads" : plural(x.count, "possible lead", "possible leads")}`;
   if (x.step === "get_links") return ` · ${plural(x.count, "line", "lines")}`;
   if (x.step === "get_committee_money") return ` · ${plural(x.count, "receipt", "receipts")}`;
   return "";
 }
+
+const isHunt = (x: Entry) => x.step === "hunts" || x.step === "run_hunts";
+/** "Ran the lead hunts on 40 of 41 filings": said only when the hunts did not cover every filing they were given. */
+const covered = (x: Entry): string => (isHunt(x) && x.hunted !== undefined && x.of !== undefined && x.hunted < x.of ? ` on ${x.hunted} of ${x.of} filings` : "");
 
 function entryRow(x: Entry, now: number): WorkRow {
   const [running, done, thing] = words(x);
   const state: RowState = x.state === "done" && x.count === 0 && x.step === "search_lobbying" ? "none" : x.state;
   const label =
     state === "running" ? `${running}${where(x)}`
-    : state === "done" ? `${done}${where(x)}${countWords(x)}`
+    : state === "done" ? `${done}${covered(x)}${where(x)}${countWords(x)}`
     : state === "none" ? `${done}${where(x)} · no records found`
     : state === "could_not_check" ? `Could not check ${thing}${where(x)}`
     : `Stopped: ${running}${where(x)}`;
@@ -115,8 +135,8 @@ function entryRow(x: Entry, now: number): WorkRow {
 /** The rows to show at `now`: the steps in the order they began, then the map and the panel. */
 export function workRows(l: WorkLog, now: number): readonly WorkRow[] {
   const steps = l.entries.map((x) => {
-    // A tool that failed on its own (not stopped by an error) could not check its source.
-    if (x.state === "failed" && x.step !== "model" && l.phase !== "failed") return entryRow({ ...x, state: "could_not_check" }, now);
+    // A tool that failed on its own result (not stopped by the answer's end) could not check its source.
+    if (x.state === "failed" && x.step !== "model" && !x.stopped) return entryRow({ ...x, state: "could_not_check" }, now);
     return entryRow(x, now);
   });
   const mapEnd = l.panelStartMs ?? l.endMs;
@@ -134,6 +154,7 @@ export function workRows(l: WorkLog, now: number): readonly WorkRow[] {
 /** The one line the list collapses to: "Checked 279 filings in 41 s". */
 export function workSummary(l: WorkLog): string {
   const s = `${Math.round((l.endMs ?? 0) / 1000)} s`;
+  if (l.phase === "refused") return "Not run · spending limit";
   if (l.phase === "failed") return `Stopped after ${s}`;
   const filings = l.entries.reduce((n, x) => n + (x.step === "search_lobbying" && x.state === "done" ? (x.count ?? 0) : 0), 0);
   return filings > 0 ? `Checked ${plural(filings, "filing", "filings")} in ${s}` : `Finished in ${s}`;

@@ -32,8 +32,22 @@ describe("activityTracker", () => {
     expect(out).toEqual([
       { id: "c1", step: "search_lobbying", state: "running", source: "lda" },
       { id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 3 },
-      { id: "c1:hunts", step: "hunts", state: "done", count: 7 },
+      { id: "c1:hunts", step: "hunts", state: "done", count: 7, hunted: 3, of: 3 },
     ]);
+  });
+
+  it("says when the hunts covered only part of the filings, and when the search was cut short (fix round 1)", () => {
+    const records = Array.from({ length: 41 }, () => ({}));
+    const out = run(req("c1", "search_lobbying"), settled("c1", { status: "ok", source: "lda", records, truncated: true, hunts: { status: "ok", leadCount: 18, hunted: 40, filingUuids: [] } }));
+    expect(out.slice(1)).toEqual([
+      { id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 41, truncated: true },
+      { id: "c1:hunts", step: "hunts", state: "done", count: 18, hunted: 40, of: 41 },
+    ]);
+  });
+
+  it("run_hunts: the filings it could hunt out of those it was given", () => {
+    const out = run(req("c2", "run_hunts", { filingUuids: ["a", "b", "c"] }), settled("c2", { status: "ok", hunted: 2, notInCache: ["c"], leadCount: 4, leads: [] }));
+    expect(out.at(-1)).toEqual({ id: "c2", step: "run_hunts", state: "done", count: 4, hunted: 2, of: 3 });
   });
 
   it("'no records found' and 'could not check' stay two different states", () => {

@@ -17,7 +17,8 @@ function billDetail(input: unknown): string | undefined {
   return prefix && Number.isInteger(i.number) ? `${prefix} ${i.number as number}` : undefined;
 }
 
-type Output = { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; hunts?: { status?: unknown; leadCount?: unknown } };
+type Hunted = { hunted?: unknown; notInCache?: unknown };
+type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
 const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 function settledState(outcome: unknown, status: unknown): ActivityState {
@@ -32,6 +33,12 @@ function countOf(step: ActivityStep, o: Output): number | undefined {
   if (step === "run_hunts") return isCount(o.leadCount) ? o.leadCount : undefined;
   return Array.isArray(o.records) ? o.records.length : undefined;
 }
+
+/** How many filings a hunt ran over, of those it was given: only real counts from its result. */
+function coverage(h: Hunted, given: number | undefined): Pick<Activity, "hunted" | "of"> {
+  return isCount(h.hunted) && isCount(given) ? { hunted: h.hunted, of: given } : {};
+}
+const givenToRunHunts = (o: Output) => (isCount(o.hunted) && Array.isArray(o.notInCache) ? o.hunted + o.notInCache.length : undefined);
 
 const tidy = (a: Activity): Activity => Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) as Activity;
 
@@ -66,10 +73,13 @@ export function activityTracker(): (e: Ev) => Activity[] {
       const o = (d.output ?? {}) as Output;
       const state = settledState(d.outcome, o.status);
       const source = typeof o.source === "string" && SOURCES.has(o.source) ? (o.source as SourceName) : SOURCE[call.step];
-      const out: Activity[] = [tidy({ id, step: call.step, state, source, count: state === "done" ? countOf(call.step, o) : undefined, detail: call.detail })];
-      if (call.step === "search_lobbying" && state === "done" && o.hunts) {
+      const done = state === "done";
+      const extra = done && call.step === "search_lobbying" && o.truncated === true ? { truncated: true as const } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
+      const out: Activity[] = [tidy({ id, step: call.step, state, source, count: done ? countOf(call.step, o) : undefined, detail: call.detail, ...extra })];
+      if (call.step === "search_lobbying" && done && o.hunts) {
         const h = o.hunts;
-        out.push(tidy({ id: `${id}:hunts`, step: "hunts", state: settledState("completed", h.status), count: h.status === "ok" && isCount(h.leadCount) ? h.leadCount : undefined }));
+        const ok = h.status === "ok";
+        out.push(tidy({ id: `${id}:hunts`, step: "hunts", state: settledState("completed", h.status), count: ok && isCount(h.leadCount) ? h.leadCount : undefined, ...(ok ? coverage(h, Array.isArray(o.records) ? o.records.length : undefined) : {}) }));
       }
       return out;
     }

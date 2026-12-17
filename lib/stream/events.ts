@@ -15,6 +15,11 @@ export type Activity = {
   count?: number;
   /** A bill's number, as "S. 1367", taken from the tool's validated input. */
   detail?: string;
+  /** A search the source cut short: `count` is the filings returned, not all there are. */
+  truncated?: true;
+  /** Lead hunts: the filings they ran over, of those they were given. */
+  hunted?: number;
+  of?: number;
 };
 
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
