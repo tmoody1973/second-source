@@ -126,7 +126,8 @@ export function UnknownsScreen({ story, onRestart }: { story: LearnStory; onRest
     ["What was said", `The form lists who was contacted: ${story.unknowns.contacted}. It does not say which people, or what was said.`],
     ["Whether it made a difference", `The latest action on ${b.label} is dated ${b.latestAction} A lobbying form cannot show whether lobbying changed anything.`],
   ];
-  const q = encodeURIComponent(`Who lobbied on ${b.label}?`);
+  // The short title and the number: "Who lobbied on the NO FAKES Act (S. 1367)?". The server reads a bare number as the current Congress.
+  const q = encodeURIComponent(`Who lobbied on the ${b.title.replace(/ of \d{4}$/, "")} (${b.label})?`);
   return (
     <>
       <h2 tabIndex={-1} className={H2}>What the forms don&rsquo;t say</h2>

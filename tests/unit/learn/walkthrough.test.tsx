@@ -75,7 +75,8 @@ describe("5 WHAT WE DON'T KNOW", () => {
     expect(document.body.textContent).toContain(story.unknowns.contacted);
     expect(document.body.textContent).toContain(story.bill.latestAction);
     const go = screen.getByRole("link", { name: "Search the records yourself" });
-    expect(go.getAttribute("href")).toBe("/?q=Who%20lobbied%20on%20S.%201367%3F");
+    // Names the bill unambiguously (the owner's S. 1367 bug): its short title and its number, which the server reads as the current Congress.
+    expect(go.getAttribute("href")).toBe(`/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`);
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
     expect(heading().textContent).toBe("S. 1367: the NO FAKES Act of 2025");
   });
