@@ -141,7 +141,7 @@ function careerLine(rows: readonly FactRow[], lobbyistId: number): string | null
 const of = (x: { shown: number; of: number }, what: string): string => (x.shown < x.of ? `The ${x.shown} most recent of ${x.of} ${what}.` : "");
 
 /** Everyone's panel (Task 31): the code-written summary first, and a bill's line from its Congress.gov record when the app holds it. */
-export type PlainOptions = { readonly plain: boolean; readonly bill?: BillFacts | null };
+export type PlainOptions = { readonly plain: boolean; readonly bill?: BillFacts | null; /** YYYY-MM-DD; today when absent. */ readonly today?: string };
 
 /** The figure statements for a client, registrant, lobbyist or bill node; null for any other kind (no recipe). */
 export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Facts["cut"] = null, plain?: PlainOptions): PanelFigures | null {
@@ -159,7 +159,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   if (plain?.plain) {
     const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
     add("summary", [call("summary", "TextBlock", [summarySentence(subject, name, rows, f)])]);
-    if (subject === "bill" && plain.bill) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill)])]);
+    if (subject === "bill" && plain.bill) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill, plain.today ?? new Date().toISOString().slice(0, 10))])]);
   }
 
   if (subject === "lobbyist") {

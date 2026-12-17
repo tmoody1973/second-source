@@ -100,7 +100,7 @@ describe("panelFigures for Everyone (Task 31)", () => {
   });
 
   it("a bill adds its line from the Congress.gov record, second, and no dollars in either", () => {
-    const fig = panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, { plain: true, bill: S1367 }) as NonNullable<ReturnType<typeof panelFigures>>;
+    const fig = panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, { plain: true, bill: S1367, today: "2026-12-17" }) as NonNullable<ReturnType<typeof panelFigures>>;
     expect(fig.order.slice(0, 2)).toEqual(["summary", "bill_line"]);
     expect(fig.byName.get("bill_line")).toBe('bill_line = TextBlock("S. 1367 is a bill in the 119th Congress titled \\"NO FAKES Act of 2025\\". A proposed law. Not passed yet.")\n');
     expect(fig.byName.get("summary")).not.toMatch(/\$/);

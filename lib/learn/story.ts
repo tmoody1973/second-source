@@ -27,6 +27,8 @@ export type LearnStory = {
     /** Other bills with the same short title: "H.R. 2794, S. 4591 and H.R. 8915". */
     readonly namesakes: string;
     readonly latestAction: string;
+    /** The day these records were read from Congress.gov and lda.gov, in words. */
+    readonly checked: string;
   };
   readonly guesses: readonly { readonly label: string; readonly value: number }[];
   readonly count: { readonly names: number; readonly forms: number; readonly months: string; readonly how: string; readonly source: string };
@@ -111,12 +113,13 @@ export function noFakesStory(): LearnStory {
     bill: {
       label,
       title: b.title,
-      line: billLine({ congress: b.congress, type: b.type, number: b.number, title: b.title, latestAction: { actionDate: b.latestAction.date, text: b.latestAction.text }, actions: b.actions }),
+      line: billLine({ congress: b.congress, type: b.type, number: b.number, title: b.title, latestAction: { actionDate: b.latestAction.date, text: b.latestAction.text }, actions: b.actions }, data.retrieved),
       summary: b.summary,
       gloss: b.gloss,
       url: b.url,
       namesakes: listWords(b.namesakes.map((n) => billLabel(n.type, n.number))),
       latestAction: `${dateWords(b.latestAction.date)}: “${b.latestAction.text}”`,
+      checked: dateWords(data.retrieved),
     },
     guesses: GUESSES,
     count: {

@@ -146,11 +146,18 @@ const NOT_PASSED = /^(Introduced in|Read twice and referred|Referred to|Committe
 const PASSED_OR_LAW = /\b(passed|agreed to|became public law|signed by|enacted|vetoed|presented to (the )?president)\b/i;
 const ordinal = (n: number): string => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
 
-/** "S. 1367 is a bill in the 119th Congress titled "…". A proposed law. Not passed yet." The status only when the record settles it. */
-export function billLine(b: BillFacts): string {
+/** The day a Congress ends: the Nth Congress meets for two years from January 3 of 1789 + 2(N - 1). */
+export const congressEnds = (congress: number): string => `${1789 + 2 * congress}-01-03`;
+
+/**
+ * "S. 1367 is a bill in the 119th Congress titled "…". A proposed law. Not passed yet." The status only when the record
+ * settles it, and "yet" only while that Congress is in session (review I4): `today` is YYYY-MM-DD, the day the record was read.
+ */
+export function billLine(b: BillFacts, today: string): string {
   const prefix = BILL_PREFIX[b.type.toUpperCase()] ?? b.type.toUpperCase();
   const head = `${prefix} ${b.number} is a bill in the ${ordinal(b.congress)} Congress titled "${b.title}".`;
   const latest = b.latestAction?.text ?? "";
   const notPassed = NOT_PASSED.test(latest) && !PASSED_OR_LAW.test(latest) && !b.actions.some((a) => PASSED_OR_LAW.test(a.text));
-  return notPassed ? `${head} A proposed law. Not passed yet.` : head;
+  if (!notPassed) return head;
+  return today < congressEnds(b.congress) ? `${head} A proposed law. Not passed yet.` : `${head} It did not pass before the ${ordinal(b.congress)} Congress ended.`;
 }

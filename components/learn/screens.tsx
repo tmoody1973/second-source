@@ -48,7 +48,7 @@ export function BillCard({ story }: { story: LearnStory }) {
         <p className={BODY}>Congress&rsquo;s researchers sum it up: &ldquo;{b.summary}&rdquo;</p>
       </blockquote>
       <p className={SMALL}>
-        <a href={b.url} {...out} className={LINK}>Read the bill on Congress.gov</a>
+        <a href={b.url} {...out} className={LINK}>Read the bill on Congress.gov</a> · records checked {b.checked}
       </p>
       <p className={SMALL}>
         Four bills in this Congress are called the NO FAKES Act. This story follows {b.label} only: {b.namesakes} are left out, and a form counts only when it names {b.label}.

@@ -184,6 +184,7 @@ describe("monthsPhrase", () => {
 });
 
 describe("billLine", () => {
+  const TODAY = "2026-12-17"; // the 119th Congress is in session until 2027-01-03
   const bill = (latest: string | null, actions: string[] = []) => ({
     congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025",
     latestAction: latest === null ? null : { actionDate: "2025-04-09", text: latest },
@@ -191,22 +192,30 @@ describe("billLine", () => {
   });
 
   it("number, official title and 'not passed yet' when the latest action is a referral", () => {
-    expect(billLine(bill("Read twice and referred to the Committee on the Judiciary."))).toBe(
+    expect(billLine(bill("Read twice and referred to the Committee on the Judiciary."), TODAY)).toBe(
       'S. 1367 is a bill in the 119th Congress titled "NO FAKES Act of 2025". A proposed law. Not passed yet.',
     );
   });
 
   it("a bill on the calendar has not passed either", () => {
-    expect(billLine(bill("Placed on Senate Legislative Calendar under General Orders. Calendar No. 446."))).toMatch(/Not passed yet\.$/);
+    expect(billLine(bill("Placed on Senate Legislative Calendar under General Orders. Calendar No. 446."), TODAY)).toMatch(/Not passed yet\.$/);
   });
 
   it("says nothing about status when the latest action does not settle it", () => {
     for (const b of [bill(null), bill("Passed Senate without amendment by Unanimous Consent."), bill("Became Public Law No: 119-12."), bill("Referred to the House Committee.", ["Passed Senate."])]) {
-      expect(billLine(b)).toBe('S. 1367 is a bill in the 119th Congress titled "NO FAKES Act of 2025".');
+      expect(billLine(b, TODAY)).toBe('S. 1367 is a bill in the 119th Congress titled "NO FAKES Act of 2025".');
     }
   });
 
+  it("'not passed yet' only while the bill's Congress is in session (review I4)", () => {
+    const referred = bill("Read twice and referred to the Committee on the Judiciary.");
+    expect(billLine(referred, "2027-01-02")).toMatch(/Not passed yet\.$/);
+    expect(billLine(referred, "2027-01-03")).toBe('S. 1367 is a bill in the 119th Congress titled "NO FAKES Act of 2025". It did not pass before the 119th Congress ended.');
+    expect(billLine({ ...referred, congress: 118 }, TODAY)).toMatch(/118th Congress .*\. It did not pass before the 118th Congress ended\.$/);
+    expect(billLine({ ...referred, congress: 118 }, TODAY)).not.toMatch(/yet/);
+  });
+
   it("House bills read H.R.", () => {
-    expect(billLine({ ...bill(null), type: "HR", number: "2794" })).toMatch(/^H\.R\. 2794 is a bill/);
+    expect(billLine({ ...bill(null), type: "HR", number: "2794" }, TODAY)).toMatch(/^H\.R\. 2794 is a bill/);
   });
 });

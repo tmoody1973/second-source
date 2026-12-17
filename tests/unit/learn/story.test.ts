@@ -39,6 +39,11 @@ describe("the saved records behind the story", () => {
 });
 
 describe("the story, written by code from those records", () => {
+  it("the bill's status is as of the day its records were read, and says that day (review I4)", () => {
+    expect(story.bill.checked).toBe("December 17, 2026");
+    expect(story.bill.line).toMatch(/A proposed law\. Not passed yet\.$/); // read on 2026-12-17, before the 119th Congress ended
+  });
+
   it("is plain data, so a server page can hand it to the browser", () => {
     expect(JSON.parse(JSON.stringify(story))).toEqual(story);
   });
