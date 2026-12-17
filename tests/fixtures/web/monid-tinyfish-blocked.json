@@ -1,0 +1,43 @@
+{
+ "httpStatus": 200,
+ "ms": 14728,
+ "body": {
+  "runId": "01MA1V741D4KEQYNNYFT8GVFNB",
+  "provider": "tinyfish",
+  "endpoint": "/free/fetch",
+  "status": "COMPLETED",
+  "outputSizeBytes": 258,
+  "providerResponse": {
+   "httpStatus": 200
+  },
+  "price": {
+   "type": "PER_RESULT",
+   "amount": {
+    "value": 0,
+    "currency": "USD"
+   }
+  },
+  "billing": {
+   "reportedCost": {
+    "currency": "USD",
+    "value": 0,
+    "unit": "MICRO_DOLLAR"
+   }
+  },
+  "resultCount": 0,
+  "billedUnits": 0,
+  "createdAt": "2026-12-17T11:11:54.877Z",
+  "completedAt": "2026-12-17T11:12:05.862Z",
+  "output": {
+   "results": [],
+   "errors": [
+    {
+     "url": "https://www.mixedtimes.com/politics/anthropic-paid-rubios-ex-chief-of-staffs-firm-740000-after-the-jensen-memo-it-lobbied-his-nsc",
+     "error": "target_http_error",
+     "status": 521
+    }
+   ],
+   "request_id": "ea1e4a40-8400-4a1e-9707-6660a717b1aa"
+  }
+ }
+}
