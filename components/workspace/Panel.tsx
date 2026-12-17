@@ -8,9 +8,22 @@ export function Panel({ title, tag, children }: { title: string; tag?: string; c
     <section aria-label={title} className="flex flex-col gap-4 bg-panel p-6 text-bone">
       <header>
         {tag ? <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">{tag}</p> : null}
-        <h2 className="mt-0.5 text-2xl font-semibold">{title}</h2>
+        <h2 className="mt-0.5 text-2xl font-semibold uppercase">{title}</h2>
       </header>
       {children}
+    </section>
+  );
+}
+
+/** A titled part of the panel: heading, one plain line on what it shows, then its blocks (a 2-column grid for stat tiles). */
+export function Section({ title, subtitle, columns = 1, children }: { title: string; subtitle?: string; columns?: 1 | 2; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-3">
+      <header className="flex flex-col gap-0.5">
+        <h3 className="font-sans text-[15px] font-semibold normal-case text-bone">{title}</h3>
+        {subtitle ? <p className="text-xs text-mute">{subtitle}</p> : null}
+      </header>
+      <div className={columns === 2 ? "grid grid-cols-2 gap-2" : "flex flex-col gap-3"}>{children}</div>
     </section>
   );
 }

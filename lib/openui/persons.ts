@@ -3,7 +3,7 @@
 import { createLibrary, type DefinedComponent, type Library } from "@openuidev/react-lang";
 import { large } from "@/components/evidence/Large";
 import { evidenceComponents, MapCanvas, MapLink, MapNode, testingComponents } from "./library";
-import { CallSheetSpec, panelSpec, PersonSwitchSpec, stackSpec, TextBlockSpec } from "./panel-library";
+import { CallSheetSpec, panelSpec, PersonSwitchSpec, sectionSpec, stackSpec, TextBlockSpec } from "./panel-library";
 import type { Person } from "./persons-core";
 
 export { isBuilt, PERSONS, PERSON_LABELS, type Person } from "./persons-core";
@@ -15,7 +15,8 @@ const MAP = defs([MapNode, MapLink, MapCanvas]);
 
 type Set = { children: readonly DefinedComponent[]; panel: DefinedComponent; stack: DefinedComponent; chrome: readonly DefinedComponent[] };
 
-function build(children: readonly DefinedComponent[], chrome: readonly DefinedComponent[], size: "normal" | "large" = "normal"): Set {
+function build(parts: readonly DefinedComponent[], chrome: readonly DefinedComponent[], size: "normal" | "large" = "normal"): Set {
+  const children = [...parts, defs([sectionSpec(parts)])[0] as DefinedComponent];
   const panel = defs([panelSpec(children, size)])[0] as DefinedComponent;
   return { children, panel, stack: defs([stackSpec([MapCanvas, panel])])[0] as DefinedComponent, chrome };
 }

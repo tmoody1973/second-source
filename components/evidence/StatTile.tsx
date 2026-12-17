@@ -1,20 +1,25 @@
 "use client";
-// One figure in a 1px rule box (the stat grid in mockup 04): mono figure, 12px mute label, then the record.
+// One figure in a 1px rule box (the stat grid in mockups 01 and 04): mono figure, label, a sub-line, then its records.
+// A computed figure carries every filing it is counted from (sourceRefs); a single fact carries one (sourceRef).
 import type { StatTileProps } from "@/lib/openui/evidence-schema";
 import { SourceChip } from "./SourceChip";
+import { SourceRefs } from "./SourceRefs";
 import { LARGE_FIGURE, useEvidenceSize } from "./size";
-import { MONO, NOTE } from "./style";
+import { MONO, NOTE, formatUsd } from "./style";
 
-export function StatTile({ value, unit, label, sourceRef, tier }: StatTileProps) {
-  const figure = useEvidenceSize() === "large" ? `${MONO} ${LARGE_FIGURE} font-medium` : `${MONO} text-lg font-medium`;
+export function StatTile({ value, unit, label, sourceRef, sourceRefs, sub, tier }: StatTileProps) {
+  const figure = useEvidenceSize() === "large" ? `${MONO} ${LARGE_FIGURE} font-medium` : `${MONO} text-xl font-medium`;
+  const usd = unit === "USD" && typeof value === "number";
+  const shown = usd ? formatUsd(value) : typeof value === "number" ? value.toLocaleString("en-US") : value;
   return (
-    <div className="flex flex-col gap-1 border border-rule px-3 py-2.5 text-bone">
-      <p className="flex items-baseline gap-2">
-        <span data-figure className={figure}>{typeof value === "number" ? value.toLocaleString("en-US") : value}</span>
-        <span className={NOTE}>{unit}</span>
+    <div className="flex h-full flex-col gap-1 border border-rule px-3 py-2.5 text-bone">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span data-figure className={figure}>{shown}</span>
+        {usd || unit === "" ? null : <span className={NOTE}>{unit}</span>}
       </p>
-      <p className={NOTE}>{label}</p>
-      <SourceChip sourceRef={sourceRef} label={sourceRef} tier={tier} />
+      <p className="text-[13px] font-semibold">{label}</p>
+      {sub ? <p className={NOTE}>{sub}</p> : null}
+      {sourceRefs && sourceRefs.length > 0 ? <SourceRefs refs={sourceRefs} /> : sourceRef ? <SourceChip sourceRef={sourceRef} label={sourceRef} tier={tier} /> : null}
     </div>
   );
 }

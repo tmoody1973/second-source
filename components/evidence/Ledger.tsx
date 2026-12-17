@@ -3,7 +3,7 @@
 // A donation filed by both sides is two rows, each labelled by who filed it (data rule 5). Nothing is merged.
 import type { LedgerProps, LedgerRowData } from "@/lib/openui/evidence-schema";
 import { SourceChip } from "./SourceChip";
-import { BLOCK, CELL, H3, HEAD, MONO, NOTE, TABLE, formatUsd } from "./style";
+import { BADGE, BLOCK, CELL, H3, HEAD, MONO, NOTE, TABLE, formatUsd } from "./style";
 
 const FILED_BY_WORDS = { committee: "Filed by the committee", campaign: "Filed by the campaign" } as const;
 
@@ -22,7 +22,14 @@ function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
       <tbody>
         {rows.map((r, i) => (
           <tr key={`${r.sourceRef}-${r.filedBy ?? ""}-${i}`}>
-            <td className={CELL}>{r.date}</td>
+            <td className={CELL}>
+              <span className={MONO}>{r.date}</span>
+              {r.badges && r.badges.length > 0 ? (
+                <span className="mt-1 flex flex-wrap gap-1">
+                  {r.badges.map((b) => <span key={b} className={BADGE}>{b}</span>)}
+                </span>
+              ) : null}
+            </td>
             <td className={CELL}>{r.from}</td>
             <td className={CELL}>{r.to}</td>
             <td className={CELL}>

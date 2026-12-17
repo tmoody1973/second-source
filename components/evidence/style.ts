@@ -7,6 +7,8 @@ export const LABEL = "font-mono text-xs uppercase tracking-[0.06em] text-mute";
 export const HEAD = `${CELL} ${LABEL} font-bold`;
 export const MONO = "font-mono";
 export const NOTE = "text-xs text-mute";
+/** What a filing says it is ("Q2 2026", "Amendment"): a square 1px rule chip (1px rule inside tables, DESIGN.md), mono, 12px. Words only, never a judgement. */
+export const BADGE = "inline-block border border-rule px-1 font-mono text-xs uppercase leading-5 tracking-[0.04em] text-bone";
 /** Sub-head: 13px / 600 Space Grotesk in mixed case (mockup 04); the global h3 rule would make it Archivo uppercase. */
 export const H3 = "font-sans text-[13px] font-semibold normal-case text-bone";
 

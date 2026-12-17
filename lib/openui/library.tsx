@@ -5,6 +5,7 @@
 import { createLibrary, defineComponent, useIsStreaming, useStateField, type ComponentRenderProps, type ElementNode } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { EntityPicker } from "@/components/controls/EntityPicker";
+import { Bars } from "@/components/evidence/Bars";
 import { CareerLine } from "@/components/evidence/CareerLine";
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { FilingCard } from "@/components/evidence/FilingCard";
@@ -103,6 +104,7 @@ export const evidenceComponents = [
   evidence(d.ledger, Ledger),
   evidence(d.timeline, Timeline),
   evidence(d.filingCard, FilingCard),
+  evidence(d.bars, Bars),
   evidence(d.careerLine, CareerLine),
   evidence(d.peerComparison, PeerComparison),
   evidence(d.memberCard, MemberCard),

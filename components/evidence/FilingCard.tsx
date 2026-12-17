@@ -3,10 +3,11 @@ import type { FilingCardProps } from "@/lib/openui/evidence-schema";
 import { SourceChip } from "./SourceChip";
 import { BLOCK, H3, LABEL, NOTE } from "./style";
 
-export function FilingCard({ filingRef, parts, tier }: FilingCardProps) {
+/** The visible heading is the filing in words; "One filing, in parts" stays as the card's accessible name. */
+export function FilingCard({ filingRef, parts, title, tier }: FilingCardProps) {
   return (
-    <div className={BLOCK}>
-      <h3 className={H3}>One filing, in parts</h3>
+    <section aria-label={`One filing, in parts${title ? `: ${title}` : ""}`} className={`${BLOCK} border border-rule p-3`}>
+      <h3 className={H3}>{title ?? "Filing"}</h3>
       <dl className="flex flex-col gap-3 text-[13px]">
         {parts.map((p, i) => (
           <div key={`${p.label}-${i}`} className="flex flex-col gap-0.5">
@@ -17,6 +18,6 @@ export function FilingCard({ filingRef, parts, tier }: FilingCardProps) {
         ))}
       </dl>
       <SourceChip sourceRef={filingRef} label={filingRef} tier={tier} />
-    </div>
+    </section>
   );
 }

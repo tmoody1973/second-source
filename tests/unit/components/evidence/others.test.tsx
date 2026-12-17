@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { Bars } from "@/components/evidence/Bars";
 import { CareerLine } from "@/components/evidence/CareerLine";
+import { Ledger } from "@/components/evidence/Ledger";
+import { Section } from "@/components/workspace/Panel";
 import { FilingCard } from "@/components/evidence/FilingCard";
 import { PeerComparison } from "@/components/evidence/PeerComparison";
 import { StatTile } from "@/components/evidence/StatTile";
 import { Timeline } from "@/components/evidence/Timeline";
-import { CONGRESS_REF, FEC_REF, LDA_REF, LDA_REF_2, LDA_URL, expectNoAxeViolations, renderWith } from "./helpers";
+import { CONGRESS_REF, FEC_REF, LDA_REF, LDA_REF_2, LDA_URL, expectNoAxeViolations, renderWith, row } from "./helpers";
 
 afterEach(cleanup);
 
@@ -17,6 +20,47 @@ describe("StatTile", () => {
     expect(screen.getByText("USD")).toBeTruthy();
     expect(screen.getByText("Lobbying income, whole filing, all issues")).toBeTruthy();
     expect(screen.getByRole("link").getAttribute("href")).toBe(LDA_URL);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe("computed figures (decision 021)", () => {
+  it("a StatTile counted from many filings writes dollars out, says what it covers, and opens to every filing", async () => {
+    const { container } = renderWith(<StatTile value={2220000} unit="USD" label="Reported income and expenses" sub="56 reports, whole filing, all issues" sourceRefs={[LDA_REF, LDA_REF_2]} />);
+    expect(screen.getByText("$2,220,000")).toBeTruthy();
+    expect(screen.queryByText("USD")).toBeNull();
+    expect(screen.getByText("56 reports, whole filing, all issues")).toBeTruthy();
+    expect(screen.getByText("2 filings").tagName).toBe("SUMMARY");
+    expect(screen.getAllByRole("link", { hidden: true })).toHaveLength(2);
+    await expectNoAxeViolations(container);
+  });
+
+  it("Bars write every figure as text, the first bar in bone, and keep each bar's records", async () => {
+    const { container } = renderWith(<Bars measure="reported income, whole filings, all issues" unit="USD" bars={[{ label: "BEER INSTITUTE", value: 120000, sourceRefs: [LDA_REF], note: "3 filings" }, { label: "COMCAST", value: 60000, sourceRefs: [LDA_REF_2, FEC_REF] }]} />);
+    expect(screen.getByText("$120,000")).toBeTruthy();
+    expect(screen.getByText("$60,000")).toBeTruthy();
+    expect(screen.getByText("3 filings")).toBeTruthy();
+    expect(container.querySelector("figcaption")?.textContent).toBe("reported income, whole filings, all issues");
+    expect(container.querySelector('[style*="width: 50%"]')).not.toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it("Bars with nothing say no records found", () => {
+    expect(renderWith(<Bars measure="m" unit="USD" bars={[]} />).container.textContent).toContain("No records found");
+  });
+
+  it("a Ledger row shows what the filing says it is as badges", () => {
+    renderWith(<Ledger rows={[row({ badges: ["Q1 2026", "Amendment"] })]} />);
+    expect(screen.getByText("Q1 2026")).toBeTruthy();
+    expect(screen.getByText("Amendment")).toBeTruthy();
+  });
+
+  it("a Section is a named region with its heading and one line on what it shows", async () => {
+    const { container } = renderWith(<Section title="Figures" subtitle="Counted by the app" columns={2}><p>a</p><p>b</p></Section>);
+    expect(screen.getByRole("region", { name: "Figures" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Figures" })).toBeTruthy();
+    expect(screen.getByText("Counted by the app")).toBeTruthy();
+    expect(container.querySelector(".grid-cols-2")).not.toBeNull();
     await expectNoAxeViolations(container);
   });
 });
@@ -49,6 +93,13 @@ describe("FilingCard", () => {
     expect(screen.getByText("Paid to the firm by this client, whole filing, all issues")).toBeTruthy();
     expect(screen.getByRole("link").getAttribute("href")).toBe(LDA_URL);
     await expectNoAxeViolations(container);
+  });
+
+  it("is headed by the filing in words; 'One filing, in parts' is its accessible name, not a visible heading", () => {
+    renderWith(<FilingCard title="Q1 2026 registration: FANUC AMERICA CORPORATION" filingRef={LDA_REF} parts={[{ label: "Posted", value: "2026-01-15" }]} />);
+    expect(screen.getByRole("heading").textContent).toBe("Q1 2026 registration: FANUC AMERICA CORPORATION");
+    expect(screen.getByRole("region", { name: "One filing, in parts: Q1 2026 registration: FANUC AMERICA CORPORATION" })).toBeTruthy();
+    expect(screen.queryByText("One filing, in parts")).toBeNull();
   });
 });
 

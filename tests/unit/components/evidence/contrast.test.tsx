@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { cleanup } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { Bars } from "@/components/evidence/Bars";
 import { CareerLine } from "@/components/evidence/CareerLine";
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { FilingCard } from "@/components/evidence/FilingCard";
@@ -47,6 +48,10 @@ const samples: ReactElement[] = [
   <MemberCard key="8" member={{ name: "n", party: "D", state: "DE", chamber: "Senate", since: "2010" }} committees={["c"]} bills={[]} received={[]} moneyStatus="appointed_no_campaign_records" />,
   <NoRecords key="9" subject="s" source="lda.gov" />,
   <CouldNotCheck key="10" source="lda.gov" retryAfterSec={5} />,
+  <StatTile key="11" value={2220000} unit="USD" label="Reported income" sourceRefs={[LDA_REF, CONGRESS_REF]} sub="56 reports" />,
+  <Bars key="12" measure="m" unit="USD" bars={[{ label: "a", value: 2, sourceRefs: [LDA_REF], note: "1 filing" }, { label: "b", value: 1, sourceRefs: [LDA_REF, FEC_REF] }]} />,
+  <Ledger key="13" rows={[row({ badges: ["Q1 2026", "Amendment"] })]} />,
+  <FilingCard key="14" title="Q1 2026 report: X" filingRef={LDA_REF} parts={[{ label: "Income", value: "$1" }]} />,
 ];
 
 describe("evidence component text colours", () => {

@@ -16,10 +16,11 @@ export const reactive = <S extends z.ZodType>(schema: S): S => {
 };
 
 export const sourceChip = def("SourceChip", "The filing behind a figure; opens that filing.", ev.sourceChipProps);
-export const statTile = def("StatTile", "One figure with its unit, label and source.", ev.statTileProps);
+export const statTile = def("StatTile", "One figure with its unit, label and source: one record, or every record it is counted from.", ev.statTileProps);
 export const ledger = def("Ledger", 'Dated money rows with their source. Set onBehalfOf on "on behalf of" rows; they stay out of the total.', ev.ledgerProps);
 export const timeline = def("Timeline", "Dated events in one order, each with its source.", ev.timelineProps);
-export const filingCard = def("FilingCard", "One filing broken into labelled parts.", ev.filingCardProps);
+export const filingCard = def("FilingCard", "One filing broken into labelled parts, headed by the filing in words.", ev.filingCardProps);
+export const bars = def("Bars", "Amounts or counts per name, as bars with each figure written out and the records behind it.", ev.barsProps);
 export const careerLine = def("CareerLine", "A person's posts in order, as listed on filings.", ev.careerLineProps);
 export const peerComparison = def("PeerComparison", "One subject against its peers on one named measure.", ev.peerComparisonProps);
 export const memberCard = def("MemberCard", "A member of Congress: committees, bills, money received.", ev.memberCardProps);
@@ -40,14 +41,17 @@ export const entityPicker = def(
 export const callSheet = def("CallSheet", "For reporters: who to ask for comment, and what the records show about each. A contact with no record is left out. A phone number needs its record.", callSheetProps);
 export const textBlock = def("TextBlock", "A short plain sentence of records-and-dates text.", z.object({ text: z.string() }));
 
-export const evidenceDefs: readonly Def[] = [sourceChip, statTile, ledger, timeline, filingCard, careerLine, peerComparison, memberCard, noRecords, couldNotCheck];
+export const evidenceDefs: readonly Def[] = [sourceChip, statTile, ledger, timeline, filingCard, bars, careerLine, peerComparison, memberCard, noRecords, couldNotCheck];
 export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, tierChip, nearMatch, entityPicker];
 
 /** The children a Panel may hold, or the parts a Stack may hold: a union of those components' refs. */
+export const SECTION_DESCRIPTION = "A titled part of the side panel: a heading, one plain line on what it shows, then its components (columns 2 sets them in a grid).";
 export const PANEL_DESCRIPTION = "The side panel for the selected node: a title, then the components that show its records. tag is the node kind in words.";
 export const STACK_DESCRIPTION = "Root: the map, then the side panel.";
 
 /** A union of the components' refs: what a Panel may hold, or a Stack. */
 const oneOf = (items: readonly { readonly ref: object }[]) => z.union(items.map((c) => c.ref) as unknown as [z.ZodType, z.ZodType]);
 export const panelProps = (children: readonly { readonly ref: object }[]) => z.object({ title: z.string(), children: z.array(oneOf(children)), tag: z.string().optional() });
+export const sectionProps = (children: readonly { readonly ref: object }[]) =>
+  z.object({ title: z.string(), subtitle: z.string().optional(), children: z.array(oneOf(children)), columns: z.number().int().min(1).max(2).optional() });
 export const stackProps = (parts: readonly { readonly ref: object }[]) => z.object({ children: z.array(oneOf(parts)) });

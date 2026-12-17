@@ -17,7 +17,15 @@ const sourceLabel = z.string().optional().describe("Link text for the record; th
 const tier = z.enum(TIERS).optional().describe("Set by the server from the record check; the model's value is ignored");
 
 export const sourceChipProps = z.object({ sourceRef: recordRef, label: z.string(), date: z.string().optional(), tier });
-export const statTileProps = z.object({ value: z.union([z.string(), z.number()]), unit: z.string(), label: z.string(), sourceRef: recordRef, tier });
+export const statTileProps = z.object({
+  value: z.union([z.string(), z.number()]),
+  unit: z.string(),
+  label: z.string(),
+  sourceRef: recordRef.optional().describe("The one record behind the figure"),
+  sourceRefs: z.array(recordRef).optional().describe("Every record a computed figure is summed or counted from"),
+  sub: z.string().optional().describe("One plain line on what the figure covers"),
+  tier,
+});
 
 export const ledgerRow = z.object({
   date: z.string(),
@@ -29,6 +37,7 @@ export const ledgerRow = z.object({
   onBehalfOf: z.boolean().optional().describe('True when the filing reads "A on behalf of B" or "OBO" (decision 012); kept out of the total'),
   sourceRef: recordRef,
   sourceLabel,
+  badges: z.array(z.string()).optional().describe('What the filing says it is, e.g. "Q2 2026", "Amendment"'),
   tier,
 });
 export const ledgerProps = z.object({ rows: z.array(ledgerRow), groupBy: z.enum(["from", "to"]).optional(), total: z.boolean().optional() });
@@ -40,7 +49,10 @@ export const timelineProps = z.object({
 });
 
 export const filingPart = z.object({ label: z.string(), value: z.string(), explain: z.string().optional() });
-export const filingCardProps = z.object({ filingRef: recordRef, parts: z.array(filingPart), tier });
+export const filingCardProps = z.object({ filingRef: recordRef, parts: z.array(filingPart), title: z.string().optional().describe('The filing in words, e.g. "Q1 2026 report: FANUC AMERICA CORPORATION"'), tier });
+
+export const bar = z.object({ label: z.string(), value: z.number(), sourceRefs: z.array(recordRef).min(1), note: z.string().optional() });
+export const barsProps = z.object({ measure: z.string().describe('What the bars measure, e.g. "reported income, whole filings, all issues"'), unit: z.string(), bars: z.array(bar) });
 
 export const careerPost = z.object({
   title: z.string(),
@@ -89,6 +101,7 @@ export type TimelineProps = z.infer<typeof timelineProps>;
 export type FilingCardProps = z.infer<typeof filingCardProps>;
 export type CareerLineProps = z.infer<typeof careerLineProps>;
 export type PeerComparisonProps = z.infer<typeof peerComparisonProps>;
+export type BarsProps = z.infer<typeof barsProps>;
 export type MemberCardProps = z.infer<typeof memberCardProps>;
 export type NoRecordsProps = z.infer<typeof noRecordsProps>;
 export type CouldNotCheckProps = z.infer<typeof couldNotCheckProps>;

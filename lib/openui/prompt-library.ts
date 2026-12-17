@@ -20,7 +20,9 @@ const REPORTER_CHILDREN = [schemaOnly(d.textBlock), ...evidence, ...d.testingDef
 const BROADCAST_CHILDREN = [schemaOnly(d.textBlock), ...evidence];
 
 type Set = { children: readonly Part[]; panel: Part; stack: Part };
-const build = (children: readonly Part[]): Set => {
+const build = (parts: readonly Part[]): Set => {
+  const section = defineComponent({ name: "Section", description: d.SECTION_DESCRIPTION, props: d.sectionProps(parts), component: null });
+  const children = [...parts, section];
   const panel = defineComponent({
     name: "Panel",
     description: d.PANEL_DESCRIPTION,

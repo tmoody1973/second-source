@@ -6,7 +6,7 @@ import { z } from "zod/v4";
 import { PersonSwitch } from "@/components/controls/PersonSwitch";
 import { CallSheet } from "@/components/outputs/CallSheet";
 import { LargeFrame } from "@/components/evidence/size";
-import { Panel, Stack, TextBlock } from "@/components/workspace/Panel";
+import { Panel, Section, Stack, TextBlock } from "@/components/workspace/Panel";
 import * as d from "./definitions";
 import { evidence } from "./library";
 import { PERSONS } from "./persons-core";
@@ -30,6 +30,20 @@ export function panelSpec(children: readonly Part[], size: "normal" | "large" = 
       const panel = <Panel title={props.title} tag={props.tag ?? undefined}>{(props.children ?? []).map((c, i) => <div key={i}>{renderNode(c)}</div>)}</Panel>;
       return size === "large" ? <LargeFrame>{panel}</LargeFrame> : panel;
     },
+  });
+}
+
+/** A titled part of the panel holding the person's other components (never another Section). */
+export function sectionSpec(children: readonly Part[]) {
+  return defineComponent({
+    name: "Section",
+    description: d.SECTION_DESCRIPTION,
+    props: d.sectionProps(children),
+    component: ({ props, renderNode }: ComponentRenderProps<{ title: string; subtitle?: string; children: unknown[]; columns?: number }>) => (
+      <Section title={props.title} subtitle={props.subtitle ?? undefined} columns={props.columns === 2 ? 2 : 1}>
+        {(props.children ?? []).map((c, i) => <div key={i} className="min-w-0">{renderNode(c)}</div>)}
+      </Section>
+    ),
   });
 }
 
