@@ -10,4 +10,12 @@ describe("draw-in CSS", () => {
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toMatch(/\.map-box-in[\s\S]*\.map-line-draw[\s\S]*\.map-line-fade[\s\S]*animation: none/);
   });
+
+  it("boxes glide to a new place and lines hide meanwhile, and reduced motion turns both off", () => {
+    expect(css).toMatch(/\.react-flow__node\s*{[^}]*transition: transform/);
+    expect(css).toMatch(/\.map-settling \.react-flow__edge,\s*\.map-settling \.react-flow__edgelabel-renderer\s*{[^}]*animation: map-settle/); // squares too
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reduced).toMatch(/\.react-flow__node[^}]*transition: none/);
+    expect(reduced).toMatch(/\.map-settling \.react-flow__edge[^}]*animation: none/);
+  });
 });

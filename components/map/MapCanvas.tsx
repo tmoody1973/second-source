@@ -73,6 +73,9 @@ const handles = [
 ];
 const MORE_H = 44;
 
+/** How long the map settles after boxes move: the glide (360ms) and the lines' fade back (240ms), in app/globals.css. */
+const SETTLE_MS = 700;
+
 /** "id:x,y" for every box: a stable value to tell whether the positions changed. */
 const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
@@ -98,7 +101,22 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
     [nodes, links, opened, allOrgs, streaming, placed],
   );
   const now = useMemo(() => new Map(scene.boxes.map((b) => [b.id, { x: b.x, y: b.y }])), [scene]);
-  if (signature(now) !== signature(placed)) setPlaced(now);
+  // A box already drawn moving (the re-rank when a stream ends, "+ N more") settles the map: globals.css glides the boxes and
+  // hides the lines, which take the new routes at once, until the boxes arrive.
+  const [settling, setSettling] = useState(false);
+  if (signature(now) !== signature(placed)) {
+    const moved = [...now].some(([id, p]) => {
+      const was = placed.get(id);
+      return was !== undefined && (was.x !== p.x || was.y !== p.y);
+    });
+    setPlaced(now);
+    if (moved) setSettling(true);
+  }
+  useEffect(() => {
+    if (!settling) return;
+    const t = setTimeout(() => setSettling(false), SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [settling]);
 
   const shown = scene.boxes.reduce((n, b) => n + 1 + b.merged.length, 0);
   useEffect(() => onShown?.(shown), [onShown, shown]);
@@ -157,7 +175,7 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
   }, [nodes, scene, hover]);
 
   return (
-    <div className="flex h-full w-full flex-col bg-ground">
+    <div className={`flex h-full w-full flex-col bg-ground${settling ? " map-settling" : ""}`}>
       <div className="min-h-0 flex-1">
         <ReactFlow
           nodes={flowNodes}

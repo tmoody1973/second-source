@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MapCanvasView } from "@/components/map/MapCanvas";
 import { MapProvider } from "@/components/map/map-context";
@@ -328,5 +328,32 @@ describe("a map a person can read (task 24a)", () => {
     expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).not.toContain("opacity-25");
     fireEvent.focus(fanuc); // keyboard focus does the same
     expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");
+  });
+});
+
+describe("the end-of-stream re-rank glides (task 24b)", () => {
+  const two: NodeView[] = [
+    nodes[0] as NodeView,
+    { id: "client:1", kind: "organization", label: "SMALL CO", tier: "tentative" },
+    { id: "client:2", kind: "organization", label: "BIG CO", tier: "tentative" },
+  ];
+  const lines: LinkView[] = [1, 2].map((n) => ({ ...solid, to: `client:${n}`, recordRef: `lda:00000000-0000-0000-0000-00000000020${n}`, filedUsd: n * 100000, filedKind: "income", filedFirm: 76855, filedClient: n }));
+  const view = (streaming: boolean) => (
+    <RecordProvider value={{ recordFor: stored, onRetry: () => {} }}>
+      <MapProvider value={{ onSelectNode: () => {}, streaming }}>
+        <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={two} links={lines} /></div>
+      </MapProvider>
+    </RecordProvider>
+  );
+
+  it("when boxes already drawn move, the map settles: the lines hide while the boxes glide, then come back", () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(view(true));
+    expect(container.querySelector(".map-settling")).toBeNull(); // arrival order while it streams
+    rerender(view(false)); // ranked by dollars: BIG CO moves above SMALL CO
+    expect(container.querySelector(".map-settling")).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(container.querySelector(".map-settling")).toBeNull();
+    vi.useRealTimers();
   });
 });

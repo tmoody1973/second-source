@@ -119,8 +119,19 @@
 .map-box-in { animation: map-box-in 320ms ease-out backwards; }
 .map-line-draw { stroke-dasharray: 1; animation: map-line-draw 520ms ease-out backwards; }
 .map-line-fade { animation: map-line-fade 320ms ease-out backwards; }
+/* When boxes already drawn move (the end-of-stream re-rank, "+ N more"), they glide to their new place, and the lines and
+   their squares, which jump straight to the new routes, stay hidden until the boxes arrive, then fade back (Task 24b). */
+.react-flow__node { transition: transform 360ms ease-in-out; }
+@keyframes map-settle {
+  from { opacity: 0; }
+}
+.map-settling .react-flow__edge,
+.map-settling .react-flow__edgelabel-renderer { animation: map-settle 240ms ease-out 360ms backwards; }
 @media (prefers-reduced-motion: reduce) {
   .map-box-in,
   .map-line-draw,
   .map-line-fade { animation: none; }
+  .react-flow__node { transition: none; }
+  .map-settling .react-flow__edge,
+  .map-settling .react-flow__edgelabel-renderer { animation: none; }
 }
