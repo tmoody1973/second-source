@@ -3,13 +3,19 @@
 import type { SourceChipProps } from "@/lib/openui/evidence-schema";
 import { useRecordContext } from "@/lib/records/record-context";
 
+/** The LDA host that no longer resolves. Records cached before the move can still carry it, so links are rewritten here. */
+const RETIRED_LDA_HOST = "lda.senate.gov";
+
 /** Only http(s) urls are opened; a blank or odd stored value counts as "not available". */
 export function openableUrl(stored: string | undefined): string | null {
   const url = stored?.trim();
   if (!url) return null;
   try {
-    const { protocol } = new URL(url);
-    return protocol === "https:" || protocol === "http:" ? url : null;
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    if (u.hostname !== RETIRED_LDA_HOST) return url;
+    u.hostname = "lda.gov";
+    return u.href;
   } catch {
     return null;
   }

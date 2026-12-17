@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export default defineTool({
   description:
-    "Search Lobbying Disclosure Act filings (lda.senate.gov). Returns each filing with its ref (cite it in a MapLink), client, registrant, amount (whole filing, all issues) and activities, and `hunts`: the six lead hunts already run over the first 40 filings, with each saved lead and the checks that could rule it out (show a lead only by its returned id; never write a lead of your own). Use quoted names for exact matches. A could_not_check or none answer is the answer: say so and draw nothing.",
+    "Search Lobbying Disclosure Act filings (lda.gov). Returns each filing with its ref (cite it in a MapLink), client, registrant, amount (whole filing, all issues) and activities, and `hunts`: the six lead hunts already run over the first 40 filings, with each saved lead and the checks that could rule it out (show a lead only by its returned id; never write a lead of your own). Use quoted names for exact matches. A could_not_check or none answer is the answer: say so and draw nothing.",
   inputSchema: z.object({
     client_name: z.string().max(200).optional(),
     registrant_name: z.string().max(200).optional(),

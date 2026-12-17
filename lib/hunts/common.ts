@@ -25,7 +25,8 @@
  * "%.2f", "%g"), so each format the toolkit uses is reproduced here from the exact binary value.
  */
 
-export const PRINT_URL = "https://lda.senate.gov/filings/public/filing/%s/print/";
+// lda.senate.gov stopped resolving in December 2026; the same path is served on lda.gov.
+export const PRINT_URL = "https://lda.gov/filings/public/filing/%s/print/";
 
 export type Row = Readonly<Record<string, unknown>>;
 

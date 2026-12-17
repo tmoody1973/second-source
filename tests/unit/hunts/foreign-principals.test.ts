@@ -66,6 +66,6 @@ describe("foreign_principals rules on small inputs", () => {
 
   it("a foreign row whose filing is unknown cites the LDA print page", () => {
     const [r] = foreignPrincipals([], [{ filing_uuid: "zz", kind: "foreign_entity", name: "N" }]);
-    expect(r.filing_document_url).toBe("https://lda.senate.gov/filings/public/filing/zz/print/");
+    expect(r.filing_document_url).toBe("https://lda.gov/filings/public/filing/zz/print/");
   });
 });

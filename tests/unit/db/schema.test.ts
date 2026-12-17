@@ -12,7 +12,7 @@ const rec = (recordId: string, ref: string) => ({
   source: "lda",
   recordId,
   ref,
-  url: "https://lda.senate.gov/filings/x/",
+  url: "https://lda.gov/filings/x/",
   payload: { a: 1 },
 });
 

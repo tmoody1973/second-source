@@ -91,7 +91,7 @@ describe("slips thresholds on small inputs", () => {
 // Expected strings below were derived from lda_hunts.py 337-352 (the amendment branch) and _base_type
 // (270-276), then confirmed by running a scratch copy of that Python on the same rows.
 describe("slips amendment_pair path (the answer key has no such rows)", () => {
-  const PRINT = (u: string) => `https://lda.senate.gov/filings/public/filing/${u}/print/`;
+  const PRINT = (u: string) => `https://lda.gov/filings/public/filing/${u}/print/`;
   const filler = Array.from({ length: 8 }, (_, i) => ({
     filing_uuid: `x${i}`, registrant_id: "R1", registrant_name: "Reg One", client_id: `x${i}`, client_name: `Filler ${i}`,
     filing_year: "2026", filing_period: "first_quarter", filing_type: "Q1",
@@ -147,7 +147,7 @@ describe("slips amendment_pair path (the answer key has no such rows)", () => {
 
 // Decision 018: "lda" (default) pairs 1A-4A with Q1-Q4; "upstream" keeps Latent Trace's rule.
 describe("slips amendmentBase (decision 018)", () => {
-  const PRINT = (u: string) => `https://lda.senate.gov/filings/public/filing/${u}/print/`;
+  const PRINT = (u: string) => `https://lda.gov/filings/public/filing/${u}/print/`;
   const filler = Array.from({ length: 8 }, (_, i) => ({
     filing_uuid: `x${i}`, registrant_id: "R1", registrant_name: "Reg One", client_id: `x${i}`, client_name: `Filler ${i}`,
     filing_year: "2026", filing_period: "first_quarter", filing_type: "Q9",

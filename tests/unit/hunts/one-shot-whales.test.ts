@@ -52,7 +52,7 @@ describe("oneShotWhales parity with the toolkit answer key", { timeout: 60_000 }
     const [w] = oneShotWhales(rows);
     expect(w).toMatchObject({
       filing_uuid: "u1", group_count: "1", group_sum: "9e+06", sum_percentile_rank: "95.2", measure_value: "9e+06",
-      filing_document_url: "https://lda.senate.gov/filings/public/filing/u1/print/",
+      filing_document_url: "https://lda.gov/filings/public/filing/u1/print/",
       why: `client_name "O'Brien Co" appears 1 time(s) with total income 9e+06, above 95% of client_name totals`,
       query_json: '{"by": "client_name", "hunt": "one_shot_whales", "k": 50, "max_count": 1, "measure": "income", "rarity_pct": 95.0}',
     });
