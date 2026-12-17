@@ -21,9 +21,32 @@ export function bypassHeader(origin: string, env: Record<string, string | undefi
   return url.protocol === "https:" && own.includes(url.host) ? { "x-vercel-protection-bypass": secret } : {};
 }
 
-export function eveSession(origin: string, token: string | undefined = process.env.EVE_INTERNAL_TOKEN): SessionFn {
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const originOf = (u: string): string | null => {
+  try {
+    const url = new URL(u);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Where the agent runs, so where the internal token may go (final review, Minor 5): EVE_AGENT_ORIGIN when set; on Vercel this
+ * deployment's own URL; otherwise the request's origin only when it is loopback (next start, e2e). Never a Host from the request
+ * alone: null, and the session refuses to start.
+ */
+export function agentOrigin(requestUrl: string, env: Record<string, string | undefined> = process.env): string | null {
+  if (env.EVE_AGENT_ORIGIN) return originOf(env.EVE_AGENT_ORIGIN);
+  if (env.VERCEL_URL) return originOf(`https://${env.VERCEL_URL}`);
+  const own = originOf(requestUrl);
+  return own !== null && LOOPBACK.has(new URL(own).hostname) ? own : null;
+}
+
+export function eveSession(origin: string | null, token: string | undefined = process.env.EVE_INTERNAL_TOKEN): SessionFn {
   return async function* (req) {
     if (!token) throw new Error("EVE_INTERNAL_TOKEN is not set");
+    if (origin === null) throw new Error("The agent's origin is not configured: set EVE_AGENT_ORIGIN");
     const client = new Client({ baseUrl: origin, headers: { "x-internal-token": token, ...bypassHeader(origin) } });
     const { session, delivery } = await client.sessions.create({ message: buildMessage(req) });
     const cancel = () => void session.cancel().catch(() => undefined);

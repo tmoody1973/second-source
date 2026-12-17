@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { handleAsk } from "@/lib/ask/handler";
-import { eveSession } from "@/lib/ask/eve-session";
+import { agentOrigin, eveSession } from "@/lib/ask/eve-session";
 import { panelSession } from "@/lib/ask/panel-session";
 import { billLoader } from "@/lib/bill/load";
 import { repair } from "@/lib/model/autofix";
@@ -14,7 +14,7 @@ export async function POST(req: Request): Promise<Response> {
   return handleAsk(req, {
     db,
     cookies: await cookies(),
-    session: eveSession(new URL(req.url).origin),
+    session: eveSession(agentOrigin(req.url)),
     panelSession: panelSession(db, (r) => streamChat(r), billLoader({ db, sources })),
     sources,
     repair: (r) => repair(r),
