@@ -203,6 +203,9 @@ async function assertDropped(page: Page, card: Locator, nodesBefore: number) {
 
 /** Runs each lead's code-run checks (bounded) and records what settled. Person steps are listed, never answered (I4 ruling). */
 async function workLeads(page: Page, f: Findings) {
+  // The panel's leads are in their own tab (Task 23): open it, so a card and its Run check buttons are on screen.
+  const leadsTab = aside(page).getByRole("tab", { name: /^(Leads|Worth a closer look) \(\d+\)$/ });
+  if ((await leadsTab.count()) > 0) await leadsTab.click();
   const cards = aside(page).locator("article[data-status]");
   const nodesBefore = await boxes(page).count();
   for (let i = 0; i < (await cards.count()); i++) {
