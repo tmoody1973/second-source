@@ -132,7 +132,13 @@
   from { opacity: 0; transform: translateY(8px); }
 }
 .learn-step-in { animation: learn-step-in 280ms ease-out backwards; }
+/* The side panel's Expand view (Task 23) fades up over the workspace. */
+@keyframes panel-expand {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.panel-expand-in { animation: panel-expand 200ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
+  .panel-expand-in,
   .learn-step-in,
   .map-box-in,
   .map-line-draw,

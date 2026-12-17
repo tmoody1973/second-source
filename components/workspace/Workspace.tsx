@@ -19,8 +19,13 @@ import { mapCounts, mapStreaming, nodeLabel, type InvestigationState } from "@/l
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
+import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
+import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
 import { MapStatus, PanelNotices } from "./Notices";
+import { PanelChromeProvider } from "./panel-chrome";
+import { PanelDials } from "./PanelDials";
+import { useExpand } from "./use-expand";
 import { TopBar } from "./TopBar";
 import { ASK_LIMIT } from "@/components/controls/AskBox";
 import { Working } from "./Working";
@@ -70,6 +75,20 @@ function PanelEmpty({ phase }: { phase: EmptyPhase }) {
 
 const NO_WEB: WebCaps = { search: false, check: false };
 
+/** The last `root = X(...)` wins in OpenUI Lang: a Panel root draws "Outside the filings" as a tab, any other root below it. */
+const rootIsPanel = (program: string): boolean => [...program.matchAll(/^root\s*=\s*(\w+)\(/gm)].at(-1)?.[1] === "Panel";
+
+/** The dials (Task 23) belong to the rows they were set on: a new panel's rows start them open again, with no effect. */
+function useDials(rows: PanelRows | null) {
+  const [state, setState] = useState<{ rows: PanelRows | null; dials: Dials }>({ rows: null, dials: OPEN_DIALS });
+  const dials = state.rows === rows ? state.dials : OPEN_DIALS;
+  const setDials = useCallback((d: Dials) => setState({ rows, dials: d }), [rows]);
+  return { dials, setDials };
+}
+
+const TOGGLE =
+  "min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone aria-pressed:bg-bone aria-pressed:text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
+
 /** `/?q=…` puts a question in the box without asking it (Task 32a): a live answer costs money, so the person presses Submit. */
 const noSubscribe = () => () => {};
 const useQuestionParam = (): string =>
@@ -112,14 +131,27 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const mapWords = useMemo(() => ({ plain: plainFor(inv.person) && !official, bill: false }), [inv.person, official]);
   const panelWords = useMemo(() => ({ plain: plainFor(inv.panelPerson) && !official, bill: inv.selectedNodeId?.startsWith("bill:") === true }), [inv.panelPerson, inv.selectedNodeId, official]);
   const outside = web.search && canGoDeeper && inv.investigationId !== null && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
+  const outsideView = useMemo(() => (outside ? <Renderer key={inv.selectedNodeId} response={outside} library={libraryFor(inv.panelPerson)} /> : null), [outside, inv.selectedNodeId, inv.panelPerson]);
+  const outsideInPanel = rootIsPanel(inv.panel);
+  // The dials (Task 23): the server's figure statements written again from the rows the dials keep, after the panel's own, so
+  // the later statement under each name is the one drawn. No request, no model call. Broadcast's large panel has none.
+  const rows = inv.panelPerson === "broadcast" ? null : inv.panelRows;
+  const { dials, setDials } = useDials(rows);
+  const overrides = useMemo(() => (rows ? dialOverrides(rows.nodeId, rows.rows, rows.cut, rows.plain, dials) : null), [rows, dials]);
+  const response = overrides ? `${inv.panel}\n${overrides}\n` : inv.panel;
+  const chrome = useMemo(() => ({ dials: rows ? <PanelDials data={rows} dials={dials} onChange={setDials} /> : null, outside: outsideInPanel ? outsideView : null }), [rows, dials, setDials, outsideInPanel, outsideView]);
+  const { expanded: wantsExpanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand();
+  const expanded = wantsExpanded && inv.panel !== "";
 
   return (
     <RecordProvider value={records}>
       <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
-        <TopBar initialQuestion={question} onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
+        <div inert={expanded} className="contents">
+          <TopBar initialQuestion={question} onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
+        </div>
         <main className="flex min-h-0 flex-1">
           <WordingProvider value={mapWords}>
-          <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
+          <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={expanded} className="relative min-w-0 flex-1 bg-ground">
             <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div>
             {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
             {inv.map === "" ? (
@@ -134,21 +166,34 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
             )}
           </section>
           </WordingProvider>
-          <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="relative flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
+          {/* The 480px column stays in the row while the panel is expanded over the page, so the map does not move. */}
+          <div className="flex w-[480px] shrink-0">
+          {expanded ? <div data-testid="panel-backdrop" aria-hidden="true" className="fixed inset-0 z-30 bg-ground/85" /> : null}
+          <aside
+            ref={dialogRef}
+            aria-label="Side panel"
+            aria-busy={inv.pending.panel > 0}
+            role={expanded ? "dialog" : undefined}
+            aria-modal={expanded ? true : undefined}
+            className={expanded ? "panel-expand-in fixed inset-x-6 top-6 bottom-6 z-40 mx-auto flex max-w-[1200px] flex-col border-2 border-bone bg-panel" : "relative flex w-full flex-col border-l border-rule bg-panel"}
+          >
             {codeOpen ? <CodeDrawer code={inv.code} onClose={() => setCodeOpen(false)} /> : null}
-            {offersPlain ? (
-              <div className="flex justify-end border-b border-rule px-6 py-2">
-                <button
-                  type="button"
-                  aria-pressed={official}
-                  onClick={() => setOfficial((v) => !v)}
-                  className="min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone aria-pressed:bg-bone aria-pressed:text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
-                >
-                  Show official wording
-                </button>
+            {offersPlain || inv.panel !== "" ? (
+              <div className="flex justify-end gap-2 border-b border-rule px-6 py-2">
+                {inv.panel !== "" ? (
+                  // Not offered on narrow screens, where the panel already takes the width (Task 23).
+                  <button ref={buttonRef} type="button" aria-haspopup="dialog" onClick={toggleExpand} className={`${TOGGLE} mr-auto hidden items-center lg:inline-flex`}>
+                    {expanded ? "Back to map" : "Expand"}
+                  </button>
+                ) : null}
+                {offersPlain ? (
+                  <button type="button" aria-pressed={official} onClick={() => setOfficial((v) => !v)} className={TOGGLE}>
+                    Show official wording
+                  </button>
+                ) : null}
               </div>
             ) : null}
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div ref={scrollRef} data-testid="panel-scroll" className="min-h-0 flex-1 overflow-y-auto">
               {inv.work ? <Working log={inv.work} /> : null}
               <WordingProvider value={panelWords}>
               <ToolProvider tools={tools}>
@@ -161,12 +206,10 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
                         This panel was built for {PERSON_LABELS[inv.panelPerson]}. {PERSON_LABELS[inv.person]} applies to the next box you pick.
                       </p>
                     ) : null}
-                    <Renderer key={inv.panelPerson} response={inv.panel} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
-                    {outside ? (
-                      <div className="border-t border-rule px-6 py-6">
-                        <Renderer key={inv.selectedNodeId} response={outside} library={libraryFor(inv.panelPerson)} />
-                      </div>
-                    ) : null}
+                    <PanelChromeProvider value={chrome}>
+                      <Renderer key={inv.panelPerson} response={response} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
+                    </PanelChromeProvider>
+                    {outsideView && !outsideInPanel ? <div className="border-t border-rule px-6 py-6">{outsideView}</div> : null}
                   </>
                 )}
                 <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
@@ -186,6 +229,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
               </div>
             ) : null}
           </aside>
+          </div>
         </main>
       </div>
     </RecordProvider>

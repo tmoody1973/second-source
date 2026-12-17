@@ -18,4 +18,10 @@ describe("draw-in CSS", () => {
     expect(reduced).toMatch(/\.react-flow__node[^}]*transition: none/);
     expect(reduced).toMatch(/\.map-settling \.react-flow__edge[^}]*animation: none/);
   });
+
+  it("the expanded panel eases in, and reduced motion turns it off (Task 23)", () => {
+    expect(css).toMatch(/\.panel-expand-in\s*{[^}]*animation: panel-expand/);
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reduced).toMatch(/\.panel-expand-in[\s\S]*animation: none/);
+  });
 });
