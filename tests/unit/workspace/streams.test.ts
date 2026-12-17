@@ -9,6 +9,12 @@ import { handleTap } from "@/lib/tap/handler";
 import { decodeEvents, encodeEvent, type StreamEvent } from "@/lib/stream/events";
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import type { SessionFn } from "@/lib/ask/session";
+import { leadIdsFor } from "@/lib/agent/lead-tools";
+import { panelSession, type PanelChat } from "@/lib/ask/panel-session";
+import { nodeRecords } from "@/lib/map/tap-context";
+import { literal } from "@/lib/openui/literal";
+import { factRows } from "@/lib/panel/rows";
+import { panelFigures } from "@/lib/panel/statements";
 import { chunked, GEMINI_DEEPER, GEMINI_TAP, nodeIdsOf, REPORTER, reply } from "../map/helpers";
 import { events, fakeSession, GUEST, jar, post, seedCache } from "../api/ask-helpers";
 import { citedUuids } from "../../../scripts/fixtures/convert-panel";
@@ -56,6 +62,29 @@ async function savedInvestigation(): Promise<string> {
   return id;
 }
 
+/**
+ * Task 23's panel: the real panel session (decision 020/021), so the server's figure statements and the rows behind them come
+ * first; the fake model writes only what a model writes there, a root over those names, the leads the hunts raised and a
+ * Sources section of the filings, each card holding nothing but what the filing says (its type and posting date).
+ */
+async function figuresReply(nodeId: string): Promise<string> {
+  const { records } = await nodeRecords(db, nodeId);
+  const rows = factRows(records);
+  // The server's own root names its sections; the model's root keeps them, in order, and adds its leads and sources.
+  const head = /^root = Panel\(("(?:[^"\\]|\\.)*"), \[([^\]]*)\]/m.exec(panelFigures(nodeId, rows)?.text ?? "");
+  if (!head) throw new Error(`no figures for ${nodeId}`);
+  await runHuntsTool(db, records.map((r) => r.nativeId)); // the panel session runs them again; this only reads their lead ids
+  const leads = [...(await leadIdsFor(db, records.map((r) => r.nativeId)))].slice(0, 2);
+  const cards = rows.slice(0, 3);
+  return [
+    `panel = Panel(${head[1]}, [${[head[2], ...leads.map((_, i) => `lead_${i + 1}`), "sources"].join(", ")}], "Lobbying firm")`,
+    ...leads.map((id, i) => `lead_${i + 1} = LeadCard(${literal(id)}, "Lead", "Pattern", [], "open", [])`),
+    `sources = Section("Sources", "The filings this panel counts from.", [${cards.map((_, i) => `f${i + 1}`).join(", ")}])`,
+    ...cards.map((r, i) => `f${i + 1} = FilingCard(${literal(r.ref)}, ${literal([{ label: "Filing", value: r.typeWords }, { label: "Posted", value: r.date ?? "No date on the filing" }])})`),
+  ].join("\n");
+}
+const replyChat = (text: string): PanelChat => () => chunked(text, 40);
+
 describe("recorded workspace streams", () => {
   it("first answer (the reporter fixture)", async () => {
     const res = await post(db, huntingSession(reply(REPORTER)), { kind: "first_answer", person: "reporter", question: "Who started lobbying on AI bills this year?" }, { repair: noRepair });
@@ -82,10 +111,20 @@ describe("recorded workspace streams", () => {
     expect(es.some((e) => e.type === "statements" && e.target === "panel")).toBe(true);
     compare("panel-invariant", es);
   });
+
+  it("panel for HOGAN LOVELLS through the panel session: the server's figures and rows, then a reply for every tab (Task 23)", async () => {
+    const id = await savedInvestigation();
+    const nodeId = "registrant:18422";
+    const res = await post(db, huntingSession(""), { kind: "panel", person: "reporter", investigationId: id, nodeId }, { repair: noRepair, panelSession: panelSession(db, replyChat(await figuresReply(nodeId))) });
+    const es = await events(res);
+    expect(es.filter((e) => e.type === "panel_rows")).toHaveLength(1);
+    expect(es.some((e) => e.type === "statements" && /^lead_1 = LeadCard\("[0-9a-f-]{36}"/.test(e.text))).toBe(true);
+    compare("panel-hogan-figures", es);
+  });
 });
 
 describe("the committed workspace streams show real components (finding 3)", () => {
-  const FILES = ["first-answer", "tap-invariant", "panel-invariant"] as const;
+  const FILES = ["first-answer", "tap-invariant", "panel-invariant", "panel-hogan-figures"] as const;
   const read = (name: string): StreamEvent[] => decodeEvents(readFileSync(`${DIR}/${name}.ndjson`, "utf8"), "").events;
   const drops = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statement_dropped" ? [e] : []));
 
