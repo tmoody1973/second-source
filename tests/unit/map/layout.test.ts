@@ -138,6 +138,29 @@ describe("an in-house filer is one box through any line its own filing backs (re
   });
 });
 
+describe("one line per filing between two boxes: the solid one wins over a dashed copy", () => {
+  const R = node("registrant:401108841", "lobbying_firm", "PINTEREST, INC.");
+  const C = node("client:61226", "organization", "PINTEREST, INC.");
+  const bill = node("bill:s1367-119", "bill", "S. 1367");
+  const own = { filedUsd: 200000, filedKind: "expenses" as const, filedFirm: 401108841, filedClient: 61226, selfFiled: true, recordRef: "lda:98e5f9ac-0000-0000-0000-000000000002" };
+  it("a merged box's dashed line drawn before its solid line on the same filing: the one line drawn is solid", () => {
+    const dashed = { ...filed(C.id, bill.id, "lobbied_on", own), tier: "tentative" as const };
+    const solid = filed(R.id, bill.id, "lobbied_on", own);
+    const hired = filed(R.id, C.id, "hired", own);
+    for (const order of [[dashed, solid, hired], [hired, solid, dashed]]) {
+      const lines = mapScene([R, C, bill], order).routes.filter((r) => r.from === C.id && r.to === bill.id);
+      expect(lines.map((r) => r.link.tier)).toEqual(["ground_truth"]);
+    }
+  });
+  it("the same two boxes and filing, dashed then solid, with no merge: one solid line", () => {
+    const firm = node("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)");
+    const org = node("client:70592", "organization", "FANUC AMERICA CORPORATION");
+    const solid = filed(firm.id, org.id, "hired", { filedFirm: 76855, filedClient: 70592 });
+    const lines = mapScene([firm, org], [{ ...solid, tier: "tentative" }, solid]).routes;
+    expect(lines.map((r) => r.link.tier)).toEqual(["ground_truth"]);
+  });
+});
+
 describe("an amendment replaces the report it amends, as in the panel (review I1)", () => {
   const firm = node("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)");
   const org = node("client:70592", "organization", "FANUC AMERICA CORPORATION");

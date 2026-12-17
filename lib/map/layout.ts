@@ -252,14 +252,16 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
   const alias = inHouseMerges(ids, solid);
   const boxOf = (id: string) => alias.get(id) ?? id;
   const all = drafts(nodes, solid, alias);
-  const seen = new Set<string>(); // a merged box's two lines on one filing to one box are one line
-  const drawnAll: DrawnLink[] = links.flatMap((link, i) => {
+  // A merged box's two lines on one filing to one box are one line, and a solid one wins over a dashed copy, whichever came first.
+  const byFiling = new Map<string, DrawnLink>();
+  links.forEach((link, i) => {
     const [from, to] = [boxOf(link.from), boxOf(link.to)];
+    if (!ids.has(link.from) || !ids.has(link.to) || from === to) return;
     const same = `${from}|${to}|${link.recordRef}`;
-    if (!ids.has(link.from) || !ids.has(link.to) || from === to || seen.has(same)) return [];
-    seen.add(same);
-    return [{ key: `link-${i}`, link, from, to }];
+    const prev = byFiling.get(same);
+    if (!prev || (!isSolid(prev.link.tier) && isSolid(link.tier))) byFiling.set(same, { key: `link-${i}`, link, from, to });
   });
+  const drawnAll: DrawnLink[] = [...byFiling.values()];
   const vis = visibility(all, drawnAll, o);
   const ds = all.filter((d) => vis.shown.has(d.id));
   const cols = rowOrder(ds, vis.near);
