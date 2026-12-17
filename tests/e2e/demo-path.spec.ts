@@ -1,10 +1,13 @@
 // The demo minute (design spec, "Build order (decision 008)") on live records, measured (Task 20).
-// DEMO_LIVE=1 runs it against the real app (`npm run dev`, real keys, Neon dev): paid model calls, about $0.75 a pass
-// at Task 20's measured gateway prices (a first answer about $0.25, a tap panel about $0.04).
+// DEMO_LIVE=1 runs it against the real app, built (`npx eve build && npm run build && npx next start`, never `next dev`, so no
+// route compile time lands in the numbers), with real keys and Neon dev: paid model calls, about $0.80 a pass at Task 20's
+// measured gateway prices (two first answers about $0.25 each, a tap panel a few cents).
 // Without DEMO_LIVE, /api/ask and /api/tap come from the recorded streams (as in workspace.spec.ts), to debug selectors for free.
 // Two kinds of assertion (Task 20 rulings, ruling 1): app behaviour is asserted hard; what depends on the live records
 // (S. 4591 on the map, a check dropping a lead, a lead holding, a near match) is asserted when present and otherwise recorded
-// as an annotation, "not present on live records: <what>". Nothing here changes the question, a prompt or the data to make one appear.
+// as an annotation, "not present on live records: <what>" ("not present in the recorded streams" on a fixture run). Nothing here
+// changes the question, a prompt or the data to make one appear. The test never answers a person's step: checks are app-wide,
+// so a test click would plant a judgement no person made, for every investigation. Only checks the code runs may settle a lead.
 import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
@@ -19,7 +22,7 @@ const WAIT = LIVE ? 240_000 : 15_000;
 test.use({ actionTimeout: 30_000 }); // a stuck action fails in 30 s, not at the test timeout
 
 type Ev = { type: string; target?: string; reason?: string; component?: string; source?: string; timings?: unknown; components?: string[]; at: number };
-type Req = { path: string; body: { kind?: string; nodeId?: string; person?: string }; start: number; end: number | null; events: Ev[] };
+type Req = { path: string; body: { kind?: string; nodeId?: string; person?: string }; start: number; end: number | null; events: Ev[]; unreadLines: number };
 type Box = { at: number; n: number };
 
 /** Wraps fetch in the page: each /api/ask and /api/tap stream is teed and logged (event types, reasons, component names; no record text). */
@@ -31,7 +34,7 @@ function recorder() {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const path = new URL(url, location.href).pathname;
     if (path !== "/api/ask" && path !== "/api/tap") return orig(input, init);
-    const req: Req = { path, body: init?.body ? JSON.parse(String(init.body)) : {}, start: performance.now(), end: null, events: [] };
+    const req: Req = { path, body: init?.body ? JSON.parse(String(init.body)) : {}, start: performance.now(), end: null, events: [], unreadLines: 0 };
     w.__demo.requests.push(req);
     const res = await orig(input, init);
     if (!res.body) return res;
@@ -47,7 +50,13 @@ function recorder() {
           const lines = (carry + dec.decode(value, { stream: true })).split("\n");
           carry = lines.pop() ?? "";
           for (const l of lines.filter((x) => x.trim() !== "")) {
-            const e = JSON.parse(l) as Record<string, unknown>;
+            let e: Record<string, unknown>;
+            try {
+              e = JSON.parse(l) as Record<string, unknown>;
+            } catch {
+              req.unreadLines += 1; // counted, so a bad line cannot silently shorten the event counts
+              continue;
+            }
             const text = typeof e.text === "string" ? e.text : "";
             const components = [...text.matchAll(/^\s*\w+\s*=\s*([A-Z]\w*)\(/gm)].map((m) => m[1] as string);
             const rest = Object.fromEntries(Object.entries(e).filter(([k]) => k !== "text" && k !== "message")); // no record text kept
@@ -85,7 +94,7 @@ const aside = (page: Page) => page.getByRole("complementary", { name: "Side pane
 const boxes = (page: Page) => mapSection(page).locator("button[data-kind]");
 const boxLabel = (b: Locator) => b.locator("span").first().innerText();
 const log = (page: Page) => page.evaluate(() => (window as unknown as { __demo: { requests: Req[]; boxes: Box[] } }).__demo);
-const note = (what: string) => test.info().annotations.push({ type: "not present on live records", description: what });
+const note = (what: string) => test.info().annotations.push({ type: LIVE ? "not present on live records" : "not present in the recorded streams", description: what });
 
 async function idle(page: Page) {
   await expect(mapSection(page)).toHaveAttribute("aria-busy", "false", { timeout: WAIT });
@@ -154,7 +163,16 @@ async function nextTappable(page: Page, tapped: Set<string>, kind?: string, labe
   return null;
 }
 
-type Findings = { leadCardsSeen: number; dropped: string[]; held: string[]; personAnswers: string[]; arrived: string[]; nearMatches: string[]; checkRuns: number };
+type Findings = {
+  leadCardsSeen: number;
+  arrived: Record<string, string>; // lead id -> the status its first card arrived with
+  dropped: Record<string, string>; // lead id -> which check dropped it, and who ran it
+  held: Record<string, string>;
+  personSteps: Record<string, string>; // "lead id/check id" -> needs a person, not answered by the test
+  checkRunsByTest: string[]; // "lead id/check id -> result status"
+  nearMatches: { a: string; b: string; onMap: number }[];
+  checkRuns: number;
+};
 
 /** Rule 6 on every lead card in the panel: its first section heading is "Rule these out first", above its checks. */
 async function assertLeadOpenings(page: Page, f: Findings) {
@@ -169,7 +187,8 @@ async function assertLeadOpenings(page: Page, f: Findings) {
     });
     expect(order, "the checks come after 'Rule these out first'").toBeTruthy();
     f.leadCardsSeen += 1;
-    f.arrived.push(`${await card.locator("h3").innerText()} — arrived ${await card.getAttribute("data-status")}`);
+    const id = (await card.getAttribute("data-lead-id")) ?? `card ${f.leadCardsSeen}`;
+    f.arrived[id] ??= (await card.getAttribute("data-status")) ?? "";
   }
 }
 
@@ -181,74 +200,65 @@ async function assertDropped(page: Page, card: Locator, nodesBefore: number) {
   expect(await boxes(page).count()).toBe(nodesBefore); // and nothing leaves the map
 }
 
-/** Runs each lead's code-settled checks (bounded), then answers person steps on at most one lead. Records what happened. */
+/** Runs each lead's code-run checks (bounded) and records what settled. Person steps are listed, never answered (I4 ruling). */
 async function workLeads(page: Page, f: Findings) {
   const cards = aside(page).locator("article[data-status]");
   const nodesBefore = await boxes(page).count();
   for (let i = 0; i < (await cards.count()); i++) {
     const card = cards.nth(i);
-    const headline = await card.locator("h3").innerText();
-    if ((await card.getAttribute("data-status")) === "dropped") await assertDropped(page, card, nodesBefore);
+    const id = (await card.getAttribute("data-lead-id")) ?? `card ${i + 1}`;
+    const droppedBy = async () => (await card.locator("li", { hasText: "Checked: rules it out" }).first().getAttribute("data-check-id")) ?? "?";
+    if ((await card.getAttribute("data-status")) === "dropped") {
+      await assertDropped(page, card, nodesBefore);
+      f.dropped[id] ??= `arrived dropped, by check ${await droppedBy()} (run by the server)`;
+    }
     while ((await card.getAttribute("data-status")) === "open" && f.checkRuns < MAX_CHECK_RUNS) {
       const run = card.getByRole("button", { name: "Run check" }).first();
       if ((await run.count()) === 0) break;
       const row = card.locator("li").filter({ has: page.getByRole("button", { name: "Run check" }) }).first();
-      const question = await row.locator("span").first().innerText();
+      const check = (await row.getAttribute("data-check-id")) ?? "?";
       await run.click();
       f.checkRuns += 1;
       await expect(row.getByRole("button", { name: "Run check" })).toHaveCount(0, { timeout: 60_000 });
-      if ((await card.getAttribute("data-status")) === "dropped") {
+      const status = (await card.getAttribute("data-status")) ?? "";
+      f.checkRunsByTest.push(`${id}/${check} -> lead ${status}`);
+      if (status === "dropped") {
         await assertDropped(page, card, nodesBefore);
-        f.dropped.push(`${headline} — dropped by "${question}"`);
+        f.dropped[id] ??= `dropped by check ${check} (run by the test)`;
       }
     }
-  }
-  // A hold: prefer one the code checks settled alone; else answer the person steps of one open lead (brief, Step 1).
-  for (let i = 0; i < (await cards.count()) && f.held.length === 0; i++) {
-    const card = cards.nth(i);
-    if ((await card.getAttribute("data-status")) !== "holds") continue;
-    await expect(card.getByText("Holds: no check ruled it out")).toBeVisible();
-    f.held.push(`${await card.locator("h3").innerText()} — holds (arrived or settled by code checks)`);
-  }
-  for (let i = 0; i < (await cards.count()) && f.held.length === 0 && f.personAnswers.length === 0; i++) {
-    const card = cards.nth(i);
-    if ((await card.getAttribute("data-status")) !== "open" || (await card.getByRole("button", { name: "Run check" }).count()) > 0) continue;
-    const asks = card.getByRole("button", { name: "Does not rule it out" });
-    if ((await asks.count()) === 0) continue;
-    const headline = await card.locator("h3").innerText();
-    while ((await asks.count()) > 0 && f.checkRuns < MAX_CHECK_RUNS) {
-      const row = card.locator("li").filter({ has: page.getByRole("button", { name: "Does not rule it out" }) }).first();
-      f.personAnswers.push(`${headline}: "${await row.locator("span").first().innerText()}" answered "Does not rule it out" by the test`);
-      await asks.first().click();
-      f.checkRuns += 1;
-      await expect(row.getByRole("button", { name: "Does not rule it out" })).toHaveCount(0, { timeout: 60_000 });
-    }
-    if ((await card.getAttribute("data-status")) === "holds") {
+    const status = await card.getAttribute("data-status");
+    if (status === "holds") {
       await expect(card.getByText("Holds: no check ruled it out")).toBeVisible();
-      f.held.push(`${headline} — holds after the test answered its person steps`);
+      f.held[id] ??= f.arrived[id] === "holds" ? "arrived holding" : "holds after code-run checks";
+    }
+    if (status === "open") {
+      const rows = card.locator("li").filter({ has: page.getByRole("button", { name: "Does not rule it out" }) });
+      for (const check of await rows.evaluateAll((ls) => ls.map((l) => l.getAttribute("data-check-id") ?? "?"))) {
+        f.personSteps[`${id}/${check}`] = "needs a person, not answered by the test";
+      }
     }
   }
 }
 
-/** R14: each near-match card names two records; both are still separate boxes on the map. Nothing is decided for the person. */
+/** R14: a near-match card names two records by node id; they are two different ids, and each one on the map is its own box. */
 async function checkNearMatches(page: Page, f: Findings) {
   const cards = aside(page).locator('section[aria-label="Possible same record"]');
+  const onMap = await boxes(page).evaluateAll((bs) => bs.map((x) => x.getAttribute("data-node-id") ?? ""));
   for (let i = 0; i < (await cards.count()); i++) {
-    const [a, b] = await cards.nth(i).locator("b").allInnerTexts();
-    const labels = await boxes(page).evaluateAll((bs) => bs.map((x) => x.querySelector("span")?.textContent ?? ""));
-    const hits = (l: string | undefined) => labels.filter((x) => x === l).length;
-    if (a === b) expect(hits(a), `"${a}" twice: two boxes`).toBeGreaterThanOrEqual(2);
-    else {
-      expect(hits(a), `near match "${a}" is a box of its own`).toBeGreaterThanOrEqual(1);
-      expect(hits(b), `near match "${b}" is a box of its own`).toBeGreaterThanOrEqual(1);
-    }
-    f.nearMatches.push(`${a} / ${b}`);
+    const [a, b] = await cards.nth(i).locator("[data-node-id]").evaluateAll((ps) => ps.map((p) => p.getAttribute("data-node-id") ?? ""));
+    expect(a, "a near match names two records").toBeTruthy();
+    expect(b, "a near match names two records").toBeTruthy();
+    expect(a, "a near match is never one record").not.toBe(b);
+    const drawn = [a, b].filter((x) => onMap.includes(x as string));
+    for (const x of drawn) expect(onMap.filter((y) => y === x).length, `${x} is one box of its own`).toBe(1);
+    if (!f.nearMatches.some((m) => m.a === a && m.b === b)) f.nearMatches.push({ a: a as string, b: b as string, onMap: drawn.length });
   }
 }
 
 async function inspectPanel(page: Page, f: Findings) {
   await assertLeadOpenings(page, f);
-  if (f.dropped.length === 0 || f.held.length === 0) await workLeads(page, f);
+  await workLeads(page, f);
   await checkNearMatches(page, f);
 }
 
@@ -257,7 +267,7 @@ test("the demo minute on live records, measured", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(recorder);
   if (!LIVE) await serveFixtures(page);
-  const f: Findings = { leadCardsSeen: 0, dropped: [], held: [], personAnswers: [], arrived: [], nearMatches: [], checkRuns: 0 };
+  const f: Findings = { leadCardsSeen: 0, arrived: {}, dropped: {}, held: {}, personSteps: {}, checkRunsByTest: [], nearMatches: [], checkRuns: 0 };
   const taps: TapResult[] = [];
   const tapped = new Set<string>();
   const tap = async (b: Locator) => {
@@ -291,7 +301,7 @@ test("the demo minute on live records, measured", async ({ page }) => {
       callSheet: callSheetLog,
       invalid,
       repairs,
-      requests: d.requests.map((r) => ({ path: r.path, kind: r.body.kind ?? "tap", person: r.body.person, events: r.events.length, errors: r.events.filter((e) => ["error", "limit", "reply_cut_off", "could_not_check", "no_records"].includes(e.type)).map((e) => `${e.type}${e.reason ? `:${e.reason}` : ""}${e.source ? `:${e.source}` : ""}`) })),
+      requests: d.requests.map((r) => ({ path: r.path, kind: r.body.kind ?? "tap", person: r.body.person, events: r.events.length, unreadLines: r.unreadLines, errors: r.events.filter((e) => ["error", "limit", "reply_cut_off", "could_not_check", "no_records"].includes(e.type)).map((e) => `${e.type}${e.reason ? `:${e.reason}` : ""}${e.source ? `:${e.source}` : ""}`) })),
     };
     const out = process.env.DEMO_RESULTS ?? test.info().outputPath("demo-results.json");
     writeFileSync(out, JSON.stringify(results, null, 2));
@@ -319,6 +329,8 @@ test("the demo minute on live records, measured", async ({ page }) => {
       }
       if (!bill) return note("any bill box on the demo map (R7 firm-versus-bill panel check not run)");
       const billTap = await tap(bill);
+      expect(firm.panelComponents.length, "the firm's panel was recorded with its components").toBeGreaterThan(0);
+      expect(billTap.panelComponents.length, "the bill's panel was recorded with its components").toBeGreaterThan(0);
       expect(billTap.panelComponents.join(","), "a bill's panel is composed from other components than a firm's").not.toBe(firm.panelComponents.join(","));
     });
 
@@ -333,9 +345,10 @@ test("the demo minute on live records, measured", async ({ page }) => {
 
     await test.step("0:25 to 0:40 leads, checks and near matches, as the records have them", () => {
       if (f.leadCardsSeen === 0) note("a lead in any panel of the demo map");
-      if (f.dropped.length === 0) note("a code-settled check dropping a lead in this run");
-      if (f.held.length === 0) note("a lead that holds");
+      if (Object.keys(f.dropped).length === 0) note("a code-settled check dropping a lead");
+      if (Object.keys(f.held).length === 0) note("a lead that holds");
       if (f.nearMatches.length === 0) note("a near-match card");
+      else if (!f.nearMatches.some((m) => m.onMap === 2)) note("a near match with both records drawn on the map");
     });
 
     demoNodes = await boxes(page).count();

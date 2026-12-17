@@ -40,6 +40,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         aria-pressed={selected}
         data-border={border}
         data-kind={node.kind}
+        data-node-id={node.id}
         onClick={() => onSelectNode(node.id)}
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;

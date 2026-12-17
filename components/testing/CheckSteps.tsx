@@ -49,7 +49,7 @@ export function CheckSteps({ leadId, steps, onResult }: Props) {
       <p className="font-mono text-xs text-mute">{done} of {steps.length} checked</p>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {shown.map((s) => (
-          <li key={s.id} className={ROW}>
+          <li key={s.id} data-check-id={s.id} className={ROW}>
             <div className="flex items-start justify-between gap-3">
               <span className="text-sm font-medium">{s.question}</span>
               {s.state !== "not_run" ? <span className={`${CHIP} whitespace-nowrap border-2 border-bone text-bone`}>{STATE_WORD[s.state]}</span> : null}

@@ -32,7 +32,7 @@ export function NearMatch({ investigationId, a, b, sharedFields, differingFields
   return (
     <section aria-label="Possible same record" className="flex flex-col gap-2 text-bone">
       {[a, b].map((s) => (
-        <p key={s.nodeId} className="m-0 text-[13px] leading-[19px]"><b>{s.label}</b>{s.detail ? `, ${s.detail}` : ""}</p>
+        <p key={s.nodeId} data-node-id={s.nodeId} className="m-0 text-[13px] leading-[19px]"><b>{s.label}</b>{s.detail ? `, ${s.detail}` : ""}</p>
       ))}
       <p className="m-0 text-xs text-mute">No shared ID. Evidence: <span className="font-semibold text-bone">{STRENGTH[evidence]}</span></p>
       {sharedFields.length > 0 ? <p className="m-0 text-xs text-mute">Shared: {sharedFields.map((f) => <span key={f} className="mr-2 text-bone">{f}</span>)}</p> : null}

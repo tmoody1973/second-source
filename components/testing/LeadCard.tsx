@@ -18,7 +18,7 @@ export function LeadCard({ leadId, headline, patternName, evidenceRefs, status, 
   const dropped = shownStatus === "dropped";
 
   return (
-    <article data-status={shownStatus} className={`flex flex-col gap-4 ${dropped ? "border border-dim p-4 text-mute" : "text-bone"}`}>
+    <article data-status={shownStatus} data-lead-id={leadId} className={`flex flex-col gap-4 ${dropped ? "border border-dim p-4 text-mute" : "text-bone"}`}>
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Lead · {patternName}</p>
