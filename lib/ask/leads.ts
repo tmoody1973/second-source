@@ -48,6 +48,39 @@ function shapeOf(text: string): Shape | null {
   }
 }
 
+/** Server statements an Everyone panel opens with (Task 31, lib/panel/statements.ts): the model's root keeps them first. */
+export const PINNED_FIRST = ["summary", "bill_line"] as const;
+
+/** An expression written back as OpenUI Lang; null for a form this does not write (the root then passes as the model wrote it). */
+function langOf(n: ASTNode): string | null {
+  const all = (xs: readonly ASTNode[]): string[] | null => {
+    const out = xs.map(langOf);
+    return out.every((x) => x !== null) ? (out as string[]) : null;
+  };
+  switch (n.k) {
+    case "Str": case "Num": case "Bool": return JSON.stringify(n.v);
+    case "Null": return "null";
+    case "Ref": return n.n;
+    case "Arr": { const e = all(n.els); return e && `[${e.join(", ")}]`; }
+    case "Comp": { const a = n.mappedProps || n.fn ? null : all(n.args); return a && `${n.name}(${a.join(", ")})`; }
+    default: return null;
+  }
+}
+
+/** The model's `root = Panel(title, [children], …)` with the pinned server statements moved to the top of its list. */
+function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | null {
+  const pinned = PINNED_FIRST.filter((n) => figures.has(n));
+  if (s.name !== "root" || pinned.length === 0 || s.root.k !== "Comp" || s.root.name !== "Panel") return null;
+  const [title, list, ...rest] = s.root.args;
+  const children = list?.k === "Arr" ? list.els : [];
+  const isPinned = (c: ASTNode) => c.k === "Ref" && (pinned as readonly string[]).includes(c.n);
+  const head = children.slice(0, pinned.length);
+  if (head.length === pinned.length && head.every((c, i) => c.k === "Ref" && c.n === pinned[i])) return null;
+  const others = children.filter((c) => !isPinned(c));
+  const args = [title ? langOf(title) : '""', `[${[...pinned, ...others.map(langOf)].join(", ")}]`, ...rest.map(langOf)];
+  return args.every((a) => a !== null) && !others.some((c) => langOf(c) === null) ? `root = Panel(${args.join(", ")})\n` : null;
+}
+
 /** One panel statement from the checked stream, vetted: passed on, replaced by the server's lead statement, or dropped. */
 /** `supplied`: the lead ids this request's own run_hunts calls raise; any other id is not supplied. */
 /** `figures`: a tap panel's server-written figure statements by name (lib/panel/statements.ts). When given, a statement under
@@ -60,6 +93,8 @@ export async function vetPanelStatement(db: Db, text: string, supplied: Readonly
     const server = figures.get(s.name);
     if (server !== undefined) return { type: "statements", target: "panel", text: server };
     if (s.figures.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.figures[0] };
+    const root = pinnedRoot(s, figures);
+    if (root) return { type: "statements", target: "panel", text: root };
   }
   const rootIsLead = s.root.k === "Comp" && LEAD_COMPONENTS.has(s.root.name);
   // A lead written inside another statement cannot be replaced piece by piece: it is dropped whole, never shown as the model wrote it.

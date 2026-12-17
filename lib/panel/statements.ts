@@ -5,6 +5,7 @@
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
 import { literal } from "@/lib/ask/leads";
 import { NODE_KIND_DEFAULTS } from "@/lib/openui/prompts";
+import { billLine, summarySentence, type BillFacts } from "@/lib/plain/summary";
 import { countsSubcontracts, panelFacts, type FactRow, type Facts, type PartyTotal, type SubjectKind } from "./facts";
 
 export type PanelFigures = {
@@ -34,11 +35,11 @@ const section = (name: string, title: string, subtitle: string, children: readon
 
 const SUBJECT: Readonly<Record<string, SubjectKind>> = { registrant: "registrant", client: "client", lobbyist: "lobbyist", bill: "bill" };
 
-function billTitle(identifier: string): string {
+function billTitle(identifier: string, withCongress = true): string {
   const m = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(identifier);
   if (!m) return identifier.toUpperCase();
   const words = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." }[m[1] as "s"];
-  return `${words} ${m[2]} (${m[3]}th Congress)`;
+  return withCongress ? `${words} ${m[2]} (${m[3]}th Congress)` : `${words} ${m[2]}`;
 }
 
 function titleOf(subject: SubjectKind, identifier: string, rows: readonly FactRow[]): string {
@@ -139,8 +140,11 @@ function careerLine(rows: readonly FactRow[], lobbyistId: number): string | null
 
 const of = (x: { shown: number; of: number }, what: string): string => (x.shown < x.of ? `The ${x.shown} most recent of ${x.of} ${what}.` : "");
 
+/** Everyone's panel (Task 31): the code-written summary first, and a bill's line from its Congress.gov record when the app holds it. */
+export type PlainOptions = { readonly plain: boolean; readonly bill?: BillFacts | null };
+
 /** The figure statements for a client, registrant, lobbyist or bill node; null for any other kind (no recipe). */
-export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Facts["cut"] = null): PanelFigures | null {
+export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Facts["cut"] = null, plain?: PlainOptions): PanelFigures | null {
   const p = parseNodeId(nodeId);
   const subject = p ? SUBJECT[p.kind] : undefined;
   if (!p || !subject || rows.length === 0) return null;
@@ -151,6 +155,12 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
     stmts.push(...lines);
     order.push(name);
   };
+
+  if (plain?.plain) {
+    const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
+    add("summary", [call("summary", "TextBlock", [summarySentence(subject, name, rows, f)])]);
+    if (subject === "bill" && plain.bill) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill)])]);
+  }
 
   if (subject === "lobbyist") {
     const career = careerLine(rows, Number(p.identifier));

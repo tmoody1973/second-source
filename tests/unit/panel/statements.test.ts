@@ -6,6 +6,8 @@ import type { RecordRef } from "@/lib/domain";
 import { replyErrors } from "@/lib/ask/validate";
 import { factRows } from "@/lib/panel/rows";
 import { panelFigures } from "@/lib/panel/statements";
+import { vetPanelStatement } from "@/lib/ask/leads";
+import type { Db } from "@/lib/db/client";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 
@@ -82,5 +84,55 @@ describe("panelFigures", () => {
   it("no recipe and no rows: nothing", () => {
     expect(panelFigures("member:A000001", RADIUS)).toBeNull();
     expect(panelFigures("registrant:1", [])).toBeNull();
+  });
+});
+
+describe("panelFigures for Everyone (Task 31)", () => {
+  const S1367 = { congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025", latestAction: { actionDate: "2025-04-09", text: "Read twice and referred to the Committee on the Judiciary." }, actions: [] };
+
+  it("opens with the code-written summary, before every figure", () => {
+    const fig = panelFigures("registrant:400599826", RADIUS, null, { plain: true }) as NonNullable<ReturnType<typeof panelFigures>>;
+    expect(fig.order[0]).toBe("summary");
+    expect(fig.byName.get("summary")).toMatch(/^summary = TextBlock\("RADIUS ADVOCACY, LLC, a lobbying firm, reported being paid \$2,130,000 by \d+ clients for lobbying from /);
+    expect(fig.text.indexOf("summary =")).toBeLessThan(fig.text.indexOf("fig_filings ="));
+    expect(fig.text).toMatch(/root = Panel\("RADIUS ADVOCACY, LLC", \[summary, sec_figures,/);
+    expect(replyErrors("panel", "everyone", fig.text)).toEqual([]);
+  });
+
+  it("a bill adds its line from the Congress.gov record, second, and no dollars in either", () => {
+    const fig = panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, { plain: true, bill: S1367 }) as NonNullable<ReturnType<typeof panelFigures>>;
+    expect(fig.order.slice(0, 2)).toEqual(["summary", "bill_line"]);
+    expect(fig.byName.get("bill_line")).toBe('bill_line = TextBlock("S. 1367 is a bill in the 119th Congress titled \\"NO FAKES Act of 2025\\". A proposed law. Not passed yet.")\n');
+    expect(fig.byName.get("summary")).not.toMatch(/\$/);
+    expect(fig.byName.get("summary")).toMatch(/lobbied on S\. 1367/);
+  });
+
+  it("a bill with no Congress.gov record gets no bill line; the reporter gets neither statement", () => {
+    expect(panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, { plain: true, bill: null })?.order).not.toContain("bill_line");
+    const r = panelFigures("bill:s1367-119", RADIUS.slice(0, 5)) as NonNullable<ReturnType<typeof panelFigures>>;
+    expect(r.order).not.toContain("summary");
+    expect(r.order).not.toContain("bill_line");
+  });
+});
+
+describe("the model's root keeps the summary first (Task 31)", () => {
+  const db = {} as Db;
+  const figures = new Map([["summary", 'summary = TextBlock("x")\n'], ["bill_line", 'bill_line = TextBlock("y")\n'], ["sec_figures", "sec_figures = Section(\"F\", \"\", [])\n"]]);
+
+  it("a root that leaves the summary out or moves it gets it back at the top, the rest in the model's order", async () => {
+    const e = await vetPanelStatement(db, 'root = Panel("T", [sec_figures, extra, bill_line], "Bill")', new Set(), figures);
+    expect(e).toEqual({ type: "statements", target: "panel", text: 'root = Panel("T", [summary, bill_line, sec_figures, extra], "Bill")\n' });
+  });
+
+  it("a root already in order passes as written; without a summary nothing changes", async () => {
+    const ok = 'root = Panel("T", [summary, bill_line, sec_figures])';
+    expect(await vetPanelStatement(db, ok, new Set(), figures)).toEqual({ type: "statements", target: "panel", text: ok });
+    const plain = 'root = Panel("T", [sec_figures])';
+    expect(await vetPanelStatement(db, plain, new Set(), new Map([["sec_figures", "x\n"]]))).toEqual({ type: "statements", target: "panel", text: plain });
+  });
+
+  it("an inline component in the root's list survives the rewrite", async () => {
+    const e = await vetPanelStatement(db, 'root = Panel("T", [TextBlock("Short note."), sec_figures])', new Set(), figures);
+    expect(e).toMatchObject({ text: 'root = Panel("T", [summary, bill_line, TextBlock("Short note."), sec_figures])\n' });
   });
 });

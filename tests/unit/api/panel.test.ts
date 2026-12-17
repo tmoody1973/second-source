@@ -65,6 +65,30 @@ describe("panelSession", { timeout: 60_000 }, () => {
     expect(user).not.toMatch(/\btools?\b|run_hunts|search_lobbying|fetch the records/i);
   });
 
+  it("Everyone: the code-written summary streams first, and the model gets the plain-English prompt (Task 31)", async () => {
+    const records = await nodeRecords(db, NODE);
+    const calls: Calls = [];
+    const req: SessionRequest = { kind: "panel", person: "everyone", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: () => undefined, records };
+    let out = "";
+    for await (const c of panelSession(db, fakeChat(PANEL, calls))(req)) out += c;
+    expect(out).toMatch(/^summary = TextBlock\("[^"]+ reported /);
+    expect(calls[0]?.messages[0]).toEqual({ role: "system", content: promptFor("panel", "everyone") });
+  });
+
+  it("Everyone on a bill: the bill line comes from the cached Congress.gov record; none when it is not cached", async () => {
+    const records = await nodeRecords(db, NODE);
+    const bill = { congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025", sponsors: [], cosponsors: [], committees: [], actions: [], latestAction: { actionDate: "2025-04-09", text: "Read twice and referred to the Committee on the Judiciary." } };
+    await putRecords(db, [{ ref: "congress:119-s-1367" as never, source: "congress", nativeId: "119-s-1367", url: "https://www.congress.gov/bill/119th-congress/senate-bill/1367", fetchedAt: "2026-12-14T00:00:00.000Z", payload: bill }]);
+    const run = async (nodeId: string) => {
+      let out = "";
+      const req: SessionRequest = { kind: "panel", person: "everyone", nodeId, existingNodeIds: [nodeId], signal: new AbortController().signal, onHunts: () => undefined, records };
+      for await (const c of panelSession(db, fakeChat(PANEL))(req)) out += c;
+      return out;
+    };
+    expect(await run("bill:s1367-119")).toContain('bill_line = TextBlock("S. 1367 is a bill in the 119th Congress titled \\"NO FAKES Act of 2025\\". A proposed law. Not passed yet.")');
+    expect(await run("bill:s9999-119")).not.toContain("bill_line =");
+  });
+
   it("refuses to run without records, so it never answers from nothing", async () => {
     const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: () => undefined };
     const calls: Calls = [];

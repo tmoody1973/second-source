@@ -4,7 +4,12 @@
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import type { Db } from "@/lib/db/client";
 import type { ChatMessage, ChatModel } from "@/lib/model/gateway";
+import { billRecordRef } from "@/lib/map/bill-node";
+import { plainFor } from "@/lib/openui/persons-core";
 import { promptFor } from "@/lib/openui/prompts";
+import type { BillFacts } from "@/lib/plain/summary";
+import { getRecords } from "@/lib/records/cache";
+import type { CongressBill } from "@/lib/sources/congress";
 import { factRows } from "@/lib/panel/rows";
 import { panelFigures } from "@/lib/panel/statements";
 import { MODEL_FOR } from "./models";
@@ -15,6 +20,15 @@ export type PanelChat = (req: { model: ChatModel; messages: readonly ChatMessage
 /** The id the in-process hunt is reported under; one per request, as a single run_hunts call would be. */
 export const PANEL_HUNTS_CALL = "panel:run_hunts";
 
+/** A bill node's Congress.gov record, when the app already holds it (Task 31's bill line); null otherwise. No fetch here. */
+async function cachedBill(db: Db, nodeId: string | undefined): Promise<BillFacts | null> {
+  const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId ?? "");
+  if (!m) return null;
+  const ref = billRecordRef({ congress: Number(m[3]), type: m[1] as "s", number: Number(m[2]) });
+  const r = (await getRecords(db, [ref])).get(ref);
+  return r?.source === "congress" ? (r.payload as CongressBill) : null;
+}
+
 export function panelSession(db: Db, chat: PanelChat): SessionFn {
   return async function* (req) {
     const found = req.records;
@@ -24,7 +38,8 @@ export function panelSession(db: Db, chat: PanelChat): SessionFn {
     const cut = found.total !== undefined ? { shown: found.records.length, total: found.total } : null;
     let figures: ReturnType<typeof panelFigures> = null;
     try {
-      figures = req.nodeId ? panelFigures(req.nodeId, factRows(found.records), cut) : null;
+      const plain = plainFor(req.person) ? { plain: true, bill: await cachedBill(db, req.nodeId) } : undefined;
+      figures = req.nodeId ? panelFigures(req.nodeId, factRows(found.records), cut, plain) : null;
     } catch (e) {
       // A filing the counting cannot read: no figures rather than wrong ones, and the panel is still written.
       console.error(`panel: the figures failed (${e instanceof Error ? e.constructor.name : typeof e})`);
