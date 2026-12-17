@@ -151,6 +151,14 @@ describe("a line's receipt (task 24b)", () => {
     expect(card()).toBeNull();
   });
 
+  it("an open receipt sits above the boxes (seen at 1440x900: boxes covered it), a closed square stays below them", () => {
+    draw([receipted]);
+    const layer = () => square().parentElement as HTMLElement; // the square's wrapper in React Flow's label layer
+    expect(layer().style.zIndex).toBe("");
+    fireEvent.mouseEnter(square());
+    expect(Number(layer().style.zIndex)).toBeGreaterThan(1000); // React Flow raises a selected box to 1000
+  });
+
   it("leaves out a fact the record does not give", () => {
     draw([{ ...receipted, filedUsd: undefined, filedKind: undefined }]);
     fireEvent.mouseEnter(square());

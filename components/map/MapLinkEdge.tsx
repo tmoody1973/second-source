@@ -35,6 +35,8 @@ export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i ==
 const control = "nodrag nopan pointer-events-auto flex items-center justify-center bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-coral";
 
 /** Right-angle line. Solid only for one filed record (rule 1); its square opens that filing, a dashed one's says it needs a check. */
+const RECEIPT_Z = 1001;
+
 export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const { id, sourceX, sourceY, targetX, targetY, data } = props;
   const { recordFor } = useRecordContext();
@@ -73,7 +75,8 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
       <EdgeLabelRenderer>
         {/* The receipt opens on hover or focus and stays while the pointer is over it (WCAG 1.4.13); Escape closes it. */}
         <div
-          style={{ position: "absolute", transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none", opacity }}
+          // Open, the receipt is lifted over the boxes, which React Flow paints after this layer (a selected box at 1000).
+          style={{ position: "absolute", transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none", opacity, zIndex: open ? RECEIPT_Z : undefined }}
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
           onFocus={() => setOpen(true)}
