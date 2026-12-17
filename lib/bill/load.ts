@@ -1,41 +1,74 @@
-// The bill card's Congress.gov record: read through the record cache under the agent's own get_bill key, so a bill read once
-// is read from the cache for a day. A record cached before the card kept summaries is read again. A source that fails, throws
-// or takes too long gives "could not check": the card says so and the rest of the panel is written as before.
-import { billCacheKey, billRecord, type ToolDeps } from "@/lib/agent/tools";
+// The bill card's two reads, side by side so neither waits on the other:
+// - The Congress.gov record, through the record cache under the agent's own get_bill key, so a bill read once is read from the
+//   cache for a day. A record cached before the card kept summaries is read again.
+// - Every lobbying filing that names the bill in its Congress (billFilings: every spelling, both years, every page, amendments
+//   applied), through the record cache under the key the agent's bill search shares. The bars count these and nothing less: a
+//   partial list, a source that did not answer, or a count still running past the card's wait is "not counted", never a chart.
+// A read that fails, throws or takes too long gives "could not check" or "not counted"; the rest of the card is still written.
+import { billCacheKey, billFilings, billRecord, filingRecord, type ToolDeps } from "@/lib/agent/tools";
+import { factRows } from "@/lib/panel/rows";
 import { cached } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
-import type { BillResult } from "./card";
+import type { BillRef } from "@/lib/sources/lda";
+import type { BillLobbying, BillResult } from "./card";
 
 const MAX_AGE_HOURS = 24;
 const TIMEOUT_MS = 8_000;
 
-export type BillLoader = (nodeId: string) => Promise<BillResult | null>;
+export type BillLoad = { readonly bill: BillResult; readonly lobbying: BillLobbying };
+export type BillLoader = (nodeId: string) => Promise<BillLoad | null>;
+
+const why = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
+
+/** Resolves to `late` after `ms`; the work itself keeps running, so a slow read still fills the cache for the next open. */
+async function within<T>(work: Promise<T>, ms: number, late: T, failed: T, label: string): Promise<T> {
+  const guarded = work.catch((e: unknown) => {
+    console.error(`bill card: ${label} failed (${why(e)})`);
+    return failed;
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(late), ms);
+  });
+  try {
+    return await Promise.race([guarded, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readBill(d: ToolDeps, b: { congress: number; type: string; number: number }): Promise<BillResult> {
+  const read = (age: number) => cached<CongressBill>(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), age);
+  let r = await read(MAX_AGE_HOURS);
+  if (r.status === "ok" && r.rows[0]?.summaries === undefined) r = await read(0);
+  if (r.status === "none") return { status: "none" };
+  if (r.status !== "ok" || !r.rows[0]) return { status: "could_not_check" };
+  return { status: "ok", bill: r.rows[0], fetchedAt: r.fetchedAt };
+}
+
+async function countLobbying(d: ToolDeps, b: BillRef): Promise<BillLobbying> {
+  const r = await billFilings([b], d);
+  if (r.status === "none") return { status: "ok", rows: [] };
+  if (r.status === "could_not_check") {
+    return r.reason === "rate_limited"
+      ? { status: "not_counted", reason: "rate_limited", ...(r.retryAfterSec !== undefined ? { retryAfterSec: r.retryAfterSec } : {}) }
+      : { status: "not_counted", reason: "could_not_check" };
+  }
+  if (r.truncated) return { status: "not_counted", reason: "partial" };
+  return { status: "ok", rows: factRows(r.rows.map(filingRecord(d))) };
+}
 
 /** null for a node that is not a bill. */
 export function billLoader(d: ToolDeps, o: { timeoutMs?: number } = {}): BillLoader {
+  const ms = o.timeoutMs ?? TIMEOUT_MS;
   return async (nodeId) => {
     const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId);
     if (!m) return null;
-    const b = { congress: Number(m[3]), type: m[1] as string, number: Number(m[2]) };
-    const read = (age: number) => cached<CongressBill>(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), age);
-    const load = async (): Promise<BillResult> => {
-      let r = await read(MAX_AGE_HOURS);
-      if (r.status === "ok" && r.rows[0]?.summaries === undefined) r = await read(0);
-      if (r.status === "none") return { status: "none" };
-      if (r.status !== "ok" || !r.rows[0]) return { status: "could_not_check" };
-      return { status: "ok", bill: r.rows[0], fetchedAt: r.fetchedAt };
-    };
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<BillResult>((resolve) => {
-      timer = setTimeout(() => resolve({ status: "could_not_check" }), o.timeoutMs ?? TIMEOUT_MS);
-    });
-    try {
-      return await Promise.race([load(), late]);
-    } catch (e) {
-      console.error(`bill card: Congress.gov read failed (${e instanceof Error ? e.constructor.name : typeof e})`);
-      return { status: "could_not_check" };
-    } finally {
-      clearTimeout(timer);
-    }
+    const b: BillRef = { congress: Number(m[3]), type: m[1] as BillRef["type"], number: Number(m[2]) };
+    const [bill, lobbying] = await Promise.all([
+      within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read"),
+      within<BillLobbying>(countLobbying(d, b), ms, { status: "not_counted", reason: "late" }, { status: "not_counted", reason: "could_not_check" }, "lobbying count"),
+    ]);
+    return { bill, lobbying };
   };
 }

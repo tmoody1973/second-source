@@ -1,9 +1,9 @@
-// The bill card's props (BillTimeline, lib/openui/bill-schema.ts), written in code from the bill's Congress.gov record and the
-// panel's own lobbying rows. Pure: the panel session calls it on the server and streams the result as one statement, so every
+// The bill card's props (BillTimeline, lib/openui/bill-schema.ts), written in code from the bill's Congress.gov record and
+// every lobbying filing on record that names the bill in its Congress (lib/bill/load.ts), never the panel's cut list. Pure: the panel session calls it on the server and streams the result as one statement, so every
 // value on the card is the record's or a count the code made. Records and dates only: the bars count forms that name the bill,
 // by the quarter each covers, and nothing here links that lobbying to anything the bill did.
 import type { BillTimelineProps, BillMemberProps } from "@/lib/openui/bill-schema";
-import type { Facts, FactRow } from "@/lib/panel/facts";
+import type { FactRow } from "@/lib/panel/facts";
 import { billNumberLabel } from "@/lib/plain/summary";
 import type { BillMember, BillSummary, CongressBill } from "@/lib/sources/congress";
 import { billTrack } from "./track";
@@ -12,6 +12,11 @@ export type BillResult =
   | { readonly status: "ok"; readonly bill: CongressBill; readonly fetchedAt: string }
   | { readonly status: "none" }
   | { readonly status: "could_not_check" };
+
+/** Every filing on record that names the bill in its Congress, as rows; or why they were not counted. Never a cut list. */
+export type BillLobbying =
+  | { readonly status: "ok"; readonly rows: readonly FactRow[] }
+  | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late"; readonly retryAfterSec?: number };
 
 const MAX_EXCERPT = 320;
 const PATH: Readonly<Record<string, string>> = { s: "senate-bill", hr: "house-bill", sjres: "senate-joint-resolution", hjres: "house-joint-resolution" };
@@ -83,24 +88,24 @@ const member = (m: BillMember): BillMemberProps | null =>
 
 // ---- the card ----
 
-function quarters(rows: readonly FactRow[], cut: Facts["cut"]): BillTimelineProps["lobbying"] {
-  if (rows.length === 0) return undefined;
+function quarters(l: BillLobbying): NonNullable<BillTimelineProps["lobbying"]> {
+  if (l.status === "not_counted") return { notCounted: l.reason, ...(l.retryAfterSec !== undefined ? { retryAfterSec: l.retryAfterSec } : {}) };
   const by = new Map<number, { label: string; count: number }>();
-  for (const r of rows) {
+  for (const r of l.rows) {
     if (r.periodKey === null || r.period === null) continue;
     by.set(r.periodKey, { label: r.period, count: (by.get(r.periodKey)?.count ?? 0) + 1 });
   }
   const counted = [...by.entries()].sort(([a], [b]) => a - b).map(([, q]) => q);
-  return { quarters: counted, noQuarter: rows.filter((r) => r.periodKey === null || r.period === null).length, counted: rows.length, ...(cut && cut.total > cut.shown ? { total: cut.total } : {}) };
+  return { quarters: counted, noQuarter: l.rows.filter((r) => r.periodKey === null || r.period === null).length, counted: l.rows.length };
 }
 
-export type BillCardInput = { readonly nodeId: string; readonly result: BillResult; readonly rows: readonly FactRow[]; readonly cut: Facts["cut"]; /** YYYY-MM-DD */ readonly today: string };
+export type BillCardInput = { readonly nodeId: string; readonly result: BillResult; readonly lobbying: BillLobbying; /** YYYY-MM-DD */ readonly today: string };
 
-export function billCard({ nodeId, result, rows, cut, today }: BillCardInput): BillTimelineProps {
+export function billCard({ nodeId, result, lobbying: counted, today }: BillCardInput): BillTimelineProps {
   const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId);
   if (!m) throw new Error(`not a bill node: ${nodeId}`);
   const [type, number, congress] = [m[1] as string, m[2] as string, Number(m[3])];
-  const lobbying = quarters(rows, cut);
+  const lobbying = quarters(counted);
   const built = `https://www.congress.gov/bill/${ordinal(congress)}-congress/${PATH[type]}/${number}`;
   const head = { label: billNumberLabel(type, number), congress };
   if (result.status !== "ok") return { bill: { ...head, url: built }, status: result.status, ...(lobbying ? { lobbying } : {}) };

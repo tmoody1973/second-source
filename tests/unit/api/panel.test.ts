@@ -92,7 +92,7 @@ describe("panelSession", { timeout: 60_000 }, () => {
   it("a bill's panel opens with the bill card for every person, from the loader; other nodes get none", async () => {
     const records = await nodeRecords(db, NODE);
     const asked: string[] = [];
-    const loader = async (id: string) => (asked.push(id), id.startsWith("bill:") ? ({ status: "could_not_check" } as const) : null);
+    const loader = async (id: string) => (asked.push(id), id.startsWith("bill:") ? ({ bill: { status: "could_not_check" }, lobbying: { status: "not_counted", reason: "could_not_check" } } as const) : null);
     const run = async (person: "everyone" | "reporter" | "broadcast", nodeId: string) => {
       let out = "";
       const calls: Calls = [];

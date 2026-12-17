@@ -1,5 +1,5 @@
 // The bill card's props (BillTimeline). Every value is written by the server from the bill's Congress.gov record and the
-// panel's lobbying rows (lib/bill/card.ts); the component is never offered to the model, and a BillTimeline the model writes
+// lobbying filings that name it (lib/bill/card.ts); the component is never offered to the model, and a BillTimeline the model writes
 // is dropped (lib/ask/leads.ts). A missing value is absent, never invented.
 import { z } from "zod";
 import { recordRef } from "./evidence-schema";
@@ -66,17 +66,25 @@ export const billTimelineProps = z.object({
   sponsor: billMember.optional(),
   cosponsors: z.array(billCosponsor).optional(),
   track: billTrackProps.optional(),
-  /** Lobbying forms in this panel that name the bill, counted by the quarter each covers. */
+  /**
+   * Every lobbying form on record that names the bill in its Congress, counted by the quarter each covers; or, when the whole
+   * set could not be read, why there are no bars. A cut or partial list is never charted.
+   */
   lobbying: z
-    .object({
-      quarters: z.array(z.object({ label: z.string(), count: z.number().int().min(0) })),
-      /** Forms that name no quarter (registrations). */
-      noQuarter: z.number().int().min(0),
-      /** Forms counted: the panel's rows. */
-      counted: z.number().int().min(0),
-      /** Forms on record, when only the most recent were read. */
-      total: z.number().int().optional(),
-    })
+    .union([
+      z.object({
+        quarters: z.array(z.object({ label: z.string(), count: z.number().int().min(0) })),
+        /** Forms that name no quarter (registrations). */
+        noQuarter: z.number().int().min(0),
+        /** Every form counted: all that name the bill in its Congress. */
+        counted: z.number().int().min(0),
+      }),
+      z.object({
+        /** lda.gov did not answer, asked us to wait, had more than one search reads, or the count ran past the card's wait. */
+        notCounted: z.enum(["could_not_check", "rate_limited", "partial", "late"]),
+        retryAfterSec: z.number().int().min(0).optional(),
+      }),
+    ])
     .optional(),
 });
 

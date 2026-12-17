@@ -9,6 +9,18 @@ import type { ToolSources } from "@/lib/agent/tools";
 import { putRecords } from "@/lib/records/cache";
 import { syncRuns } from "@/lib/db/schema";
 import type { CongressBill } from "@/lib/sources/congress";
+import type { LdaFiling } from "@/lib/sources/lda";
+
+/** A NO FAKES filing for quarter q of year y: the bill's own number in the activity, as billMatches needs. */
+const filing = (i: number, y: number, q: 1 | 2 | 3 | 4, bill = 1367): LdaFiling => ({
+  filing_uuid: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, filing_type: `Q${q}`, filing_year: y,
+  filing_period: ["first_quarter", "second_quarter", "third_quarter", "fourth_quarter"][q - 1] as string,
+  dt_posted: `${y}-0${q * 3}-20T10:00:00-04:00`, registrant: { id: 1, name: "A FIRM" }, client: { id: 100 + i, name: `CLIENT ${i}` },
+  lobbying_activities: [{ general_issue_code: "CPT", description: `S. ${bill}, NO FAKES Act` }],
+  filing_document_url: `https://lda.gov/filings/public/filing/${i}/print/`,
+});
+const ok = (rows: readonly LdaFiling[]) => async () => ({ status: "ok" as const, rows, fetchedAt: "2026-12-17T10:00:00.000Z" });
+const bill = (n: string) => async () => ({ status: "ok" as const, rows: [{ ...TRAIN, number: n }], fetchedAt: "2026-12-17T10:00:00.000Z" });
 
 let db: Db;
 beforeAll(async () => {
@@ -20,8 +32,8 @@ const TRAIN: CongressBill = {
   congress: 119, type: "S", number: "2455", title: "TRAIN Act", introducedDate: "2025-07-24", originChamber: "Senate",
   legislationUrl: String(fx.bill.bill.legislationUrl), sponsors: [], cosponsors: [], committees: [], actions: [], latestAction: null, summaries: [], laws: [],
 };
-const sources = (getBill: ToolSources["getBill"]): ToolSources => ({
-  searchFilings: async () => ({ status: "none", fetchedAt: "x" }), getFiling: async () => ({ status: "none", fetchedAt: "x" }), getBill, getReceipts: async () => ({ status: "none", fetchedAt: "x" }),
+const sources = (getBill: ToolSources["getBill"], searchFilings: ToolSources["searchFilings"] = async () => ({ status: "none", fetchedAt: "x" })): ToolSources => ({
+  searchFilings, getFiling: async () => ({ status: "none", fetchedAt: "x" }), getBill, getReceipts: async () => ({ status: "none", fetchedAt: "x" }),
 });
 
 describe("billLoader", () => {
@@ -29,8 +41,8 @@ describe("billLoader", () => {
     let calls = 0;
     const load = billLoader({ db, sources: sources(async () => (calls++, { status: "ok", rows: [TRAIN], fetchedAt: "2026-12-17T10:00:00.000Z" })) });
     const r = await load("bill:s2455-119");
-    expect(r).toMatchObject({ status: "ok", bill: { title: "TRAIN Act" }, fetchedAt: "2026-12-17T10:00:00.000Z" });
-    expect(await load("bill:s2455-119")).toMatchObject({ status: "ok", bill: { title: "TRAIN Act" } });
+    expect(r?.bill).toMatchObject({ status: "ok", bill: { title: "TRAIN Act" }, fetchedAt: "2026-12-17T10:00:00.000Z" });
+    expect((await load("bill:s2455-119"))?.bill).toMatchObject({ status: "ok", bill: { title: "TRAIN Act" } });
     expect(calls).toBe(1);
   });
 
@@ -41,21 +53,21 @@ describe("billLoader", () => {
     await db.insert(syncRuns).values({ source: "congress", query: "bill/119/s/3000", rows: 1, status: "ok", refs: { refs: ["congress:119-s-3000"], fetchedAt: "2026-12-16T00:00:00.000Z" } });
     let calls = 0;
     const load = billLoader({ db, sources: sources(async () => (calls++, { status: "ok", rows: [{ ...TRAIN, number: "3000" }], fetchedAt: "2026-12-17T11:00:00.000Z" })) });
-    expect(await load("bill:s3000-119")).toMatchObject({ status: "ok", bill: { summaries: [] }, fetchedAt: "2026-12-17T11:00:00.000Z" });
+    expect((await load("bill:s3000-119"))?.bill).toMatchObject({ status: "ok", bill: { summaries: [] }, fetchedAt: "2026-12-17T11:00:00.000Z" });
     expect(calls).toBe(1);
   });
 
   it("Congress.gov has no such bill: none", async () => {
-    expect(await billLoader({ db, sources: sources(async () => ({ status: "none", fetchedAt: "x" })) })("bill:hr9999-119")).toEqual({ status: "none" });
+    expect((await billLoader({ db, sources: sources(async () => ({ status: "none", fetchedAt: "x" })) })("bill:hr9999-119"))?.bill).toEqual({ status: "none" });
   });
 
   it("a source that fails, throws or hangs is could not check", async () => {
     const failed = billLoader({ db, sources: sources(async () => ({ status: "could_not_check", source: "congress", reason: "rate_limited" })) });
-    expect(await failed("bill:s1-119")).toEqual({ status: "could_not_check" });
+    expect((await failed("bill:s1-119"))?.bill).toEqual({ status: "could_not_check" });
     const threw = billLoader({ db, sources: sources(async () => { throw new Error("socket hang up"); }) });
-    expect(await threw("bill:s2-119")).toEqual({ status: "could_not_check" });
+    expect((await threw("bill:s2-119"))?.bill).toEqual({ status: "could_not_check" });
     const hung = billLoader({ db, sources: sources(() => new Promise(() => undefined)) }, { timeoutMs: 30 });
-    expect(await hung("bill:s3-119")).toEqual({ status: "could_not_check" });
+    expect((await hung("bill:s3-119"))?.bill).toEqual({ status: "could_not_check" });
   });
 
   it("not a bill node: not asked", async () => {
@@ -63,5 +75,49 @@ describe("billLoader", () => {
     const load = billLoader({ db, sources: sources(async () => (calls++, { status: "none", fetchedAt: "x" })) });
     expect(await load("registrant:1")).toBeNull();
     expect(calls).toBe(0);
+  });
+
+  // The S. 1367 bars (2026-12-17): drawn from the panel's 40 newest of 280 filings they showed 1 form, then 39, a spike that
+  // does not exist. The bars now count every filing on record that names the bill in its Congress, or none at all.
+  it("counts every filing that names the bill in its Congress, past the 40 a panel is sent", async () => {
+    const all = Array.from({ length: 45 }, (_, i) => filing(i + 1, i < 20 ? 2025 : 2026, (((i % 4) + 1) as 1 | 2 | 3 | 4)));
+    const r = await billLoader({ db, sources: sources(bill("1367"), async (q) => (q.filing_year === 2025 ? ok(all.filter((f) => f.filing_year === 2025)) : ok(all.filter((f) => f.filing_year === 2026)))()) })("bill:s1367-119");
+    expect(r?.lobbying.status).toBe("ok");
+    if (r?.lobbying.status !== "ok") return;
+    expect(r.lobbying.rows).toHaveLength(45);
+  });
+
+  it("a search cut off by the page cap: not counted, and says the list was partial", async () => {
+    const cut = async () => ({ status: "ok" as const, rows: [filing(1, 2026, 3)], fetchedAt: "x", truncated: { fetched: 500, reason: "page_cap" as const } });
+    const r = await billLoader({ db, sources: sources(bill("1368"), cut) })("bill:s1368-119");
+    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "partial" });
+  });
+
+  it("lda.gov asked us to wait, or did not answer: not counted, with the wait when it gave one", async () => {
+    const limited = billLoader({ db, sources: sources(bill("1369"), async () => ({ status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 40 })) });
+    expect((await limited("bill:s1369-119"))?.lobbying).toEqual({ status: "not_counted", reason: "rate_limited", retryAfterSec: 40 });
+    const down = billLoader({ db, sources: sources(bill("1370"), async () => ({ status: "could_not_check", source: "lda", reason: "server_error" })) });
+    expect((await down("bill:s1370-119"))?.lobbying).toEqual({ status: "not_counted", reason: "could_not_check" });
+  });
+
+  it("a slow count does not hold up the card: the bill comes back, the count is late, and the cache still fills", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    let calls = 0;
+    const slow = async () => (calls++, await gate, { status: "ok" as const, rows: [filing(7, 2026, 2, 1371)], fetchedAt: "x" });
+    const load = billLoader({ db, sources: sources(bill("1371"), slow) }, { timeoutMs: 50 });
+    const r = await load("bill:s1371-119");
+    expect(r?.bill.status).toBe("ok");
+    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "late" });
+    release();
+    await new Promise((r) => setTimeout(r, 200));
+    const again = await load("bill:s1371-119");
+    expect(again?.lobbying).toMatchObject({ status: "ok", rows: [expect.anything()] });
+    expect(calls).toBe(6); // six spelling-year queries, once: the second open read the cache
+  });
+
+  it("no filing names the bill: counted, zero", async () => {
+    const r = await billLoader({ db, sources: sources(bill("1372")) })("bill:s1372-119");
+    expect(r?.lobbying).toEqual({ status: "ok", rows: [] });
   });
 });

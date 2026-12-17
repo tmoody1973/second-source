@@ -31,12 +31,13 @@ async function cachedBill(db: Db, nodeId: string | undefined): Promise<BillFacts
   return r?.source === "congress" ? (r.payload as CongressBill) : null;
 }
 
-/** The bill card's props for a bill node (null for any other node, or when the loader itself fails). */
-async function cardFor(load: BillLoader | undefined, nodeId: string | undefined, rows: ReturnType<typeof factRows>, cut: { shown: number; total: number } | null) {
+/** The bill card's props for a bill node (null for any other node, or when the loader itself fails). Its bars count every
+ * filing that names the bill (the loader's own read), never this panel's cut rows. */
+async function cardFor(load: BillLoader | undefined, nodeId: string | undefined) {
   if (!load || !nodeId) return null;
   try {
-    const result = await load(nodeId);
-    return result ? billCard({ nodeId, result, rows, cut, today: new Date().toISOString().slice(0, 10) }) : null;
+    const got = await load(nodeId);
+    return got ? billCard({ nodeId, result: got.bill, lobbying: got.lobbying, today: new Date().toISOString().slice(0, 10) }) : null;
   } catch (e) {
     console.error(`panel: the bill card failed (${e instanceof Error ? e.constructor.name : typeof e})`);
     return null;
@@ -55,7 +56,7 @@ export function panelSession(db: Db, chat: PanelChat, loadBill?: BillLoader): Se
     let rows: ReturnType<typeof factRows> = [];
     try {
       rows = factRows(found.records);
-      const card = await cardFor(loadBill, req.nodeId, rows, cut);
+      const card = await cardFor(loadBill, req.nodeId);
       const plain = plainFor(req.person) ? { plain: true, bill: card ? null : await cachedBill(db, req.nodeId) } : undefined;
       figures = req.nodeId ? panelFigures(req.nodeId, rows, cut, plain, card) : null;
     } catch (e) {

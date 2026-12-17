@@ -1,6 +1,9 @@
 "use client";
-// The lobbying forms in this panel that name the bill, counted in code by the quarter each covers (lib/bill/card.ts). Each
-// count is written out; the column is only its picture. Dates and counts only: nothing here says what came of the lobbying.
+// Every lobbying form on record that names the bill in its Congress, counted in code by the quarter each covers
+// (lib/bill/card.ts, lib/bill/load.ts). Each count is written out; the column is only its picture. When the whole set could not
+// be read there are no bars, only why: a cut or partial list would draw a spike that is not there. Dates and counts only:
+// nothing here says what came of the lobbying.
+import { ordinal } from "@/lib/bill/words";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
 import { usePlain } from "@/lib/plain/wording-context";
 import { LABEL, NOTE } from "../style";
@@ -13,20 +16,51 @@ const split = (label: string, plain: boolean): [string, string] => {
 };
 const forms = (n: number): string => `${n} form${n === 1 ? "" : "s"}`;
 
-export function Quarters({ lobbying, bill }: { lobbying: NonNullable<BillTimelineProps["lobbying"]>; bill: string }) {
+type Lobbying = NonNullable<BillTimelineProps["lobbying"]>;
+type NotCounted = Extract<Lobbying, { notCounted: string }>;
+
+const yearsOf = (congress: number): string => `${2 * congress + 1787}–${2 * congress + 1788}`;
+
+function whyNot(l: NotCounted, bill: string, plain: boolean): string {
+  const none = plain ? "No bars are drawn from a partial list, so none are shown." : "No bars are drawn from a partial list.";
+  switch (l.notCounted) {
+    case "partial":
+      return `More filings name ${bill} than one search reads, so they were not counted. ${none}`;
+    case "rate_limited":
+      return `lda.gov asked the app to wait${l.retryAfterSec !== undefined ? ` ${l.retryAfterSec} seconds` : ""} before reading more, so the filings were not counted. Open this panel again after that. ${none}`;
+    case "late":
+      return `The filings that name ${bill} are still being counted. Open this panel again in a minute. ${none}`;
+    default:
+      return `lda.gov did not answer, so the filings that name ${bill} were not counted. ${none}`;
+  }
+}
+
+export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bill: string; congress: number }) {
   const plain = usePlain();
+  const caption = plain ? `Lobbying forms that name ${bill}, by three months covered` : `Lobbying filings listing ${bill}, per quarter`;
+  if ("notCounted" in lobbying) {
+    return (
+      <figure className="flex flex-col gap-2">
+        <figcaption className={LABEL}>{caption}</figcaption>
+        <p className="text-[13px]">{whyNot(lobbying, bill, plain)}</p>
+      </figure>
+    );
+  }
+  if (lobbying.counted === 0) {
+    return (
+      <figure className="flex flex-col gap-2">
+        <figcaption className={LABEL}>{caption}</figcaption>
+        <p className="text-[13px]">{`No records found: no lobbying filing on record names ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}).`}</p>
+      </figure>
+    );
+  }
   const max = Math.max(1, ...lobbying.quarters.map((q) => q.count));
-  const coverage =
-    lobbying.total !== undefined
-      ? plain
-        ? `Counted from the ${lobbying.counted} most recent of ${lobbying.total} forms on record; older forms are not in these bars.`
-        : `Counted from the ${lobbying.counted} most recent of ${lobbying.total} filings on record; earlier filings are not counted.`
-      : plain
-        ? `Counted from all ${forms(lobbying.counted)} in this panel.`
-        : `Counted from all ${lobbying.counted} filings in this panel.`;
+  const coverage = plain
+    ? `Counted from all ${forms(lobbying.counted)} on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}).`
+    : `Counted from all ${lobbying.counted} filings on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}); an amendment replaces the report it corrects.`;
   return (
     <figure className="flex flex-col gap-2">
-      <figcaption className={LABEL}>{plain ? `Lobbying forms that name ${bill}, by three months covered` : `Lobbying filings listing ${bill}, per quarter`}</figcaption>
+      <figcaption className={LABEL}>{caption}</figcaption>
       {lobbying.quarters.length > 0 ? (
         <ul aria-label="Lobbying forms per quarter" className="flex items-end gap-1.5 overflow-x-auto pb-1">
           {lobbying.quarters.map((q) => {

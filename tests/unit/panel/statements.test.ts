@@ -119,7 +119,7 @@ describe("panelFigures for Everyone (Task 31)", () => {
 });
 
 describe("the bill card statement", () => {
-  const CARD = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, rows: RADIUS.slice(0, 5), cut: null, today: "2026-12-17" });
+  const CARD = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: RADIUS.slice(0, 5) }, today: "2026-12-17" });
 
   it("comes first, as BillTimeline with every prop in the schema's order, and replaces the bill line; both wordings", () => {
     for (const plain of [undefined, { plain: true, bill: { congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025", latestAction: null, actions: [] }, today: "2026-12-17" }]) {

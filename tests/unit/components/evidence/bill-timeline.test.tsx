@@ -36,8 +36,8 @@ const ROWS = [row("lda:a", "Q2 2026", 20262), row("lda:b", "Q2 2026", 20262), ro
 let NOFAKES: BillTimelineProps;
 let TRAIN: BillTimelineProps;
 beforeAll(async () => {
-  NOFAKES = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", 1367), fetchedAt: "2026-12-17T10:00:00.000Z" }, rows: ROWS, cut: { shown: 4, total: 145 }, today: "2026-12-17" });
-  TRAIN = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: await bill("s2455-119", 2455), fetchedAt: "2026-12-17T10:00:00.000Z" }, rows: [], cut: null, today: "2026-12-17" });
+  NOFAKES = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", 1367), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: ROWS }, today: "2026-12-17" });
+  TRAIN = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: await bill("s2455-119", 2455), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: [] }, today: "2026-12-17" });
 });
 
 const draw = (p: BillTimelineProps, plain = false) =>
@@ -51,7 +51,7 @@ describe("BillTimeline", () => {
   it("heads with the number and title, Congress's own summary with its version, and links the bill on Congress.gov", async () => {
     const { container } = draw(NOFAKES);
     expect(screen.getByRole("heading", { level: 3, name: /NO FAKES Act of 2025/i })).toBeTruthy();
-    expect(screen.getByText(/S\. 1367/, { selector: "p" })).toBeTruthy();
+    expect(screen.getAllByText(/S\. 1367/, { selector: "p" })[0]).toBeTruthy();
     expect(screen.getByText(/This bill creates a federal intellectual property right/)).toBeTruthy();
     expect(screen.getByText(/Congressional Research Service/).textContent).toMatch(/Introduced in Senate/);
     const link = screen.getByRole("link", { name: /S\. 1367 on Congress\.gov/ });
@@ -128,13 +128,14 @@ describe("BillTimeline", () => {
     const bars = screen.getByRole("list", { name: /forms per quarter/i });
     expect(within(bars).getAllByRole("listitem").map((l) => l.textContent)).toEqual([expect.stringMatching(/Q2 2026.*2/), expect.stringMatching(/Q3 2026.*1/)]);
     const fig = screen.getByRole("figure");
-    expect(fig.textContent).toMatch(/4 most recent of 145/);
+    expect(fig.textContent).toMatch(/all 4 filings on record that name S\. 1367 in the 119th Congress/);
+    expect(fig.textContent).not.toMatch(/most recent/);
     expect(fig.textContent).toMatch(/1 form names no quarter/);
     expect(fig.textContent).not.toMatch(/\b(influence|for the bill|against|because|pushed)\b/i);
   });
 
   it("Congress.gov did not answer: the card says so and keeps the number, the link and the bars", () => {
-    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, rows: ROWS, cut: null, today: "2026-12-17" });
+    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: ROWS }, today: "2026-12-17" });
     draw(p, true);
     expect(screen.getByRole("status").textContent).toMatch(/Congress\.gov did not answer/);
     expect(screen.getByRole("link", { name: /S\. 1367 on Congress\.gov/ })).toBeTruthy();
@@ -143,7 +144,26 @@ describe("BillTimeline", () => {
   });
 
   it("Congress.gov has no such bill: no records found", () => {
-    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, rows: [], cut: null, today: "2026-12-17" }), false);
+    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [] }, today: "2026-12-17" }), false);
     expect(screen.getByText(/No records found on Congress\.gov/)).toBeTruthy();
+  });
+
+  it("when the whole set could not be read: no bars, and the card says why (the S. 1367 spike, 2026-12-17)", () => {
+    const at = (lobbying: Parameters<typeof billCard>[0]["lobbying"], plain: boolean) => {
+      cleanup();
+      draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying, today: "2026-12-17" }), plain);
+      expect(screen.queryByRole("list", { name: /forms per quarter/i })).toBeNull();
+      return screen.getByRole("figure").textContent ?? "";
+    };
+    expect(at({ status: "not_counted", reason: "partial" }, false)).toMatch(/more filings name S\. 1367 than one search reads.*no bars are drawn from a partial list/i);
+    expect(at({ status: "not_counted", reason: "rate_limited", retryAfterSec: 40 }, false)).toMatch(/lda\.gov asked the app to wait.*40 seconds/i);
+    expect(at({ status: "not_counted", reason: "could_not_check" }, true)).toMatch(/lda\.gov did not answer/i);
+    expect(at({ status: "not_counted", reason: "late" }, false)).toMatch(/still being counted.*open this panel again/i);
+  });
+
+  it("no filing on record names the bill: says so and draws no bars", () => {
+    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [] }, today: "2026-12-17" }), false);
+    expect(screen.queryByRole("list", { name: /forms per quarter/i })).toBeNull();
+    expect(screen.getByRole("figure").textContent).toMatch(/no records found/i);
   });
 });

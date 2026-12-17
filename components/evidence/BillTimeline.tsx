@@ -1,7 +1,7 @@
 "use client";
 // The bill card, at the top of every bill's panel: what the bill is (Congress's own CRS summary), who introduced it and who
-// signed on, where it is in the process, and the lobbying forms in this panel that name it per quarter. Every value is the
-// server's, written from the Congress.gov record and the panel's rows (lib/bill/card.ts); the model never writes this
+// signed on, where it is in the process, and every lobbying form on record that names it, per quarter. Every value is the
+// server's, written from the Congress.gov record and lda.gov's filings (lib/bill/card.ts); the model never writes this
 // component. When Congress.gov does not answer, the card says so and the rest of the panel keeps working.
 import { billDate, ordinal } from "@/lib/bill/words";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
@@ -64,7 +64,7 @@ export function BillTimeline(p: BillTimelineProps) {
         </div>
       ) : null}
       {p.track ? <div className="border-t border-rule pt-4"><Track track={p.track} /></div> : null}
-      {p.lobbying ? <div className="border-t border-rule pt-4"><Quarters lobbying={p.lobbying} bill={bill.label} /></div> : null}
+      {p.lobbying ? <div className="border-t border-rule pt-4"><Quarters lobbying={p.lobbying} bill={bill.label} congress={bill.congress} /></div> : null}
       <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-4">
         <a
           href={bill.url}
