@@ -12,6 +12,7 @@ import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { FilingCard } from "@/components/evidence/FilingCard";
 import { Ledger } from "@/components/evidence/Ledger";
 import { MemberCard } from "@/components/evidence/MemberCard";
+import { MemberProfile } from "@/components/evidence/MemberProfile";
 import { NoRecords } from "@/components/evidence/NoRecords";
 import { PeerComparison } from "@/components/evidence/PeerComparison";
 import { SourceChip } from "@/components/evidence/SourceChip";
@@ -148,5 +149,7 @@ export const testingComponents = [
 export const CoverageListSpec = evidence(d.coverageList, (p) => <CoverageList {...p} />);
 /** The bill card: drawn only from the server's own statement (lib/panel/statements.ts); no prompt lists it. */
 export const BillTimelineSpec = evidence(d.billTimeline, (p) => <BillTimeline {...p} />);
+/** A member card: drawn only inside the server's bill card (BillTimeline's members), or alone from a server statement. */
+export const MemberProfileSpec = evidence(d.memberProfile, (p) => <MemberProfile {...p} />);
 
 export const testingUiLibrary = createLibrary({ components: testingComponents, root: "LeadCard" });

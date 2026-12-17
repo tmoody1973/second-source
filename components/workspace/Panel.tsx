@@ -3,10 +3,11 @@
 // column draws the rule on its left edge, so it is there before any panel arrives.
 // Task 23: given its children as `items`, the Panel sorts them into tabs (lib/panel/tabs.ts) under the dials the workspace hands
 // it (./panel-chrome.tsx). It is a size container: in the Expand view a Section's stat grid goes four across.
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { groupTabs, tabLabel, type PanelChild } from "@/lib/panel/tabs";
 import { useFreeWords, usePlain, useWords } from "@/lib/plain/wording-context";
 import { usePanelChrome } from "./panel-chrome";
+import { PageView, PanelPageProvider, type PanelPage } from "./panel-page";
 import { PanelTabs } from "./PanelTabs";
 
 /** One child of the Panel: its element node (for its tab) and how it draws. */
@@ -25,20 +26,41 @@ function TabbedItems({ items, tag }: { items: readonly PanelItem[]; tag?: string
 const ON_TOP = new Set(["BillTimeline"]);
 const onTop = (i: PanelItem): boolean => typeof i.node === "object" && i.node !== null && ON_TOP.has(i.node.typeName);
 
+/** A page opened over this panel (a member card), kept only while the panel is the same one: a new panel starts on its own content. */
+function usePage(title: string) {
+  const [state, setState] = useState<{ page: PanelPage; title: string } | null>(null);
+  const back = useRef<HTMLElement | null>(null);
+  if (state && state.title !== title) setState(null);
+  const open = useCallback((page: PanelPage) => setState({ page, title }), [title]);
+  const close = useCallback(() => {
+    back.current = state?.page.returnTo ?? null;
+    setState(null);
+  }, [state]);
+  useEffect(() => {
+    if (state === null && back.current?.isConnected) back.current.focus();
+    back.current = null;
+  }, [state]);
+  return { page: state?.page ?? null, open, close };
+}
+
 export function Panel({ title, tag, children, items }: { title: string; tag?: string; children?: ReactNode; items?: readonly PanelItem[] }) {
   const w = useWords();
   const { dials } = usePanelChrome();
+  const { page, open, close } = usePage(title);
   const top = items?.filter(onTop) ?? [];
   const rest = items?.filter((i) => !onTop(i));
   return (
     <section aria-label={title} className="@container flex flex-col gap-4 bg-panel p-6 text-bone">
-      <header>
-        {tag ? <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">{w(tag)}</p> : null}
-        <h2 className="mt-0.5 text-2xl font-semibold uppercase">{title}</h2>
-      </header>
-      {top.map((i) => i.view)}
-      {dials}
-      {rest ? <TabbedItems items={rest} tag={tag} /> : children}
+      {page ? <PageView page={page} onBack={close} /> : null}
+      <div hidden={page !== null} className="flex flex-col gap-4">
+        <header>
+          {tag ? <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">{w(tag)}</p> : null}
+          <h2 className="mt-0.5 text-2xl font-semibold uppercase">{title}</h2>
+        </header>
+        <PanelPageProvider value={open}>{top.map((i) => i.view)}</PanelPageProvider>
+        {dials}
+        {rest ? <TabbedItems items={rest} tag={tag} /> : children}
+      </div>
     </section>
   );
 }

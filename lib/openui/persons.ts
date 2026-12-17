@@ -2,7 +2,7 @@
 // (map and evidence, large variant, nothing to type into or edit). The other three return the reporter library.
 import { createLibrary, type DefinedComponent, type Library } from "@openuidev/react-lang";
 import { large } from "@/components/evidence/Large";
-import { BillTimelineSpec, CoverageListSpec, evidenceComponents, MapCanvas, MapLink, MapNode, testingComponents } from "./library";
+import { BillTimelineSpec, CoverageListSpec, MemberProfileSpec, evidenceComponents, MapCanvas, MapLink, MapNode, testingComponents } from "./library";
 import { CallSheetSpec, panelSpec, PersonSwitchSpec, sectionSpec, stackSpec, TextBlockSpec } from "./panel-library";
 import type { Person } from "./persons-core";
 
@@ -22,10 +22,10 @@ function build(parts: readonly DefinedComponent[], chrome: readonly DefinedCompo
 }
 
 const evidence = defs(evidenceComponents);
-// CoverageList and BillTimeline draw only from code-written Lang (Workspace's "Outside the filings", the server's bill card);
+// CoverageList, BillTimeline and MemberProfile draw only from code-written Lang (Workspace's "Outside the filings", the server's bill card);
 // the model's prompt never lists them.
-const REPORTER = build(defs([TextBlockSpec, ...evidence, ...testingComponents, CallSheetSpec, CoverageListSpec, BillTimelineSpec]), defs([PersonSwitchSpec]));
-const BROADCAST = build(defs([large(defs([TextBlockSpec])[0] as DefinedComponent), ...evidence.map(large), BillTimelineSpec]), [], "large");
+const REPORTER = build(defs([TextBlockSpec, ...evidence, ...testingComponents, CallSheetSpec, CoverageListSpec, BillTimelineSpec, MemberProfileSpec]), defs([PersonSwitchSpec]));
+const BROADCAST = build(defs([large(defs([TextBlockSpec])[0] as DefinedComponent), ...evidence.map(large), BillTimelineSpec, MemberProfileSpec]), [], "large");
 
 const setFor = (p: Person): Set => (p === "broadcast" ? BROADCAST : REPORTER);
 

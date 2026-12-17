@@ -3,10 +3,14 @@
 // signed on, where it is in the process, and every lobbying form on record that names it, per quarter. Every value is the
 // server's, written from the Congress.gov record and lda.gov's filings (lib/bill/card.ts); the model never writes this
 // component. When Congress.gov does not answer, the card says so and the rest of the panel keeps working.
+import { useMemo } from "react";
+import { useOpenPage } from "@/components/workspace/panel-page";
 import { billDate, ordinal } from "@/lib/bill/words";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
+import { memberProfile, type MemberProfileProps } from "@/lib/openui/member-schema";
 import { usePlain } from "@/lib/plain/wording-context";
-import { Cosponsors, Sponsor } from "./bill/People";
+import { Cosponsors, Sponsor, type OpenMember } from "./bill/People";
+import { MemberProfile } from "./MemberProfile";
 import { Quarters } from "./bill/Quarters";
 import { Track } from "./bill/Track";
 import { LABEL, NOTE } from "./style";
@@ -35,8 +39,32 @@ function Summary({ p }: { p: BillTimelineProps }) {
   );
 }
 
+/** The server's MemberProfile elements (or plain props), each parsed against the schema; one that does not fit is left out. */
+function readMembers(xs: BillTimelineProps["members"]): ReadonlyMap<string, MemberProfileProps> {
+  const out = new Map<string, MemberProfileProps>();
+  for (const x of xs ?? []) {
+    const el = x as { type?: unknown; typeName?: unknown; props?: unknown };
+    const raw = el?.type === "element" ? (el.typeName === "MemberProfile" ? el.props : null) : x;
+    const parsed = memberProfile.safeParse(raw);
+    if (parsed.success) out.set(parsed.data.bioguideId, parsed.data);
+  }
+  return out;
+}
+
+/** Opens a sponsor's or co-sponsor's card in the panel; undefined outside a Panel or when the card carries no member cards. */
+function useOpenMember(members: BillTimelineProps["members"]): OpenMember {
+  const openPage = useOpenPage();
+  const byId = useMemo(() => readMembers(members), [members]);
+  if (!openPage || byId.size === 0) return undefined;
+  return (id, from) => {
+    const m = byId.get(id);
+    if (m) openPage({ view: <MemberProfile {...m} />, back: "Back to the bill", returnTo: from });
+  };
+}
+
 export function BillTimeline(p: BillTimelineProps) {
   const plain = usePlain();
+  const open = useOpenMember(p.members);
   const { bill } = p;
   const chamber = p.track?.origin;
   const intro = p.track?.steps.find((s) => s.key === "introduced")?.date;
@@ -59,8 +87,8 @@ export function BillTimeline(p: BillTimelineProps) {
       {p.status === "ok" ? <Summary p={p} /> : null}
       {p.sponsor || p.cosponsors ? (
         <div className="grid gap-4 border-t border-rule pt-4 @2xl:grid-cols-2">
-          {p.sponsor ? <Sponsor m={p.sponsor} introduced={intro} /> : null}
-          {p.cosponsors ? <Cosponsors list={p.cosponsors} /> : null}
+          {p.sponsor ? <Sponsor m={p.sponsor} introduced={intro} open={open} /> : null}
+          {p.cosponsors ? <Cosponsors list={p.cosponsors} open={open} /> : null}
         </div>
       ) : null}
       {p.track ? <div className="border-t border-rule pt-4"><Track track={p.track} /></div> : null}
