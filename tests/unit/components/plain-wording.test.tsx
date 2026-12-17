@@ -6,7 +6,6 @@ import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Bars } from "@/components/evidence/Bars";
 import { Ledger } from "@/components/evidence/Ledger";
-import { SourceChip } from "@/components/evidence/SourceChip";
 import { StatTile } from "@/components/evidence/StatTile";
 import { Timeline } from "@/components/evidence/Timeline";
 import { Legend } from "@/components/map/Legend";

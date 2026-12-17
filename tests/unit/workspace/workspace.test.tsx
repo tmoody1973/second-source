@@ -170,6 +170,42 @@ describe("switching the person (finding 4)", () => {
     expect(screen.getByText("This panel was built for Everyone. Broadcast applies to the next box you pick.")).toBeTruthy();
   });
 
+  it("Everyone sees plain words, with the official wording one click away (Task 31)", async () => {
+    const events: StreamEvent[] = [
+      { type: "statements", target: "panel", text: 'root = Panel("ANTHROPIC", [t], "Organization")\nt = StatTile(4, "filings", "Filings in these records", null, null, "Q3 2026")\n' },
+      { type: "done" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } })));
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("Government forms in these records")).toBeTruthy());
+    expect(screen.getByText("Company or group")).toBeTruthy();
+    expect(screen.getByText("July–September 2026")).toBeTruthy();
+    const toggle = screen.getByRole("button", { name: "Show official wording" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(toggle);
+    expect(screen.getByText("Filings in these records")).toBeTruthy();
+    expect(screen.getByText("Organization")).toBeTruthy();
+    expect(screen.getByText("Q3 2026")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show official wording" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("Reporter's panel draws the official wording and offers no toggle", async () => {
+    const events: StreamEvent[] = [
+      { type: "statements", target: "panel", text: 'root = Panel("ANTHROPIC", [t], "Organization")\nt = StatTile(4, "filings", "Filings in these records")\n' },
+      { type: "done" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } })));
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Viewing as" }), { target: { value: "reporter" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("Filings in these records")).toBeTruthy());
+    expect(screen.getByText("Organization")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Show official wording" })).toBeNull();
+  });
+
   it("a model-written Query in the panel calls no tool: each /api/tools call spends a guest reply (I2)", async () => {
     const events: StreamEvent[] = [
       {

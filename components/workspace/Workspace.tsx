@@ -10,6 +10,8 @@ import { MapProvider } from "@/components/map/map-context";
 import { ToolProvider } from "@/components/testing/tool-context";
 import { mapUiLibrary } from "@/lib/openui/library";
 import { libraryFor, PERSON_LABELS } from "@/lib/openui/persons";
+import { plainFor } from "@/lib/openui/persons-core";
+import { WordingProvider } from "@/lib/plain/wording-context";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
@@ -81,6 +83,11 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
   // Code-written Lang, drawn by the same Renderer and library as the panel; broadcast has no buttons, so no web section.
+  // Everyone (Task 31): plain words on the map and in a panel built for Everyone; "Show official wording" turns them off.
+  const [official, setOfficial] = useState(false);
+  const offersPlain = plainFor(inv.person) || plainFor(inv.panelPerson);
+  const mapWords = useMemo(() => ({ plain: plainFor(inv.person) && !official, bill: false }), [inv.person, official]);
+  const panelWords = useMemo(() => ({ plain: plainFor(inv.panelPerson) && !official, bill: inv.selectedNodeId?.startsWith("bill:") === true }), [inv.panelPerson, inv.selectedNodeId, official]);
   const outside = web.search && canGoDeeper && inv.investigationId !== null && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
 
   return (
@@ -88,6 +95,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
       <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
         <TopBar onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
         <main className="flex min-h-0 flex-1">
+          <WordingProvider value={mapWords}>
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
             <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div>
             {inv.map === "" ? (
@@ -101,10 +109,24 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
               </div>
             )}
           </section>
+          </WordingProvider>
           <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="relative flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
             {codeOpen ? <CodeDrawer code={inv.code} onClose={() => setCodeOpen(false)} /> : null}
+            {offersPlain ? (
+              <div className="flex justify-end border-b border-rule px-6 py-2">
+                <button
+                  type="button"
+                  aria-pressed={official}
+                  onClick={() => setOfficial((v) => !v)}
+                  className="min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone aria-pressed:bg-bone aria-pressed:text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+                >
+                  Show official wording
+                </button>
+              </div>
+            ) : null}
             <div className="min-h-0 flex-1 overflow-y-auto">
               {inv.work ? <Working log={inv.work} /> : null}
+              <WordingProvider value={panelWords}>
               <ToolProvider tools={tools}>
                 {inv.panel === "" ? (
                   <PanelEmpty phase={emptyPhase(inv, subject, shown)} />
@@ -125,6 +147,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
                 )}
                 <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
               </ToolProvider>
+              </WordingProvider>
             </div>
             {canGoDeeper ? (
               <div className="flex gap-2 p-6 pt-0">
