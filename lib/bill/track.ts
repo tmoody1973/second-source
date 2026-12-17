@@ -35,10 +35,12 @@ export type BillTrack = {
   readonly outcome: "active" | "law" | "adopted" | "vetoed" | "failed" | "ended";
   /** The veto, when there is one. */
   readonly outcomeAction?: Dated;
-  /** A vote to override a veto, whatever its result. */
-  readonly override?: Dated;
+  /** Every vote to override a veto, oldest first, whatever its result. */
+  readonly overrides?: readonly Dated[];
   /** "119-12": the law's number. */
   readonly law?: string;
+  /** The law is a private law ("Became Private Law"), not a public one. */
+  readonly privateLaw?: boolean;
   /** The day the bill's Congress ended, when it ended before the bill finished. */
   readonly endedOn?: string;
 };
@@ -62,7 +64,9 @@ const passedIn = (ch: Chamber) => (a: BillAction) => is(a, [ch === "House" ? "80
 const failedIn = (ch: Chamber) => (a: BillAction) => is(a, [ch === "House" ? "9000" : "18000"], new RegExp(`^Failed of passage/not agreed to in ${ch}`));
 const INTRODUCED = (a: BillAction) => is(a, ["1000", "10000", "Intro-H"], /^Introduced in (the )?(House|Senate)/);
 const REFERRED = (a: BillAction) => a.type === "Committee" || (a.type === "IntroReferral" && /referred to/i.test(a.text));
-const REPORTED = (a: BillAction) => is(a, ["5000", "14000"], /(Reported by|Reported to (the )?(House|Senate)|Ordered to be reported|Placed on .*Calendar)/i);
+const REPORTED = (a: BillAction) => is(a, ["5000", "14000"], /(Reported by|Reported to (the )?(House|Senate)|Ordered to be reported|Placed on .*Calendar|discharged)/i);
+/** Senate Rule XIV: a bill read twice and placed straight on the calendar, never referred (review I4). */
+const PLACED = (a: BillAction) => /Placed on .*Calendar/i.test(a.text);
 const PRESENTED = (a: BillAction) => is(a, ["28000"], /^Presented to President/);
 const SIGNED = (a: BillAction) => /^Signed by President/.test(a.text);
 const VETOED = (a: BillAction) => is(a, ["31000"], /^(Pocket )?Vetoed by President/i);
@@ -92,16 +96,19 @@ export function billTrack(b: CongressBill, today: string): BillTrack {
   };
   const keys = STEPS[kind];
   const reachedAt = (k: StepKey): boolean => k === "introduced" || found[k] !== undefined || (k === "law" && lawNo !== undefined);
+  // No referral, but placed on the calendar before any vote: the committee step is skipped, wherever the bill is now.
+  const direct = found.committee === undefined && acts.some((a) => PLACED(a) && a.actionDate <= (found.first?.actionDate ?? "9999"));
+  const skippedAt = (k: StepKey): boolean => k === "committee" && direct;
   const lastReached = keys.reduce((n, k, i) => (reachedAt(k) ? i : n), 0);
-  // A vote that failed in the chamber whose step comes next.
+  // A vote that failed in the chamber whose step comes next, skipped steps aside.
   const failStep = keys.findIndex((k, i) => i > lastReached && (k === "first" || k === "second") && first(failedIn(k === "first" ? origin : other)) !== undefined);
-  const failed = failStep === lastReached + 1 ? failStep : -1;
+  const failed = failStep > lastReached && keys.slice(lastReached + 1, failStep).every(skippedAt) ? failStep : -1;
   const here = failed >= 0 ? failed : lastReached;
 
   const steps = keys.map((key, i): TrackStep => {
     const a = found[key];
     const chamber = key === "committee" || key === "first" ? origin : key === "second" ? other : undefined;
-    const state: StepState = i === here ? (failed >= 0 ? "failed" : "here") : i > here ? "ahead" : reachedAt(key) ? "done" : "skipped";
+    const state: StepState = skippedAt(key) ? "skipped" : i === here ? (failed >= 0 ? "failed" : "here") : i > here ? "ahead" : reachedAt(key) ? "done" : "skipped";
     const failAction = state === "failed" ? first(failedIn(chamber as Chamber)) : undefined;
     const date = failAction?.actionDate ?? a?.actionDate ?? (key === "introduced" ? (b.introducedDate ?? null) : null);
     const base = { key, ...(chamber ? { chamber } : {}), state, date, action: failAction?.text ?? a?.text ?? null };
@@ -120,15 +127,17 @@ export function billTrack(b: CongressBill, today: string): BillTrack {
   const isLaw = keys.includes("law") && reachedAt("law");
   const finished = isLaw || (kind !== "bill" && kind !== "joint" && lastReached === keys.length - 1);
   const outcome: BillTrack["outcome"] = isLaw ? "law" : finished ? "adopted" : vetoed ? "vetoed" : failed >= 0 ? "failed" : today >= congressEnds(b.congress) ? "ended" : "active";
-  const override = vetoed ? acts.find((a) => a.actionDate >= vetoed.actionDate && OVERRIDE(a)) : undefined;
+  // One vote per chamber and day: Congress.gov writes a vote twice, once under its action code.
+  const overrides = vetoed ? acts.filter((a) => a.actionDate >= vetoed.actionDate && OVERRIDE(a)).filter((a, i, xs) => xs.findIndex((x) => x.actionDate === a.actionDate && /Senate/.test(x.text) === /Senate/.test(a.text)) === i) : [];
   return {
     kind,
     origin,
     steps,
     outcome,
     ...(vetoed ? { outcomeAction: dated(vetoed) } : {}),
-    ...(override ? { override: dated(override) } : {}),
+    ...(overrides.length > 0 ? { overrides: overrides.map((a) => dated(a) as Dated) } : {}),
     ...(isLaw && lawNo ? { law: lawNo } : {}),
+    ...(isLaw && /Private Law/.test(became?.text ?? "") ? { privateLaw: true } : {}),
     ...(outcome === "ended" ? { endedOn: congressEnds(b.congress) } : {}),
   };
 }

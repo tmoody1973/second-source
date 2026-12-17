@@ -39,6 +39,7 @@ export const partyWord = (p: string): string => PARTY[p] ?? p;
 const noun = (k: Kind): string => (k === "bill" ? "bill" : "resolution");
 const agrees = (k: Kind): boolean => k === "simple" || k === "concurrent";
 const otherOf = (c: Chamber): Chamber => (c === "Senate" ? "House" : "Senate");
+const lawKind = (t: TrackProps): string => (t.privateLaw ? "Private Law" : "Public Law");
 
 export function stepLabel(s: TrackStepProps, kind: Kind, plain: boolean): string {
   const c = s.chamber ?? "Senate";
@@ -79,7 +80,7 @@ export function hereLine(t: TrackProps, plain: boolean): string {
       if (t.outcome === "vetoed" && t.outcomeAction) return `${plain ? "Vetoed by the President" : "Vetoed"}${on(t.outcomeAction.date)}`;
       return `${plain ? "Sent to the President" : "Presented to President"}${on(s.date)}`;
     case "law":
-      return plain ? `Became law${on(s.date)}${t.law ? ` (Public Law ${t.law})` : ""}` : `Became Public Law ${t.law ?? ""}${on(s.date)}`.replace("  ", " ");
+      return plain ? `Became law${on(s.date)}${t.law ? ` (${lawKind(t)} ${t.law})` : ""}` : `Became ${lawKind(t)} ${t.law ?? ""}${on(s.date)}`.replace("  ", " ");
   }
 }
 
@@ -116,18 +117,16 @@ function presidentSentence(s: TrackStepProps, t: TrackProps, plain: boolean): st
   const d = (x: string) => billDate(x, plain);
   if (s.state === "here" && t.outcome === "vetoed" && t.outcomeAction) {
     const pocket = /pocket/i.test(t.outcomeAction.text);
-    const ov = t.override;
-    const ovCh = ov ? (/Senate/.test(ov.text) ? "Senate" : "House") : null;
-    const ovFailed = ov ? /fail/i.test(ov.text) : false;
+    // Every override vote, oldest first: one chamber can vote to override and the other fail to.
+    const votes = (t.overrides ?? []).map((ov) => ({ ch: /Senate/.test(ov.text) ? "Senate" : "House", failed: /fail/i.test(ov.text), date: d(ov.date) }));
     if (plain) {
       const head = pocket
         ? `The President pocket-vetoed it on ${d(t.outcomeAction.date)}: Congress had adjourned, so the veto cannot be overridden.`
         : `The President vetoed it on ${d(t.outcomeAction.date)}. It becomes law only if two thirds of both chambers vote to override the veto.`;
-      const tail = ov ? (ovFailed ? ` A vote to override failed in the ${ovCh} on ${d(ov.date)}.` : ` The ${ovCh} voted to override on ${d(ov.date)}.`) : "";
-      return head + tail;
+      return head + votes.map((v) => (v.failed ? ` A vote to override failed in the ${v.ch} on ${v.date}.` : ` The ${v.ch} voted to override on ${v.date}.`)).join("");
     }
     const head = pocket ? `Pocket vetoed, ${d(t.outcomeAction.date)}.` : `Vetoed by President, ${d(t.outcomeAction.date)}. Becomes law only by a two-thirds override vote in both chambers.`;
-    return head + (ov ? (ovFailed ? ` Override failed in ${ovCh}, ${d(ov.date)}.` : ` Override passed ${ovCh}, ${d(ov.date)}.`) : "");
+    return head + votes.map((v) => (v.failed ? ` Override failed in ${v.ch}, ${v.date}.` : ` Override passed ${v.ch}, ${v.date}.`)).join("");
   }
   if (s.state === "ahead") {
     return plain
@@ -162,8 +161,8 @@ function baseSentence(s: TrackStepProps, t: TrackProps, plain: boolean): string 
     case "law":
       if (s.state === "ahead") return plain ? "It becomes law when the President signs it, or when Congress overrides a veto." : "Becomes law on signature or veto override.";
       return plain
-        ? `It became law${s.date ? ` on ${billDate(s.date, true)}` : ""}${t.law ? ` as Public Law ${t.law}` : ""}.`
-        : `Became Public Law${t.law ? ` ${t.law}` : ""}${s.date ? `, ${s.date}` : ""}.`;
+        ? `It became law${s.date ? ` on ${billDate(s.date, true)}` : ""}${t.law ? ` as ${lawKind(t)} ${t.law}` : ""}.`
+        : `Became ${lawKind(t)}${t.law ? ` ${t.law}` : ""}${s.date ? `, ${s.date}` : ""}.`;
   }
 }
 

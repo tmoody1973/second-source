@@ -48,7 +48,7 @@ describe("bill words", () => {
   });
 
   it("a veto, an override vote, a failed vote and an ended Congress are said as the record gives them", () => {
-    const vetoed: TrackProps = { ...inCommittee, outcome: "vetoed", outcomeAction: { date: "2023-03-20", text: "Vetoed by President." }, override: { date: "2023-03-23", text: "Failed of passage in House over veto" }, steps: steps(["done", "done", "done", "done", "here", "ahead"]) };
+    const vetoed: TrackProps = { ...inCommittee, outcome: "vetoed", outcomeAction: { date: "2023-03-20", text: "Vetoed by President." }, overrides: [{ date: "2023-03-23", text: "Failed of passage in House over veto" }], steps: steps(["done", "done", "done", "done", "here", "ahead"]) };
     expect(stepSentence(vetoed.steps[4]!, vetoed, true)).toBe("The President vetoed it on Mar 20, 2023. It becomes law only if two thirds of both chambers vote to override the veto. A vote to override failed in the House on Mar 23, 2023.");
     const failed: TrackProps = { ...inCommittee, outcome: "failed", steps: steps(["done", "done", "failed", "ahead", "ahead", "ahead"], [{}, {}, { date: "2026-03-01" }]) };
     expect(stepSentence(failed.steps[2]!, failed, true)).toBe("The Senate voted it down on Mar 1, 2026. It moves no further unless the Senate takes it up again.");
@@ -67,5 +67,13 @@ describe("bill words", () => {
   it("never says why: no motive words in any sentence", () => {
     const all = [true, false].flatMap((plain) => inCommittee.steps.map((s) => stepSentence(s, inCommittee, plain)));
     for (const s of all) expect(s).not.toMatch(/\b(because|in order to|lobbied for|lobbied against|influence|pressure|so that)\b/i);
+  });
+
+  it("a private law is called one, and each override vote is said in turn (review minors)", () => {
+    const law: TrackProps = { ...inCommittee, outcome: "law", law: "119-1", privateLaw: true, steps: steps(["done", "done", "done", "done", "done", "here"], [{}, {}, {}, {}, {}, { date: "2025-12-01" }]) };
+    expect(hereLine(law, true)).toBe("Became law on Dec 1, 2025 (Private Law 119-1)");
+    expect(stepSentence(law.steps[5]!, law, false)).toBe("Became Private Law 119-1, 2025-12-01.");
+    const two: TrackProps = { ...inCommittee, outcome: "vetoed", outcomeAction: { date: "2023-03-20", text: "Vetoed by President." }, overrides: [{ date: "2023-04-10", text: "Passed House over veto" }, { date: "2023-04-20", text: "Failed of passage in Senate over veto" }], steps: steps(["done", "done", "done", "done", "here", "ahead"]) };
+    expect(stepSentence(two.steps[4]!, two, false)).toBe("Vetoed by President, 2023-03-20. Becomes law only by a two-thirds override vote in both chambers. Override passed House, 2023-04-10. Override failed in Senate, 2023-04-20.");
   });
 });

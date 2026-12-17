@@ -58,8 +58,8 @@ describe("billTrack", () => {
     expect(states(t)).toEqual(["introduced:done", "committee:done", "first:done", "second:done", "president:here", "law:ahead"]);
     expect(t.outcome).toBe("vetoed");
     expect(t.outcomeAction).toMatchObject({ date: "2023-03-20", text: "Vetoed by President." });
-    expect(t.override).toMatchObject({ date: "2023-03-23" });
-    expect(t.override?.text).toMatch(/^Failed of passage in House over veto/);
+    expect(t.overrides?.[0]).toMatchObject({ date: "2023-03-23" });
+    expect(t.overrides?.[0]?.text).toMatch(/^Failed of passage in House over veto/);
   });
 
   it("S.Res. 1: a simple resolution has three steps and ends when the Senate agrees to it", () => {
@@ -99,5 +99,54 @@ describe("billTrack", () => {
     const t = billTrack({ ...fx("s2455-119"), actions: [] }, TODAY);
     expect(states(t)).toEqual(["introduced:here", "committee:ahead", "first:ahead", "second:ahead", "president:ahead", "law:ahead"]);
     expect(t.steps[0]).toMatchObject({ date: "2025-07-24", action: null });
+  });
+});
+
+// Review I4 and the track minors. Real records: S. 5 (119th, the Laken Riley Act) went straight to the Senate calendar under
+// Rule XIV with no referral; H.R. 2882 (118th) passed the Senate with an amendment. Each is cut to a day in its history.
+const upTo = (b: CongressBill, day: string): CongressBill => ({ ...b, actions: b.actions.filter((a) => a.actionDate <= day), laws: [] });
+const act = (actionDate: string, text: string, extra: Partial<BillAction> = {}): BillAction => ({ actionDate, text, type: "Floor", ...extra }) as BillAction;
+
+describe("billTrack: a Senate bill placed on the calendar with no committee (review I4)", () => {
+  it("S. 5 on the calendar: the committee step is skipped, never 'a committee studies it'", () => {
+    const t = billTrack(upTo(fx("s5-119"), "2025-01-07"), TODAY);
+    expect(states(t)).toEqual(["introduced:here", "committee:skipped", "first:ahead", "second:ahead", "president:ahead", "law:ahead"]);
+  });
+
+  it("a failed vote after a skipped committee is shown as failed", () => {
+    const b = upTo(fx("s5-119"), "2025-01-07");
+    const t = billTrack({ ...b, actions: [act("2025-01-20", "Failed of passage/not agreed to in Senate: by Yea-Nay Vote. 40 - 59.", { actionCode: "18000" }), ...b.actions] }, TODAY);
+    expect(states(t).slice(0, 3)).toEqual(["introduced:done", "committee:skipped", "first:failed"]);
+    expect(t.outcome).toBe("failed");
+  });
+
+  it("S. 5 as it became law still shows the committee skipped", () => {
+    expect(states(billTrack(fx("s5-119"), TODAY))).toEqual(["introduced:done", "committee:skipped", "first:done", "second:done", "president:done", "law:here"]);
+  });
+});
+
+describe("billTrack: minors", () => {
+  const base = fx("s2455-119");
+  it("a committee discharged of the bill reads as out of committee", () => {
+    const t = billTrack({ ...base, actions: [act("2025-09-01", "Senate Committee on the Judiciary discharged by Unanimous Consent.", { type: "Discharge" }), ...base.actions] }, TODAY);
+    expect(t.steps[1]?.reported).toBe(true);
+  });
+
+  it("a private law is said to be private", () => {
+    const passed = [
+      act("2025-12-01", "Became Private Law No: 119-1."), act("2025-11-20", "Presented to President.", { actionCode: "28000" }),
+      act("2025-11-10", "Passed/agreed to in House: Passed without objection.", { actionCode: "8000" }), act("2025-10-01", "Passed/agreed to in Senate: Passed Senate without amendment by Unanimous Consent.", { actionCode: "17000" }),
+    ];
+    const t = billTrack({ ...base, actions: [...passed, ...base.actions] }, TODAY);
+    expect(t.outcome).toBe("law");
+    expect(t).toMatchObject({ law: "119-1", privateLaw: true });
+  });
+
+  it("every vote to override a veto is kept, in order", () => {
+    const t = billTrack(fx("hjres30-118"), TODAY);
+    const more = { ...fx("hjres30-118"), actions: [act("2023-04-20", "Failed of passage in Senate over veto by Yea-Nay Vote. 40 - 55."), act("2023-04-10", "Passed House over veto by Yea-Nay Vote. 300 - 120.")] };
+    const both = billTrack({ ...more, actions: [...more.actions, ...fx("hjres30-118").actions.filter((a) => !/over veto/i.test(a.text))] }, TODAY);
+    expect(t.overrides?.length).toBe(1);
+    expect(both.overrides?.map((o) => o.text)).toEqual(["Passed House over veto by Yea-Nay Vote. 300 - 120.", "Failed of passage in Senate over veto by Yea-Nay Vote. 40 - 55."]);
   });
 });

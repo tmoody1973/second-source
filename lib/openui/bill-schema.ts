@@ -40,8 +40,9 @@ export const billTrackProps = z.object({
   steps: z.array(trackStep).min(1),
   outcome: z.enum(["active", "law", "adopted", "vetoed", "failed", "ended"]),
   outcomeAction: dated.optional(),
-  override: dated.optional(),
+  overrides: z.array(dated).optional(),
   law: z.string().optional(),
+  privateLaw: z.boolean().optional(),
   endedOn: z.string().optional(),
 });
 

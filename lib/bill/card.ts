@@ -135,7 +135,7 @@ export function billCard({ nodeId, result, lobbying: counted, today, roster }: B
       if (!base) return [];
       return [{ ...base, ...(c.sponsorshipDate ? { date: c.sponsorshipDate } : {}), ...(typeof c.isOriginalCosponsor === "boolean" ? { original: c.isOriginalCosponsor } : {}), ...(c.sponsorshipWithdrawnDate ? { withdrawn: c.sponsorshipWithdrawnDate } : {}) }];
     });
-  const track = billTrack(b, today);
+  const { overrides, ...track } = billTrack(b, today);
   return {
     bill: { ...head, ...(b.title ? { title: b.title } : {}), url: b.legislationUrl ?? built, sourceRef: `congress:${congress}-${type}-${number}`, fetchedAt: result.fetchedAt },
     status: "ok",
@@ -144,6 +144,7 @@ export function billCard({ nodeId, result, lobbying: counted, today, roster }: B
     cosponsors,
     track: {
       ...track,
+      ...(overrides ? { overrides: [...overrides] } : {}),
       steps: track.steps.map((s) => ({ ...s, date: s.date ?? undefined, action: s.action ?? undefined })),
     },
     ...(lobbying ? { lobbying } : {}),
