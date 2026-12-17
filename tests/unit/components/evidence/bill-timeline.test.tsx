@@ -119,6 +119,18 @@ describe("BillTimeline", () => {
     expect(screen.getByText("In a Senate committee since Jul 24, 2025")).toBeTruthy();
   });
 
+  // T30a: six labels in six columns collided in the 480px panel ("Introduced" ran under its neighbour and off the edge). The
+  // steps stack as a list in a narrow card and lie in a row only from the @xl container width (the expanded panel) up.
+  it("the track is a column in a narrow card and a row only in a wide one", () => {
+    draw(TRAIN, true);
+    const track = screen.getByRole("list", { name: "Where the bill is" });
+    expect(track.className).toMatch(/(^| )flex-col( |$)/);
+    expect(track.className).toContain("@xl:grid");
+    const first = within(track).getAllByRole("button")[0] as HTMLElement;
+    expect(first.className).toContain("@xl:flex-col");
+    expect(first.className).toMatch(/(^| )flex-row( |$)/);
+  });
+
   it("reporter wording: official terms and the record's dates", () => {
     draw(TRAIN, false);
     expect(screen.getByText("D-VT")).toBeTruthy();

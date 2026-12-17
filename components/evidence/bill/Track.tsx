@@ -68,11 +68,15 @@ export function Track({ track }: { track: TrackProps }) {
     <div className="flex flex-col gap-3">
       <p className={LABEL}>{plain ? "Where it is" : "Status"}</p>
       <p className="font-display text-[17px] leading-tight uppercase">{hereLine(track, plain)}</p>
-      <ol aria-label="Where the bill is" className="grid" style={{ gridTemplateColumns: `repeat(${track.steps.length}, minmax(0, 1fr))` }}>
+      {/* A column in a narrow card, a row from the @xl container width up (T30a): six labels in six columns of a 480px panel collided. */}
+      <ol aria-label="Where the bill is" className="flex flex-col @xl:grid" style={{ gridTemplateColumns: `repeat(${track.steps.length}, minmax(0, 1fr))` }}>
         {track.steps.map((s, i) => {
           const selected = i === open;
           const here = s.state === "here" || s.state === "failed";
           const label = stepLabel(s, track.kind, plain);
+          const last = i === track.steps.length - 1;
+          const into = i === 0 ? "hidden" : i <= hereIndex ? "bg-bone" : "bg-rule"; // the line coming into this step
+          const out = last ? "hidden" : i < hereIndex ? "bg-bone" : "bg-rule"; // the line leaving it
           return (
             <li key={s.key} className="relative flex">
               <button
@@ -80,18 +84,20 @@ export function Track({ track }: { track: TrackProps }) {
                 aria-expanded={selected}
                 aria-controls={`${id}-detail`}
                 onClick={() => setOpen(i)}
-                className="group flex min-h-11 w-full flex-col items-center gap-1.5 px-0.5 pb-1 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+                className="group flex min-h-11 w-full flex-row items-center gap-3 text-left @xl:flex-col @xl:gap-1.5 @xl:px-0.5 @xl:pb-1 @xl:text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
               >
-                <span className={`h-4 font-mono text-[12px] leading-4 tracking-wider whitespace-nowrap uppercase text-coral ${here ? "" : "invisible"}`} aria-hidden={!here}>
+                <span className={`order-3 h-4 font-mono text-[12px] leading-4 tracking-wider whitespace-nowrap uppercase text-coral @xl:order-none ${here ? "" : "hidden @xl:invisible @xl:block"}`} aria-hidden={!here}>
                   {here ? "You are here" : "·"}
                 </span>
-                <span className="relative flex h-4 w-full items-center justify-center">
-                  <span aria-hidden="true" className={`absolute top-1/2 left-0 h-0.5 w-1/2 -translate-y-1/2 ${i === 0 ? "hidden" : i <= hereIndex ? "bg-bone" : "bg-rule"}`} />
-                  <span aria-hidden="true" className={`absolute top-1/2 right-0 h-0.5 w-1/2 -translate-y-1/2 ${i === track.steps.length - 1 ? "hidden" : i < hereIndex ? "bg-bone" : "bg-rule"}`} />
+                <span className="relative order-1 flex w-4 shrink-0 items-center justify-center self-stretch @xl:order-none @xl:h-4 @xl:w-full @xl:self-auto">
+                  <span aria-hidden="true" className={`absolute top-0 left-1/2 h-1/2 w-0.5 -translate-x-1/2 @xl:hidden ${into}`} />
+                  <span aria-hidden="true" className={`absolute bottom-0 left-1/2 h-1/2 w-0.5 -translate-x-1/2 @xl:hidden ${out}`} />
+                  <span aria-hidden="true" className={`absolute top-1/2 left-0 hidden h-0.5 w-1/2 -translate-y-1/2 @xl:block ${into}`} />
+                  <span aria-hidden="true" className={`absolute top-1/2 right-0 hidden h-0.5 w-1/2 -translate-y-1/2 @xl:block ${out}`} />
                   <Marker s={s} />
                 </span>
-                <span className={`px-1 text-[12px] leading-tight ${selected ? "bg-bone text-on-light" : reached(s) ? "text-bone" : "text-mute"} group-hover:underline`}>{label}</span>
-                {s.date && reached(s) ? <span className="hidden font-mono text-[12px] text-mute @2xl:block">{billDate(s.date, plain)}</span> : null}
+                <span className={`order-2 px-1 text-[13px] leading-tight @xl:order-none @xl:text-[12px] ${selected ? "bg-bone text-on-light" : reached(s) ? "text-bone" : "text-mute"} group-hover:underline`}>{label}</span>
+                {s.date && reached(s) ? <span className="order-4 ml-auto font-mono text-[12px] text-mute @xl:order-none @xl:ml-0 @xl:hidden @2xl:block">{billDate(s.date, plain)}</span> : null}
                 <span className="sr-only">, {stateWords(s, plain)}</span>
               </button>
             </li>
