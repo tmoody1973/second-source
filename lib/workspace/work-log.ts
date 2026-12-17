@@ -58,7 +58,8 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
   }
 }
 
-const secs = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+// The clock ticks once a second, so an event can arrive after its last tick: a step that just began reads 0.0 s, never less.
+const secs = (ms: number): string => `${(Math.max(0, ms) / 1000).toFixed(1)} s`;
 const where = (x: Entry): string => (x.source ? ` · ${SOURCE_LABEL[x.source]}` : "");
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

@@ -60,6 +60,14 @@ describe("the working view's rows", () => {
     ]);
   });
 
+  it("never shows a negative time when the clock last ticked before the event arrived", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "running", { source: "lda" }), 1600],
+      [{ type: "statements", target: "map", text: node("n1") }, 9000],
+    ]);
+    expect(rows(l, 8300)).toEqual(["running | Searching lobbying filings · Senate LDA | 6.7 s", "running | Drawing the map · 1 box so far | 0.0 s", "waiting | Build your panel"]);
+  });
+
   it("names a bill only when the server sent its number", () => {
     expect(rows(feed([[act("c1", "get_bill", "running", { source: "congress", detail: "S. 1367" }), 100]]), 1100)[0]).toBe("running | Looking up S. 1367 · Congress.gov | 1.0 s");
     expect(rows(feed([[act("c1", "get_bill", "running", { source: "congress" }), 100]]), 1100)[0]).toBe("running | Looking up a bill · Congress.gov | 1.0 s");
