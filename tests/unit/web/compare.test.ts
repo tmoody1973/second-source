@@ -123,6 +123,22 @@ describe("compareArticle", () => {
   });
 });
 
+// Fix round 2: a firm with a second client, made up for these tests only, whose name is a common word.
+const Q2_2025 = FILINGS.find((f) => f.filing_uuid === "5fff5235-f4d1-4296-bca8-1d1c78567a8d")!;
+const GAP_REPORT = rec({ ...Q2_2025, filing_uuid: "0b0b0b0b-0000-4000-8000-000000000002", client: { ...Q2_2025.client, id: 900001, client_id: 900001, name: "GAP, INC." } } as LdaFiling);
+const GAP = "lda:0b0b0b0b-0000-4000-8000-000000000002";
+const firmCheck = (text: string) => compareArticle(text, [...RECORDS, GAP_REPORT], "registrant", "CONTINENTAL STRATEGY, LLC");
+
+describe("fix round 2: what a name beside a figure can vouch for", () => {
+  it("a lobbyist's name only partly inside the window, or just outside it, does not vouch for a covered position", () => {
+    const position = "former chief of staff to Marco Rubio";
+    for (const gap of [70, 65]) {
+      const text = `Alberto Martinez ${"x".repeat(gap - 2)} ${position} spoke.`; // readable() collapses runs of spaces, so pad with a word
+      expect(check(text).rows.filter((r) => r.kind === "position")).toEqual([]);
+    }
+  });
+});
+
 describe("excerpt", () => {
   it("keeps whole words around the hit, verbatim", () => {
     const t = "Federal lobbying disclosures show it paid $740,000 to Continental Strategy, a firm run in Washington";

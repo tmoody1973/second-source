@@ -174,7 +174,7 @@ function personRows(text: string, people: readonly Person[]): (CheckRow & { at: 
     // "chief of staff to Marco Rubio" or "Legislative Director" fit many people.
     for (const pos of p.positions) {
       const at = pos.length >= 8 ? text.toLowerCase().indexOf(pos.toLowerCase()) : -1;
-      const named = at >= 0 && hits.some((h) => h.index + h[0].length >= at - RADIUS && h.index <= at + pos.length + RADIUS);
+      const named = at >= 0 && hits.some((h) => h.index >= at - RADIUS && h.index + h[0].length <= at + pos.length + RADIUS);
       if (named) out.push({ at, kind: "position", article: excerpt(text, at, at + pos.length), state: "matches", refs: p.refs, filings: `Covered position for ${p.name} as filed: "${pos}".` });
     }
     return out;
