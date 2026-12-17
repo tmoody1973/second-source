@@ -171,3 +171,16 @@ describe("POST /api/ask: a bare bill number (the owner's S. 1367 bug)", () => {
   });
 });
 
+
+describe("POST /api/ask: counts in a first answer's prose (the owner's ruling)", () => {
+  it("the model's \"114 filings ... the 40 newest\" never reaches the screen; the server's coverage line does", async () => {
+    const session: SessionFn = async function* (req) {
+      req.onActivity?.({ id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 41 });
+      req.onActivity?.({ id: "c1:hunts", step: "hunts", state: "done", count: 18, hunted: 40, of: 41 });
+      yield REPLY.replace("A record-based sentence.", "The search found 114 filings that name the NO FAKES Act. The 40 newest were checked.");
+    };
+    const es = await events(await post(db, session, FIRST));
+    const t = es.find((e) => e.type === "statements" && e.target === "panel" && e.text.startsWith("t = "));
+    expect(t).toEqual({ type: "statements", target: "panel", text: 't = TextBlock("What the app read: 41 filings from the Senate LDA search; the lead hunts ran on 40 of them.")\n' });
+  });
+});

@@ -16,7 +16,7 @@ import { getRecords } from "@/lib/records/cache";
 import type { ToolSources } from "@/lib/agent/tools";
 import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
-import type { StreamEvent } from "@/lib/stream/events";
+import type { Activity, StreamEvent } from "@/lib/stream/events";
 import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
@@ -31,6 +31,8 @@ import { getBillTool } from "../agent/tools";
 import type { BillLoader } from "@/lib/bill/load";
 import { billCardStatement } from "@/lib/panel/statements";
 import { cardFor } from "./panel-session";
+import { coverageLine, scrubProseCounts, type Read } from "./prose-counts";
+import { plainFor } from "@/lib/openui/persons-core";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
@@ -42,7 +44,8 @@ export type AskStart =
 
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
-type Tally = { investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: Promise<string | null>; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+/** `read`: what the searches returned (activity), for the coverage line. `scrub`: a first answer's prose counts go (prose-counts.ts). */
+type Tally = { read: Read; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: Promise<string | null>; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -100,10 +103,11 @@ async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string
 async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined): AsyncGenerator<StreamEvent> {
   // A bill question's Congress, from the question alone (the owner's S. 1367 bug): the agent is told it, the screen says it.
   const scope: BillScope | null = body.kind === "first_answer" ? billScope(body.question ?? "", new Date()) : null;
-  const tally: Tally = { investigationId, ...(scope ? { only: new Set(scope.ids) } : {}), hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+  const tally: Tally = { read: { filings: 0, truncated: false, hunted: null }, investigationId, ...(scope ? { only: new Set(scope.ids) } : {}), hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
+  if (body.kind === "first_answer") tally.scrub = (s) => scrubProseCounts(s, coverageLine(tally.read, plainFor(body.person)));
   let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
   try {
     if (scope) yield scopeEvent(scope);
@@ -111,7 +115,10 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
     const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
     const onRows: SessionRequest["onRows"] = (r) => side.push({ type: "panel_rows", ...r });
-    const onActivity: SessionRequest["onActivity"] = (a) => side.push({ type: "activity", atMs: since(clock), ...a });
+    const onActivity: SessionRequest["onActivity"] = (a) => {
+      tally.read = readFrom(tally.read, a);
+      side.push({ type: "activity", atMs: since(clock), ...a });
+    };
     const bills: BillRef[] = [];
     // A bill question's card is read while the agent works (the question's bill, else the first it looks up), and opens the panel.
     const startCard = (b: BillRef) => {
@@ -187,6 +194,14 @@ async function billCardText(load: BillLoader, b: BillRef): Promise<string | null
   return card ? `${billCardStatement(card)}\n` : null;
 }
 
+/** The coverage line's facts: every search's filings and the filings the hunts ran over, as the activity reported them. */
+function readFrom(r: Read, a: Activity): Read {
+  if (a.state !== "done") return r;
+  if (a.step === "search_lobbying") return { ...r, filings: r.filings + (a.count ?? 0), truncated: r.truncated || a.truncated === true };
+  if ((a.step === "hunts" || a.step === "run_hunts") && a.hunted !== undefined) return { ...r, hunted: (r.hunted ?? 0) + a.hunted };
+  return r;
+}
+
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
 
 type PassResult = { reply: string; cutOff: CutOffReason | null };
@@ -223,7 +238,12 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
         yield ev;
       }
     }
-    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId, t.pins) : e;
+    let out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId, t.pins) : e;
+    if (out.type === "statements" && out.target === "panel" && t.scrub) {
+      const text = t.scrub(out.text); // a first answer's prose never states a count the model wrote (the owner's ruling)
+      if (text === null) continue;
+      out = { ...out, text };
+    }
     note(t, out);
     if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = since(clock);
     yield out;
