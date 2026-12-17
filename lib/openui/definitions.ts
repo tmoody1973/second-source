@@ -3,6 +3,7 @@
 import { markReactive } from "@openuidev/lang-core";
 import { z } from "zod";
 import * as ev from "./evidence-schema";
+import { billTimelineProps } from "./bill-schema";
 import { callSheetProps } from "./call-sheet-schema";
 import * as tt from "./testing-schema";
 
@@ -51,6 +52,18 @@ export const coverageList = def(
   "Has this been reported? A button that searches news for one box (nodeId) or one lead's subject (leadId). Web results, never filings.",
   z.object({ nodeId: z.string().max(200).optional(), leadId: z.string().max(64).optional() }),
 );
+
+/**
+ * The bill card, at the top of a bill's panel. Written by the server from the bill's Congress.gov record and the panel's rows
+ * (lib/bill/card.ts); never offered to the model, and a BillTimeline the model writes is dropped (lib/ask/leads.ts).
+ */
+export const billTimeline = def(
+  "BillTimeline",
+  "A bill: its number and title, Congress's summary, its sponsor and co-sponsors, where it is in the process, and the lobbying forms that name it per quarter.",
+  billTimelineProps,
+);
+/** Components only the server writes: the check library accepts them, the prompt library never lists them. */
+export const serverOnlyDefs: readonly Def[] = [billTimeline];
 
 export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, tierChip, nearMatch, entityPicker];
 

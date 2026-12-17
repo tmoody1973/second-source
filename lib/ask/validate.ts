@@ -1,7 +1,7 @@
 // What lang-core says about a reply (ruling 3 and 4): errors that trigger one repair, and the panel statements whose props fail
 // their schema, so each is reported as dropped with its component's name instead of vanishing.
 import { createParser, type ValidationError } from "@openuidev/lang-core";
-import { libraryForPrompt } from "@/lib/openui/prompt-library";
+import { libraryForCheck } from "@/lib/openui/prompt-library";
 import type { Person } from "@/lib/openui/persons-core";
 import type { StreamEvent } from "@/lib/stream/events";
 import { segments } from "@/lib/map/prose";
@@ -29,7 +29,7 @@ const unreadable = (name: string, text: string): ValidationError => ({
  * neither hide nor swallow the statements after it. Prose is not lang-core's to read.
  */
 export function replyErrors(kind: AskKind, person: Person, text: string): readonly ValidationError[] {
-  const lib = libraryForPrompt(person, kind === "first_answer" ? "full" : "panel");
+  const lib = libraryForCheck(person, kind === "first_answer" ? "full" : "panel");
   const pieces = segments(text).flatMap((p) => (p.kind === "prose" ? [] : [{ p, ok: readIsolated(p.text) !== null }]));
   const broken = pieces.flatMap(({ p, ok }) => (ok ? [] : [unreadable(p.kind === "statement" ? p.name : "", p.text)]));
   const readable = pieces.flatMap(({ p, ok }) => (ok ? [p.text] : [])).join("");

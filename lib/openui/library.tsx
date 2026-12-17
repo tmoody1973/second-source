@@ -6,6 +6,7 @@ import { createLibrary, defineComponent, useIsStreaming, useStateField, type Com
 import { z } from "zod/v4";
 import { EntityPicker } from "@/components/controls/EntityPicker";
 import { Bars } from "@/components/evidence/Bars";
+import { BillTimeline } from "@/components/evidence/BillTimeline";
 import { CareerLine } from "@/components/evidence/CareerLine";
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { FilingCard } from "@/components/evidence/FilingCard";
@@ -145,5 +146,7 @@ export const testingComponents = [
 ];
 
 export const CoverageListSpec = evidence(d.coverageList, (p) => <CoverageList {...p} />);
+/** The bill card: drawn only from the server's own statement (lib/panel/statements.ts); no prompt lists it. */
+export const BillTimelineSpec = evidence(d.billTimeline, (p) => <BillTimeline {...p} />);
 
 export const testingUiLibrary = createLibrary({ components: testingComponents, root: "LeadCard" });

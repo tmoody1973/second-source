@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isBuilt, libraryFor, PERSONS, PERSON_LABELS } from "@/lib/openui/persons";
-import { libraryForPrompt } from "@/lib/openui/prompt-library";
+import { libraryForCheck, libraryForPrompt } from "@/lib/openui/prompt-library";
 
 const names = (p: Parameters<typeof libraryFor>[0]) => Object.keys(libraryFor(p).components);
 
@@ -12,6 +12,16 @@ describe("libraryFor", () => {
 
   it("CoverageList is drawn from code-written Lang only: no prompt library lists it", () => {
     for (const scope of ["full", "panel", "map"] as const) expect(Object.keys(libraryForPrompt("reporter", scope).components)).not.toContain("CoverageList");
+  });
+
+  it("BillTimeline is drawn by every person's library and checked as the server's, but no prompt library lists it", () => {
+    for (const p of ["everyone", "reporter", "broadcast"] as const) {
+      expect(names(p)).toContain("BillTimeline");
+      for (const scope of ["full", "panel"] as const) {
+        expect(Object.keys(libraryForPrompt(p, scope).components)).not.toContain("BillTimeline");
+        expect(Object.keys(libraryForCheck(p, scope).components)).toContain("BillTimeline");
+      }
+    }
   });
 
   it("the broadcast library has no input components and no editor", () => {

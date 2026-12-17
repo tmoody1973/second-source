@@ -3,6 +3,7 @@
 // model's own `root = Panel(...)` then replaces that root and may reorder, but a StatTile or Bars it writes is dropped and a
 // statement it writes under one of these names is replaced by the server's (lib/ask/leads.ts vetPanelStatement).
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
+import { billTimelineProps, type BillTimelineProps } from "@/lib/openui/bill-schema";
 import { literal } from "@/lib/openui/literal";
 import { NODE_KIND_DEFAULTS } from "@/lib/openui/prompts";
 import { billLine, summarySentence, type BillFacts } from "@/lib/plain/summary";
@@ -149,8 +150,14 @@ const of = (x: { shown: number; of: number }, what: string): string => (x.shown 
 /** Everyone's panel (Task 31): the code-written summary first, and a bill's line from its Congress.gov record when the app holds it. */
 export type PlainOptions = { readonly plain: boolean; readonly bill?: BillFacts | null; /** YYYY-MM-DD; today when absent. */ readonly today?: string };
 
-/** The figure statements for a client, registrant, lobbyist or bill node; null for any other kind (no recipe). */
-export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Facts["cut"] = null, plain?: PlainOptions): PanelFigures | null {
+/** The bill card's props as positional arguments, in the schema's key order (OpenUI Lang reads them by position). */
+const CARD_KEYS = Object.keys(billTimelineProps.shape) as (keyof BillTimelineProps)[];
+
+/**
+ * The figure statements for a client, registrant, lobbyist or bill node; null for any other kind (no recipe).
+ * `card`: a bill's card (lib/bill/card.ts), written first as `bill_card = BillTimeline(...)`; it takes the bill line's place.
+ */
+export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Facts["cut"] = null, plain?: PlainOptions, card?: BillTimelineProps | null): PanelFigures | null {
   const p = parseNodeId(nodeId);
   const subject = p ? SUBJECT[p.kind] : undefined;
   if (!p || !subject || rows.length === 0) return null;
@@ -162,10 +169,12 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
     order.push(name);
   };
 
+  const withCard = subject === "bill" && card ? card : null;
+  if (withCard) add("bill_card", [call("bill_card", "BillTimeline", CARD_KEYS.map((k) => withCard[k]))]);
   if (plain?.plain) {
     const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
     add("summary", [call("summary", "TextBlock", [summarySentence(subject, name, rows, f)])]);
-    if (subject === "bill" && plain.bill) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill, plain.today ?? new Date().toISOString().slice(0, 10))])]);
+    if (subject === "bill" && plain.bill && !withCard) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill, plain.today ?? new Date().toISOString().slice(0, 10))])]);
   }
 
   if (subject === "lobbyist") {

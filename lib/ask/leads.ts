@@ -11,6 +11,8 @@ export { literal };
 const LEAD_COMPONENTS = new Set(["LeadCard", "CheckSteps"]);
 /** Figures the server computes for a tap's panel (decision 021): the model never writes one of its own there. */
 const FIGURE_COMPONENTS = new Set(["StatTile", "Bars"]);
+/** Components only the server writes (the bill card): one the model writes is dropped wherever it appears. */
+const SERVER_ONLY = new Set(["BillTimeline"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const stepLiteral = (s: LeadStep) => ({ id: s.id, question: s.question, state: s.state, settledBy: s.settledBy, resultText: s.resultText, evidenceRefs: s.evidenceRefs });
@@ -24,7 +26,7 @@ function serverStatement(name: string, component: string, l: LeadWithSteps): str
   return `${name} = LeadCard(${args.map(literal).join(", ")})\n`;
 }
 
-type Shape = { name: string; root: ASTNode; nested: string[]; figures: string[] };
+type Shape = { name: string; root: ASTNode; nested: string[]; figures: string[]; serverOnly: string[] };
 function shapeOf(text: string): Shape | null {
   try {
     const st = split(tokenize(text))[0];
@@ -32,18 +34,20 @@ function shapeOf(text: string): Shape | null {
     const root = parseExpression(st.tokens);
     const nested: string[] = [];
     const figures: string[] = [];
+    const serverOnly: string[] = [];
     walkAST(root, (n) => {
       if (n !== root && n.k === "Comp" && LEAD_COMPONENTS.has(n.name)) nested.push(n.name);
       if (n.k === "Comp" && FIGURE_COMPONENTS.has(n.name)) figures.push(n.name);
+      if (n.k === "Comp" && SERVER_ONLY.has(n.name)) serverOnly.push(n.name);
     });
-    return { name: st.id, root, nested, figures };
+    return { name: st.id, root, nested, figures, serverOnly };
   } catch {
     return null;
   }
 }
 
-/** Server statements an Everyone panel opens with (Task 31, lib/panel/statements.ts): the model's root keeps them first. */
-export const PINNED_FIRST = ["summary", "bill_line"] as const;
+/** Server statements a panel opens with (the bill card; Everyone's summary, Task 31): the model's root keeps them first. */
+export const PINNED_FIRST = ["bill_card", "summary", "bill_line"] as const;
 
 /** An expression written back as OpenUI Lang; null for a form this does not write (the root then passes as the model wrote it). */
 function langOf(n: ASTNode): string | null {
@@ -83,9 +87,10 @@ export async function vetPanelStatement(db: Db, text: string, supplied: Readonly
   const pass: StreamEvent = { type: "statements", target: "panel", text };
   const s = shapeOf(text);
   if (!s) return pass;
+  const server = figures?.get(s.name);
+  if (server !== undefined) return { type: "statements", target: "panel", text: server };
+  if (s.serverOnly.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.serverOnly[0] };
   if (figures) {
-    const server = figures.get(s.name);
-    if (server !== undefined) return { type: "statements", target: "panel", text: server };
     if (s.figures.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.figures[0] };
     const root = pinnedRoot(s, figures);
     if (root) return { type: "statements", target: "panel", text: root };

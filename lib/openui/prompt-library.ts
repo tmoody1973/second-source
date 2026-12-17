@@ -33,15 +33,28 @@ const build = (parts: readonly Part[]): Set => {
   return { children, panel, stack };
 };
 const SETS = { reporter: build(REPORTER_CHILDREN), broadcast: build(BROADCAST_CHILDREN) };
+// The same, plus the components only the server writes (the bill card): what a reply that carries the server's own
+// statements is checked against, so the server's BillTimeline is never an unknown component.
+const SERVER = d.serverOnlyDefs.map(schemaOnly);
+const CHECK_SETS = { reporter: build([...REPORTER_CHILDREN, ...SERVER]), broadcast: build([...BROADCAST_CHILDREN, ...SERVER]) };
 
 const cache = new Map<string, Library>();
 
 /** What the model may write: "full" is the map and the panel (a first answer), "panel" the panel alone, "map" the map alone (a tap). No chrome. */
 export function libraryForPrompt(p: Person, scope: "full" | "panel" | "map"): Library {
-  const key = `${p === "broadcast" ? "broadcast" : "reporter"}:${scope}`;
+  return libraryOf(SETS, "prompt", p, scope);
+}
+
+/** What a reply is checked against: the prompt's library and the server-only components. */
+export function libraryForCheck(p: Person, scope: "full" | "panel" | "map"): Library {
+  return libraryOf(CHECK_SETS, "check", p, scope);
+}
+
+function libraryOf(sets: typeof SETS, tag: string, p: Person, scope: "full" | "panel" | "map"): Library {
+  const key = `${tag}:${p === "broadcast" ? "broadcast" : "reporter"}:${scope}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const s = p === "broadcast" ? SETS.broadcast : SETS.reporter;
+  const s = p === "broadcast" ? sets.broadcast : sets.reporter;
   const lib =
     scope === "map"
       ? createLibrary({ components: [...MAP], root: "MapCanvas" })

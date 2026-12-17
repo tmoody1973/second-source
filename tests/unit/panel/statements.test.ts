@@ -7,6 +7,9 @@ import { replyErrors } from "@/lib/ask/validate";
 import { factRows } from "@/lib/panel/rows";
 import { panelFigures } from "@/lib/panel/statements";
 import { vetPanelStatement } from "@/lib/ask/leads";
+import { createParser } from "@openuidev/lang-core";
+import { billCard } from "@/lib/bill/card";
+import { libraryForCheck } from "@/lib/openui/prompt-library";
 import type { Db } from "@/lib/db/client";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
@@ -115,6 +118,31 @@ describe("panelFigures for Everyone (Task 31)", () => {
   });
 });
 
+describe("the bill card statement", () => {
+  const CARD = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, rows: RADIUS.slice(0, 5), cut: null, today: "2026-12-17" });
+
+  it("comes first, as BillTimeline with every prop in the schema's order, and replaces the bill line; both wordings", () => {
+    for (const plain of [undefined, { plain: true, bill: { congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025", latestAction: null, actions: [] }, today: "2026-12-17" }]) {
+      const fig = panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, plain, CARD) as NonNullable<ReturnType<typeof panelFigures>>;
+      expect(fig.order[0]).toBe("bill_card");
+      expect(fig.order).not.toContain("bill_line");
+      expect(fig.byName.get("bill_card")).toMatch(/^bill_card = BillTimeline\(\{label: "S\. 1367", congress: 119, url: "https:\/\/www\.congress\.gov\/bill\/119th-congress\/senate-bill\/1367"\}, "could_not_check", null, null, null, null, null, \{quarters: /);
+      expect(replyErrors("panel", plain ? "everyone" : "reporter", fig.text)).toEqual([]);
+    }
+  });
+
+  it("reads back to the same props through the library", () => {
+    const fig = panelFigures("bill:s1367-119", RADIUS.slice(0, 5), null, undefined, CARD) as NonNullable<ReturnType<typeof panelFigures>>;
+    const parsed = createParser(libraryForCheck("reporter", "panel").toJSONSchema(), "Panel").parse(fig.text);
+    expect(parsed.meta.errors.filter((e) => e.severity !== "warning")).toEqual([]);
+    expect(JSON.stringify(parsed)).toContain('"BillTimeline"');
+  });
+
+  it("not on a node that is not a bill", () => {
+    expect(panelFigures("registrant:400599826", RADIUS, null, undefined, CARD)?.order).not.toContain("bill_card");
+  });
+});
+
 describe("the model's root keeps the summary first (Task 31)", () => {
   const db = {} as Db;
   const figures = new Map([["summary", 'summary = TextBlock("x")\n'], ["bill_line", 'bill_line = TextBlock("y")\n'], ["sec_figures", "sec_figures = Section(\"F\", \"\", [])\n"]]);
@@ -134,5 +162,19 @@ describe("the model's root keeps the summary first (Task 31)", () => {
   it("an inline component in the root's list survives the rewrite", async () => {
     const e = await vetPanelStatement(db, 'root = Panel("T", [TextBlock("Short note."), sec_figures])', new Set(), figures);
     expect(e).toMatchObject({ text: 'root = Panel("T", [summary, bill_line, TextBlock("Short note."), sec_figures])\n' });
+  });
+
+  it("the bill card goes first of all, before the summary", async () => {
+    const withCard = new Map([["bill_card", "bill_card = BillTimeline({})\n"], ...figures]);
+    const e = await vetPanelStatement(db, 'root = Panel("T", [sec_figures, summary], "Bill")', new Set(), withCard);
+    expect(e).toMatchObject({ text: 'root = Panel("T", [bill_card, summary, bill_line, sec_figures], "Bill")\n' });
+  });
+
+  it("a BillTimeline the model writes is dropped, with or without the server's figures; the server's own passes", async () => {
+    const mine = 'card = BillTimeline({label: "S. 1", congress: 119, url: "https://www.congress.gov/x"}, "ok")';
+    expect(await vetPanelStatement(db, mine, new Set())).toEqual({ type: "statement_dropped", name: "card", reason: "model_wrote_figure", component: "BillTimeline" });
+    expect(await vetPanelStatement(db, `x = Section("S", "", [${mine.slice(7)}])`, new Set(), figures)).toMatchObject({ type: "statement_dropped", component: "BillTimeline" });
+    const server = "bill_card = BillTimeline({})\n";
+    expect(await vetPanelStatement(db, "bill_card = BillTimeline({})", new Set(), new Map([["bill_card", server]]))).toEqual({ type: "statements", target: "panel", text: server });
   });
 });
