@@ -5,6 +5,7 @@
 import type { Activity } from "../stream/events";
 import { activityTracker } from "./activity";
 import { ReplyCutOff } from "./session";
+import type { BillRef } from "../sources/lda";
 
 type Ev = { readonly type: string; readonly data?: unknown };
 
@@ -15,6 +16,14 @@ const MAX_FILINGS = 40; // run_hunts' own input limit (agent/tools/run_hunts.ts)
 const huntable = (uuids: unknown): uuids is string[] =>
   Array.isArray(uuids) && uuids.length > 0 && uuids.length <= MAX_FILINGS && uuids.every((u) => typeof u === "string" && UUID.test(u));
 
+const BILL_TYPES = new Set(["s", "hr", "sjres", "hjres"]);
+/** get_bill's input as a BillRef, or null when any part has a shape the tool's schema does not allow. */
+function billInput(input: unknown): BillRef | null {
+  const i = (input ?? {}) as { congress?: unknown; type?: unknown; number?: unknown };
+  const type = typeof i.type === "string" ? i.type.toLowerCase() : "";
+  return Number.isInteger(i.congress) && Number.isInteger(i.number) && BILL_TYPES.has(type) ? { congress: i.congress as number, type: type as BillRef["type"], number: i.number as number } : null;
+}
+
 /** The filings a search_lobbying call hunted over (lib/agent/lead-tools.ts searchAndHunt), or null when its hunts did not run. */
 function searchHunted(output: unknown): string[] | null {
   const h = (output as { hunts?: { status?: unknown; filingUuids?: unknown } } | null | undefined)?.hunts;
@@ -23,7 +32,8 @@ function searchHunted(output: unknown): string[] | null {
 
 /** `onHunts` hears the filings of every run_hunts call that really ran, and of every search whose hunts ran, so the route knows which leads this request's agent raised. */
 /** `onActivity` hears each tool call and model step as it starts and ends (the working view, Task 29). */
-export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener, onActivity?: (a: Activity) => void): AsyncGenerator<string> {
+/** `onBill` hears each bill get_bill is asked for, when its input has the shape the tool's schema allows. */
+export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener, onActivity?: (a: Activity) => void, onBill?: (b: BillRef) => void): AsyncGenerator<string> {
   const track = activityTracker();
   const kinds = new Map<string, string>();
   const tools = new Map<string, string>(); // call id to tool name
@@ -45,6 +55,8 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
       const uuids = (d.input as { filing_uuids?: unknown } | undefined)?.filing_uuids;
       if (typeof name === "string") tools.set(String(d.callId), name);
       if (name === "run_hunts" && huntable(uuids) && d.inputError === undefined) onHunts?.(String(d.callId), uuids);
+      const bill = name === "get_bill" && d.inputError === undefined ? billInput(d.input) : null;
+      if (bill) onBill?.(bill);
     } else if (e.type === "call.settled") {
       const hunted = d.outcome === "completed" && tools.get(String(d.callId)) === "search_lobbying" ? searchHunted(d.output) : null;
       if (hunted) onHunts?.(String(d.callId), hunted);

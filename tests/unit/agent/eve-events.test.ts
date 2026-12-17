@@ -117,3 +117,12 @@ describe("replyText: activity for the working view (Task 29)", () => {
   });
 });
 
+
+describe("replyText: the bill the agent looks up (Task 24b, rule 2)", () => {
+  const ask = (callId: string, input: unknown, extra: Record<string, unknown> = {}) => ({ type: "call.requested", data: { callId, capability: { name: "get_bill" }, input, ...extra } });
+  it("hears each get_bill input with the tool's shape, and nothing else", async () => {
+    const seen: unknown[] = [];
+    await collect(replyText(of(ask("b1", { congress: 119, type: "s", number: 1367 }), ask("b2", { congress: 119, type: "xx", number: 1 }), ask("b3", { congress: 119, type: "hr", number: 2794 }, { inputError: "bad" }), settled("completed")), undefined, undefined, (b) => seen.push(b)));
+    expect(seen).toEqual([{ congress: 119, type: "s", number: 1367 }]);
+  });
+});

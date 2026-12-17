@@ -7,7 +7,7 @@ import type { NodeKind, Tier } from "@/lib/domain";
 import { displayTier } from "@/lib/map/display";
 
 export type MapNodeRow = { id: string; kind: NodeKind; label: string; tier: Tier };
-export type MapLinkRow = { from: string; to: string; tier: Tier };
+export type MapLinkRow = { from: string; to: string; tier: Tier; recordRef?: string };
 
 export async function createInvestigation(db: Db, owner: string, v: { title: string; startQuestion: string; personSetting: string }): Promise<string> {
   const [row] = await db.insert(investigations).values({ owner, ...v }).returning({ id: investigations.id });

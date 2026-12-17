@@ -1,4 +1,5 @@
 // What the route needs from the agent: the reply's text as it arrives. The real one talks to the eve agent (eve-session.ts);
+import type { BillRef } from "@/lib/sources/lda";
 // tests pass a fake. A reply that ends abnormally throws a cut-off error after every received chunk was yielded.
 import { GatewayCutOffError } from "@/lib/model/gateway";
 import type { NodeRecords } from "@/lib/map/tap-context";
@@ -30,6 +31,8 @@ export type SessionRequest = AgentRequest & {
   onFigures?: (byName: ReadonlyMap<string, string>) => void;
   /** Called with each tool call and model step as it starts and ends: the working view's only source (Task 29). */
   onActivity?: (a: Activity) => void;
+  /** Called with each bill the agent asks get_bill for: the bill the map puts first (Task 24b, rule 2). */
+  onBill?: (b: BillRef) => void;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 

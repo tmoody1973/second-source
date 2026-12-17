@@ -18,7 +18,8 @@ export function mapRowOf(e: StreamEvent): MapRow {
   }
   if (p.component === "MapLink") {
     const [from, to] = [stringArg(p.args[0]), stringArg(p.args[1])];
-    return from !== null && to !== null ? { link: { from, to, tier: tierOf(stringArg(p.args[4])) } } : {};
+    const recordRef = stringArg(p.args[3]);
+    return from !== null && to !== null ? { link: { from, to, tier: tierOf(stringArg(p.args[4])), ...(recordRef !== null ? { recordRef } : {}) } } : {};
   }
   return {};
 }

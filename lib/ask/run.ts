@@ -7,6 +7,10 @@ import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { charge, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
+import { billRecordRef, missingBillStatements } from "@/lib/map/bill-node";
+import type { RecordRef } from "@/lib/domain";
+import type { CongressBill } from "@/lib/sources/congress";
+import type { BillRef } from "@/lib/sources/lda";
 import { stripProse } from "@/lib/map/prose";
 import { getRecords } from "@/lib/records/cache";
 import type { ToolSources } from "@/lib/agent/tools";
@@ -97,7 +101,10 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
     const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
     const onActivity: SessionRequest["onActivity"] = (a) => side.push({ type: "activity", atMs: since(clock), ...a });
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures, onActivity }), new Set(known), maxNew, clock, side);
+    const bills: BillRef[] = [];
+    const onBill = (b: BillRef) => void bills.push(b);
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures, onActivity, onBill }), new Set(known), maxNew, clock, side);
+    if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, bills, known, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -196,6 +203,19 @@ function note(t: Tally, e: StreamEvent): void {
     t.added += 1;
   }
   if (link) t.links.push(link);
+}
+
+/** The first bill the agent looked up, added from its record when the model left its box out (Task 24b, rule 2). */
+async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+  const bill = bills[0]; // ponytail: the first get_bill is the asked-about one; a question about two bills gets only the first
+  if (!bill) return;
+  const nodeIds = new Set([...known, ...t.nodes.keys()]);
+  const solidRefs = t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
+  const records = await getRecords(deps.db, [billRecordRef(bill), ...solidRefs]);
+  const record = records.get(billRecordRef(bill));
+  const text = missingBillStatements(bill, record?.source === "congress" ? (record.payload as CongressBill) : null, { nodeIds, solidRefs }, records);
+  // The bill is the server's box, not the model's: it has its own allowance of one past the model's cap.
+  if (text !== "") yield* pass(t, deps, (async function* () { yield text; })(), nodeIds, 1, clock);
 }
 
 /** Yields drops and notes each one, so the final panel check does not report the same statement again. */
