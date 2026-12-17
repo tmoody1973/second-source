@@ -3,7 +3,8 @@
 // results: never a record, never a solid line, never in a model prompt (rule 2). Only http(s) links are kept.
 import { monidRun, type HttpDeps } from "./monid";
 
-export type WebEnv = { monidKey?: string; exaKey?: string };
+/** `resultSecret` (WEB_RESULT_SECRET) signs web result ids (lib/web/ids.ts); never the Monid key (security review minor 3). */
+export type WebEnv = { monidKey?: string; exaKey?: string; resultSecret?: string };
 export type ToolName = "Exa" | "TinyFish" | "Firecrawl" | "Crawl4AI";
 /** What actually ran, for the footer: the tool, whether Monid served it, wall time, and the cost the service returned. */
 export type Ran = { tool: ToolName; viaMonid: boolean; ms: number; costUsd: number | null; ok: boolean };
@@ -14,8 +15,8 @@ const TIMEOUT_MS = 20_000;
 const NUM_RESULTS = 5;
 const set = (v: string | undefined): v is string => typeof v === "string" && v.trim() !== "";
 
-/** `said`: "What is <member> saying about this bill?" (lib/web/member.ts) runs through Monid only. */
-export const webCaps = (env: WebEnv) => ({ search: set(env.monidKey) || set(env.exaKey), check: set(env.monidKey), said: set(env.monidKey) });
+/** `said`: "What is <member> saying about this bill?" (lib/web/member.ts) runs through Monid only. `check` also needs the id secret. */
+export const webCaps = (env: WebEnv) => ({ search: set(env.monidKey) || set(env.exaKey), check: set(env.monidKey) && set(env.resultSecret), said: set(env.monidKey) });
 
 /** The query, from the name the records give the node (a bill: its number and title). Exa asks for a description of the page wanted. */
 export const newsQuery = (name: string, bill = false): string => `News article reporting on lobbying ${bill ? "on" : "by"} ${name}`;

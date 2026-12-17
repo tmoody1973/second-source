@@ -73,7 +73,7 @@ export async function webCoverage(db: Db, node: string, deps: WebDeps, sources: 
     if (searches.size >= MAX_CACHED) searches.delete(searches.keys().next().value as string);
     searches.set(query, { at: now(), search });
   }
-  const secret = webCaps(deps.env).check ? deps.env.monidKey : undefined;
+  const secret = webCaps(deps.env).check ? deps.env.resultSecret : undefined;
   const results = search.status === "ok" ? search.hits.map((h) => ({ ...h, id: secret ? resultId(secret, node, h.url) : null })) : [];
   return { status: search.status, subject: name, query, results, ran: search.ran, savedAt: fresh ? new Date(fresh.at).toISOString() : null };
 }

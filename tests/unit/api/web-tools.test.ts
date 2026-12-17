@@ -25,6 +25,7 @@ const OWNER = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11";
 const STRANGER = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a99";
 const NODE = "client:66450";
 const KEY = "test-monid-key";
+const SECRET = "test-web-result-secret-0123456789abcdef";
 const noSources: ToolSources = {
   searchFilings: async () => ({ status: "none", fetchedAt: "2026-12-14T00:00:00.000Z" }),
   getFiling: async () => ({ status: "could_not_check", source: "lda", reason: "timeout" }),
@@ -58,7 +59,7 @@ function fakeFetch(...answers: unknown[]) {
 }
 const call = (name: string, args: unknown, o: { guest?: string; env?: WebEnv; f?: ReturnType<typeof fakeFetch> } = {}) =>
   handleTool(name, new Request(`http://localhost/api/tools/${name}`, { method: "POST", body: JSON.stringify(args) }), {
-    db, cookies: jar(o.guest ?? OWNER), sources: noSources, web: { env: o.env ?? { monidKey: KEY }, http: { fetchImpl: (o.f ?? fakeFetch()).fetchImpl, sleep: async () => {} } },
+    db, cookies: jar(o.guest ?? OWNER), sources: noSources, web: { env: o.env ?? { monidKey: KEY, resultSecret: SECRET }, http: { fetchImpl: (o.f ?? fakeFetch()).fetchImpl, sleep: async () => {} } },
   });
 const spent = async () => (await db.select().from(spendDaily).where(eq(spendDaily.who, `guest:${OWNER}`)))[0];
 
@@ -135,7 +136,7 @@ describe("check_article", () => {
   it("reads the article and compares it with the box's filings in code; nothing is added to the map", async () => {
     const before = { nodes: (await db.select().from(nodes)).length, edges: (await db.select().from(edges)).length };
     const f = fakeFetch(FETCH);
-    const res = await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(KEY, NODE, URL_) }, { f });
+    const res = await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(SECRET, NODE, URL_) }, { f });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(f.seen[0]!.body).toEqual({ provider: "tinyfish", endpoint: "/free/fetch", input: { urls: [URL_] } });
@@ -148,13 +149,16 @@ describe("check_article", () => {
     const f = fakeFetch();
     const forged = `${Buffer.from("http://169.254.169.254/latest").toString("base64url")}.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA`;
     expect((await call("check_article", { investigationId, nodeId: NODE, resultId: forged }, { f })).status).toBe(400);
-    expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(KEY, "client:1", URL_) }, { f })).status).toBe(400);
+    expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(SECRET, "client:1", URL_) }, { f })).status).toBe(400);
     expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId("another-key", NODE, URL_) }, { f })).status).toBe(400);
+    // Security review minor 3: ids are signed with their own secret, never the Monid API key.
+    expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(KEY, NODE, URL_) }, { f })).status).toBe(400);
     expect(f.seen).toHaveLength(0);
     expect(await spent()).toBeUndefined();
   });
 
-  it("without a Monid key the tool is 404", async () => {
-    expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(KEY, NODE, URL_) }, { env: { exaKey: "e" } })).status).toBe(404);
+  it("without a Monid key, or without WEB_RESULT_SECRET, the tool is 404", async () => {
+    expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(SECRET, NODE, URL_) }, { env: { exaKey: "e", resultSecret: SECRET } })).status).toBe(404);
+    expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(KEY, NODE, URL_) }, { env: { monidKey: KEY } })).status).toBe(404);
   });
 });

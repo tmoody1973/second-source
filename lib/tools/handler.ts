@@ -35,11 +35,11 @@ export type ToolDeps = {
   sources: ToolSources;
   /** The filings a check reads. Default: the cached filings of the lead's first raise (lead_hunts), whoever runs the check. */
   checkContext?: (db: Db, lead: Lead) => Promise<CheckContext | null>;
-  /** The web keys and HTTP for web_coverage and check_article. Default: MONID_API_KEY and EXA_API_KEY from the server env. */
+  /** The web keys and HTTP for web_coverage and check_article. Default: MONID_API_KEY, EXA_API_KEY and WEB_RESULT_SECRET from the server env. */
   web?: WebDeps;
 };
 
-const serverWeb = (): WebDeps => ({ env: { monidKey: process.env.MONID_API_KEY, exaKey: process.env.EXA_API_KEY } });
+const serverWeb = (): WebDeps => ({ env: { monidKey: process.env.MONID_API_KEY, exaKey: process.env.EXA_API_KEY, resultSecret: process.env.WEB_RESULT_SECRET } });
 
 type Said = { bill: CongressBill; member: MemberProfileProps };
 type Ctx = ToolDeps & { guest: string; cookie: HeadersInit; subject?: string; articleUrl?: string; said?: Said };
@@ -164,7 +164,7 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
     subject = (await webSubject(deps.db, `guest:${guest.id}`, parsed.data as Args<"web_coverage">)) ?? undefined;
     if (subject === undefined) return json(404, "That box is not on a map you own.", cookie);
     if (name === "check_article") {
-      articleUrl = resultUrl(env.monidKey!, subject, (parsed.data as Args<"check_article">).resultId) ?? undefined;
+      articleUrl = resultUrl(env.resultSecret!, subject, (parsed.data as Args<"check_article">).resultId) ?? undefined;
       if (articleUrl === undefined) return json(400, "Invalid request. resultId: not a result this server returned for this box.", cookie);
     }
     if (name === "member_said") {

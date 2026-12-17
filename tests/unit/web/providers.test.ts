@@ -29,10 +29,11 @@ function fake(...answers: (Response | (() => Promise<Response>))[]) {
 const header = (s: Seen, name: string) => new Headers(s.init.headers).get(name);
 
 describe("webCaps", () => {
-  it("search needs Monid or Exa; checking an article needs Monid", () => {
+  it("search needs Monid or Exa; checking an article needs Monid and its own id secret", () => {
     expect(webCaps({})).toEqual({ search: false, check: false, said: false });
     expect(webCaps({ exaKey: "x" })).toEqual({ search: true, check: false, said: false });
-    expect(webCaps({ monidKey: "m" })).toEqual({ search: true, check: true, said: true });
+    expect(webCaps({ monidKey: "m" })).toEqual({ search: true, check: false, said: true });
+    expect(webCaps({ monidKey: "m", resultSecret: "s" })).toEqual({ search: true, check: true, said: true });
     expect(webCaps({ monidKey: " " })).toEqual({ search: false, check: false, said: false });
   });
 });
