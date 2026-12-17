@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { MapStatus, PanelNotices } from "@/components/workspace/Notices";
+import { BillScopeLine, MapStatus, PanelNotices } from "@/components/workspace/Notices";
 import { Workspace } from "@/components/workspace/Workspace";
 import { evidence } from "@/lib/openui/library";
 import { createLibrary } from "@openuidev/react-lang";
@@ -32,8 +32,8 @@ describe("a bill question says which Congress it shows (the owner's S. 1367 bug)
     text: "Showing S. 1367 from the current Congress (2025-2026). Bill numbers start over every two years.",
     other: { label: "Search S. 1367 from 2023-2024 instead", question: "Who lobbied on S. 1367 in the 118th Congress?" },
   };
-  it("shows the words under the map line, with a link that puts the other Congress's question in the box", async () => {
-    const { container } = render(<MapStatus map={MAP} notices={[notice(SCOPE)]} />);
+  it("shows the words at the top of the panel, with a link that puts the other Congress's question in the box", async () => {
+    const { container } = render(<BillScopeLine notices={[notice(SCOPE)]} />);
     expect(screen.getByText(SCOPE.text)).toBeTruthy();
     const link = screen.getByRole("link", { name: "Search S. 1367 from 2023-2024 instead" });
     expect(link.getAttribute("href")).toBe(`/?q=${encodeURIComponent("Who lobbied on S. 1367 in the 118th Congress?")}`);
@@ -45,6 +45,7 @@ describe("a bill question says which Congress it shows (the owner's S. 1367 bug)
     expect(container.textContent).toBe("");
     render(<MapStatus map={MAP} notices={[notice(SCOPE)]} />);
     expect(screen.queryByText(/not shown/)).toBeNull();
+    expect(screen.queryByText(SCOPE.text)).toBeNull();
   });
 });
 

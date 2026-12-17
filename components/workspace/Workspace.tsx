@@ -22,7 +22,7 @@ import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
-import { MapStatus, PanelNotices } from "./Notices";
+import { BillScopeLine, MapStatus, PanelNotices } from "./Notices";
 import { PanelChromeProvider } from "./panel-chrome";
 import { PanelDials } from "./PanelDials";
 import { useExpand } from "./use-expand";
@@ -194,6 +194,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
               </div>
             ) : null}
             <div ref={scrollRef} data-testid="panel-scroll" className="min-h-0 flex-1 overflow-y-auto">
+              <BillScopeLine notices={inv.notices} />
               {inv.work ? <Working log={inv.work} /> : null}
               <WordingProvider value={panelWords}>
               <ToolProvider tools={tools}>
