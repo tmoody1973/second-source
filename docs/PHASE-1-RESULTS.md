@@ -1,93 +1,111 @@
 # Phase 1 results: the demo path on live records
 
-Date: December 15, 2026. Task 20 of the Phase 1 plan. Decision 015's "How we'll know" stays as written; the numbers are here.
+Dates: the first pass ran on December 15, 2026, the rerun on December 17. This document reports the rerun. The first pass is summarized at the end, with its sources corrected. Decision 015's "How we'll know" stays as written; the numbers are here.
 
 ## In one paragraph
 
-One live pass of the demo minute ran against the real app, with real model calls, real lda.gov records and the Neon `dev` database. It got through the first answer and one tap, then stopped: the test could not click the second box, because the map had moved it out of view. The pass cost about $0.30, six times the brief's estimate, so a second pass would cross the task's $0.50 spending limit, and none was run. What did run missed every speed target it reached: the map branch took 8.9 s against 8 s, and its side panel took 110 s against "within a few seconds". Rule 6 held on every lead shown. One lead held, settled by code checks alone. No check dropped a lead. The call sheet, the Broadcast switch, the bill panel and the near-match card were not reached.
+The rerun ran the demo minute once against the built app, with real model calls, real lda.gov records and the Neon `dev` database. It measured all five taps. Each tap's map branch finished in under 8 s, but only one of the four taps that drew new boxes showed its first one in under 3 s, and every panel finished 7.8 to 27.4 s after its branch. The first answer took 46.0 s. The test reached the call sheet and then failed on its own check: its pattern for filing links did not accept `lda.senate.gov`, the host the app uses for LDA filings. So the Broadcast switch was not reached. The pass cost $0.91 by the AI Gateway's own count, and the app's spend counter charged 75 cents, which is within 20 percent. A second pass would have crossed the $1.25 limit, so none was run. No check ruled out a lead, so no lead dropped and none held. The test answered no person's step.
 
 ## What ran
 
-- **Where.** `next dev` on port 3218 on Tarik's Mac, with the keys from `.env.local`, against the Neon `dev` branch (hostname checked before the run). The browser ran headless (no window on screen), at 1440 by 900.
-- **The test.** `tests/e2e/demo-path.spec.ts`, run once with `DEMO_LIVE=1`. Without that setting it replays the recorded streams instead and spends nothing; it passes that way, through all eight beats (the recorded streams hold no call sheet, so that beat is noted, not checked).
-- **The question.** "Who started lobbying on the NO FAKES bills this year?" It was typed once, as the brief describes, and not changed.
+- **Where.** `npx eve build && npm run build`, then `npx next start -p 3220` on Tarik's Mac, with the keys from `.env.local` and the Neon `dev` branch (hostname checked before the run, printed only as true or false). Because this is a built app, not `next dev`, no route compile time is in the numbers. The browser ran headless (no window on screen), at 1440 by 900. The run started at 10:07:52 UTC and ended at 10:11:14 UTC.
+- **The test.** `tests/e2e/demo-path.spec.ts` at commit 79aaedf, run once with `DEMO_LIVE=1`. It taps boxes from the keyboard (move to the box, press Enter), so a box outside the visible part of the map can still be tapped. It gives up on a stuck step after 30 s and saves its numbers however the run ends. It never answers a step that needs a person: checks are shared by every investigation in the app, so a test click would record a judgement no person made. Only checks the code runs may settle a lead.
+- **One change since the run.** After the run, the filing-link pattern in the spec was widened to accept `lda.senate.gov` (see "The call sheet"). That is the only difference between the spec that ran and the committed spec. The new pattern has not run live.
+- **The question.** "Who started lobbying on the NO FAKES bills this year?" It was typed once, as the brief describes, and not changed. The call sheet's question was also typed as the brief gives it.
 - **What happened, in order.**
-  1. The first answer drew 8 boxes: three lobbying firms (Elite Strategic Services, Chris Katopis, Alpine Group Partners), the three organizations that hired them (Conservatives for Property Rights, the American Bar Association, the Recording Industry Association of America), and two bills, S. 1367 and H.R. 2794 (the 2025 NO FAKES bills). Every line on the map opens an lda.gov filing.
-  2. The test opened the first-answer panel's lead and ran its one remaining code check (below).
-  3. The test tapped the firm Elite Strategic Services. The map added 6 boxes, the most a tap may add: the lobbyist James Edwards and five more bills (S. 708 and H.R. 1574, the RESTORE Patent Rights Act; S. 1553 and H.R. 3160, the PREVAIL Act; S. 1546, PERA). The firm's panel came back with figures, filings and one lead.
-  4. The test then tried to tap the bill S. 1367. After a tap the map zooms to the new branch, and S. 1367 sat outside the visible part of the map. A mouse click cannot land there, so the test waited until its 20-minute limit and failed. A person would scroll the map first. The test now taps boxes from the keyboard (move to the box, press Enter), which reaches every box wherever it sits.
+  1. The first answer drew 12 boxes.
+  2. The test tapped the firm Alpine Group Partners, then the bill S. 1367 (NO FAKES Act), then three more boxes: the Recording Industry Association of America, Chris Katopis and the American Bar Association. The map grew to 25 boxes.
+  3. The test asked the call-sheet question. The call sheet appeared, and the test stopped at its first link.
+
+## The five taps
+
+Source: the test's results file. "Browser" times are marks taken in the page (`performance.now()`) from the moment the tap's request was sent; "first new box" is when the box count on the map first rose. "Server" times are the `done` event's own timings. "After branch" is the panel's done minus the branch's done, both browser marks. The tap and its panel are sent together (decision 015).
+
+| Tap | Box | First new box (browser) | Branch done (browser / server) | Panel first statement (browser / server) | Panel done (browser / server) | Panel after branch |
+|---|---|---|---|---|---|---|
+| 1 | Alpine Group Partners (firm) | 3.19 s | 6.13 s / 6.12 s | 10.80 s / 10.79 s | 19.98 s / 19.97 s | 13.86 s |
+| 2 | S. 1367 NO FAKES Act (bill) | 4.03 s | 7.78 s / 7.77 s | 10.53 s / 10.52 s | 35.18 s / 35.17 s | 27.40 s |
+| 3 | Recording Industry Association of America | 2.71 s | 5.02 s / 5.01 s | 9.57 s / 9.56 s | 17.57 s / 17.56 s | 12.55 s |
+| 4 | Chris Katopis (firm) | 3.46 s | 6.70 s / 6.70 s | 6.35 s / 6.35 s | 14.51 s / 14.51 s | 7.80 s |
+| 5 | American Bar Association | no new box (the branch drew none) | 5.17 s / 5.16 s | 6.08 s / 6.07 s | 13.35 s / 13.34 s | 8.18 s |
 
 ## The numbers against each target
 
-Where the numbers come from: the dev server's request log, and the agent's own trace files (`.eve/traces`), which record each model step and tool call with its time and cost. The browser-side timings for this pass were lost, because the test wrote them only at the end and the run never got there. The test now writes them however the run ends.
-
-| What | Target | Measured | Result |
+| What | Target | Measured (source) | Result |
 |---|---|---|---|
-| Tap: first new box on screen | under 3 s (decision 014) | not measured (browser timings lost) | not known |
-| Tap: whole map branch | under 8 s (decision 014) | 8.9 s, one tap (server, start to end of the reply) | missed |
-| Tap: panel arrives after its branch | within a few seconds (decision 015) | about 102 s later (panel took 110 to 111 s) | missed |
-| First answer: whole reply | none set; the 3 s first-answer gap is open for Tarik | 39.0 s (server) | — |
-| First answer: first boxes | 3 s (open for Tarik) | about 20 s at the earliest (trace: the model starts writing only after its last tool call, 19.4 s in) | missed |
-| Invalid replies | 1 in 15 or fewer (decision 014) | none shown on screen after the first answer and one tap (see below) | met, on 3 replies |
-| Repairs | none reaches the screen unrepaired | no repair notice on screen | met, on 3 replies |
-| Spend per investigation | inside decision 007's cap | $0.30 real; the app counted $0.07 | see "Spend" |
+| Tap: first new box | under 3 s (decision 014) | 2.71 to 4.03 s on the 4 taps that drew a box (browser marks) | missed on 3 of 4; met on tap 3 |
+| Tap: whole map branch | under 8 s (decision 014) | 5.01 to 7.77 s (server timings) | met on all 5 |
+| Panel after its branch | "within a few seconds" (decision 015) | 7.80 to 27.40 s after the branch was done (browser marks) | missed, by the plain reading of "a few seconds"; Tarik's call |
+| Panel speed against 110 s | at least 45 s sooner (decision 020) | slowest panel 35.17 s (server timings) | met |
+| Spend counter against the gateway | within about 20 percent (decision 020) | 75 cents counted, $0.907 by the gateway: 17 percent under | met |
+| Invalid replies | 1 in 15 or fewer (decision 014) | 0 dropped statements and 0 dropped links in 12 replies (event stream) | met on 12 replies, fewer than the 15 decision 014 counts over |
+| Repairs | none reaches the screen unrepaired (decision 014) | 0 repairs in 12 replies (event stream) | met on 12 replies |
+| First answer: whole reply | none set | 46.02 s (server timings); first statements at 29.15 s | — |
+| First answer: first boxes | 3 s, open for Tarik | 29.15 s (server timings) | missed; Tarik's open decision |
+| Credit per investigation | inside decision 007's cap (decision 014) | not assessed: the run used one guest for two investigations | not checked |
 
-Five taps were to be measured (ruling 4). One was.
-
-**Invalid replies, as far as the screen showed.** After the firm tap, the map's status line read "Map · 14 nodes · 0 leads" with no "lines not drawn", "boxes not drawn" or "parts of the reply not shown" counts. The firm's panel showed no "Could not show this item" notice. The first-answer panel had already been replaced, so its notices were not kept. These are three replies (the first answer, the tap and the firm panel), not the 15 decision 014 counts over.
-
-**Why the panel took 110 s.** The trace shows the panel request ran three Gemini steps. In between, it called `search_lobbying` (3.8 s) and `run_hunts` (27.4 s, the lobbying screens re-run over the firm's 33 filings), and it waited 17 s with no recorded step. The last step wrote about 2,000 tokens in 40.5 s. A tap's map branch goes straight to the model (decision 015). The panel goes through the agent, which fetches and re-hunts the records before writing.
+"12 replies" are 2 first answers, 5 map branches and 5 panels. Each stream line was read: none was unreadable.
 
 ## Spend
 
-Real cost, from the AI Gateway figures in the trace files:
-
-- First answer (Claude Sonnet 5.5, three steps, 165,827 input tokens): **$0.2515**. Most of it is the second step reading the `search_lobbying` results (74,693 input tokens, $0.175).
-- Firm panel (Gemini 3.8 Flash, three steps, 59,435 input tokens): **$0.0397**.
-- Firm tap (Gemini, direct to the gateway, not traced): about **$0.005**, estimated from Phase 0's tap cost.
-- **Total: about $0.30.** The brief estimated $0.15 for the whole pass.
-
-The app's own spending counter (decision 007, `lib/limits/config.ts`) charged 7 cents for the same replies (5 for the first answer, 1 for the tap, 1 for the panel). Those prices come from Phase 0, when a first answer cost $0.05 and a panel $0.008. On today's records a first answer costs about five times that and a panel about five times that, so **the daily caps count about a quarter of real spend**. The $25 a day ceiling for all guests would let through about $100 to $125. This is reported, not fixed; the caps are Tarik's numbers.
-
-A full pass of the demo minute at these prices: two first answers (the question and the call sheet), six taps with panels and one more panel for Broadcast, about $0.75 to $0.80.
+- **AI Gateway (`GET /v1/credits`, total used):** $3.815653755 before the run, $4.72279228 after it, so **$0.9071** for this pass. The total was the same on December 15 after the first pass and on December 17 before this one, and it did not move in the 60 s before the run, so the whole delta is taken to be this pass.
+- **The app's spend counter (`spend_daily`):** 75 cents, which is exactly 2 first answers at 25, 5 panels at 4 and 5 taps at 1 (`COST_CENTS` in `lib/limits/config.ts`). That is 17 percent under the gateway's figure.
+- **Per reply:** not measured. The built app wrote no agent trace files, so the cost of each reply is not split out. A gateway reading taken every 45 s during the run went from $0.27 after the first answer to $0.79 at 10:11:00 (which already includes the call sheet's first answer), so the two first answers account for most of the cost. That split is approximate.
 
 ## Leads: what dropped, what held, and by which checks
 
-A lead is something unusual the lobbying screens found; each comes with checks that could rule it out (rule 6). "Code-settled" means the app answers the check from the records. "Needs you" means a person reads the records and answers.
+A lead is something unusual the lobbying screens found; each comes with checks that could rule it out (rule 6). "Code-run" checks are answered by the app from the records. "Needs you" checks wait for a person.
 
-- **Rule 6 held on every lead shown.** On each lead card in the first-answer panel and in the firm's panel, the first heading under the lead's title is "Rule these out first", and the checks come after it. As in mockup 02, the lead's name, its verdict and "What this rests on" come before that heading. The test reads "its first visible text" as "the first heading of the lead's body", and the controller should confirm that reading.
-- **Raised.** The first answer and the firm panel together raised 57 leads in this investigation: 40 revolving-door (a lobbyist lists a past government post), 11 slip (one activity description much longer than the filer's usual), 3 copy-and-paste wording, 2 spending far outside the filer's normal, 1 one-shot whale (a client in one filing with an unusually large amount).
-- **Held: one lead.** The one-shot-whale lead: "This client appears in 1 filing, $50,000 in total income, at the 85.7 percentile of client totals." It has two code checks. The server ran the first (`ow_span`) when it built the lead card; the test tapped "Run check" on the second (`ow_alias`). Neither ruled it out, so it holds: "Holds: no check ruled it out". No person answered anything to get there, and the test answered no "Needs you" step in this pass.
-- **Dropped: none.** No code-settled check dropped a lead on this demo thread. Of the 49 check results written during the run, 21 were "does not rule it out", 28 "needs you" and none "rules it out". The firm's lead ("The fourth quarter 2025 filing shows income of $100,000, 4.545 times this filer's median of $22,000 across 5 filings") passed its year-to-date check (`pa_ytd`) and its amendment check (`pa_amend`), and waits on a person for the merger check (`pa_merge`). Nothing was staged to make a lead drop.
-- **Lead boxes on the map: none.** Phase 1 draws leads only in the side panel ("0 leads" on the map's status line), so "a dropped lead stays on the map" can only be checked as "stays on screen". It was not reached.
+- **Rule 6 held on all 6 lead cards shown.** On each card, the first heading under the lead's title is "Rule these out first", and the checks come after it (asserted by the test). As in mockup 02, the lead's name, its verdict and "What this rests on" come before that heading.
+- **The six leads** (ids from the page, statuses from the database read after the run): two revolving-door leads (a lobbyist lists a past government post), `ba1b0df5` and `ebbcc9bd`, and four copy-and-paste-wording leads, `4ae073b1`, `2194f8fc`, `09d2ad50` and `430a0502`. All six are open.
+- **Checks.** The server ran each lead's code check when it built the card. For each revolving-door lead, `rd_identity` returned "does not rule it out". Every other step needs a person: `rd_window` and `rd_permitted` on the revolving-door leads, and `bp_form` on the copy-and-paste leads. The test left all eight of those unanswered and had no code check left to run.
+- **Dropped: none.** No check ruled out a lead. Of the 111 check results written in the three hours around the run, none was "rules it out" (database). Nothing was staged to make a lead drop.
+- **Held: none.** No lead holds, because each one still has a step waiting for a person.
+- **Lead boxes on the map: none.** Phase 1 draws leads only in the side panel ("0 leads" on the map's status line).
+
+## The call sheet
+
+The call sheet appeared as a table. The test failed on its first link, `https://lda.senate.gov/filings/public/filing/…/print/`, because its pattern accepted `lda.gov`, `fec.gov` and `congress.gov` but not `lda.senate.gov`, the host the app builds LDA links on (`PRINT_URL` in `lib/hunts/common.ts`). This was a fault in the test, not in the app. The page snapshot saved at the failure shows 8 rows in the table, each with at least one `lda.senate.gov` filing link. That was read from the snapshot after the run, not asserted by the test. The spec's pattern now accepts `lda.senate.gov`.
 
 ## Not present on the live records
 
-- **S. 4591 as a box.** The first answer drew the 2025 NO FAKES bills, S. 1367 and H.R. 2794, not the 2026 bill S. 4591 that decision 013 centres on. The question was not changed to make it appear.
-- **A code-settled check dropping a lead.** None, as above.
-- **A near-match card.** None in the firm's panel. Whether the first-answer panel held one was not kept.
+- **S. 4591 as a box.** The bills on the map included S. 1367, one of the 2025 NO FAKES bills. The question was not changed to make S. 4591 appear.
+- **A check dropping a lead.** None, as above.
+- **A lead that holds.** None, as above.
+- **A near-match card.** None in the six panels the test inspected (the first answer's and the five taps').
+
+## Checked live
+
+- The map appears (12 boxes).
+- A bill's panel uses different components from a firm's (R7): the firm's had LeadCard, Ledger, Panel, StatTile and TextBlock; the bill's had Ledger, Panel, TextBlock and Timeline. Both lists were non-empty.
+- Rule 6 on six lead cards.
+- Five measured taps, with the counts of invalid replies and repairs.
 
 ## Not checked
 
-The pass ended before these beats, so none was run live:
+- **The Broadcast switch** (same node count, panel re-drawn in the large variant). The run stopped at the call sheet.
+- **Every call-sheet link, as an assertion.** It was seen in the failure snapshot only.
+- **A dropped lead's display, and near matches staying two boxes (R14).** Neither occurred on these records.
+- **The cost of each reply.**
 
-- A bill's panel using different components from a firm's (R7). The firm's panel components were recorded only in the lost browser log.
-- Four of the five measured taps, and so every per-tap average.
-- The time to the first new box on screen after a tap.
-- The call sheet, and whether every row links an lda.gov, fec.gov or congress.gov filing.
-- The Broadcast switch: same node count, panel re-drawn in the large variant.
-- Near-match names staying two boxes (R14).
-- A lead holding after a person answers its "Needs you" steps.
-
-All of these pass on the recorded streams, which shows the test can find them, not that the live app does them.
+On the recorded streams (the free fixture run), the test reaches rule 6, the five taps and Broadcast. The recorded streams have no bill box, no near match, no call sheet, no dropped lead and no lead that holds, so R7, R14, the call sheet and the dropped display have not run on recorded streams either.
 
 ## Known limits in Phase 1 (from the build ledger)
 
-- **No solid sponsor, vote or PAC lines.** FEC, Congress.gov and Senate links are refused until each has its own structured check, so the map's solid lines are all lda.gov filings.
+- **No solid sponsor, vote or PAC lines.** FEC, Congress.gov and Senate links are refused until each has its own structured check, so the map's solid lines are all LDA filings.
 - **Old leads stay locked.** Leads raised before migration 0008 cannot have checks run until a fresh question raises them again.
-- **Checks are app-wide.** A check run in one investigation changes that lead for everyone. The whale lead's "holds" above is now its state on `dev`.
-- **The first answer waits for its tools.** The first-answer prompt reads every tool result before writing anything, so the first box cannot arrive before the tools finish (28.8 s in Task 17, about 20 s here).
+- **Checks are app-wide.** A check run in one investigation changes that lead for everyone.
+- **The first answer waits for its tools.** The first-answer prompt reads every tool result before writing anything, so the first box cannot arrive before the tools finish (28.8 s in Task 17; 29.15 s here).
 
-## What it would take to finish
+## The first pass, December 15 (corrected)
 
-One more full pass, at about $0.75 to $0.80, needs the task's spending limit raised to about $1.10 or more. The test is ready for it: it taps from the keyboard, gives up on a stuck step after 30 s instead of 20 minutes, and saves its numbers however it ends. Whether to spend that, or to first make the panel request cheaper and faster (decision 015 names option C if the panel turns out slow), is Tarik's call.
+The first pass ran on `next dev` on port 3218 and stopped after the first answer and one tap, when a mouse click could not reach a box outside the visible part of the map. Its numbers came from the `next dev` request log and the agent's trace files. Each request was the first hit on its route, so both figures may include route compile time:
+
+- the tap's map branch took 8.9 s and its panel 111 s (dev log). "About 102 s after the branch" was computed from those two server durations, on the assumption that both requests started together.
+- The first answer took 39.0 s (dev log). The trace shows the model starting to write at 19.4 s.
+- The first answer cost $0.2515 and the firm panel, which then went through the agent, cost $0.0397 (gateway cost figures in the trace files). The tap was estimated at $0.005, the cost of a Gemini nodes-only tap in Phase 0 (`scripts/phase0/out/mdl-tap-speed-nodesOnly.json`, $0.0039 to $0.0059). The total was about $0.30.
+- Against Phase 0's "Cost of one reply" table in `docs/SCENARIO-RESULTS.md`: a first answer there cost $0.0666 (Sonnet, requests 1 and 2), so $0.2515 is about 3.8 times that; a Gemini reply there cost $0.0198 to $0.0230, so $0.0397 is about 1.7 to 2 times that.
+- Invalid replies and repairs were not counted from the event stream in that pass.
+- One lead, a one-shot whale (`9decdb68`), held after its two code checks (`ow_span` run by the server, `ow_alias` run by the test) did not rule it out (database). The test answered no person's step in that pass, though the spec then allowed it; it no longer does.
+
+Decision 020 came out of that pass: the tap's panel no longer goes through the agent, and the spend counter's prices were raised to match the gateway.

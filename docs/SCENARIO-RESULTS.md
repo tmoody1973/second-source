@@ -663,6 +663,6 @@ Also answered on December 14, 2026 ("do recommendation and continue"):
 
 Nothing from Phase 0 is still open.
 
-## Note, December 15, 2026: first measurements on live records
+## Note, December 17, 2026: measurements on live records
 
-Phase 1's first live run of the demo minute is written up in `docs/PHASE-1-RESULTS.md`. One tap was measured before the run stopped: its map branch took 8.9 s (target under 8 s), and its side panel took 110 s, about 102 s after the branch (target: within a few seconds). The first answer took 39.0 s. A first answer cost about $0.25 and a panel about $0.04, roughly five times the Phase 0 figures in "Cost of one reply" above.
+Phase 1's live runs of the demo minute are written up in `docs/PHASE-1-RESULTS.md`. The rerun on December 17 ran against the built app and measured five taps: each map branch finished in 5.0 to 7.8 s (target under 8 s), the first new box took 2.7 to 4.0 s (target under 3 s, met once in four), and each panel finished 7.8 to 27.4 s after its branch (target: within a few seconds). The first answer took 46.0 s. The pass cost $0.91 by the AI Gateway's count, and the app's spend counter charged 75 cents. In the first pass on December 15, a first answer cost $0.2515 (trace cost figures), about 3.8 times the $0.0666 in "Cost of one reply" above, and a panel through the agent cost $0.0397, about 1.7 to 2 times the $0.0198 to $0.0230 a Gemini reply cost there.
