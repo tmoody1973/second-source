@@ -1,35 +1,192 @@
+// Task 24a: the map reads left to right, one column per kind: bill, organization, lobbying firm, lobbyists.
 import { describe, expect, it } from "vitest";
-import { layout, NODE_HEIGHT, NODE_WIDTH } from "@/lib/map/layout";
+import type { LinkView, NodeView } from "@/lib/map/display";
+import { BOX_H, BOX_W, columnOf, mapScene, TOP_ORGS, type MapScene } from "@/lib/map/layout";
 
-const FIRM = "registrant:76855";
-const first = [{ id: FIRM }, { id: "client:70592" }, { id: "client:73516" }];
-const firstLinks = [{ from: FIRM, to: "client:70592" }, { from: FIRM, to: "client:73516" }];
+const node = (id: string, kind: string, label = id): NodeView => ({ id, kind, label, tier: "tentative" });
+let n = 0;
+/** A solid link with its filing's facts, as the server stamps them (lib/map/check-stream.ts). */
+const filed = (from: string, to: string, relationship: string, o: Partial<LinkView> = {}): LinkView => ({
+  from, to, relationship, recordRef: `lda:00000000-0000-0000-0000-${String(++n).padStart(12, "0")}`, tier: "ground_truth",
+  filedPeriod: "Q2 2025", filedDate: "2025-07-20", onBehalfOf: false, selfFiled: false, ...o,
+});
 
-describe("layout", () => {
-  it("runs left to right: a client sits right of the firm that hired it", () => {
-    const p = layout(first, firstLinks);
-    expect(p.get("client:70592")!.x).toBeGreaterThan(p.get(FIRM)!.x);
+// The NO FAKES map as the live answer drew it on 2026-12-17 (names and ids from the filings; amounts as filed).
+const BILL = node("bill:s1367-119", "bill", "S. 1367 NO FAKES Act of 2025");
+const NVG = node("registrant:76833", "lobbying_firm", "NVG, LLC");
+const GETTY = node("client:61382", "organization", "GETTY IMAGES INC.");
+const AAIM = node("client:204666", "organization", "AMERICAN ASSOCIATION OF INDEPENDENT MUSIC");
+const PIN = node("client:61226", "organization", "PINTEREST, INC.");
+const noFakes = (): { nodes: NodeView[]; links: LinkView[] } => ({
+  nodes: [NVG, GETTY, AAIM, PIN, BILL],
+  links: [
+    filed(NVG.id, GETTY.id, "hired", { filedUsd: 40000, filedKind: "income", filedFirm: 76833, filedClient: 61382 }),
+    filed(NVG.id, AAIM.id, "hired", { filedUsd: 20000, filedKind: "income", filedFirm: 76833, filedClient: 204666 }),
+    filed(GETTY.id, BILL.id, "lobbied_on", { filedUsd: 40000, filedKind: "income", filedFirm: 76833, filedClient: 61382 }),
+    filed(AAIM.id, BILL.id, "lobbied_on", { filedUsd: 20000, filedKind: "income", filedFirm: 76833, filedClient: 204666 }),
+    // Pinterest files for itself: the filing's client_self_select is true
+    filed(PIN.id, BILL.id, "lobbied_on", { filedUsd: 200000, filedKind: "expenses", filedFirm: 401108841, filedClient: 61226, selfFiled: true }),
+  ],
+});
+
+const box = (s: MapScene, id: string) => {
+  const b = s.boxes.find((x) => x.id === id);
+  if (!b) throw new Error(`no box ${id}`);
+  return b;
+};
+const ids = (s: MapScene) => s.boxes.map((b) => b.id);
+const placedOf = (s: MapScene) => new Map(s.boxes.map((b) => [b.id, { x: b.x, y: b.y }]));
+
+describe("columns", () => {
+  it("one column per kind, left to right: bill, organization, lobbying firm, lobbyist", () => {
+    expect(["bill", "organization", "lobbying_firm", "lobbyist"].map(columnOf)).toEqual([0, 1, 2, 3]);
+    expect(columnOf("member")).toBe(0);
+    expect(columnOf("committee")).toBe(0);
+    expect(columnOf("lead")).toBe(4);
   });
 
-  it("adding two nodes leaves earlier positions unchanged", () => {
-    const before = layout(first, firstLinks);
-    const nodes = [...first, { id: "client:74403" }, { id: "client:74639" }];
-    const links = [...firstLinks, { from: FIRM, to: "client:74403" }, { from: "client:70592", to: "client:74639" }];
-    const after = layout(nodes, links, before);
-    for (const [id, pos] of before) expect(after.get(id)).toEqual(pos);
-    expect(after.size).toBe(5);
+  it("lays the NO FAKES map out bill, then organizations, then the firm, and the bill is the first box", () => {
+    const { nodes, links } = noFakes();
+    const s = mapScene(nodes, links);
+    expect(box(s, BILL.id).x).toBeLessThan(box(s, GETTY.id).x);
+    expect(box(s, GETTY.id).x).toBe(box(s, PIN.id).x);
+    expect(box(s, GETTY.id).x).toBeLessThan(box(s, NVG.id).x);
+    const first = [...s.boxes].sort((a, b) => a.x - b.x || a.y - b.y)[0];
+    expect(first?.id).toBe(BILL.id);
   });
 
-  it("puts new boxes clear of the placed ones", () => {
-    const before = layout(first, firstLinks);
-    const after = layout([...first, { id: "client:74403" }], [...firstLinks, { from: FIRM, to: "client:74403" }], before);
-    const p = after.get("client:74403")!;
-    for (const [id, o] of before) {
-      expect(Math.abs(o.x - p.x) >= NODE_WIDTH || Math.abs(o.y - p.y) >= NODE_HEIGHT, id).toBe(true);
-    }
+  it("no two boxes overlap", () => {
+    const { nodes, links } = noFakes();
+    const bs = mapScene(nodes, links).boxes;
+    for (const a of bs) for (const b of bs) if (a !== b) expect(Math.abs(a.x - b.x) >= BOX_W || Math.abs(a.y - b.y) >= BOX_H, `${a.id} ${b.id}`).toBe(true);
+  });
+});
+
+describe("in-house filers", () => {
+  const SELF_R = node("registrant:401108841", "lobbying_firm", "PINTEREST, INC.");
+  const hiredSelf = (selfFiled: boolean) => filed(SELF_R.id, PIN.id, "hired", { filedUsd: 200000, filedKind: "expenses", filedFirm: 401108841, filedClient: 61226, selfFiled });
+
+  it("one box with an in-house tag when the filing marks the client as the registrant itself", () => {
+    const { nodes, links } = noFakes();
+    const s = mapScene([...nodes, SELF_R], [...links, hiredSelf(true)]);
+    expect(ids(s)).not.toContain(SELF_R.id);
+    expect(box(s, PIN.id).inHouse).toBe(true);
+    expect(box(s, PIN.id).merged).toEqual([SELF_R.id]);
+    expect(s.routes.some((r) => r.from === r.to)).toBe(false); // the filing that joins them is not drawn as a loop
   });
 
-  it("ignores a link whose end is not on the map", () => {
-    expect(layout(first, [{ from: FIRM, to: "client:999" }]).size).toBe(3);
+  it("never merges on the name: same name, filing not self-filed, two boxes", () => {
+    const s = mapScene([PIN, SELF_R], [hiredSelf(false)]);
+    expect(ids(s).sort()).toEqual([PIN.id, SELF_R.id].sort());
+    expect(box(s, PIN.id).inHouse).toBe(false);
+  });
+
+  it("tags the organization in-house from its own self-filed filing when no registrant box is drawn", () => {
+    const { nodes, links } = noFakes();
+    expect(box(mapScene(nodes, links), PIN.id).inHouse).toBe(true);
+    expect(box(mapScene(nodes, links), GETTY.id).inHouse).toBe(false);
+  });
+
+  it("a dashed link never merges or tags", () => {
+    const s = mapScene([PIN, SELF_R], [{ ...hiredSelf(true), tier: "tentative" }]);
+    expect(ids(s)).toContain(SELF_R.id);
+    expect(box(s, PIN.id).inHouse).toBe(false);
+  });
+});
+
+describe("organizations ranked by reported dollars", () => {
+  it("orders the column by the dollars on their own filings, each filing counted once", () => {
+    const { nodes, links } = noFakes();
+    const s = mapScene(nodes, links);
+    const orgs = s.boxes.filter((b) => b.column === 1).sort((a, b) => a.y - b.y);
+    expect(orgs.map((b) => b.id)).toEqual([PIN.id, GETTY.id, AAIM.id]);
+    // Getty's one filing backs two lines (hired, lobbied_on): $40,000, not $80,000
+    expect(box(s, GETTY.id).amountUsd).toBe(40000);
+    expect(box(s, PIN.id).amountUsd).toBe(200000);
+  });
+
+  it("uses the panel's counting rules: a repeated amount counts once, on-behalf-of stays out", () => {
+    const a = node("client:1", "organization", "A");
+    const f = node("registrant:9", "lobbying_firm", "F");
+    const same = { filedUsd: 10000, filedKind: "income" as const, filedFirm: 9, filedClient: 1 };
+    const s = mapScene([a, f], [filed(f.id, a.id, "hired", same), filed(f.id, a.id, "hired", { ...same, filedDate: "2025-08-01" })]);
+    expect(box(s, a.id).amountUsd).toBe(10000);
+    const obo = mapScene([a, f], [filed(f.id, a.id, "hired", { ...same, onBehalfOf: true })]);
+    expect(box(obo, a.id).amountUsd).toBeNull();
+  });
+
+  it("no amount on any filing: no figure, never $0", () => {
+    const s = mapScene([GETTY, NVG], [filed(NVG.id, GETTY.id, "hired", { filedFirm: 76833, filedClient: 61382 })]);
+    expect(box(s, GETTY.id).amountUsd).toBeNull();
+  });
+
+  it(`shows the top ${TOP_ORGS}, the rest behind "+ N more", and all of them when asked`, () => {
+    const f = node("registrant:9", "lobbying_firm", "F");
+    const orgs = Array.from({ length: 8 }, (_, i) => node(`client:${i + 1}`, "organization", `ORG ${i + 1}`));
+    const links = orgs.map((o, i) => filed(f.id, o.id, "hired", { filedUsd: (i + 1) * 1000, filedKind: "income", filedFirm: 9, filedClient: i + 1 }));
+    const s = mapScene([f, ...orgs], links);
+    expect(s.boxes.filter((b) => b.column === 1)).toHaveLength(TOP_ORGS);
+    expect(ids(s)).not.toContain("client:1"); // the two smallest are behind the button
+    expect(s.more).toMatchObject({ hidden: 2, expanded: false });
+    const all = mapScene([f, ...orgs], links, { allOrgs: true });
+    expect(all.boxes.filter((b) => b.column === 1)).toHaveLength(8);
+    expect(all.more).toMatchObject({ hidden: 0, expanded: true });
+    expect(mapScene(noFakes().nodes, noFakes().links).more).toBeNull();
+  });
+
+  it("a firm drawn only for hidden organizations is hidden with them; a firm with no lines yet stays", () => {
+    const big = node("registrant:9", "lobbying_firm", "BIG");
+    const small = node("registrant:8", "lobbying_firm", "SMALL");
+    const lone = node("registrant:7", "lobbying_firm", "LONE");
+    const orgs = Array.from({ length: 7 }, (_, i) => node(`client:${i + 1}`, "organization", `ORG ${i + 1}`));
+    const links = orgs.map((o, i) => filed(i === 0 ? small.id : big.id, o.id, "hired", { filedUsd: (i + 1) * 1000, filedKind: "income", filedFirm: i === 0 ? 8 : 9, filedClient: i + 1 }));
+    const s = mapScene([big, small, lone, ...orgs], links);
+    expect(ids(s)).not.toContain(small.id);
+    expect(ids(s)).toContain(big.id);
+    expect(ids(s)).toContain(lone.id);
+  });
+});
+
+describe("lobbyists fold under their firm", () => {
+  const lob = (i: number) => node(`lobbyist:${i}`, "lobbyist", `LOBBYIST ${i}`);
+  const withLobbyists = () => {
+    const { nodes, links } = noFakes();
+    return { nodes: [...nodes, lob(1), lob(2)], links: [...links, filed(NVG.id, "lobbyist:1", "lists_lobbyist"), filed(NVG.id, "lobbyist:2", "lists_lobbyist")] };
+  };
+
+  it("are hidden and counted on the firm until it is opened", () => {
+    const { nodes, links } = withLobbyists();
+    const s = mapScene(nodes, links);
+    expect(ids(s)).not.toContain("lobbyist:1");
+    expect(box(s, NVG.id).folded).toBe(2);
+    const open = mapScene(nodes, links, { opened: new Set([NVG.id]) });
+    expect(box(open, "lobbyist:1").column).toBe(3);
+    expect(box(open, "lobbyist:1").x).toBeGreaterThan(box(open, NVG.id).x);
+    expect(box(open, NVG.id).folded).toBe(0);
+  });
+});
+
+describe("while boxes stream in", () => {
+  it("boxes already drawn keep their place as more arrive, and new ones join the end of their column", () => {
+    const { nodes, links } = noFakes();
+    const before = mapScene(nodes.slice(0, 3), []);
+    const after = mapScene(nodes, links, { placed: placedOf(before) });
+    for (const b of before.boxes) expect({ x: box(after, b.id).x, y: box(after, b.id).y }, b.id).toEqual({ x: b.x, y: b.y });
+  });
+
+  it("once the stream ends the order is computed again from the records", () => {
+    const { nodes, links } = noFakes();
+    const early = mapScene([GETTY, AAIM], []);
+    const streaming = mapScene(nodes, links, { placed: placedOf(early) });
+    const settled = mapScene(nodes, links);
+    expect(box(streaming, PIN.id).y).toBeGreaterThan(box(streaming, GETTY.id).y);
+    expect(box(settled, PIN.id).y).toBeLessThan(box(settled, GETTY.id).y);
+  });
+
+  it("the column of a box depends only on its kind (and the in-house tag), however the boxes arrived", () => {
+    const { nodes, links } = noFakes();
+    const a = mapScene(nodes, links);
+    const b = mapScene([...nodes].reverse(), [...links].reverse());
+    for (const x of a.boxes) expect(box(b, x.id).column).toBe(x.column);
   });
 });

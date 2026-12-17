@@ -1,39 +1,220 @@
-// Left-to-right placement with dagre. Nodes already placed never move when new ones arrive.
-import { Graph, layout as dagreLayout } from "@dagrejs/dagre";
+// The map's layout (Task 24a), decided in plain functions: one column per kind, left to right (bill, organization, lobbying
+// firm, lobbyist), organizations ranked by the dollars their own filings report, an in-house filer drawn once, lobbyists
+// folded under the box that lists them, and lines routed so no two share a stretch (lib/map/route.ts).
+import { countedRows, sum, type CountedRow } from "@/lib/panel/facts";
+import type { RecordRef } from "@/lib/domain";
+import { isSolid, type LinkView, type NodeView } from "./display";
+import { routeLinks, type DrawnLink, type MapRoute, type Point } from "./route";
 
-export const NODE_WIDTH = 200;
-export const NODE_HEIGHT = 72;
-const GAP = 24;
+export const BOX_W = 232;
+export const BOX_H = 88;
+export const ROW_GAP = 32;
+/** The space between two columns, where the lines turn. */
+export const GAP_X = 136;
+export const TOP_ORGS = 6;
 
-export type Point = { x: number; y: number };
-type N = { id: string };
-type L = { from: string; to: string };
+export type { Point };
 
-const overlaps = (a: Point, b: Point): boolean => Math.abs(a.x - b.x) < NODE_WIDTH && Math.abs(a.y - b.y) < NODE_HEIGHT;
+/** The column a kind of box sits in, left to right. Pure, so a walkthrough can reveal the map one column at a time (Task 32). */
+export function columnOf(kind: string): number {
+  if (kind === "bill" || kind === "member" || kind === "committee") return 0; // what was asked about comes first
+  if (kind === "organization") return 1;
+  if (kind === "lobbying_firm") return 2;
+  if (kind === "lobbyist") return 3;
+  return 4; // a lead, after the people it concerns
+}
 
-/** Top-left positions. `placed` is what the map already shows; those entries are returned unchanged. */
-export function layout(nodes: readonly N[], links: readonly L[], placed: ReadonlyMap<string, Point> = new Map()): ReadonlyMap<string, Point> {
-  const g = new Graph({ multigraph: true });
-  g.setGraph({ rankdir: "LR", nodesep: GAP, ranksep: 96 });
-  g.setDefaultEdgeLabel(() => ({}));
-  const ids = new Set(nodes.map((n) => n.id));
-  for (const n of nodes) g.setNode(n.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
-  links.forEach((l, i) => {
-    if (ids.has(l.from) && ids.has(l.to)) g.setEdge(l.from, l.to, {}, String(i));
+export const columnX = (column: number): number => column * (BOX_W + GAP_X);
+
+export type MapBox = {
+  id: string;
+  node: NodeView;
+  column: number;
+  x: number;
+  y: number;
+  /** The filing itself marks the client as the registrant (client_self_select): the organization lobbies for itself. */
+  inHouse: boolean;
+  /** Dollars its own filings report, counted with the panel's rules (lib/panel/facts.ts); null when none gives an amount. */
+  amountUsd: number | null;
+  /** Lobbyists listed under this box and folded away until it is opened. */
+  folded: number;
+  /** Node ids drawn inside this box: the registrant of an in-house filer. */
+  merged: readonly string[];
+};
+
+export type MapScene = {
+  boxes: readonly MapBox[];
+  routes: readonly MapRoute[];
+  /** The "+ N more" control under the organizations; null when there are no more than TOP_ORGS. */
+  more: { hidden: number; expanded: boolean; x: number; y: number } | null;
+};
+
+export type SceneOptions = {
+  /** Boxes whose lobbyists are shown: the ones the person has opened. */
+  opened?: ReadonlySet<string>;
+  /** Every organization, not only the top TOP_ORGS. */
+  allOrgs?: boolean;
+  /** While a stream is drawing: where boxes already stood. They keep their place; new boxes join the end of their column. */
+  placed?: ReadonlyMap<string, Point>;
+};
+
+const party = (id: number | undefined) => (id === undefined ? null : { id, name: "" });
+
+/** The rows a box's dollars are counted from: one per distinct filing behind its solid lines. */
+function rowsOf(links: readonly LinkView[]): CountedRow[] {
+  const byRef = new Map<string, CountedRow>();
+  for (const l of links) {
+    if (byRef.has(l.recordRef)) continue;
+    byRef.set(l.recordRef, {
+      ref: l.recordRef as RecordRef,
+      date: l.filedDate ?? null,
+      period: l.filedPeriod ?? null,
+      firm: party(l.filedFirm),
+      client: party(l.filedClient),
+      amountUsd: l.filedUsd ?? null,
+      amountKind: l.filedKind ?? null,
+      onBehalfOf: l.onBehalfOf ?? false,
+    });
+  }
+  return [...byRef.values()];
+}
+
+/** registrant id -> client id, only where a solid hired line's own filing marks the client as the registrant itself (rule 3). */
+function inHouseMerges(ids: ReadonlySet<string>, solid: readonly LinkView[]): Map<string, string> {
+  const alias = new Map<string, string>();
+  for (const l of solid) {
+    if (l.relationship !== "hired" || l.selfFiled !== true) continue;
+    const r = `registrant:${l.filedFirm}`;
+    const c = `client:${l.filedClient}`;
+    const ends = new Set([l.from, l.to]);
+    if (ends.has(r) && ends.has(c) && ids.has(r) && ids.has(c)) alias.set(r, c);
+  }
+  return alias;
+}
+
+type Draft = { id: string; node: NodeView; arrival: number; column: number; inHouse: boolean; amountUsd: number | null; merged: string[] };
+
+function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: ReadonlyMap<string, string>): Draft[] {
+  const boxOf = (id: string) => alias.get(id) ?? id;
+  const inHouse = new Set<string>();
+  for (const l of solid) {
+    if (l.selfFiled !== true) continue;
+    for (const end of [l.from, l.to]) if (end === `client:${l.filedClient}` || end === `registrant:${l.filedFirm}`) inHouse.add(boxOf(end));
+  }
+  return nodes.flatMap((node, arrival) => {
+    if (alias.has(node.id)) return [];
+    const column = inHouse.has(node.id) ? 1 : columnOf(node.kind);
+    const mine = solid.filter((l) => boxOf(l.from) === node.id || boxOf(l.to) === node.id);
+    const money = column === 1 ? countedRows(rowsOf(mine), "client") : [];
+    const merged = [...alias].flatMap(([r, c]) => (c === node.id ? [r] : []));
+    return [{ id: node.id, node, arrival, column, inHouse: inHouse.has(node.id), amountUsd: money.length > 0 ? sum(money).total : null, merged }];
   });
-  dagreLayout(g);
-  const out = new Map<string, Point>();
-  for (const n of nodes) {
-    const kept = placed.get(n.id);
-    if (kept) out.set(n.id, kept);
+}
+
+const byAmount = (a: Draft, b: Draft) => (b.amountUsd ?? -1) - (a.amountUsd ?? -1) || a.arrival - b.arrival;
+
+/** Which boxes are drawn: the top organizations, firms that still have one of theirs, lobbyists of opened boxes. */
+function visibility(ds: readonly Draft[], drawn: readonly DrawnLink[], o: SceneOptions) {
+  const near = new Map<string, string[]>();
+  for (const l of drawn) {
+    near.set(l.from, [...(near.get(l.from) ?? []), l.to]);
+    near.set(l.to, [...(near.get(l.to) ?? []), l.from]);
   }
-  for (const n of nodes) {
-    if (out.has(n.id)) continue;
-    const d = g.node(n.id);
-    let p: Point = { x: d.x - NODE_WIDTH / 2, y: d.y - NODE_HEIGHT / 2 };
-    // dagre knows nothing of boxes it did not move: slide a new box down until it is clear of every placed one.
-    while ([...out.values()].some((o) => overlaps(o, p))) p = { x: p.x, y: p.y + NODE_HEIGHT + GAP };
-    out.set(n.id, p);
+  const column = new Map(ds.map((d) => [d.id, d.column]));
+  const placedY = (d: Draft) => o.placed?.get(d.id)?.y ?? Number.POSITIVE_INFINITY;
+  const orgs = ds.filter((d) => d.column === 1).sort(o.placed ? (a, b) => placedY(a) - placedY(b) || a.arrival - b.arrival : byAmount);
+  const shownOrgs = new Set((o.allOrgs ? orgs : orgs.slice(0, TOP_ORGS)).map((d) => d.id));
+  const hiddenOrgs = orgs.length - shownOrgs.size;
+  const opened = o.opened ?? new Set<string>();
+  const firmShown = (id: string) => {
+    const ns = (near.get(id) ?? []).filter((x) => column.get(x) !== 3);
+    return ns.length === 0 || ns.some((x) => column.get(x) !== 1 || shownOrgs.has(x));
+  };
+  const shown = new Set<string>();
+  for (const d of ds) {
+    if (d.column === 1 ? shownOrgs.has(d.id) : d.column === 2 ? firmShown(d.id) : d.column !== 3) shown.add(d.id);
   }
-  return out;
+  const folded = new Map<string, number>();
+  for (const d of ds.filter((x) => x.column === 3)) {
+    const parents = (near.get(d.id) ?? []).filter((x) => shown.has(x));
+    if ((near.get(d.id) ?? []).length === 0 || parents.some((x) => opened.has(x))) shown.add(d.id);
+    else for (const p of parents) folded.set(p, (folded.get(p) ?? 0) + 1);
+  }
+  return { shown, folded, orgCount: orgs.length, hiddenOrgs, near };
+}
+
+/** Rows within each column: organizations by dollars, the rest beside the boxes they connect to. */
+function rowOrder(ds: readonly Draft[], near: ReadonlyMap<string, readonly string[]>): Map<number, Draft[]> {
+  const cols = new Map<number, Draft[]>();
+  for (const d of ds) cols.set(d.column, [...(cols.get(d.column) ?? []), d]);
+  const row = new Map<string, number>();
+  const set = (c: number, list: Draft[]) => {
+    cols.set(c, list);
+    list.forEach((d, i) => row.set(d.id, i));
+  };
+  // Column 0: the bill most of the drawn filings name first (what was asked about), then in the order they came.
+  const links = (d: Draft) => (near.get(d.id) ?? []).length;
+  set(0, [...(cols.get(0) ?? [])].sort((a, b) => links(b) - links(a) || a.arrival - b.arrival));
+  set(1, [...(cols.get(1) ?? [])].sort(byAmount));
+  for (const c of [...cols.keys()].filter((k) => k > 1).sort((a, b) => a - b)) {
+    const bary = (d: Draft) => {
+      const rs = (near.get(d.id) ?? []).flatMap((x) => (row.has(x) && (ds.find((y) => y.id === x)?.column ?? c) < c ? [row.get(x) as number] : []));
+      return rs.length > 0 ? rs.reduce((s, r) => s + r, 0) / rs.length : Number.POSITIVE_INFINITY;
+    };
+    set(c, [...(cols.get(c) ?? [])].sort((a, b) => bary(a) - bary(b) || a.arrival - b.arrival));
+  }
+  return cols;
+}
+
+const STEP = BOX_H + ROW_GAP;
+
+/** Top-left positions. Settled: stacked, firms and lobbyists pulled level with what they connect to. Streaming: see `placed`. */
+function positions(cols: ReadonlyMap<number, readonly Draft[]>, near: ReadonlyMap<string, readonly string[]>, placed?: ReadonlyMap<string, Point>): Map<string, Point> {
+  const at = new Map<string, Point>();
+  for (const c of [...cols.keys()].sort((a, b) => a - b)) {
+    const list = cols.get(c) ?? [];
+    if (placed) {
+      let bottom = Math.max(-STEP, ...list.flatMap((d) => (placed.has(d.id) ? [(placed.get(d.id) as Point).y] : [])));
+      for (const d of list) {
+        const kept = placed.get(d.id);
+        if (kept) at.set(d.id, kept);
+        else at.set(d.id, { x: columnX(c), y: (bottom += STEP) });
+      }
+      continue;
+    }
+    let next = 0;
+    for (const d of list) {
+      const ys = c > 1 ? (near.get(d.id) ?? []).flatMap((x) => (at.has(x) && (at.get(x) as Point).x < columnX(c) ? [(at.get(x) as Point).y] : [])) : [];
+      const level = ys.length > 0 ? ys.reduce((s, y) => s + y, 0) / ys.length : 0;
+      const y = Math.max(next, Math.round(level));
+      at.set(d.id, { x: columnX(c), y });
+      next = y + STEP;
+    }
+  }
+  return at;
+}
+
+export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[], o: SceneOptions = {}): MapScene {
+  const ids = new Set(nodes.map((n) => n.id));
+  const solid = links.filter((l) => isSolid(l.tier) && ids.has(l.from) && ids.has(l.to));
+  const alias = inHouseMerges(ids, solid);
+  const boxOf = (id: string) => alias.get(id) ?? id;
+  const all = drafts(nodes, solid, alias);
+  const drawnAll: DrawnLink[] = links.flatMap((link, i) => {
+    const [from, to] = [boxOf(link.from), boxOf(link.to)];
+    return ids.has(link.from) && ids.has(link.to) && from !== to ? [{ key: `link-${i}`, link, from, to }] : [];
+  });
+  const vis = visibility(all, drawnAll, o);
+  const ds = all.filter((d) => vis.shown.has(d.id));
+  const cols = rowOrder(ds, vis.near);
+  if (o.placed) {
+    const y = (d: Draft) => o.placed?.get(d.id)?.y ?? Number.POSITIVE_INFINITY;
+    for (const [c, list] of cols) cols.set(c, [...list].sort((a, b) => y(a) - y(b) || a.arrival - b.arrival));
+  }
+  const at = positions(cols, vis.near, o.placed);
+  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, amountUsd: d.amountUsd, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
+  const drawn = drawnAll.filter((l) => vis.shown.has(l.from) && vis.shown.has(l.to));
+  const orgBottom = Math.max(-ROW_GAP, ...boxes.filter((b) => b.column === 1).map((b) => b.y + BOX_H));
+  const more = vis.orgCount > TOP_ORGS ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;
+  return { boxes, routes: routeLinks(boxes, drawn, { w: BOX_W, h: BOX_H, gap: GAP_X }, columnX), more };
 }

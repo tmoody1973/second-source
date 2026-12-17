@@ -63,12 +63,15 @@ export type Facts = {
 /** A subcontract's amount counts on the firm's own screen (it is that firm's income); everywhere else it stays out (decision 012). */
 export const countsSubcontracts = (subject: SubjectKind): boolean => subject === "registrant";
 
-const counted = (r: FactRow, subject: SubjectKind, extra: ReadonlySet<RecordRef>): boolean =>
+/** The fields the counting rules read: a map line's filed facts (lib/map/layout.ts) are counted with the same rules. */
+export type CountedRow = Pick<FactRow, "ref" | "date" | "period" | "firm" | "client" | "amountUsd" | "amountKind" | "onBehalfOf">;
+
+const counted = (r: CountedRow, subject: SubjectKind, extra: ReadonlySet<RecordRef>): boolean =>
   r.amountUsd !== null && !extra.has(r.ref) && (countsSubcontracts(subject) || !r.onBehalfOf);
 
 /** Same filed ids, period, kind and amount: one amount reported twice (Task 22 fix 1). A different amount never merges. */
-function repeatsOf(rows: readonly FactRow[]): Facts["repeats"] {
-  const groups = new Map<string, FactRow[]>();
+function repeatsOf(rows: readonly CountedRow[]): Facts["repeats"] {
+  const groups = new Map<string, CountedRow[]>();
   for (const r of rows) {
     if (r.amountUsd === null || !r.firm || !r.client || r.period === null) continue;
     const k = [r.firm.id, r.client.id, r.period, r.amountKind, Math.round(r.amountUsd * 100)].join("|");
@@ -81,7 +84,7 @@ function repeatsOf(rows: readonly FactRow[]): Facts["repeats"] {
 }
 
 /** Adds cents as integers, so 0.1 + 0.2 sums the way the filing's figures do. */
-const sum = (rows: readonly FactRow[]): Sum => ({
+export const sum = (rows: readonly CountedRow[]): Sum => ({
   total: rows.reduce((cents, r) => cents + Math.round((r.amountUsd ?? 0) * 100), 0) / 100,
   refs: rows.map((r) => r.ref),
 });
@@ -108,7 +111,7 @@ function byPeriod(rows: readonly FactRow[]): PeriodTotal[] {
 }
 
 /** The rows whose amounts the dollar figures add up: an amount, not a repeat of another filing's, and not "on behalf of" off the firm's own screen. */
-export const countedRows = (rows: readonly FactRow[], subject: SubjectKind): FactRow[] => {
+export const countedRows = <R extends CountedRow>(rows: readonly R[], subject: SubjectKind): R[] => {
   const extra = new Set(repeatsOf(rows)?.extra ?? []);
   return rows.filter((r) => counted(r, subject, extra));
 };

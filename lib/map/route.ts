@@ -1,0 +1,106 @@
+// Where each line on the map runs (Task 24a). Every line has its own attachment point on each box and its own vertical
+// channel between the columns, so two lines never share a stretch and both ends of each stay readable. Lines leave a box on
+// its right side and enter the next column's box on its left; a line that skips a column crosses it between boxes.
+import type { LinkView } from "./display";
+
+export type Point = { x: number; y: number };
+export type Rect = { id: string; column: number; x: number; y: number };
+export type Dims = { w: number; h: number; gap: number };
+export type DrawnLink = { key: string; link: LinkView; from: string; to: string };
+/** `points`: the right-angle path, from the box further left. `marker`: where the line's control sits, near its quieter end. */
+export type MapRoute = DrawnLink & { points: readonly Point[]; marker: Point };
+
+type Job = { l: DrawnLink; a: Rect; b: Rect; same: boolean; sy: number; ty: number; nA: number; nB: number; lane: number; c1: number; c2: number };
+
+const CLEAR = 4; // the least distance between two parallel stretches of different lines
+
+/** Spreads the lines on each box side, ordered by where their other end is, so lines leaving one box do not cross there. */
+function ports(jobs: Job[], d: Dims): void {
+  const sides = new Map<string, { job: Job; end: "a" | "b"; other: number }[]>();
+  const add = (box: Rect, side: string, job: Job, end: "a" | "b", other: Rect) => {
+    const k = `${box.id}|${side}`;
+    sides.set(k, [...(sides.get(k) ?? []), { job, end, other: other.y }]);
+  };
+  for (const j of jobs) {
+    add(j.a, "R", j, "a", j.b);
+    add(j.b, j.same ? "R" : "L", j, "b", j.a);
+  }
+  for (const list of sides.values()) {
+    list.sort((p, q) => p.other - q.other || p.job.l.key.localeCompare(q.job.l.key));
+    list.forEach((p, i) => {
+      const box = p.end === "a" ? p.job.a : p.job.b;
+      const y = Math.round(box.y + (d.h * (i + 1)) / (list.length + 1));
+      if (p.end === "a") Object.assign(p.job, { sy: y, nA: list.length });
+      else Object.assign(p.job, { ty: y, nB: list.length });
+    });
+  }
+  // A line entering a box level with another line leaving the box to its left would run along it: move the entering one.
+  const leaving = (col: number) => jobs.filter((j) => j.a.column === col).map((j) => j.sy);
+  for (const j of jobs.filter((x) => !x.same)) {
+    const near = leaving(j.b.column - 1);
+    for (let step = 0; step < 8 && near.some((y) => Math.abs(y - j.ty) < CLEAR); step++) j.ty += j.ty + CLEAR < j.b.y + d.h ? CLEAR : -CLEAR;
+  }
+}
+
+/** A line that skips columns crosses them in a free row between boxes, clear of every other line's ports and crossings. */
+function lanes(jobs: Job[], rects: readonly Rect[], d: Dims): void {
+  const used: number[] = [];
+  for (const j of jobs.filter((x) => x.b.column - x.a.column > 1)) {
+    const between = rects.filter((r) => r.column > j.a.column && r.column < j.b.column);
+    const portYs = jobs.filter((x) => x.a.column >= j.a.column && x.a.column < j.b.column).flatMap((x) => [x.sy, x.ty]);
+    const free = (y: number) =>
+      between.every((r) => y < r.y - 8 || y > r.y + d.h + 8) && [...used, ...portYs].every((u) => Math.abs(u - y) >= CLEAR + 2);
+    const mid = Math.round((j.sy + j.ty) / 2);
+    let lane = mid;
+    for (let k = 1; !free(lane) && k < 4000; k++) lane = mid + (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * 2;
+    j.lane = lane;
+    used.push(lane);
+  }
+}
+
+/** Gives every vertical stretch in a gap its own x, evenly spread across the gap. */
+function channels(jobs: Job[], d: Dims, columnX: (c: number) => number): void {
+  const gaps = new Map<number, { job: Job; which: "c1" | "c2"; lo: number; hi: number }[]>();
+  const add = (g: number, job: Job, which: "c1" | "c2", y1: number, y2: number) =>
+    gaps.set(g, [...(gaps.get(g) ?? []), { job, which, lo: Math.min(y1, y2), hi: Math.max(y1, y2) }]);
+  for (const j of jobs) {
+    if (j.same || j.b.column === j.a.column + 1) add(j.a.column, j, "c1", j.sy, j.ty);
+    else {
+      add(j.a.column, j, "c1", j.sy, j.lane);
+      add(j.b.column - 1, j, "c2", j.lane, j.ty);
+    }
+  }
+  for (const [g, list] of gaps) {
+    list.sort((p, q) => p.lo - q.lo || p.hi - q.hi || p.job.l.key.localeCompare(q.job.l.key));
+    const start = columnX(g) + d.w;
+    list.forEach((p, i) => {
+      p.job[p.which] = Math.round(start + (d.gap * (i + 1)) / (list.length + 1));
+    });
+  }
+}
+
+export function routeLinks(rects: readonly Rect[], links: readonly DrawnLink[], d: Dims, columnX: (c: number) => number): MapRoute[] {
+  const byId = new Map(rects.map((r) => [r.id, r]));
+  const jobs: Job[] = links.flatMap((l) => {
+    let [a, b] = [byId.get(l.from), byId.get(l.to)];
+    if (!a || !b) return [];
+    if (b.column < a.column || (b.column === a.column && b.y < a.y)) [a, b] = [b, a];
+    return [{ l, a, b, same: a.column === b.column, sy: 0, ty: 0, nA: 1, nB: 1, lane: 0, c1: 0, c2: 0 }];
+  });
+  ports(jobs, d);
+  lanes(jobs, rects, d);
+  channels(jobs, d, columnX);
+  return jobs.map((j) => {
+    const [sx, tx] = [j.a.x + d.w, j.same ? j.b.x + d.w : j.b.x];
+    const points: Point[] = j.same || j.b.column === j.a.column + 1
+      ? [{ x: sx, y: j.sy }, { x: j.c1, y: j.sy }, { x: j.c1, y: j.ty }, { x: tx, y: j.ty }]
+      : [{ x: sx, y: j.sy }, { x: j.c1, y: j.sy }, { x: j.c1, y: j.lane }, { x: j.c2, y: j.lane }, { x: j.c2, y: j.ty }, { x: tx, y: j.ty }];
+    const last = points[points.length - 2] as Point;
+    const first = points[1] as Point;
+    const nearB = j.nB <= j.nA;
+    const marker = nearB
+      ? { x: tx + (j.same ? 1 : -1) * Math.min(14, Math.abs(tx - last.x) / 2), y: j.ty }
+      : { x: sx + Math.min(14, Math.abs(first.x - sx) / 2), y: j.sy };
+    return { ...j.l, points, marker };
+  });
+}
