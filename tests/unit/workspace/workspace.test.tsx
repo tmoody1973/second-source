@@ -250,6 +250,33 @@ describe("switching the person (finding 4)", () => {
     expect(container.querySelector("[data-code-highlight]")).toBeNull();
   });
 
+  it("a stream that fails midway keeps what was drawn, says so, and offers Try again; the status line goes (streaming wave)", async () => {
+    const enc = new TextEncoder();
+    const sent: StreamEvent[] = [
+      { type: "activity", atMs: 10, id: "card:count", step: "count_bill", state: "running", source: "lda", detail: "S. 1367" },
+      { type: "statements", target: "panel", text: 'root = Panel("Who lobbied on S. 1367?", [t])\n', by: "app" },
+      { type: "statements", target: "panel", text: 't = TierChip("ground_truth")\n', by: "app" },
+      { type: "statements", target: "map", text: 'n1 = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")\n' },
+    ];
+    let pull = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (pull === 0) c.enqueue(enc.encode(sent.map(encodeEvent).join("")));
+        else c.error(new TypeError("network"));
+        pull += 1;
+      },
+    });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } })));
+    const { container } = render(<Workspace />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on S. 1367?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/could not reach second source/i));
+    expect(screen.getByText("On the record")).toBeTruthy();
+    expect(container.querySelector('[data-node-id="client:70592"]')).toBeTruthy();
+    expect(within(screen.getByRole("alert")).getByRole("button", { name: /try again/i })).toBeTruthy();
+    expect(screen.queryByTestId("live-status")).toBeNull();
+  });
+
   it("keeps drawing the panel with the library it was asked for, and says the switch applies to the next box", async () => {
     const events: StreamEvent[] = [
       { type: "statements", target: "panel", text: 'root = Panel("Asked as reporter", [t])\nt = TierChip("ground_truth")\n' },
