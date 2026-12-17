@@ -85,6 +85,7 @@ describe("billLoader", () => {
     expect(r?.lobbying.status).toBe("ok");
     if (r?.lobbying.status !== "ok") return;
     expect(r.lobbying.rows).toHaveLength(45);
+    expect(r.lobbying.searched).toEqual(['"S. 1367"', '"S.1367"', '"S 1367"', '"TRAIN Act"']); // the record's short title is searched too
   });
 
   it("a search cut off by the page cap: not counted, and says the list was partial", async () => {
@@ -113,11 +114,11 @@ describe("billLoader", () => {
     await new Promise((r) => setTimeout(r, 200));
     const again = await load("bill:s1371-119");
     expect(again?.lobbying).toMatchObject({ status: "ok", rows: [expect.anything()] });
-    expect(calls).toBe(6); // six spelling-year queries, once: the second open read the cache
+    expect(calls).toBe(8); // three spellings and the short title, in two years, once: the second open read the cache
   });
 
   it("no filing names the bill: counted, zero", async () => {
     const r = await billLoader({ db, sources: sources(bill("1372")) })("bill:s1372-119");
-    expect(r?.lobbying).toEqual({ status: "ok", rows: [] });
+    expect(r?.lobbying).toEqual({ status: "ok", rows: [], searched: ['"S. 1372"', '"S.1372"', '"S 1372"', '"TRAIN Act"'] });
   });
 });

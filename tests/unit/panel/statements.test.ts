@@ -14,6 +14,8 @@ import type { Db } from "@/lib/db/client";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 
+const SEARCHED = ['"S. 1367"', '"S.1367"', '"S 1367"', '"NO FAKES Act"'];
+
 const read = (p: string) => JSON.parse(readFileSync(new URL(`../../fixtures/${p}`, import.meta.url), "utf8")) as LdaFiling[];
 const rec = (f: LdaFiling): SourceRecord => ({ ref: `lda:${f.filing_uuid}` as RecordRef, source: "lda", nativeId: f.filing_uuid, url: "https://lda.gov/x", fetchedAt: "2026-12-14T00:00:00.000Z", payload: f });
 const RADIUS = factRows(read("lda/radius-400599826.json").map(rec));
@@ -119,7 +121,7 @@ describe("panelFigures for Everyone (Task 31)", () => {
 });
 
 describe("the bill card statement", () => {
-  const CARD = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: RADIUS.slice(0, 5) }, today: "2026-12-17" });
+  const CARD = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: RADIUS.slice(0, 5), searched: SEARCHED }, today: "2026-12-17" });
 
   it("comes first, as BillTimeline with every prop in the schema's order, and replaces the bill line; both wordings", () => {
     for (const plain of [undefined, { plain: true, bill: { congress: 119, type: "S", number: "1367", title: "NO FAKES Act of 2025", latestAction: null, actions: [] }, today: "2026-12-17" }]) {

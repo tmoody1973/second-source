@@ -78,6 +78,8 @@ export const billTimelineProps = z.object({
         noQuarter: z.number().int().min(0),
         /** Every form counted: all that name the bill in its Congress. */
         counted: z.number().int().min(0),
+        /** The phrases lda.gov was searched for: its search is by words, so the card says how the forms were found. */
+        searched: z.array(z.string()),
       }),
       z.object({
         /** lda.gov did not answer, asked us to wait, had more than one search reads, or the count ran past the card's wait. */

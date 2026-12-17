@@ -13,6 +13,8 @@ import { WordingProvider } from "@/lib/plain/wording-context";
 import { getBill, type CongressBill } from "@/lib/sources/congress";
 import { expectNoAxeViolations } from "./helpers";
 
+const SEARCHED = ['"S. 1367"', '"S.1367"', '"S 1367"', '"NO FAKES Act"'];
+
 afterEach(cleanup);
 
 const route = (rec: Record<string, unknown>) => async (u: URL | RequestInfo) => {
@@ -36,8 +38,8 @@ const ROWS = [row("lda:a", "Q2 2026", 20262), row("lda:b", "Q2 2026", 20262), ro
 let NOFAKES: BillTimelineProps;
 let TRAIN: BillTimelineProps;
 beforeAll(async () => {
-  NOFAKES = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", 1367), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: ROWS }, today: "2026-12-17" });
-  TRAIN = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: await bill("s2455-119", 2455), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: [] }, today: "2026-12-17" });
+  NOFAKES = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", 1367), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED }, today: "2026-12-17" });
+  TRAIN = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: await bill("s2455-119", 2455), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: "2026-12-17" });
 });
 
 const draw = (p: BillTimelineProps, plain = false) =>
@@ -129,13 +131,14 @@ describe("BillTimeline", () => {
     expect(within(bars).getAllByRole("listitem").map((l) => l.textContent)).toEqual([expect.stringMatching(/Q2 2026.*2/), expect.stringMatching(/Q3 2026.*1/)]);
     const fig = screen.getByRole("figure");
     expect(fig.textContent).toMatch(/all 4 filings on record that name S\. 1367 in the 119th Congress/);
+    expect(fig.textContent).toMatch(/found by searching lda\.gov for "S\. 1367", "S\.1367", "S 1367", "NO FAKES Act"/);
     expect(fig.textContent).not.toMatch(/most recent/);
     expect(fig.textContent).toMatch(/1 form names no quarter/);
     expect(fig.textContent).not.toMatch(/\b(influence|for the bill|against|because|pushed)\b/i);
   });
 
   it("Congress.gov did not answer: the card says so and keeps the number, the link and the bars", () => {
-    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: ROWS }, today: "2026-12-17" });
+    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED }, today: "2026-12-17" });
     draw(p, true);
     expect(screen.getByRole("status").textContent).toMatch(/Congress\.gov did not answer/);
     expect(screen.getByRole("link", { name: /S\. 1367 on Congress\.gov/ })).toBeTruthy();
@@ -144,7 +147,7 @@ describe("BillTimeline", () => {
   });
 
   it("Congress.gov has no such bill: no records found", () => {
-    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [] }, today: "2026-12-17" }), false);
+    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: "2026-12-17" }), false);
     expect(screen.getByText(/No records found on Congress\.gov/)).toBeTruthy();
   });
 
@@ -162,7 +165,7 @@ describe("BillTimeline", () => {
   });
 
   it("no filing on record names the bill: says so and draws no bars", () => {
-    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [] }, today: "2026-12-17" }), false);
+    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: "2026-12-17" }), false);
     expect(screen.queryByRole("list", { name: /forms per quarter/i })).toBeNull();
     expect(screen.getByRole("figure").textContent).toMatch(/no records found/i);
   });

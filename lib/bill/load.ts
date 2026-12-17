@@ -1,15 +1,15 @@
-// The bill card's two reads, side by side so neither waits on the other:
+// The bill card's two reads, each with its own wait, so a slow count never holds up the record:
 // - The Congress.gov record, through the record cache under the agent's own get_bill key, so a bill read once is read from the
 //   cache for a day. A record cached before the card kept summaries is read again.
-// - Every lobbying filing that names the bill in its Congress (billFilings: every spelling, both years, every page, amendments
-//   applied), through the record cache under the key the agent's bill search shares. The bars count these and nothing less: a
-//   partial list, a source that did not answer, or a count still running past the card's wait is "not counted", never a chart.
+// - Every lobbying filing that names the bill in its Congress (billFilings: every spelling and the short title from that record,
+//   both years, every page, amendments applied), through the record cache under the key the agent's bill search shares. The
+//   bars count these and nothing less: a partial list, a source that did not answer, or a count still running past the card's wait is "not counted", never a chart.
 // A read that fails, throws or takes too long gives "could not check" or "not counted"; the rest of the card is still written.
 import { billCacheKey, billFilings, billRecord, filingRecord, type ToolDeps } from "@/lib/agent/tools";
 import { factRows } from "@/lib/panel/rows";
 import { cached } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
-import type { BillRef } from "@/lib/sources/lda";
+import { shortTitle, type BillRef } from "@/lib/sources/lda";
 import type { BillLobbying, BillResult } from "./card";
 
 const MAX_AGE_HOURS = 24;
@@ -46,16 +46,17 @@ async function readBill(d: ToolDeps, b: { congress: number; type: string; number
   return { status: "ok", bill: r.rows[0], fetchedAt: r.fetchedAt };
 }
 
-async function countLobbying(d: ToolDeps, b: BillRef): Promise<BillLobbying> {
-  const r = await billFilings([b], d);
-  if (r.status === "none") return { status: "ok", rows: [] };
+async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>): Promise<BillLobbying> {
+  const got = await bill;
+  const { searched, result: r } = await billFilings([b], d, [got.status === "ok" ? shortTitle(got.bill.title) : null]);
+  if (r.status === "none") return { status: "ok", rows: [], searched };
   if (r.status === "could_not_check") {
     return r.reason === "rate_limited"
       ? { status: "not_counted", reason: "rate_limited", ...(r.retryAfterSec !== undefined ? { retryAfterSec: r.retryAfterSec } : {}) }
       : { status: "not_counted", reason: "could_not_check" };
   }
   if (r.truncated) return { status: "not_counted", reason: "partial" };
-  return { status: "ok", rows: factRows(r.rows.map(filingRecord(d))) };
+  return { status: "ok", rows: factRows(r.rows.map(filingRecord(d))), searched };
 }
 
 /** null for a node that is not a bill. */
@@ -65,9 +66,11 @@ export function billLoader(d: ToolDeps, o: { timeoutMs?: number } = {}): BillLoa
     const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId);
     if (!m) return null;
     const b: BillRef = { congress: Number(m[3]), type: m[1] as BillRef["type"], number: Number(m[2]) };
+    // The count waits on the record only for the bill's short title; each has its own wait, timed from the same start.
+    const record = within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read");
     const [bill, lobbying] = await Promise.all([
-      within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read"),
-      within<BillLobbying>(countLobbying(d, b), ms, { status: "not_counted", reason: "late" }, { status: "not_counted", reason: "could_not_check" }, "lobbying count"),
+      record,
+      within<BillLobbying>(countLobbying(d, b, record), ms, { status: "not_counted", reason: "late" }, { status: "not_counted", reason: "could_not_check" }, "lobbying count"),
     ]);
     return { bill, lobbying };
   };

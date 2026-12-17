@@ -52,7 +52,8 @@ function headers(): HeadersInit | null {
   return key ? { Accept: "application/json", Authorization: `Token ${key}` } : null;
 }
 
-type Page = { next?: string | null; results?: readonly LdaFiling[] };
+type Page = { count?: number; next?: string | null; results?: readonly LdaFiling[] };
+const PAGE_SIZE = 25;
 
 export async function searchFilings(
   q: LdaFilingQuery,
@@ -63,28 +64,59 @@ export async function searchFilings(
   if (!h) return NO_KEY;
   const first = new URL("filings/", BASE);
   for (const [k, v] of Object.entries(q)) if (v !== undefined) first.searchParams.set(k, String(v));
-  first.searchParams.set("page_size", "25");
+  first.searchParams.set("page_size", String(PAGE_SIZE));
+  const get = (url: URL) => getJson("lda", url, { headers: h }, { ...httpOpts, list: true });
 
   const seen = new Map<string, LdaFiling>();
-  let url: URL | null = first;
-  let fetchedAt = "";
-  for (let page = 0; url && page < maxPages; page++) {
-    const r = await getJson("lda", url, { headers: h }, { ...httpOpts, list: true });
-    if (r.status === "could_not_check") return r;
-    fetchedAt = r.fetchedAt;
-    if (r.status === "ok") {
-      const body = r.rows[0] as Page;
-      for (const f of body.results ?? []) if (!seen.has(f.filing_uuid)) seen.set(f.filing_uuid, f);
-      url = body.next ? new URL(body.next) : null;
-      // The key rides in a header; never follow a link to another host with it.
-      if (url && url.origin !== new URL(BASE).origin) {
-        return { status: "could_not_check", source: "lda", reason: "bad_request" };
+  const keep = (body: Page) => {
+    for (const f of body.results ?? []) if (!seen.has(f.filing_uuid)) seen.set(f.filing_uuid, f);
+  };
+  const r = await get(first);
+  if (r.status === "could_not_check") return r;
+  if (r.status === "none") return { status: "none", fetchedAt: r.fetchedAt };
+  const body = r.rows[0] as Page;
+  keep(body);
+  let fetchedAt = r.fetchedAt;
+  let more: boolean;
+  if (typeof body.count === "number" && body.next) {
+    // The count (of activities, so a ceiling on filings) says how many pages there are: read the rest at once, by number.
+    // ponytail: lda.gov's own page numbers, built on our URL, so the key never follows a link to another host.
+    const pages = Math.ceil(body.count / PAGE_SIZE);
+    const rest = Array.from({ length: Math.min(pages, maxPages) - 1 }, (_, i) => {
+      const u = new URL(first);
+      u.searchParams.set("page", String(i + 2));
+      return u;
+    });
+    for (const x of await Promise.all(rest.map(get))) {
+      if (x.status === "could_not_check") return x;
+      if (x.status === "ok") {
+        keep(x.rows[0] as Page);
+        fetchedAt = x.fetchedAt > fetchedAt ? x.fetchedAt : fetchedAt;
       }
-    } else url = null;
+    }
+    more = pages > maxPages;
+  } else {
+    let url: URL | null = body.next ? new URL(body.next) : null;
+    for (let page = 1; url && page < maxPages; page++) {
+      // The key rides in a header; never follow a link to another host with it.
+      if (url.origin !== new URL(BASE).origin) return { status: "could_not_check", source: "lda", reason: "bad_request" };
+      const x = await get(url);
+      if (x.status === "could_not_check") return x;
+      if (x.status === "none") {
+        url = null;
+        break;
+      }
+      fetchedAt = x.fetchedAt;
+      const b = x.rows[0] as Page;
+      keep(b);
+      url = b.next ? new URL(b.next) : null;
+    }
+    if (url && url.origin !== new URL(BASE).origin) return { status: "could_not_check", source: "lda", reason: "bad_request" };
+    more = url !== null;
   }
   if (seen.size === 0) return { status: "none", fetchedAt };
   // Pages left unread: the rows are a partial list, and the caller must be able to say so (the S. 1367 bars, 2026-12-17).
-  const truncated = url ? { truncated: { fetched: seen.size, reason: "page_cap" as const } } : {};
+  const truncated = more ? { truncated: { fetched: seen.size, reason: "page_cap" as const } } : {};
   return { status: "ok", rows: applyAmendments([...seen.values()]), fetchedAt, ...truncated };
 }
 
@@ -179,6 +211,16 @@ export function billSpellings(b: Pick<BillRef, "type" | "number">): string[] {
     hjres: [`H.J.Res. ${n}`, `H.J. Res. ${n}`, `H.J.Res.${n}`],
   };
   return forms[b.type].map((f) => `"${f}"`);
+}
+
+/**
+ * The name an Act goes by ("NO FAKES Act of 2025" -> "NO FAKES Act"), to search for alongside the bill's number: lda.gov's search
+ * reads "H.R. 2794/S. 1367" as one word, so no number phrase finds that filing, and the S. 1367 count missed 90 of 271 (2026-12-17).
+ * Null for a long title ("A bill to amend ..."), which would match far more than the bill.
+ */
+export function shortTitle(title: string | undefined): string | null {
+  const t = (title ?? "").replace(/\s+of\s+\d{4}\s*$/i, "").trim();
+  return t.length > 4 && t.length <= 60 && /\bAct$/.test(t) && !/^(A|An|To)\s/.test(t) ? t : null;
 }
 
 const BILL_IN_TEXT = /(?<![A-Za-z])(S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?|H\.?\s?R\.?|S\.?)\s*(\d{1,5})(?!\d)/gi;

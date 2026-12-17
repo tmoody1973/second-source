@@ -32,7 +32,7 @@ const HOUSE_ONLY = filing("00000000-0000-4000-8000-000000000027", 2026, "H.R. 27
 const TITLE_ONLY = filing("00000000-0000-4000-8000-000000000028", 2026, "Digital replicas (NO FAKES), mentions 1367 nowhere as a bill");
 
 /** A fake lda.gov: phrase search by the spelling it is given, filtered by year when one is given, like the real one. */
-function fakeLda(all: readonly LdaFiling[], cutOff: (q: LdaFilingQuery) => boolean = () => false) {
+function fakeLda(all: readonly LdaFiling[], cutOff: (q: LdaFilingQuery) => boolean = () => false, title?: string) {
   const asked: LdaFilingQuery[] = [];
   const pages: (number | undefined)[] = [];
   const deps: ToolDeps = {
@@ -48,7 +48,10 @@ function fakeLda(all: readonly LdaFiling[], cutOff: (q: LdaFilingQuery) => boole
         return rows.length ? { status: "ok", rows, fetchedAt: "2026-12-17T12:00:00.000Z" } : { status: "none", fetchedAt: "2026-12-17T12:00:00.000Z" };
       },
       getFiling: async () => ({ status: "none", fetchedAt: "x" }),
-      getBill: async () => ({ status: "none", fetchedAt: "x" }),
+      getBill: async (b) =>
+        title
+          ? { status: "ok", rows: [{ congress: b.congress, type: b.type.toUpperCase(), number: String(b.number), title, introducedDate: "2025-04-09", originChamber: "Senate", legislationUrl: `https://www.congress.gov/bill/119th-congress/senate-bill/${b.number}`, sponsors: [], cosponsors: [], committees: [], actions: [], latestAction: null, summaries: [], laws: [] }], fetchedAt: "x" }
+          : { status: "none", fetchedAt: "x" },
       getReceipts: async () => ({ status: "none", fetchedAt: "x" }),
     },
   };
@@ -124,5 +127,22 @@ describe("search_lobbying with a bill number", () => {
     const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
     expect(r).toMatchObject({ status: "ok", truncated: true });
     expect((r as { bill?: { note: string } }).bill?.note).toMatch(/partial/i);
+  });
+
+  it("also searches the bill's short title, which finds 'H.R. 2794/S. 1367' that no number phrase does; the number check still applies", async () => {
+    const SLASHED = filing("00000000-0000-4000-8000-000000000031", 2026, "H.R. 2794/S. 1367, NO FAKES Act");
+    const OTHER = filing("00000000-0000-4000-8000-000000000032", 2026, "NO FAKES Act (no bill number)");
+    // The fake matches by substring, so a number phrase would find SLASHED; make it answer as lda.gov does: no hit for it.
+    const { asked, deps } = fakeLda([SLASHED, OTHER, NOW_SPACE], () => false, "NO FAKES Act of 2025");
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => {
+      const r = await real(q, o);
+      if (r.status !== "ok" || /NO FAKES/.test(q.filing_specific_lobbying_issues ?? "")) return r;
+      const rows = r.rows.filter((f) => f !== SLASHED);
+      return rows.length ? { ...r, rows } : { status: "none", fetchedAt: r.fetchedAt };
+    };
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(new Set(asked.map((q) => q.filing_specific_lobbying_issues))).toContain('"NO FAKES Act"');
+    expect(uuids(r)).toEqual([NOW_SPACE.filing_uuid, SLASHED.filing_uuid].sort());
   });
 });

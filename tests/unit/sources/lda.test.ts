@@ -6,6 +6,7 @@ import {
   billMatches,
   getFiling,
   searchFilings,
+  shortTitle,
   type LdaFiling,
 } from "@/lib/sources/lda";
 
@@ -57,6 +58,30 @@ describe("searchFilings", () => {
     );
     expect(calls).toBe(2);
     expect(r.status).toBe("ok");
+  });
+
+  it("with the count on page one, reads the other pages at once by number, and marks a count past the cap partial", async () => {
+    const asked: string[] = [];
+    let open = 0;
+    let most = 0;
+    const paged = (count: number) => async (u: URL | RequestInfo) => {
+      const url = new URL(String(u));
+      asked.push(url.searchParams.get("page") ?? "1");
+      most = Math.max(most, ++open);
+      await new Promise((r) => setTimeout(r, 20));
+      open--;
+      const n = Number(url.searchParams.get("page") ?? "1");
+      return new Response(JSON.stringify({ count, next: n * 25 < count ? `https://lda.gov/api/v1/filings/?page=${n + 1}` : null, results: [mk({ filing_uuid: `u${n}` })] }));
+    };
+    const r = await searchFilings({ client_name: "x" }, { maxPages: 5, fetchImpl: paged(75) });
+    expect(asked.sort()).toEqual(["1", "2", "3"]);
+    expect(most).toBe(2); // pages 2 and 3 together
+    expect(r.status === "ok" && r.rows.map((f) => f.filing_uuid).sort()).toEqual(["u1", "u2", "u3"]);
+    expect(r.status === "ok" && r.truncated).toBeFalsy();
+    asked.length = 0;
+    const cut = await searchFilings({ client_name: "x" }, { maxPages: 2, fetchImpl: paged(1000) });
+    expect(asked.sort()).toEqual(["1", "2"]);
+    expect(cut).toMatchObject({ status: "ok", truncated: { reason: "page_cap" } });
   });
 
   it("a page cap that leaves pages unread says the list is partial; the last page read is not", async () => {
@@ -211,5 +236,17 @@ describe("amountOf", () => {
   });
   it("reports income for a client-paid filing", () => {
     expect(amountOf(filing(RIAA))).toMatchObject({ usd: 50000, kind: "income" });
+  });
+});
+
+describe("shortTitle", () => {
+  // lda.gov's search reads "H.R. 2794/S. 1367" as one word, so a bill-number phrase misses it; its short title finds it.
+  it("an Act's name without its year; never a long title, which would search half the register", () => {
+    expect(shortTitle("NO FAKES Act of 2025")).toBe("NO FAKES Act");
+    expect(shortTitle("TRAIN Act")).toBe("TRAIN Act");
+    expect(shortTitle("A bill to amend title 35, United States Code, to prevent double patenting, and for other purposes.")).toBeNull();
+    expect(shortTitle("Act")).toBeNull();
+    expect(shortTitle("")).toBeNull();
+    expect(shortTitle(undefined)).toBeNull();
   });
 });

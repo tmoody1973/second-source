@@ -8,6 +8,8 @@ import { billTimelineProps } from "@/lib/openui/bill-schema";
 import type { FactRow } from "@/lib/panel/facts";
 import { getBill, type CongressBill } from "@/lib/sources/congress";
 
+const SEARCHED = ['"S. 1367"', '"S.1367"', '"S 1367"', '"NO FAKES Act"'];
+
 const route = (rec: Record<string, unknown>) => async (u: URL | RequestInfo) => {
   const p = new URL(String(u)).pathname;
   const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : p.endsWith("/summaries") ? rec.summaries : rec.bill;
@@ -46,7 +48,7 @@ describe("crsExcerpt", () => {
 
 describe("billCard", () => {
   it("S. 1367: number, title, the CRS summary's first sentences with its version, the sponsor and cosponsors", async () => {
-    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", "s", 1367), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: ROWS }, today: TODAY });
+    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", "s", 1367), fetchedAt: "2026-12-17T10:00:00.000Z" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED }, today: TODAY });
     expect(billTimelineProps.safeParse(p).success).toBe(true);
     expect(p.bill).toEqual({ label: "S. 1367", congress: 119, title: "NO FAKES Act of 2025", url: "https://www.congress.gov/bill/119th-congress/senate-bill/1367", sourceRef: "congress:119-s-1367", fetchedAt: "2026-12-17T10:00:00.000Z" });
     expect(p.summary).toEqual({
@@ -62,8 +64,8 @@ describe("billCard", () => {
   });
 
   it("counts every filing it is given by the quarter each covers, oldest first; never a cut list", async () => {
-    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", "s", 1367), fetchedAt: "x" }, lobbying: { status: "ok", rows: ROWS }, today: TODAY });
-    expect(p.lobbying).toEqual({ quarters: [{ label: "Q1 2025", count: 1 }, { label: "Q2 2026", count: 2 }, { label: "Q3 2026", count: 1 }], noQuarter: 1, counted: 5 });
+    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await bill("s1367-119", "s", 1367), fetchedAt: "x" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED }, today: TODAY });
+    expect(p.lobbying).toEqual({ quarters: [{ label: "Q1 2025", count: 1 }, { label: "Q2 2026", count: 2 }, { label: "Q3 2026", count: 1 }], noQuarter: 1, counted: 5, searched: SEARCHED });
   });
 
   it("a set that could not be read whole: no quarters, only why", async () => {
@@ -73,7 +75,7 @@ describe("billCard", () => {
   });
 
   it("S. 2455: Congress has published no summary yet", async () => {
-    const p = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: await bill("s2455-119", "s", 2455), fetchedAt: "x" }, lobbying: { status: "ok", rows: ROWS }, today: TODAY });
+    const p = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: await bill("s2455-119", "s", 2455), fetchedAt: "x" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED }, today: TODAY });
     expect(p.summary).toBeUndefined();
     expect(p.noSummary).toBe("none_yet");
     expect(p.bill.title).toBe("TRAIN Act");
@@ -85,18 +87,18 @@ describe("billCard", () => {
     const b = await bill("s2455-119", "s", 2455);
     const { summaries: _, ...old } = b;
     void _;
-    expect(billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: old, fetchedAt: "x" }, lobbying: { status: "ok", rows: [] }, today: TODAY }).noSummary).toBe("not_read");
+    expect(billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: old, fetchedAt: "x" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: TODAY }).noSummary).toBe("not_read");
   });
 
   it("marks a withdrawn cosponsor and keeps them in the list", async () => {
     const b = await bill("s2455-119", "s", 2455);
     const withdrawn = { ...b, cosponsors: b.cosponsors.map((c, i) => (i === 1 ? { ...c, sponsorshipWithdrawnDate: "2025-09-02" } : c)) };
-    const p = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: withdrawn, fetchedAt: "x" }, lobbying: { status: "ok", rows: [] }, today: TODAY });
+    const p = billCard({ nodeId: "bill:s2455-119", result: { status: "ok", bill: withdrawn, fetchedAt: "x" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: TODAY });
     expect(p.cosponsors?.[1]).toMatchObject({ name: "Sen. Josh Hawley", withdrawn: "2025-09-02" });
   });
 
   it("Congress.gov did not answer: the number, Congress and link only, and the status says so; the bars still count", () => {
-    const p = billCard({ nodeId: "bill:hr2794-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: ROWS }, today: TODAY });
+    const p = billCard({ nodeId: "bill:hr2794-119", result: { status: "could_not_check" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED }, today: TODAY });
     expect(billTimelineProps.safeParse(p).success).toBe(true);
     expect(p).toMatchObject({ status: "could_not_check", bill: { label: "H.R. 2794", congress: 119, url: "https://www.congress.gov/bill/119th-congress/house-bill/2794" } });
     expect(p.track).toBeUndefined();
@@ -105,8 +107,8 @@ describe("billCard", () => {
   });
 
   it("no filing names the bill: a count of zero, which the card says as no records found", async () => {
-    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [] }, today: TODAY });
+    const p = billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: TODAY });
     expect(p.status).toBe("none");
-    expect(p.lobbying).toEqual({ quarters: [], noQuarter: 0, counted: 0 });
+    expect(p.lobbying).toEqual({ quarters: [], noQuarter: 0, counted: 0, searched: SEARCHED });
   });
 });
