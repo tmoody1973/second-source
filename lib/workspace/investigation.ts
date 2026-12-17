@@ -24,7 +24,11 @@ export type InvestigationState = {
   notices: readonly Notice[];
   /** The first answer's "Working on it" list (./work-log.ts); null before any question. */
   work: WorkLog | null;
+  /** Every statements event that reached the browser, in order: what "Show the code" prints (Task 24b). */
+  code: readonly CodeLine[];
 };
+
+export type CodeLine = { target: "map" | "panel"; text: string };
 
 export const initialState = (person: Person = "reporter"): InvestigationState => ({
   investigationId: null,
@@ -37,6 +41,7 @@ export const initialState = (person: Person = "reporter"): InvestigationState =>
   pending: { tap: 0, panel: 0 },
   notices: [],
   work: null,
+  code: [],
 });
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);
@@ -78,8 +83,10 @@ const notice = (s: InvestigationState, e: StreamEvent): InvestigationState => ({
 /** One event from a stream. `done` changes nothing here: the request's own end lowers `pending`. */
 export function applyEvent(s: InvestigationState, e: StreamEvent): InvestigationState {
   switch (e.type) {
-    case "statements":
-      return e.target === "map" ? { ...s, map: mergeMap(s.map, [e.text]) } : withPanel(s, [...s.panelStatements, e.text]);
+    case "statements": {
+      const next = e.target === "map" ? { ...s, map: mergeMap(s.map, [e.text]) } : withPanel(s, [...s.panelStatements, e.text]);
+      return { ...next, code: [...s.code, { target: e.target, text: e.text }] };
+    }
     case "repaired": // the server sends the panel again, repaired: what came before it is replaced
       return notice(withPanel(s, []), e);
     case "done":

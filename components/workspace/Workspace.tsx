@@ -17,6 +17,7 @@ import { mapCounts, nodeLabel, type InvestigationState } from "@/lib/workspace/i
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
+import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
 import { MapStatus, PanelNotices } from "./Notices";
 import { TopBar } from "./TopBar";
 import { Working } from "./Working";
@@ -73,6 +74,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
   const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
   const mapStreaming = inv.pending.tap > 0;
+  const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): over the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
   const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming, onShown: setShown }), [inv.tap, inv.selectedNodeId, mapStreaming]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
@@ -84,7 +86,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   return (
     <RecordProvider value={records}>
       <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
-        <TopBar onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} />
+        <TopBar onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
         <main className="flex min-h-0 flex-1">
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
             <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div>
@@ -99,7 +101,8 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
               </div>
             )}
           </section>
-          <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
+          <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="relative flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
+            {codeOpen ? <CodeDrawer code={inv.code} onClose={() => setCodeOpen(false)} /> : null}
             <div className="min-h-0 flex-1 overflow-y-auto">
               {inv.work ? <Working log={inv.work} /> : null}
               <ToolProvider tools={tools}>

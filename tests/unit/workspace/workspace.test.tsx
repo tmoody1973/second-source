@@ -128,6 +128,31 @@ describe("the workspace", () => {
 describe("switching the person (finding 4)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("Show the code opens a drawer beside the map with the statements that reached the browser (task 24b)", async () => {
+    const events: StreamEvent[] = [
+      { type: "statements", target: "map", text: 'n1 = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")\n' },
+      { type: "statements", target: "panel", text: 'root = Panel("Asked as reporter", [t])\nt = TierChip("ground_truth")\n' },
+      { type: "done" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } })));
+    const { container } = render(<Workspace />);
+    const toggle = screen.getByRole("button", { name: "Show the code" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("On the record")).toBeTruthy());
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const drawer = screen.getByRole("region", { name: "The code" });
+    expect(drawer.textContent).toContain("Only statements that reached the browser after the server's checks.");
+    expect(drawer.textContent).toContain('n1 = MapNode("client:70592"');
+    expect(drawer.textContent).toContain('root = Panel("Asked as reporter", [t])');
+    expect(screen.getByRole("region", { name: "Map" })).toBeTruthy(); // the map stays on screen beside it
+    await expectNoAxeViolations(container);
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("region", { name: "The code" })).toBeNull();
+  });
+
   it("keeps drawing the panel with the library it was asked for, and says the switch applies to the next box", async () => {
     const events: StreamEvent[] = [
       { type: "statements", target: "panel", text: 'root = Panel("Asked as reporter", [t])\nt = TierChip("ground_truth")\n' },
