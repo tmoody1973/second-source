@@ -42,8 +42,10 @@ const smallestBoxText = (page: Page) =>
     return Math.min(...sizes);
   });
 
+// Axe runs once the draw-in has finished: a box mid-fade (Task 24b) is not the contrast a person reads.
+const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
 const seriousOrWorse = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary ?? ""})`).join("; ")}`);
+  (await settled(page), await new AxeBuilder({ page }).analyze()).violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} (${n.failureSummary ?? ""})`).join("; ")}`);
 
 test("typing the demo question shows the first map node within 2 s of the first event", async ({ page }) => {
   await serveFixtures(page);
@@ -51,7 +53,7 @@ test("typing the demo question shows the first map node within 2 s of the first 
   await expect(page.getByRole("button", { name: FIRST_NODE })).toBeVisible({ timeout: 2000 });
   expect(Date.now() - firstEvent).toBeLessThan(2000);
   await expect(page.getByRole("button", { name: FIRST_NODE })).toBeInViewport(); // the map fits what it draws (finding 1)
-  await expect(page.getByText("Map · 12 nodes · 0 leads")).toBeVisible();
+  await expect(page.getByText("Map · 8 of 12 nodes shown · 0 leads")).toBeVisible(); // top 6 organizations; the header matches the screen
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toBeVisible();
 });
 
@@ -68,7 +70,7 @@ test("tapping a node shows a new branch and a different panel", async ({ page })
   expect(await smallestBoxText(page)).toBeGreaterThanOrEqual(12); // and stays readable: DESIGN.md's 12px floor, after the map's zoom (I1)
   await expect(page.getByRole("heading", { name: "Invariant LLC Filings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "New AI-related registrations, 2026" })).toHaveCount(0);
-  await expect(page.getByText("Map · 18 nodes · 0 leads")).toBeVisible();
+  await expect(page.getByText("Map · 14 of 18 nodes shown · 0 leads")).toBeVisible();
   expect([...asked].sort()).toEqual(["ask:first_answer:", "ask:panel:registrant:314237", "tap:registrant:314237"]); // map and panel started together
 });
 
