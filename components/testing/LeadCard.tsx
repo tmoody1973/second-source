@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { SourceChip } from "@/components/evidence/SourceChip";
 import type { LeadCardProps, RunCheckResult } from "@/lib/openui/testing-schema";
+import { CoverageList } from "@/components/web/CoverageList";
 import { CheckSteps } from "./CheckSteps";
 import { VerdictChip } from "./VerdictChip";
 
@@ -43,6 +44,7 @@ export function LeadCard({ leadId, headline, patternName, evidenceRefs, status, 
         <h4 className="m-0 font-sans text-[13px] font-semibold normal-case">Rule these out first</h4>
         <CheckSteps leadId={leadId} steps={steps} onResult={(r) => r.lead && setLive(r.lead)} />
       </div>
+      <CoverageList leadId={leadId} />
       <p className="m-0 text-xs text-mute">{LEAD_FOOTER}</p>
     </article>
   );

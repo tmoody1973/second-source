@@ -22,6 +22,7 @@ import { LeadCard } from "@/components/testing/LeadCard";
 import { NearMatch } from "@/components/testing/NearMatch";
 import { TierChip } from "@/components/testing/TierChip";
 import { VerdictChip } from "@/components/testing/VerdictChip";
+import { CoverageList } from "@/components/web/CoverageList";
 import * as d from "@/lib/openui/definitions";
 import { MAX_NEW_NODES_RULE } from "@/lib/openui/caps";
 import * as tt from "@/lib/openui/testing-schema";
@@ -142,5 +143,7 @@ export const testingComponents = [
   evidence(d.nearMatch, NearMatch),
   EntityPickerSpec,
 ];
+
+export const CoverageListSpec = evidence(d.coverageList, (p) => <CoverageList {...p} />);
 
 export const testingUiLibrary = createLibrary({ components: testingComponents, root: "LeadCard" });

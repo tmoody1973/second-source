@@ -42,6 +42,16 @@ export const callSheet = def("CallSheet", "For reporters: who to ask for comment
 export const textBlock = def("TextBlock", "A short plain sentence of records-and-dates text.", z.object({ text: z.string() }));
 
 export const evidenceDefs: readonly Def[] = [sourceChip, statTile, ledger, timeline, filingCard, bars, careerLine, peerComparison, memberCard, noRecords, couldNotCheck];
+/**
+ * Task 26. Rendered only from code-written Lang (the "Outside the filings" section and a lead card), never offered to the
+ * model: prompt-library.ts does not list it, so a model never decides when the web is searched.
+ */
+export const coverageList = def(
+  "CoverageList",
+  "Has this been reported? A button that searches news for one box (nodeId) or one lead's subject (leadId). Web results, never filings.",
+  z.object({ nodeId: z.string().max(200).optional(), leadId: z.string().max(64).optional() }),
+);
+
 export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, tierChip, nearMatch, entityPicker];
 
 /** The children a Panel may hold, or the parts a Stack may hold: a union of those components' refs. */

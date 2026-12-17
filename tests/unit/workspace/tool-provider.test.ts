@@ -22,4 +22,18 @@ describe("toolsFor", () => {
     await expect(toolsFor(null).run_check!({ leadId: "l", checkId: "c" })).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("the web tools exist only when the server has their keys, and carry the investigation id", async () => {
+    const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(Object.keys(toolsFor(INV))).not.toContain("web_coverage");
+    const searchOnly = toolsFor(INV, { search: true, check: false });
+    expect(Object.keys(searchOnly)).toContain("web_coverage");
+    expect(Object.keys(searchOnly)).not.toContain("check_article");
+    await toolsFor(INV, { search: true, check: true }).check_article!({ nodeId: "client:1", resultId: "x.y", investigationId: "someone-else" });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("/api/tools/check_article");
+    expect(JSON.parse(String(init.body))).toEqual({ nodeId: "client:1", resultId: "x.y", investigationId: INV });
+    await expect(toolsFor(null, { search: true, check: true }).web_coverage!({ nodeId: "client:1" })).rejects.toThrow();
+  });
 });

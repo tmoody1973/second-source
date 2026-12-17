@@ -14,7 +14,8 @@ import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
 import { nodeLabel } from "@/lib/workspace/investigation";
-import { toolsFor } from "@/lib/workspace/tool-provider";
+import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
+import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { MapStatus, PanelNotices } from "./Notices";
 import { TopBar } from "./TopBar";
@@ -45,16 +46,21 @@ function PanelEmpty({ asked }: { asked: boolean }) {
   );
 }
 
-export function Workspace() {
+const NO_WEB: WebCaps = { search: false, check: false };
+
+/** `web`: which web tools the server has keys for (app/page.tsx). Without them the "Outside the filings" section is not drawn. */
+export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const inv = useInvestigation();
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
-  const tools = useMemo(() => toolsFor(inv.investigationId), [inv.investigationId]);
+  const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
   const mapStreaming = inv.pending.tap > 0;
   const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming }), [inv.tap, inv.selectedNodeId, mapStreaming]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
+  // Code-written Lang, drawn by the same Renderer and library as the panel; broadcast has no buttons, so no web section.
+  const outside = web.search && canGoDeeper && inv.investigationId !== null && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
 
   return (
     <RecordProvider value={records}>
@@ -87,6 +93,11 @@ export function Workspace() {
                       </p>
                     ) : null}
                     <Renderer key={inv.panelPerson} response={inv.panel} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
+                    {outside ? (
+                      <div className="border-t border-rule px-6 py-6">
+                        <Renderer key={inv.selectedNodeId} response={outside} library={libraryFor(inv.panelPerson)} />
+                      </div>
+                    ) : null}
                   </>
                 )}
                 <PanelNotices notices={inv.notices} subject={subject} failed={failed} />

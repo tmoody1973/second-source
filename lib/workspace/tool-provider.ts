@@ -3,6 +3,10 @@
 // statements must not call tools on render (Task 19 fix round 2, I2; supersedes ruling 5c).
 import type { ToolMap } from "@/components/testing/tool-context";
 
+/** Which web tools the server can run: news search (Monid or Exa) and reading an article (Monid). Set in app/page.tsx. */
+export type WebCaps = { search: boolean; check: boolean };
+const NO_WEB: WebCaps = { search: false, check: false };
+
 const NAMES = ["get_filing", "get_lead", "get_links", "run_check", "resolve_near_match"] as const;
 
 async function callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
@@ -16,13 +20,17 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<un
  * The tool map for one investigation. run_check carries this investigation's id, over anything the caller passed, so the
  * server can test that the guest owns it (finding 5). Before the first answer there is no investigation, and no check to run.
  */
-export function toolsFor(investigationId: string | null): ToolMap {
+export function toolsFor(investigationId: string | null, web: WebCaps = NO_WEB): ToolMap {
   const tools: ToolMap = Object.fromEntries(NAMES.map((n) => [n, (args: Record<string, unknown>) => callTool(n, args)]));
+  const inInvestigation = (name: string) => async (args: Record<string, unknown>) => {
+    if (investigationId === null) throw new Error("Ask a question first: this runs inside an investigation.");
+    return callTool(name, { ...args, investigationId });
+  };
+  // A web tool is in the map only when the server has its key (Task 26); a component without it shows no button.
   return {
     ...tools,
-    run_check: async (args) => {
-      if (investigationId === null) throw new Error("Ask a question first: a check runs inside an investigation.");
-      return callTool("run_check", { ...args, investigationId });
-    },
+    run_check: inInvestigation("run_check"),
+    ...(web.search ? { web_coverage: inInvestigation("web_coverage") } : {}),
+    ...(web.check ? { check_article: inInvestigation("check_article") } : {}),
   };
 }

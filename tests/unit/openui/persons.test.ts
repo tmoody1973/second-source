@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { isBuilt, libraryFor, PERSONS, PERSON_LABELS } from "@/lib/openui/persons";
+import { libraryForPrompt } from "@/lib/openui/prompt-library";
 
 const names = (p: Parameters<typeof libraryFor>[0]) => Object.keys(libraryFor(p).components);
 
 describe("libraryFor", () => {
   it("the reporter library has the map, evidence, testing, CallSheet and layout components", () => {
     const n = names("reporter");
-    for (const c of ["MapNode", "MapLink", "MapCanvas", "StatTile", "Ledger", "LeadCard", "CheckSteps", "CallSheet", "Stack", "Panel", "TextBlock"]) expect(n).toContain(c);
+    for (const c of ["MapNode", "MapLink", "MapCanvas", "StatTile", "Ledger", "LeadCard", "CheckSteps", "CallSheet", "Stack", "Panel", "TextBlock", "CoverageList"]) expect(n).toContain(c);
+  });
+
+  it("CoverageList is drawn from code-written Lang only: no prompt library lists it", () => {
+    for (const scope of ["full", "panel", "map"] as const) expect(Object.keys(libraryForPrompt("reporter", scope).components)).not.toContain("CoverageList");
   });
 
   it("the broadcast library has no input components and no editor", () => {
     const n = names("broadcast");
-    for (const c of ["AskBox", "PersonSwitch", "EntityPicker", "NearMatch", "CheckSteps", "LeadCard", "CallSheet"]) expect(n).not.toContain(c);
+    for (const c of ["AskBox", "PersonSwitch", "EntityPicker", "NearMatch", "CheckSteps", "LeadCard", "CallSheet", "CoverageList"]) expect(n).not.toContain(c);
     for (const c of ["MapNode", "MapLink", "MapCanvas", "StatTile", "Stack", "Panel"]) expect(n).toContain(c);
   });
 

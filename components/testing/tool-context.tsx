@@ -21,3 +21,8 @@ export function useCallTool(): (name: string, args: Record<string, unknown>) => 
     return fn(args);
   };
 }
+
+/** Whether the named tool is in the map: a component hides a control the server cannot run (the web tools, Task 26). */
+export function useHasTool(name: string): boolean {
+  return Object.hasOwn(useContext(ToolContext), name);
+}
