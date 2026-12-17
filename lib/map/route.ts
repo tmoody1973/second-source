@@ -93,17 +93,37 @@ export function routeLinks(rects: readonly Rect[], links: readonly DrawnLink[], 
   ports(jobs, d);
   lanes(jobs, rects, d);
   channels(jobs, d, columnX);
-  return jobs.map((j) => {
+  const routed = jobs.map((j) => {
     const [sx, tx] = [j.a.x + d.w, j.same ? j.b.x + d.w : j.b.x];
     const points: Point[] = j.same || j.b.column === j.a.column + 1
       ? [{ x: sx, y: j.sy }, { x: j.c1, y: j.sy }, { x: j.c1, y: j.ty }, { x: tx, y: j.ty }]
       : [{ x: sx, y: j.sy }, { x: j.c1, y: j.sy }, { x: j.c1, y: j.lane }, { x: j.c2, y: j.lane }, { x: j.c2, y: j.ty }, { x: tx, y: j.ty }];
     const last = points[points.length - 2] as Point;
     const first = points[1] as Point;
-    const nearB = j.nB <= j.nA;
-    const marker = nearB
-      ? { x: tx + (j.same ? 1 : -1) * Math.min(14, Math.abs(tx - last.x) / 2), y: j.ty }
-      : { x: sx + Math.min(14, Math.abs(first.x - sx) / 2), y: j.sy };
-    return { ...j.l, points, marker };
+    // The square sits on the stretch at its quieter end, 14px from the box, or halfway when the stretch is shorter.
+    const stretch = j.nB <= j.nA ? { box: tx, turn: last.x, y: j.ty } : { box: sx, turn: first.x, y: j.sy };
+    const dir = Math.sign(stretch.turn - stretch.box) || 1;
+    const marker = { x: stretch.box + dir * Math.min(14, Math.abs(stretch.turn - stretch.box) / 2), y: stretch.y };
+    return { ...j.l, points, marker, stretch, dir };
   });
+  return routed.map(({ stretch, dir, ...r }) => ({ ...r, marker: clearSpot(r, stretch, dir, routed) }));
+}
+
+const SQUARE_CLEAR = 12; // the least distance from a square to another line's vertical stretch (review I5)
+const EDGE = 6; // a square keeps this far from the box and from its own turn
+
+/** The square's spot on its stretch nearest the usual one, at least SQUARE_CLEAR from every other line running across it. */
+function clearSpot(r: MapRoute, s: { box: number; turn: number; y: number }, dir: number, all: readonly MapRoute[]): Point {
+  const verticals = all.filter((o) => o.key !== r.key).flatMap((o) =>
+    o.points.slice(1).flatMap((q, i) => {
+      const p = o.points[i] as Point;
+      return p.x === q.x && s.y >= Math.min(p.y, q.y) - SQUARE_CLEAR && s.y <= Math.max(p.y, q.y) + SQUARE_CLEAR ? [p.x] : [];
+    }),
+  );
+  const clear = (x: number) => verticals.every((v) => Math.abs(v - x) >= SQUARE_CLEAR);
+  if (clear(r.marker.x)) return r.marker;
+  const length = Math.abs(s.turn - s.box);
+  const spots = Array.from({ length: Math.max(0, Math.floor(length - 2 * EDGE) + 1) }, (_, i) => s.box + dir * (EDGE + i));
+  const best = spots.filter(clear).sort((a, b) => Math.abs(a - r.marker.x) - Math.abs(b - r.marker.x))[0];
+  return best === undefined ? r.marker : { x: best, y: s.y }; // ponytail: no clear spot on a very short stretch keeps the usual one
 }
