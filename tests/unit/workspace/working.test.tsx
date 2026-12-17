@@ -67,10 +67,11 @@ describe("the side panel while the first answer streams", () => {
 });
 
 describe("error notices (fix round 1)", () => {
-  it("only the newest error has a Try again button, so a button never resends some other request", async () => {
+  // T30a: each error carries its own request's key, so every Try again resends the request behind its own error, never another.
+  it("each error has its own Try again, for the request behind it", async () => {
     const { PanelNotices } = await import("@/components/workspace/Notices");
-    render(<PanelNotices subject="x" notices={[{ channel: "panel", event: { type: "error", message: "First failed." } }, { channel: "panel", event: { type: "error", message: "Second failed." } }]} />);
-    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1);
+    render(<PanelNotices subject="x" notices={[{ channel: "panel", event: { type: "error", message: "First failed." }, retry: "error:a" }, { channel: "panel", event: { type: "error", message: "Second failed." }, retry: "error:b" }]} />);
+    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(2);
     expect(within(screen.getByText("Second failed.").closest("[role=alert]") as HTMLElement).getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 });

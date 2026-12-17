@@ -6,13 +6,13 @@ import { TYPED_NODE_ID } from "@/lib/ask/body";
 import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
 import { startWork, workEvent } from "./work-log";
-import { applyEvent, channelOf, clickBox, drawingEnded, drawingEvent, drawingStarted, initialState, noDrawing, startPanel, type Drawing, type InvestigationState } from "./investigation";
+import { applyEvent, channelOf, clickBox, drawingEnded, drawingEvent, drawingStarted, initialState, noDrawing, startPanel, withRetry, type Drawing, type InvestigationState, type Notice } from "./investigation";
 
 type Kind = "first" | "tap" | "panel";
 type Spec = { kind: Kind; url: "/api/ask" | "/api/tap"; body: Record<string, unknown> };
 
-/** The retry key an error's Try again uses (sources use their own names). */
-export const TRY_AGAIN = "error";
+/** An error's Try again key: one per request, so each error resends its own request (sources use their own names). */
+const errorKey = (spec: Spec): string => `error:${spec.kind}:${JSON.stringify(spec.body)}`;
 const UNREACHABLE = "Could not reach Second Source. Check the connection and try again.";
 const REFUSED = "The request could not be completed. Try again.";
 
@@ -71,12 +71,13 @@ export function useInvestigation() {
       // Only for events that are shown: a Try again must resend the request behind the notice on screen (fix round 1).
       for (const e of kept) {
         if (e.type === "could_not_check") retries.current.set(e.source, spec);
-        if (e.type === "error") retries.current.set(TRY_AGAIN, spec); // the newest error's Try again sends this request again
+        if (e.type === "error") retries.current.set(errorKey(spec), spec); // this error's Try again sends this request again
       }
+      const step = (acc: InvestigationState, e: StreamEvent) => (e.type === "error" ? withRetry(applyEvent(acc, e), errorKey(spec)) : applyEvent(acc, e));
       // Only the first answer writes the working view; its times count from the question being sent.
       const at = performance.now();
       const work = (s: InvestigationState) => (spec.kind === "first" && s.work ? kept.reduce((w, e) => workEvent(w, e, at - w.t0), s.work) : s.work);
-      setState((s) => ({ ...kept.reduce(applyEvent, s), work: work(s) }));
+      setState((s) => ({ ...kept.reduce(step, s), work: work(s) }));
     };
     controllers.current.add(controller);
     setState((s) => bump(s, spec.kind, 1));
@@ -192,12 +193,9 @@ export function useInvestigation() {
       const spec = retries.current.get(source);
       if (spec === undefined) return;
       retries.current.delete(source);
-      setState((s) => {
-        // Try again clears the newest error (and its repeats); a source's retry clears that source's notices.
-        const newest = JSON.stringify(s.notices.findLast((n) => n.event.type === "error")?.event ?? null);
-        const cleared = (e: StreamEvent) => (source === TRY_AGAIN ? e.type === "error" && JSON.stringify(e) === newest : e.type === "could_not_check" && e.source === source);
-        return { ...s, notices: s.notices.filter((n) => !cleared(n.event)) };
-      });
+      // Try again clears that request's errors; a source's retry clears that source's notices.
+      const cleared = (n: Notice) => n.retry === source || (n.event.type === "could_not_check" && n.event.source === source);
+      setState((s) => ({ ...s, notices: s.notices.filter((n) => !cleared(n)) }));
       if (spec.kind === "first") return ask(live.current.question);
       const { investigationId, nodeId, person } = spec.body as { investigationId: string; nodeId: string; person: Person };
       if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person);

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TRY_AGAIN, useInvestigation } from "@/lib/workspace/use-investigation";
+import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { decodeEvents, encodeEvent, type StreamEvent } from "@/lib/stream/events";
 
 const INV = "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11";
@@ -46,6 +46,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** The retry key on the error notice with these words. */
+const retryOf = (hook: { result: { current: ReturnType<typeof useInvestigation> } }, message: string): string =>
+  hook.result.current.notices.find((n) => n.event.type === "error" && n.event.message === message)?.retry ?? "none";
 const last = (url: string) => calls.filter((c) => c.url === url).at(-1) as Call;
 
 async function answered() {
@@ -260,12 +263,52 @@ describe("useInvestigation: person and retry", () => {
     });
     await waitFor(() => expect(hook.result.current.pending.tap).toBe(0));
     const before = calls.length;
-    act(() => void hook.result.current.retry(TRY_AGAIN));
+    act(() => void hook.result.current.retry(retryOf(hook, "The tap could not be completed. Try again.")));
     await waitFor(() => expect(calls.length).toBe(before + 1));
     expect(calls.at(-1)!.url).toBe("/api/tap");
     expect(calls.at(-1)!.body).toEqual(map.body);
     const errors = hook.result.current.notices.flatMap((n) => (n.event.type === "error" ? [n.event.message] : []));
     expect(errors).toEqual(["The panel could not be completed. Try again."]);
+  });
+
+  // T30a, the Try-again bug parked from Task 29: after the newer error's retry, the older error's button sent nothing.
+  it("after one error's Try again, the other error's Try again still resends its own request", async () => {
+    const hook = await answered();
+    const { map, panel: p } = await tapped(hook, "registrant:314237");
+    act(() => {
+      p.send({ type: "error", message: "The panel could not be completed. Try again." }, DONE);
+      p.end();
+      map.send({ type: "error", message: "The tap could not be completed. Try again." }, DONE);
+      map.end();
+    });
+    await waitFor(() => expect(hook.result.current.pending).toEqual({ tap: 0, panel: 0 }));
+    act(() => void hook.result.current.retry(retryOf(hook, "The tap could not be completed. Try again.")));
+    await waitFor(() => expect(last("/api/tap")).not.toBe(map));
+    act(() => {
+      last("/api/tap").send(DONE);
+      last("/api/tap").end();
+    });
+    const before = calls.length;
+    act(() => void hook.result.current.retry(retryOf(hook, "The panel could not be completed. Try again.")));
+    await waitFor(() => expect(calls.length).toBe(before + 1));
+    expect(calls.at(-1)!.url).toBe("/api/ask");
+    expect(calls.at(-1)!.body).toEqual(p.body);
+  });
+
+  it("each error notice carries its own request's retry key", async () => {
+    const hook = await answered();
+    const { map, panel: p } = await tapped(hook, "registrant:314237");
+    act(() => {
+      p.send({ type: "error", message: "Same words." }, DONE);
+      p.end();
+      map.send({ type: "error", message: "Same words." }, DONE);
+      map.end();
+    });
+    await waitFor(() => expect(hook.result.current.pending).toEqual({ tap: 0, panel: 0 }));
+    const keys = hook.result.current.notices.flatMap((n) => (n.event.type === "error" ? [n.retry] : []));
+    expect(keys).toHaveLength(2);
+    expect(new Set(keys).size).toBe(2);
+    expect(keys.every((k) => typeof k === "string" && k.startsWith("error:"))).toBe(true);
   });
 
   it("retry(source) runs again the request whose stream said that source could not be checked", async () => {

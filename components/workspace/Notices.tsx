@@ -3,7 +3,6 @@
 // status line; panel events show in the panel. Both switches are exhaustive: a new event type will not compile until it has a home.
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { useRecordContext } from "@/lib/records/record-context";
-import { TRY_AGAIN } from "@/lib/workspace/use-investigation";
 import { NoRecords } from "@/components/evidence/NoRecords";
 import type { StreamEvent } from "@/lib/stream/events";
 import { mapCounts, type Notice } from "@/lib/workspace/investigation";
@@ -69,18 +68,18 @@ const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"],
   aborted: "The reply was cut short when the request stopped, so some of it may be missing.",
 };
 
-/** An error. The newest one has Try again, which sends the request behind it once more (use-investigation's TRY_AGAIN). */
-function ErrorNotice({ message, retryable }: { message: string; retryable: boolean }) {
+/** An error. Its Try again sends the request behind it once more (the notice's own retry key, use-investigation). */
+function ErrorNotice({ message, retry }: { message: string; retry?: string }) {
   const { onRetry } = useRecordContext();
   return (
     <div role="alert" className="flex flex-col gap-3 border-2 border-bone p-3">
       <p className={NOTE}>{message}</p>
-      {retryable ? <button type="button" onClick={() => onRetry(TRY_AGAIN)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone">Try again</button> : null}
+      {retry ? <button type="button" onClick={() => onRetry(retry)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Try again</button> : null}
     </div>
   );
 }
 
-function PanelNotice({ event: e, subject, newest }: { event: StreamEvent; subject: string; newest: boolean }) {
+function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject: string; retry?: string }) {
   switch (e.type) {
     case "could_not_check":
       return <CouldNotCheck source={e.source} retryAfterSec={e.retryAfterSec} />;
@@ -93,7 +92,7 @@ function PanelNotice({ event: e, subject, newest }: { event: StreamEvent; subjec
     case "repaired":
       return <p className="m-0 text-[13px] text-mute">Part of this reply did not fit the screen&apos;s rules and was repaired once.</p>;
     case "error":
-      return <ErrorNotice message={e.message} retryable={newest} />;
+      return <ErrorNotice message={e.message} retry={retry} />;
     case "statement_dropped": // grouped by component below
     case "statements":
     case "link_dropped":
@@ -115,9 +114,9 @@ export function PanelNotices({ notices, subject, failed = [] }: { notices: reado
   const panel = notices.filter((n) => n.channel === "panel");
   const dropped = new Map([...droppedByComponent(panel)].map(([c, names]) => [c, names.size]));
   for (const c of failed) dropped.set(c, (dropped.get(c) ?? 0) + 1);
-  const shown = [...new Map(panel.map((n) => [JSON.stringify(n.event), n])).values()]; // the same notice twice shows once
+  // The same notice twice from one request shows once, where it first came; each keeps its own request's Try again.
+  const shown = [...new Map(panel.map((n) => [`${n.retry ?? ""}|${JSON.stringify(n.event)}`, n])).values()];
   if (dropped.size === 0 && shown.every((n) => n.event.type === "statement_dropped" || n.event.type === "done")) return null;
-  const newestError = shown.findLast((n) => n.event.type === "error")?.event;
   return (
     <div className="flex flex-col gap-3 px-6 pb-6">
       {[...dropped].map(([component, n]) => (
@@ -125,7 +124,7 @@ export function PanelNotices({ notices, subject, failed = [] }: { notices: reado
           {n === 1 ? "Could not show this item" : `Could not show ${n} items`} ({component})
         </p>
       ))}
-      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} newest={n.event === newestError} />)}
+      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} retry={n.retry} />)}
     </div>
   );
 }

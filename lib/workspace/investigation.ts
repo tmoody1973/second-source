@@ -9,7 +9,8 @@ import type { WorkLog } from "./work-log";
 
 /** Where a notice shows: on the map's status line, or in the panel. Panel notices clear when a new panel is asked for. */
 export type Channel = "map" | "panel";
-export type Notice = { channel: Channel; event: StreamEvent };
+/** `retry`: an error's own Try again key (use-investigation), so each error resends the request behind it and nothing else. */
+export type Notice = { channel: Channel; event: StreamEvent; retry?: string };
 
 export type InvestigationState = {
   investigationId: string | null;
@@ -115,6 +116,12 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     }
   }
 }
+
+/** The notice the last event added gets this retry key (an error, as use-investigation applies it). */
+export const withRetry = (s: InvestigationState, retry: string): InvestigationState => {
+  const last = s.notices.at(-1);
+  return last ? { ...s, notices: [...s.notices.slice(0, -1), { ...last, retry }] } : s;
+};
 
 /** A new panel is on its way, asked for `person`: the old panel and its notices go. */
 export const startPanel = (s: InvestigationState, person: Person): InvestigationState => ({

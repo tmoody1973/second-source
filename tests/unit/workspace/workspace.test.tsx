@@ -118,6 +118,27 @@ describe("every event the server can send is shown or counted (ruling 4)", () =>
   });
 });
 
+describe("Try again (T30a, the two bugs parked from Task 29)", () => {
+  const err = (message: string, retry: string): Notice => ({ channel: "panel", event: { type: "error", message }, retry });
+  it("each error's Try again sends its own request, even when the same words came twice from other requests", () => {
+    const onRetry = vi.fn();
+    render(
+      <RecordProvider value={{ recordFor: () => null, onRetry }}>
+        <PanelNotices notices={[err("Panel failed.", "error:panel"), err("Tap failed.", "error:tap"), err("Panel failed.", "error:panel")]} subject="X" />
+      </RecordProvider>,
+    );
+    const alerts = screen.getAllByRole("alert");
+    expect(alerts.map((a) => a.textContent)).toEqual(["Panel failed.Try again", "Tap failed.Try again"]);
+    fireEvent.click(alerts[0]!.querySelector("button")!);
+    fireEvent.click(alerts[1]!.querySelector("button")!);
+    expect(onRetry.mock.calls).toEqual([["error:panel"], ["error:tap"]]);
+  });
+  it("an error with no request behind it has no Try again", () => {
+    renderPanel([{ type: "error", message: "No request." }]);
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+});
+
 describe("invalid component props (ruling 5e)", () => {
   it("a component that throws while drawing shows 'Could not show this item' in its place", () => {
     const Boom = (): never => {
