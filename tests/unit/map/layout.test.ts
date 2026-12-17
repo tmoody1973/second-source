@@ -147,6 +147,12 @@ describe("an amendment replaces the report it amends, as in the panel (review I1
     const amended = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 45000, filedType: "2A", filedDate: "2025-09-01" });
     expect(box(mapScene([firm, org], [report, amended]), org.id).amountUsd).toBe(45000);
   });
+  it("two amendments posted the same day: the later-posted one counts, by the full posting time as the panel compares it, in either order", () => {
+    const morning = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 41000, filedType: "2A", filedDate: "2025-09-01", filedPosted: "2025-09-01T09:00:00-04:00" });
+    const evening = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 45000, filedType: "2A", filedDate: "2025-09-01", filedPosted: "2025-09-01T15:30:00-04:00" });
+    expect(box(mapScene([firm, org], [morning, evening]), org.id).amountUsd).toBe(45000);
+    expect(box(mapScene([firm, org], [evening, morning]), org.id).amountUsd).toBe(45000);
+  });
   it("keeps two quarters' reports apart", () => {
     const a = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 40000, filedType: "Q2" });
     const b = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 30000, filedType: "Q3", filedPeriod: "Q3 2025" });

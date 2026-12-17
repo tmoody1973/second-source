@@ -115,6 +115,19 @@ describe("the filing type is stamped, so the map can apply amendments (review I1
     const v = view(l as string);
     expect([v.filedFirmName, v.filedClientName]).toEqual([r.registrant?.name, r.client?.name]);
   });
+
+  it("stamps the full posting time, which the panel compares to pick the latest amendment (lib/sources/lda.ts applyAmendments)", async () => {
+    const [l] = await links(
+      [
+        'a = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER", null, "tentative")',
+        'b = MapNode("client:70592", "organization", "FANUC", null, "tentative")',
+        `l1 = MapLink("registrant:76855", "client:70592", "hired", "${FANUC_REF}", "tentative")`,
+      ].join("\n") + "\n",
+    );
+    const r = records.get(FANUC_REF as RecordRef)?.payload as LdaFiling;
+    expect(String(r.dt_posted).length).toBeGreaterThan(10); // the fixture carries a time, not only a date
+    expect(view(l as string).filedPosted).toBe(r.dt_posted);
+  });
 });
 
 describe("dollars the model typed never reach the map (review I3)", () => {

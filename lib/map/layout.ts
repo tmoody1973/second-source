@@ -76,12 +76,16 @@ function amendmentsApplied(links: readonly LinkView[]): LinkView[] {
     const kind = l.filedType ? reportKind(l.filedType) : null;
     return kind && l.filedPeriod ? { key: [l.filedFirm, l.filedClient, l.filedPeriod, kind.period].join("|"), amendment: kind.amendment } : null;
   };
+  // The full posting time, as applyAmendments compares dt_posted; on a tie, the smaller filing id, as the panel's records are
+  // ordered (lib/map/tap-context.ts byDateThenUuid), so two same-day amendments give one figure on the map and the panel.
+  const posted = (l: LinkView) => l.filedPosted ?? l.filedDate ?? "";
+  const later = (l: LinkView, prev: LinkView) => posted(l) > posted(prev) || (posted(l) === posted(prev) && l.recordRef < prev.recordRef);
   const latest = new Map<string, LinkView>();
   for (const l of one) {
     const k = keyOf(l);
     if (!k?.amendment) continue;
     const prev = latest.get(k.key);
-    if (!prev || (l.filedDate ?? "") > (prev.filedDate ?? "")) latest.set(k.key, l);
+    if (!prev || later(l, prev)) latest.set(k.key, l);
   }
   return one.filter((l) => {
     const k = keyOf(l);
