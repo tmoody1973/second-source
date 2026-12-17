@@ -26,7 +26,7 @@ export async function firstHuntFilings(db: Db, leadId: string): Promise<string[]
     .select({ filingUuids: leadHunts.filingUuids })
     .from(leadHunts)
     .where(eq(leadHunts.leadId, leadId))
-    .orderBy(asc(leadHunts.raisedAt), asc(leadHunts.investigationId)) // same instant: a fixed, if arbitrary, order
+    .orderBy(asc(leadHunts.raisedAt), asc(leadHunts.seq)) // same instant: the row written first
     .limit(1);
   return row ? row.filingUuids : null;
 }

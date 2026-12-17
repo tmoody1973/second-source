@@ -64,6 +64,13 @@
       "when": 1797360149463,
       "tag": "0008_lead_hunts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797511377323,
+      "tag": "0009_lead_hunts_seq",
+      "breakpoints": true
     }
   ]
 }

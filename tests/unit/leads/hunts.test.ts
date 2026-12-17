@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { leadHunts } from "@/lib/db/schema";
+import { investigations, leadHunts } from "@/lib/db/schema";
 import { createInvestigation } from "@/lib/ask/persist";
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import { firstHuntContext, firstHuntFilings, ownsLeadHunt, recordLeadHunts } from "@/lib/leads/hunts";
@@ -40,6 +40,21 @@ describe("lead_hunts", () => {
     expect(ctx).not.toBeNull();
     expect(new Set(ctx!.filings.map((f) => f.filing_uuid))).toEqual(new Set(UUIDS.slice(0, 4)));
   });
+
+  it("two raises at the same instant: the one written first wins, whatever the investigation ids (flaky under load before)", async () => {
+    const fresh = await createTestDb();
+    await seedCache(fresh);
+    const r = await runHuntsTool(fresh, UUIDS);
+    if (r.status !== "ok") throw new Error("no lead raised");
+    const id = r.leads[0]!.lead.id;
+    // The later raise has the smaller id, so an order by investigation id would pick it.
+    const [early, late] = ["ffffffff-ffff-4fff-8fff-ffffffffffff", "00000000-0000-4000-8000-000000000001"];
+    await fresh.insert(investigations).values([early, late].map((x) => ({ id: x, owner: "guest:t", title: "t", startQuestion: "q", personSetting: "reporter" })));
+    const at = new Date("2026-12-17T12:00:00.000Z");
+    await fresh.insert(leadHunts).values({ leadId: id, investigationId: early, filingUuids: UUIDS.slice(0, 2), raisedAt: at });
+    await fresh.insert(leadHunts).values({ leadId: id, investigationId: late, filingUuids: UUIDS.slice(2, 5), raisedAt: at });
+    expect(await firstHuntFilings(fresh, id)).toEqual(UUIDS.slice(0, 2));
+  }, 240_000);
 
   it("a lead with no row has no context", async () => {
     expect(await firstHuntContext(db, "00000000-0000-5000-8000-000000000000")).toBeNull();

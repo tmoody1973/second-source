@@ -140,6 +140,8 @@ export const leadHunts = pgTable(
     investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
     filingUuids: jsonb("filing_uuids").$type<string[]>().notNull(),
     raisedAt: timestamp("raised_at", { withTimezone: true }).notNull().defaultNow(),
+    // Insertion order: breaks a raisedAt tie the same way every time (two raises in one instant; flaky under load before).
+    seq: integer("seq").notNull().generatedAlwaysAsIdentity(),
   },
   (t) => [primaryKey({ columns: [t.leadId, t.investigationId] })],
 );
