@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { handleAsk } from "@/lib/ask/handler";
 import { eveSession } from "@/lib/ask/eve-session";
 import { panelSession } from "@/lib/ask/panel-session";
+import { billLoader } from "@/lib/bill/load";
 import { repair } from "@/lib/model/autofix";
 import { streamChat } from "@/lib/model/gateway";
 import { toolDeps } from "@/agent/lib/deps";
@@ -14,7 +15,7 @@ export async function POST(req: Request): Promise<Response> {
     db,
     cookies: await cookies(),
     session: eveSession(new URL(req.url).origin),
-    panelSession: panelSession(db, (r) => streamChat(r)),
+    panelSession: panelSession(db, (r) => streamChat(r), billLoader({ db, sources })),
     sources,
     repair: (r) => repair(r),
   });

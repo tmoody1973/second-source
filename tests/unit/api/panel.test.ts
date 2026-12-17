@@ -89,6 +89,36 @@ describe("panelSession", { timeout: 60_000 }, () => {
     expect(await run("bill:s9999-119")).not.toContain("bill_line =");
   });
 
+  it("a bill's panel opens with the bill card for every person, from the loader; other nodes get none", async () => {
+    const records = await nodeRecords(db, NODE);
+    const asked: string[] = [];
+    const loader = async (id: string) => (asked.push(id), id.startsWith("bill:") ? ({ status: "could_not_check" } as const) : null);
+    const run = async (person: "everyone" | "reporter" | "broadcast", nodeId: string) => {
+      let out = "";
+      const calls: Calls = [];
+      const req: SessionRequest = { kind: "panel", person, nodeId, existingNodeIds: [nodeId], signal: new AbortController().signal, onHunts: () => undefined, records };
+      for await (const c of panelSession(db, fakeChat(PANEL, calls), loader)(req)) out += c;
+      return { out, user: calls[0]?.messages.at(-1)?.content ?? "" };
+    };
+    for (const person of ["everyone", "reporter", "broadcast"] as const) {
+      const { out, user } = await run(person, "bill:s2455-119");
+      expect(out.startsWith('bill_card = BillTimeline({label: "S. 2455", congress: 119, url: "https://www.congress.gov/bill/119th-congress/senate-bill/2455"}, "could_not_check"')).toBe(true);
+      expect(out).not.toContain("bill_line =");
+      expect(user).toContain("bill_card");
+    }
+    expect((await run("reporter", NODE)).out).not.toContain("BillTimeline");
+    expect(asked.filter((id) => !id.startsWith("bill:"))).toEqual([NODE]);
+  });
+
+  it("a loader that throws leaves the bill card out and the panel is still written", async () => {
+    const records = await nodeRecords(db, NODE);
+    let out = "";
+    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: "bill:s2455-119", existingNodeIds: [], signal: new AbortController().signal, onHunts: () => undefined, records };
+    for await (const c of panelSession(db, fakeChat(PANEL), async () => { throw new Error("boom"); })(req)) out += c;
+    expect(out).not.toContain("BillTimeline");
+    expect(out.endsWith(PANEL)).toBe(true);
+  });
+
   it("refuses to run without records, so it never answers from nothing", async () => {
     const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: () => undefined };
     const calls: Calls = [];

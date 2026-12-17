@@ -2,6 +2,8 @@
 // the charge), with the six hunts run here over those filings and one model call with no tools. The hunts are reported through
 // onHunts exactly as an agent's run_hunts call is, so lead vetting and lead_hunts work as on the agent path.
 import { runHuntsTool } from "@/lib/agent/lead-tools";
+import { billCard } from "@/lib/bill/card";
+import type { BillLoader } from "@/lib/bill/load";
 import type { Db } from "@/lib/db/client";
 import type { ChatMessage, ChatModel } from "@/lib/model/gateway";
 import { billRecordRef } from "@/lib/map/bill-node";
@@ -29,7 +31,20 @@ async function cachedBill(db: Db, nodeId: string | undefined): Promise<BillFacts
   return r?.source === "congress" ? (r.payload as CongressBill) : null;
 }
 
-export function panelSession(db: Db, chat: PanelChat): SessionFn {
+/** The bill card's props for a bill node (null for any other node, or when the loader itself fails). */
+async function cardFor(load: BillLoader | undefined, nodeId: string | undefined, rows: ReturnType<typeof factRows>, cut: { shown: number; total: number } | null) {
+  if (!load || !nodeId) return null;
+  try {
+    const result = await load(nodeId);
+    return result ? billCard({ nodeId, result, rows, cut, today: new Date().toISOString().slice(0, 10) }) : null;
+  } catch (e) {
+    console.error(`panel: the bill card failed (${e instanceof Error ? e.constructor.name : typeof e})`);
+    return null;
+  }
+}
+
+/** `loadBill`: reads a bill node's Congress.gov record for the bill card (lib/bill/load.ts); without it no card is written. */
+export function panelSession(db: Db, chat: PanelChat, loadBill?: BillLoader): SessionFn {
   return async function* (req) {
     const found = req.records;
     if (found?.status !== "ok" || found.records.length === 0) throw new Error("a panel is written only from the node's records");
@@ -39,9 +54,10 @@ export function panelSession(db: Db, chat: PanelChat): SessionFn {
     let figures: ReturnType<typeof panelFigures> = null;
     let rows: ReturnType<typeof factRows> = [];
     try {
-      const plain = plainFor(req.person) ? { plain: true, bill: await cachedBill(db, req.nodeId) } : undefined;
       rows = factRows(found.records);
-      figures = req.nodeId ? panelFigures(req.nodeId, rows, cut, plain) : null;
+      const card = await cardFor(loadBill, req.nodeId, rows, cut);
+      const plain = plainFor(req.person) ? { plain: true, bill: card ? null : await cachedBill(db, req.nodeId) } : undefined;
+      figures = req.nodeId ? panelFigures(req.nodeId, rows, cut, plain, card) : null;
     } catch (e) {
       // A filing the counting cannot read: no figures rather than wrong ones, and the panel is still written.
       console.error(`panel: the figures failed (${e instanceof Error ? e.constructor.name : typeof e})`);

@@ -134,18 +134,22 @@ export async function getFilingTool(uuid: string, d: ToolDeps) {
 }
 
 // ---- bills ----
+/** The cache key a bill is read under: the agent's get_bill and the bill card share it, so one read serves both. */
+export const billCacheKey = (b: CongressBillRef) => ({ source: "congress" as const, query: `bill/${b.congress}/${b.type.toLowerCase()}/${b.number}` });
+export const billRecord = (d: ToolDeps) => (bill: CongressBill): SourceRecord => {
+  const id = `${bill.congress}-${bill.type.toLowerCase()}-${bill.number}`;
+  if (!bill.legislationUrl) throw new Error(`bill ${id} carries no legislationUrl`);
+  return { ref: refFor("congress", id), source: "congress", nativeId: id, url: bill.legislationUrl, fetchedAt: nowIso(d), payload: bill };
+};
+
 export async function getBillTool(b: CongressBillRef, d: ToolDeps) {
-  const id = `${b.congress}-${b.type.toLowerCase()}-${b.number}`;
-  const toRecord = (bill: CongressBill): SourceRecord => {
-    if (!bill.legislationUrl) throw new Error(`bill ${id} carries no legislationUrl`);
-    return { ref: refFor("congress", id), source: "congress", nativeId: id, url: bill.legislationUrl, fetchedAt: nowIso(d), payload: bill };
-  };
+  const toRecord = billRecord(d);
   const view = (bill: CongressBill, ref: RecordRef) => ({
     ref, congress: bill.congress, type: bill.type, number: bill.number, title: bill.title, introduced: bill.introducedDate,
     sponsors: bill.sponsors.map((s) => ({ bioguideId: s.bioguideId, name: s.fullName })), latestAction: bill.latestAction,
     note: "Evidence for the panel only: a bill record is not a lobbying filing and never backs a map link.",
   });
-  return through(d, "congress", { source: "congress", query: `bill/${b.congress}/${b.type.toLowerCase()}/${b.number}` }, () => d.sources.getBill(b), toRecord, view);
+  return through(d, "congress", billCacheKey(b), () => d.sources.getBill(b), toRecord, view);
 }
 
 // ---- committee money ----
