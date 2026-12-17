@@ -93,10 +93,38 @@ describe("routes", () => {
     }
   });
 
+  it("lines fanning out of one box to the boxes beside it never cross each other", () => {
+    const bill = node("bill:s1367-119", "bill");
+    const orgs = Array.from({ length: 5 }, (_, i) => node(`client:${i + 1}`, "organization"));
+    const fan = mapScene([bill, ...orgs], orgs.map((o) => link(o.id, bill.id, "lobbied_on")));
+    const crossings = (s: MapScene) => {
+      let count = 0;
+      for (const p of s.routes) for (const q of s.routes) {
+        if (p === q) continue;
+        for (const h of segments(p.points).filter(horizontal)) for (const v of segments(q.points).filter((g) => !horizontal(g))) {
+          const [x0, x1] = span(h);
+          const [y0, y1] = span(v);
+          if (level(v) > x0 && level(v) < x1 && level(h) > y0 && level(h) < y1) count++;
+        }
+      }
+      return count;
+    };
+    expect(crossings(fan)).toBe(0);
+  });
+
   it("puts each line's control on the line, near one of its ends", () => {
     for (const r of s.routes) {
       const on = segments(r.points).some((g) => span(g)[0] <= (horizontal(g) ? r.marker.x : r.marker.y) && (horizontal(g) ? r.marker.x : r.marker.y) <= span(g)[1] && level(g) === (horizontal(g) ? r.marker.y : r.marker.x));
       expect(on, r.key).toBe(true);
     }
+  });
+});
+
+describe("a line between two boxes level with each other", () => {
+  it("runs straight, with no jog", () => {
+    const org = node("client:1", "organization");
+    const firm = node("registrant:1", "lobbying_firm");
+    const [r] = mapScene([org, firm], [link(firm.id, org.id, "hired")]).routes;
+    expect(new Set(r!.points.map((p) => p.y)).size).toBe(1);
   });
 });

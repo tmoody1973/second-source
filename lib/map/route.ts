@@ -35,9 +35,9 @@ function ports(jobs: Job[], d: Dims): void {
     });
   }
   // A line entering a box level with another line leaving the box to its left would run along it: move the entering one.
-  const leaving = (col: number) => jobs.filter((j) => j.a.column === col).map((j) => j.sy);
+  const leaving = (col: number, self: Job) => jobs.filter((j) => j !== self && j.a.column === col).map((j) => j.sy);
   for (const j of jobs.filter((x) => !x.same)) {
-    const near = leaving(j.b.column - 1);
+    const near = leaving(j.b.column - 1, j); // its own start, level with its end, is a straight line: leave it
     for (let step = 0; step < 8 && near.some((y) => Math.abs(y - j.ty) < CLEAR); step++) j.ty += j.ty + CLEAR < j.b.y + d.h ? CLEAR : -CLEAR;
   }
 }
@@ -60,9 +60,8 @@ function lanes(jobs: Job[], rects: readonly Rect[], d: Dims): void {
 
 /** Gives every vertical stretch in a gap its own x, evenly spread across the gap. */
 function channels(jobs: Job[], d: Dims, columnX: (c: number) => number): void {
-  const gaps = new Map<number, { job: Job; which: "c1" | "c2"; lo: number; hi: number }[]>();
-  const add = (g: number, job: Job, which: "c1" | "c2", y1: number, y2: number) =>
-    gaps.set(g, [...(gaps.get(g) ?? []), { job, which, lo: Math.min(y1, y2), hi: Math.max(y1, y2) }]);
+  const gaps = new Map<number, { job: Job; which: "c1" | "c2"; y1: number; y2: number }[]>();
+  const add = (g: number, job: Job, which: "c1" | "c2", y1: number, y2: number) => gaps.set(g, [...(gaps.get(g) ?? []), { job, which, y1, y2 }]);
   for (const j of jobs) {
     if (j.same || j.b.column === j.a.column + 1) add(j.a.column, j, "c1", j.sy, j.ty);
     else {
@@ -71,7 +70,11 @@ function channels(jobs: Job[], d: Dims, columnX: (c: number) => number): void {
     }
   }
   for (const [g, list] of gaps) {
-    list.sort((p, q) => p.lo - q.lo || p.hi - q.hi || p.job.l.key.localeCompare(q.job.l.key));
+    // A stretch that runs down turns right of the ones below it; one that runs up turns left of the ones below it. Then a fan of
+    // lines out of one box, or into one, never crosses itself. Downward ones take the left of the gap, upward ones the right.
+    const down = (p: { y1: number; y2: number }) => p.y2 >= p.y1;
+    list.sort((p, q) =>
+      down(p) !== down(q) ? (down(p) ? -1 : 1) : (down(p) ? q.y1 - p.y1 || q.y2 - p.y2 : p.y1 - q.y1 || p.y2 - q.y2) || p.job.l.key.localeCompare(q.job.l.key));
     const start = columnX(g) + d.w;
     list.forEach((p, i) => {
       p.job[p.which] = Math.round(start + (d.gap * (i + 1)) / (list.length + 1));

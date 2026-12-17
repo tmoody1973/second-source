@@ -10,7 +10,7 @@ export const BOX_W = 232;
 export const BOX_H = 88;
 export const ROW_GAP = 32;
 /** The space between two columns, where the lines turn. */
-export const GAP_X = 136;
+export const GAP_X = 104; // three columns fit the 960px map at zoom 1 (1440 wide, less the 480 panel)
 export const TOP_ORGS = 6;
 
 export type { Point };
