@@ -32,16 +32,19 @@ const HOUSE_ONLY = filing("00000000-0000-4000-8000-000000000027", 2026, "H.R. 27
 const TITLE_ONLY = filing("00000000-0000-4000-8000-000000000028", 2026, "Digital replicas (NO FAKES), mentions 1367 nowhere as a bill");
 
 /** A fake lda.gov: phrase search by the spelling it is given, filtered by year when one is given, like the real one. */
-function fakeLda(all: readonly LdaFiling[]) {
+function fakeLda(all: readonly LdaFiling[], cutOff: (q: LdaFilingQuery) => boolean = () => false) {
   const asked: LdaFilingQuery[] = [];
+  const pages: (number | undefined)[] = [];
   const deps: ToolDeps = {
     db,
     now: () => "2026-12-17T12:00:00.000Z",
     sources: {
-      searchFilings: async (q) => {
+      searchFilings: async (q, o) => {
         asked.push(q);
+        pages.push(o?.maxPages);
         const phrase = (q.filing_specific_lobbying_issues ?? "").replace(/"/g, "");
         const rows = all.filter((f) => (q.filing_year === undefined || f.filing_year === q.filing_year) && (f.lobbying_activities ?? []).some((a) => (a.description ?? "").includes(phrase)));
+        if (rows.length && cutOff(q)) return { status: "ok", rows, fetchedAt: "2026-12-17T12:00:00.000Z", truncated: { fetched: rows.length, reason: "page_cap" } };
         return rows.length ? { status: "ok", rows, fetchedAt: "2026-12-17T12:00:00.000Z" } : { status: "none", fetchedAt: "2026-12-17T12:00:00.000Z" };
       },
       getFiling: async () => ({ status: "none", fetchedAt: "x" }),
@@ -49,7 +52,7 @@ function fakeLda(all: readonly LdaFiling[]) {
       getReceipts: async () => ({ status: "none", fetchedAt: "x" }),
     },
   };
-  return { asked, deps };
+  return { asked, pages, deps };
 }
 
 const uuids = (r: Awaited<ReturnType<typeof searchLobbying>>): string[] => (r.status === "ok" ? r.records.map((x) => String(x.ref).replace(/^lda:/, "")).sort() : []);
@@ -107,5 +110,19 @@ describe("search_lobbying with a bill number", () => {
     const { asked, deps } = fakeLda([NOW_SPACE]);
     await searchLobbying({ filing_specific_lobbying_issues: '"NO FAKES"', filing_year: 2026 }, deps);
     expect(asked).toEqual([{ filing_specific_lobbying_issues: '"NO FAKES"', filing_year: 2026 }]);
+  });
+
+  it("reads every page of each spelling, not the two pages a topic search reads (the S. 1367 bars, 2026-12-17)", async () => {
+    const { pages, deps } = fakeLda([NOW_SPACE]);
+    await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(pages.length).toBeGreaterThan(0);
+    expect(pages.every((n) => n !== undefined && n >= 20)).toBe(true);
+  });
+
+  it("one spelling cut off by the page cap: the joined list is marked partial, never passed off as whole", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE], (q) => q.filing_specific_lobbying_issues === '"S. 1367"' && q.filing_year === 2026);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(r).toMatchObject({ status: "ok", truncated: true });
+    expect((r as { bill?: { note: string } }).bill?.note).toMatch(/partial/i);
   });
 });

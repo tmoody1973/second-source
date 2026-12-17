@@ -59,6 +59,15 @@ describe("searchFilings", () => {
     expect(r.status).toBe("ok");
   });
 
+  it("a page cap that leaves pages unread says the list is partial; the last page read is not", async () => {
+    const page = (next: string | null) => async () => new Response(JSON.stringify({ next, results: [filing(RIAA)] }));
+    const cut = await searchFilings({ client_name: "x" }, { maxPages: 2, fetchImpl: page("https://lda.gov/api/v1/filings/?page=9") });
+    expect(cut).toMatchObject({ status: "ok", truncated: { fetched: 1, reason: "page_cap" } });
+    const whole = await searchFilings({ client_name: "x" }, { maxPages: 2, fetchImpl: page(null) });
+    expect(whole.status).toBe("ok");
+    expect(whole.status === "ok" && whole.truncated).toBeFalsy();
+  });
+
   it("returns none for no results and never calls a foreign next host", async () => {
     const none = await searchFilings({ client_name: "x" }, { fetchImpl: async () => new Response(JSON.stringify({ results: [] })) });
     expect(none.status).toBe("none");

@@ -83,7 +83,9 @@ export async function searchFilings(
     } else url = null;
   }
   if (seen.size === 0) return { status: "none", fetchedAt };
-  return { status: "ok", rows: applyAmendments([...seen.values()]), fetchedAt };
+  // Pages left unread: the rows are a partial list, and the caller must be able to say so (the S. 1367 bars, 2026-12-17).
+  const truncated = url ? { truncated: { fetched: seen.size, reason: "page_cap" as const } } : {};
+  return { status: "ok", rows: applyAmendments([...seen.values()]), fetchedAt, ...truncated };
 }
 
 export async function getFiling(uuid: string, opts: LdaOpts = {}): Promise<SourceResult<LdaFiling>> {

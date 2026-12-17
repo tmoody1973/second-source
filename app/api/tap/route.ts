@@ -13,6 +13,6 @@ export async function POST(req: Request): Promise<Response> {
     db: getDb(),
     cookies: await cookies(),
     chat: (r) => streamChat({ model: "google/gemini-3.8-flash", messages: r.messages, signal: r.signal }),
-    sources: { searchFilings: (q) => searchFilings(q, { maxPages: 2 }), getFiling: (u) => getFiling(u), getBill: (b) => getBill(b), getReceipts: (q) => getReceipts(q) },
+    sources: { searchFilings: (q, o) => searchFilings(q, { maxPages: 2, ...o }), getFiling: (u) => getFiling(u), getBill: (b) => getBill(b), getReceipts: (q) => getReceipts(q) },
   });
 }
