@@ -22,6 +22,27 @@ describe("the agent exposes exactly our tools", () => {
   it("the route auth is the internal token, then local dev", () => expect(eveChannel).toBeDefined());
 });
 
+// Final review, Important 2: a long question could drive an unbounded tool loop. eve 1.11 has no step cap; it checks
+// limits.sessionUsage before every model call, and every step re-reads the history, so a cap on the session's total use bounds steps.
+describe("the agent's spend per session is bounded", () => {
+  const over = (agent as { limits?: { sessionUsage?: (u: { total: Usage; window: Usage }) => boolean } }).limits?.sessionUsage;
+  type Usage = { inputTokens: number; cacheReadTokens: number; cacheWriteTokens: number; outputTokens: number; costUsd?: number };
+  const u = (o: Partial<Usage>): { total: Usage; window: Usage } => {
+    const x = { inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0, ...o };
+    return { total: x, window: x };
+  };
+  it("a measured first answer (about 25 cents) runs; four times that, or its tokens, stops", () => {
+    expect(over).toBeTypeOf("function");
+    expect(over!(u({ inputTokens: 120_000, cacheReadTokens: 60_000, outputTokens: 4_000, costUsd: 0.25 }))).toBe(false);
+    expect(over!(u({ costUsd: 1 }))).toBe(true);
+    expect(over!(u({ outputTokens: 20_000 }))).toBe(true);
+    expect(over!(u({ inputTokens: 1_500_000, cacheReadTokens: 1_400_000 }))).toBe(true); // steps re-read the history: total input, cache reads counted
+  });
+  it("counts the whole session, so approving a continuation never buys more", () => {
+    expect(over!({ total: { inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0, costUsd: 1.2 }, window: { inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0, costUsd: 0 } })).toBe(true);
+  });
+});
+
 describe("dynamic model and instructions", () => {
   it("a first answer runs on Sonnet with the first-answer prompt", () => {
     const ctx = turn(buildMessage({ kind: "first_answer", person: "reporter", question: "q", existingNodeIds: [] }));

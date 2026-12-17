@@ -30,6 +30,16 @@ describe("replyText", () => {
   it("a stream that ends with no settled turn is no_done", async () => {
     expect(cutOffReason((await collect(replyText(of(d("b", "x", "text"))))).err)).toBe("no_done");
   });
+  it("a turn paused at the session's usage limit stops the reply there, as a length cut-off, without waiting on the prompt", async () => {
+    async function* paused() {
+      yield d("b", "root", "text");
+      yield { type: "turn.paused", data: { awaiting: "continuation" } };
+      await new Promise(() => undefined); // eve holds the stream open for an answer nobody here gives
+    }
+    const r = await collect(replyText(paused()));
+    expect(r.out).toEqual(["root"]);
+    expect(cutOffReason(r.err)).toBe("length");
+  });
   it("a failed or cancelled turn is aborted", async () => {
     expect(cutOffReason((await collect(replyText(of(settled("failed"))))).err)).toBe("aborted");
   });

@@ -62,6 +62,7 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
       if (hunted) onHunts?.(String(d.callId), hunted);
       else if (d.outcome !== "completed") onHunts?.(String(d.callId), null);
     } else if (e.type === "model.settled" && d.finishReason === "length") length = true;
+    else if (e.type === "turn.paused") throw new ReplyCutOff("length"); // the session's usage cap (agent/agent.ts): nobody answers its prompt
     else if (e.type === "turn.settled") outcome = String(d.outcome ?? "failed");
   }
   if (length) throw new ReplyCutOff("length");

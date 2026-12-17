@@ -29,6 +29,11 @@ export function eveSession(origin: string, token: string | undefined = process.e
     const cancel = () => void session.cancel().catch(() => undefined);
     if (req.signal.aborted) return void cancel(); // the browser left while the session was being created
     req.signal.addEventListener("abort", cancel, { once: true });
-    yield* replyText(delivery.stream(), req.onHunts, req.onActivity, req.onBill);
+    try {
+      yield* replyText(delivery.stream(), req.onHunts, req.onActivity, req.onBill);
+    } catch (e) {
+      cancel(); // a turn paused at its usage cap would otherwise stay open waiting for an answer
+      throw e;
+    }
   };
 }
