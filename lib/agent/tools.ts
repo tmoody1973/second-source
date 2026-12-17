@@ -89,7 +89,7 @@ export async function searchLobbying(q: LdaFilingQuery, d: ToolDeps) {
   // An unfiltered search would page through the whole register; ask for a name, year, id or topic instead.
   if (!Object.values(q).some((v) => v !== undefined && String(v).trim() !== "")) throw new Error("search_lobbying needs at least one filter (a name, year, id or topic)");
   const issues = q.filing_specific_lobbying_issues;
-  if (issues !== undefined && onlyBills(issues)) return searchBills(billsIn(issues), q.filing_year, d);
+  if (issues !== undefined && onlyBills(issues)) return searchBills(billsIn(issues), q, d);
   const record = filingRecord(d);
   return through(d, "lda", { source: "lda", query: JSON.stringify(q) }, () => d.sources.searchFilings(q), record, filingView);
 }
@@ -163,12 +163,16 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
  * filing year's, or the current one when no year was given: never every year, which lda.gov answers oldest first. Nothing
  * found is "none": an older Congress is never searched in its place. The filings are billFilings', shared with the bill card.
  */
-async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], filingYear: number | undefined, d: ToolDeps) {
-  const congress = congressOf(filingYear ?? Number(nowIso(d).slice(0, 4)));
+async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q: LdaFilingQuery, d: ToolDeps) {
+  const congress = congressOf(q.filing_year ?? Number(nowIso(d).slice(0, 4)));
   const bills: BillRef[] = asked.map((b) => ({ ...b, congress }));
   const years = yearsOf(congress);
   const found = await billFilings(bills, d);
-  const r = shaped(found.result, "lda", filingRecord(d), filingView);
+  // The Congress-wide list is fetched and cached once; the question's other filters and its year apply to it here (review I1).
+  const kept = found.result.status === "ok" ? found.result.rows.filter((f) => passes(f, q)) : [];
+  const result: SourceResult<LdaFiling> =
+    found.result.status !== "ok" ? found.result : kept.length === 0 && !found.result.truncated ? { status: "none", fetchedAt: found.result.fetchedAt } : { ...found.result, rows: kept };
+  const r = shaped(result, "lda", filingRecord(d), filingView);
   const total = r.status === "ok" ? r.records.length : 0;
   const partial = r.status === "ok" && r.truncated === true;
   const bill = {
@@ -181,6 +185,28 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], f
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
   return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}) };
+}
+
+const has = (v: string | null | undefined, want: string): boolean => (v ?? "").toLowerCase().includes(want.trim().toLowerCase());
+const lobbyistsOf = (f: LdaFiling) =>
+  (f.lobbying_activities ?? []).flatMap((a) => (a as { lobbyists?: { lobbyist?: Lobbyist & { middle_name?: string | null }; covered_position?: string | null }[] }).lobbyists ?? []);
+
+/** Whether a filing passes the search's filters besides the bill numbers, read from the filing itself as lda.gov reads them:
+ * names and positions contain the words, case aside; ids, year, period and type are exact. */
+function passes(f: LdaFiling, q: LdaFilingQuery): boolean {
+  const c = f.client as { name?: string; state?: string | null } | undefined;
+  return (
+    (q.client_name === undefined || has(c?.name, q.client_name)) &&
+    (q.registrant_name === undefined || has(f.registrant?.name, q.registrant_name)) &&
+    (q.lobbyist_name === undefined || lobbyistsOf(f).some((l) => has(`${l.lobbyist?.first_name ?? ""} ${l.lobbyist?.last_name ?? ""}`, q.lobbyist_name as string) || has(l.lobbyist?.last_name, q.lobbyist_name as string))) &&
+    (q.lobbyist_covered_position === undefined || lobbyistsOf(f).some((l) => has(l.covered_position, q.lobbyist_covered_position as string))) &&
+    (q.filing_year === undefined || f.filing_year === Number(q.filing_year)) &&
+    (q.filing_period === undefined || f.filing_period === q.filing_period) &&
+    (q.filing_type === undefined || f.filing_type === q.filing_type) &&
+    (q.client_state === undefined || (c?.state ?? "").toUpperCase() === q.client_state.toUpperCase()) &&
+    (q.client_id === undefined || f.client?.id === Number(q.client_id)) &&
+    (q.registrant_id === undefined || f.registrant?.id === Number(q.registrant_id))
+  );
 }
 
 export async function getFilingTool(uuid: string, d: ToolDeps) {

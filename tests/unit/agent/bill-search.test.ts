@@ -146,3 +146,39 @@ describe("search_lobbying with a bill number", () => {
     expect(uuids(r)).toEqual([NOW_SPACE.filing_uuid, SLASHED.filing_uuid].sort());
   });
 });
+
+// Review I1: the bill search kept only the number and threw away every other filter, so "Microsoft's filings on S. 1367" came
+// back as the newest 40 from every client, and filing_year 2025 came back as 2026 filings.
+describe("search_lobbying with a bill number and other filters", () => {
+  const MS = { ...filing("00000000-0000-4000-8000-000000000031", 2025, "S. 1367, NO FAKES Act"), client: { id: 31, name: "MICROSOFT CORPORATION", state: "WA" }, filing_period: "third_quarter", filing_type: "Q3" };
+  const MS_26 = { ...filing("00000000-0000-4000-8000-000000000032", 2026, "S. 1367, NO FAKES Act"), client: { id: 31, name: "MICROSOFT CORPORATION", state: "WA" } };
+  const OTHER = filing("00000000-0000-4000-8000-000000000033", 2025, "S. 1367, NO FAKES Act");
+
+  it("keeps the client's name filter", async () => {
+    const { deps } = fakeLda([MS, MS_26, OTHER]);
+    const r = await searchLobbying({ client_name: "Microsoft", filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(uuids(r)).toEqual([MS.filing_uuid, MS_26.filing_uuid].sort());
+  });
+
+  it("keeps the year: filing_year 2025 returns 2025 filings only", async () => {
+    const { deps } = fakeLda([MS, MS_26, OTHER]);
+    const r = await searchLobbying({ filing_year: 2025, filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(uuids(r)).toEqual([MS.filing_uuid, OTHER.filing_uuid].sort());
+  });
+
+  it("keeps the period, type, registrant, state and ids", async () => {
+    const { deps } = fakeLda([MS, MS_26, OTHER]);
+    const only = async (q: LdaFilingQuery) => uuids(await searchLobbying({ ...q, filing_specific_lobbying_issues: "S. 1367" }, deps));
+    expect(await only({ filing_period: "third_quarter" })).toEqual([MS.filing_uuid]);
+    expect(await only({ filing_type: "Q3" })).toEqual([MS.filing_uuid]);
+    expect(await only({ client_state: "WA", filing_year: 2026 })).toEqual([MS_26.filing_uuid]);
+    expect(await only({ client_id: 33 })).toEqual([OTHER.filing_uuid]);
+    expect(await only({ registrant_name: "a firm", client_id: 31 })).toEqual([MS.filing_uuid, MS_26.filing_uuid].sort());
+  });
+
+  it("a filter that leaves nothing is none, and the count is the filtered one", async () => {
+    const { deps } = fakeLda([MS, OTHER]);
+    const r = await searchLobbying({ client_name: "Nobody Inc", filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(r.status).toBe("none");
+  });
+});
