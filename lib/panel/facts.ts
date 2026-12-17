@@ -51,6 +51,11 @@ export type Facts = {
   readonly byPeriod: readonly PeriodTotal[];
   readonly byClient: readonly PartyTotal[];
   readonly byFirm: readonly PartyTotal[];
+  /**
+   * Filings that repeat another's amount for the same firm, client, period and kind, with no amendment between them: each
+   * amount is counted once (the earliest-posted), and `extra` lists the rest. They stay in every list of filings. Null if none.
+   */
+  readonly repeats: { readonly groups: number; readonly filings: number; readonly extra: readonly RecordRef[] } | null;
   /** The rows were cut (nodeRecords sends at most 40): every figure covers `shown` of `total`. */
   readonly cut: { readonly shown: number; readonly total: number } | null;
 };
@@ -58,7 +63,22 @@ export type Facts = {
 /** A subcontract's amount counts on the firm's own screen (it is that firm's income); everywhere else it stays out (decision 012). */
 export const countsSubcontracts = (subject: SubjectKind): boolean => subject === "registrant";
 
-const counted = (r: FactRow, subject: SubjectKind): boolean => r.amountUsd !== null && (countsSubcontracts(subject) || !r.onBehalfOf);
+const counted = (r: FactRow, subject: SubjectKind, extra: ReadonlySet<RecordRef>): boolean =>
+  r.amountUsd !== null && !extra.has(r.ref) && (countsSubcontracts(subject) || !r.onBehalfOf);
+
+/** Same filed ids, period, kind and amount: one amount reported twice (Task 22 fix 1). A different amount never merges. */
+function repeatsOf(rows: readonly FactRow[]): Facts["repeats"] {
+  const groups = new Map<string, FactRow[]>();
+  for (const r of rows) {
+    if (r.amountUsd === null || !r.firm || !r.client || r.period === null) continue;
+    const k = [r.firm.id, r.client.id, r.period, r.amountKind, Math.round(r.amountUsd * 100)].join("|");
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  const sets = [...groups.values()].filter((g) => g.length > 1);
+  if (sets.length === 0) return null;
+  const extra = sets.flatMap((g) => [...g].sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || a.ref.localeCompare(b.ref)).slice(1).map((r) => r.ref));
+  return { groups: sets.length, filings: sets.reduce((n, g) => n + g.length, 0), extra };
+}
 
 /** Adds cents as integers, so 0.1 + 0.2 sums the way the filing's figures do. */
 const sum = (rows: readonly FactRow[]): Sum => ({
@@ -66,7 +86,7 @@ const sum = (rows: readonly FactRow[]): Sum => ({
   refs: rows.map((r) => r.ref),
 });
 
-function byParty(rows: readonly FactRow[], side: "firm" | "client", subject: SubjectKind): PartyTotal[] {
+function byParty(rows: readonly FactRow[], side: "firm" | "client", subject: SubjectKind, extra: ReadonlySet<RecordRef>): PartyTotal[] {
   const groups = new Map<number, FactRow[]>();
   for (const r of rows) {
     const p = r[side];
@@ -75,7 +95,7 @@ function byParty(rows: readonly FactRow[], side: "firm" | "client", subject: Sub
   return [...groups.values()]
     .map((g) => {
       const p = g[0]?.[side] as Party;
-      const money = g.filter((r) => counted(r, subject));
+      const money = g.filter((r) => counted(r, subject, extra));
       return { id: p.id, name: p.name, filings: g.length, total: money.length > 0 ? sum(money).total : null, refs: g.map((r) => r.ref) };
     })
     .sort((a, b) => (b.total ?? -1) - (a.total ?? -1) || b.filings - a.filings || a.name.localeCompare(b.name));
@@ -89,7 +109,9 @@ function byPeriod(rows: readonly FactRow[]): PeriodTotal[] {
 
 export function panelFacts(rows: readonly FactRow[], subject: SubjectKind, cut: Facts["cut"] = null): Facts {
   const dated = rows.flatMap((r) => (r.date ? [{ date: r.date, ref: r.ref }] : [])).sort((a, b) => a.date.localeCompare(b.date) || a.ref.localeCompare(b.ref));
-  const money = rows.filter((r) => counted(r, subject));
+  const repeats = repeatsOf(rows);
+  const extra = new Set(repeats?.extra ?? []);
+  const money = rows.filter((r) => counted(r, subject, extra));
   const subs = countsSubcontracts(subject) ? [] : rows.filter((r) => r.amountUsd !== null && r.onBehalfOf);
   const first = dated[0];
   const last = dated[dated.length - 1];
@@ -100,11 +122,13 @@ export function panelFacts(rows: readonly FactRow[], subject: SubjectKind, cut: 
     latest: last ?? null,
     clients: new Set(rows.flatMap((r) => (r.client ? [r.client.id] : []))).size,
     firms: new Set(rows.flatMap((r) => (r.firm ? [r.firm.id] : []))).size,
-    dollars: money.length > 0 ? { ...sum(money), reports: money.length } : null,
+    // The refs are every filing behind the total, a repeated one included: both stay visible as sources.
+    dollars: money.length > 0 ? { ...sum(money), refs: rows.filter((r) => counted(r, subject, new Set())).map((r) => r.ref), reports: money.length } : null,
     subcontracts: subs.length > 0 ? sum(subs) : null,
     byPeriod: byPeriod(money),
-    byClient: byParty(rows, "client", subject),
-    byFirm: byParty(rows, "firm", subject),
+    byClient: byParty(rows, "client", subject, extra),
+    byFirm: byParty(rows, "firm", subject, extra),
+    repeats,
     cut: cut && cut.total > cut.shown ? cut : null,
   };
 }
