@@ -121,6 +121,18 @@ describe("summarySentence: no amount, lobbyists, bills, cuts", () => {
     expect(s).not.toMatch(/\$/);
   });
 
+  it("reports that give no figure are counted out loud, so the total does not read as the whole (review M1)", () => {
+    const none = { amountUsd: null, amountKind: null } as const;
+    const rows = [row({ amountUsd: 20000, period: "Q2 2026" }), row({ amountUsd: 20000 }), row({ ...none, period: "Q1 2026" }), row({ ...none, period: "Q4 2026" })];
+    expect(say("client", "Anthropic", rows)).toBe(
+      "Continental Strategy, a lobbying firm, reported that Anthropic paid it $40,000 for lobbying from April to September 2026. 2 of the forms give no dollar amount, so the total may be higher.",
+    );
+    expect(say("client", "Anthropic", [row({}), row({ ...none, period: "Q4 2026" })])).toMatch(/\. 1 of the forms gives no dollar amount, so the total may be higher\.$/);
+    // A registration, or a report of no activity, has no amount to give: neither is counted as missing.
+    const quiet = [row({}), row({ ...none, typeWords: "Registration", period: null }), row({ ...none, noActivity: true, period: "Q4 2026" })];
+    expect(say("client", "Anthropic", quiet)).not.toMatch(/give(s)? no dollar amount/);
+  });
+
   it("a lobbyist's sentence has no dollars, even when the filings have amounts", () => {
     const l = { id: 77, name: "Jane Roe" };
     const s = say("lobbyist", "Jane Roe", [row({ lobbyists: [l], period: "Q1 2025" }), row({ lobbyists: [l] })]);

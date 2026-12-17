@@ -3,7 +3,7 @@
 // Pure functions over filing facts: the beginner walkthrough (Task 32) reuses them.
 // The filer is the one who reports: an outside firm reports what it was paid; a client reports nothing; an in-house filer
 // reports its own spending. Records and dates only (product rule 4): "lobbied on", "reported", no motive.
-import { countedRows, sum, type FactRow, type Facts, type SubjectKind } from "@/lib/panel/facts";
+import { countedRows, countsSubcontracts, sum, type FactRow, type Facts, type SubjectKind } from "@/lib/panel/facts";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** Each period label's first and last month, 0-based. */
@@ -95,6 +95,15 @@ function spentSentences(spent: readonly FactRow[]): string[] {
   });
 }
 
+/**
+ * Reports on the counted side that give no figure (review M1): a report under $5,000 carries none, so the total may be
+ * higher. A registration or a report of no activity has no amount to give and is not counted as missing.
+ */
+function missingSentence(subject: SubjectKind, rows: readonly FactRow[]): string {
+  const n = rows.filter((r) => r.amountUsd === null && !r.noActivity && /^(Report|Amendment)$/.test(r.typeWords) && (countsSubcontracts(subject) || !r.onBehalfOf)).length;
+  return n === 0 ? "" : ` ${n} of the forms ${n === 1 ? "gives" : "give"} no dollar amount, so the total may be higher.`;
+}
+
 function moneySentences(subject: "client" | "registrant", name: string, rows: readonly FactRow[], f: Facts): string {
   const money = countedRows(rows, subject);
   const income = money.filter((r) => r.amountKind === "income");
@@ -103,7 +112,7 @@ function moneySentences(subject: "client" | "registrant", name: string, rows: re
     ...(income.length > 0 ? [paidSentence(subject, name, income)] : []),
     ...spentSentences(spent),
   ];
-  if (parts.length > 0) return parts.join(" ") + subcontractSentence(rows, f, true);
+  if (parts.length > 0) return parts.join(" ") + missingSentence(subject, rows) + subcontractSentence(rows, f, true);
   const months = sp(when(rows));
   const lead = subject === "client" ? `${name} is named on ${forms(f.filings.count)}${months}` : `${name} filed ${forms(f.filings.count)}${months}`;
   return f.subcontracts ? `${lead}.${subcontractSentence(rows, f, false)}` : `${lead}, and none gives a dollar amount.`;
