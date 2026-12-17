@@ -98,6 +98,9 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
   const nodes = useMemo(() => withFiledNames(typed, links), [typed, links]);
   const { selectedNodeId, streaming = false, onShown } = useMapContext();
   const pannedMidStreamRef = useRef(false);
+  // A saved map fits once it loads; a streaming one is held by Fit (streamStartView). Decided once at mount (T30a): React Flow's
+  // own fit ran again each time `streaming` turned false, centring a tall map at zoom 1 and pushing the tapped box off the top.
+  const [fitOnLoad] = useState(!streaming);
   // React Flow passes the source event only for a person's pan or zoom; a fitView passes null.
   const onMoveStart = useCallback<OnMoveStart>((event) => {
     if (event && streaming) pannedMidStreamRef.current = true;
@@ -199,7 +202,7 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
           edges={flowEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
-          fitView={!streaming} // a saved map fits once it loads; a streaming one is held by Fit (streamStartView)
+          fitView={fitOnLoad}
           fitViewOptions={{ padding: FIT_PADDING, minZoom: READABLE_ZOOM }}
           onMoveStart={onMoveStart}
           nodesDraggable={false}

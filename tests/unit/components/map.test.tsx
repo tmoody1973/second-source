@@ -247,6 +247,11 @@ describe("an in-house box opens its own filing (review I2b)", () => {
     const a = screen.getByRole("link", { name: "In-house filing for FANUC AMERICA CORPORATION. Opens the filing." });
     expect(a.getAttribute("href")).toBe(STORED_URL);
     expect(a.closest("button")).toBeNull();
+    // T30a: the tag sat over a two-line name's kind line. The kind line now keeps the tag's room, at the box's foot.
+    const b = screen.getByRole("button", { name: /^FANUC/ });
+    expect(b.className).toContain("justify-between");
+    const spacer = b.querySelector('[data-tag-room]');
+    expect(spacer?.getAttribute("aria-hidden")).toBe("true");
   });
 });
 

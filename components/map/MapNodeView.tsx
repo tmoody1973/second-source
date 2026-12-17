@@ -73,7 +73,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         onMouseLeave={() => onHover?.(null)}
         onFocus={() => onHover?.(node.id)}
         onBlur={() => onHover?.(null)}
-        className={`map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
+        className={`map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col gap-1 rounded-none ${ownUrl ? "justify-between py-2" : "justify-center"} border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
         <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}</span>
         {figure ? <span className="font-body text-xs leading-tight">{figure}</span> : null}
@@ -82,6 +82,8 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           <span>{kind}</span>
           {inHouse && !ownUrl ? <span className="border border-current px-1">In-house</span> : null}
           {folded ? <span className="truncate normal-case tracking-normal">· {folded}</span> : null}
+          {/* The In-house link sits over this room, at the box's foot, so it never covers the kind line (T30a). */}
+          {ownUrl ? <span data-tag-room aria-hidden="true" className="invisible ml-auto shrink-0 border border-current px-1">In-house</span> : null}
         </span>
       </button>
       {ownUrl ? (
