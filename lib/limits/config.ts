@@ -21,7 +21,16 @@ export const GUEST_NETWORK_DAILY_REPLIES = 90;
 export const COST_CENTS = { first_answer: 25, panel: 4, tap_map: 1, repair: 2, tool: 0, web: 1 } as const;
 export type ChargeKind = keyof typeof COST_CENTS;
 
+/**
+ * Every web call (news search, article read, member said: all through Monid when its key is set), from guests and users alike,
+ * adds its cents to one "web:*" row a day (security review minor 6). Past this the web tools refuse until midnight Eastern.
+ * $3 a day at the 1-cent estimate is about 300 web calls. The hard stop is still the spend limit set in Monid's dashboard: a
+ * Monid run we stop waiting for keeps running there.
+ */
+export const WEB_DAILY_CENTS = 300;
+
 export const PERSON_CAP_MESSAGE = "You've used today's free answers. They reset at midnight Eastern.";
 export const NETWORK_CAP_MESSAGE = "Your network has used today's free answers. They reset at midnight Eastern.";
+export const WEB_CAP_MESSAGE = "Today's web lookups are used up. They reset at midnight Eastern.";
 export const OVERALL_CEILING_MESSAGE =
   "Second Source has reached today's limit for guests. Signing in will lift it once sign-in is built; it resets at midnight Eastern.";

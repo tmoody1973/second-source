@@ -11,14 +11,17 @@ import {
   OVERALL_CEILING_MESSAGE,
   PERSON_CAP_MESSAGE,
   USER_DAILY_REPLIES,
+  WEB_CAP_MESSAGE,
+  WEB_DAILY_CENTS,
   type ChargeKind,
 } from "./config";
 
 /** `network`: the guest's network key (lib/limits/guest.ts networkOf); its guests share one daily row. */
 export type Who = { kind: "guest"; id: string; network?: string } | { kind: "user"; id: string };
-export type ChargeResult = { ok: true } | { ok: false; reason: "person_cap" | "network_cap" | "overall_ceiling"; message: string };
+export type ChargeResult = { ok: true } | { ok: false; reason: "person_cap" | "network_cap" | "overall_ceiling" | "web_cap"; message: string };
 
 const OVERALL_ROW = "guest:*";
+const WEB_ROW = "web:*";
 const FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
 
 /** The calendar day in New York as YYYY-MM-DD: the caps reset at midnight Eastern. */
@@ -27,6 +30,7 @@ export const easternDay = (now: Date = new Date()): string => FORMAT.format(now)
 /** Thrown inside the transaction to roll it back when a shared row refuses. */
 class CeilingRefused extends Error {}
 class NetworkRefused extends Error {}
+class WebRefused extends Error {}
 
 /**
  * Add `cents` and `replies` to one row, only if the result stays within `capReplies` / `capCents`.
@@ -94,11 +98,13 @@ export async function charge(db: Db, who: Who, what: ChargeKind, today: string =
       if (who.kind === "guest" && cents > 0 && !(await bump(tx, today, OVERALL_ROW, cents, 0, { cents: GUEST_OVERALL_DAILY_CENTS }))) {
         throw new CeilingRefused();
       }
+      if (what === "web" && !(await bump(tx, today, WEB_ROW, cents, 0, { cents: WEB_DAILY_CENTS }))) throw new WebRefused();
       return { ok: true } as const;
     });
   } catch (e) {
     if (e instanceof NetworkRefused) return { ok: false, reason: "network_cap", message: NETWORK_CAP_MESSAGE };
     if (e instanceof CeilingRefused) return { ok: false, reason: "overall_ceiling", message: OVERALL_CEILING_MESSAGE };
+    if (e instanceof WebRefused) return { ok: false, reason: "web_cap", message: WEB_CAP_MESSAGE };
     throw e;
   }
 }

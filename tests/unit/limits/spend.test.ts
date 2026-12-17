@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
-import { COST_CENTS, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, USER_DAILY_REPLIES } from "@/lib/limits/config";
+import { COST_CENTS, WEB_DAILY_CENTS, WEB_CAP_MESSAGE, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, USER_DAILY_REPLIES } from "@/lib/limits/config";
 import { charge, easternDay } from "@/lib/limits/spend";
 
 const PERSON_CAP = "You've used today's free answers. They reset at midnight Eastern.";
@@ -168,5 +168,20 @@ describe("charge: one network's guests", () => {
 
   it("the network cap is a fifth of the day's guest ceiling at most, so one network cannot end the day for everyone", () => {
     expect(GUEST_NETWORK_DAILY_CENTS * 5).toBeLessThanOrEqual(GUEST_OVERALL_DAILY_CENTS);
+  });
+});
+
+// Security review minor 6: Monid had no spend cap in code. Every web call, from anyone, adds its cents to web:*.
+describe("charge: the daily web (Monid) cap", () => {
+  it("counts every web call on web:*, and refuses one past the cap, charging nothing", async () => {
+    await charge(db, G1, "web", DAY);
+    await charge(db, U1, "web", DAY);
+    expect(await row("web:*")).toMatchObject({ cents: 2 * COST_CENTS.web });
+    await charge(db, G1, "panel", DAY);
+    expect(await row("web:*")).toMatchObject({ cents: 2 * COST_CENTS.web });
+    await seed("web:*", WEB_DAILY_CENTS, 0, NEXT);
+    expect(await charge(db, G2, "web", NEXT)).toEqual({ ok: false, reason: "web_cap", message: WEB_CAP_MESSAGE });
+    expect(await row(`guest:${G2.id}`, NEXT)).toBeUndefined();
+    expect(await charge(db, G2, "panel", NEXT)).toEqual({ ok: true });
   });
 });
