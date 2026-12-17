@@ -17,7 +17,7 @@ const amountDial = (nodeId: string): boolean => {
   return kind !== undefined && (kindOfPrefix(kind) === "organization" || kindOfPrefix(kind) === "lobbying_firm");
 };
 
-function leftOutText(out: LeftOut, d: Dials, plain: boolean): string {
+function leftOutText(out: LeftOut, amended: number, d: Dials, plain: boolean): string {
   const parts = [
     out.noDate > 0 ? `${out.noDate} with no posting date` : null,
     out.before > 0 ? `${out.before} posted before ${d.from}` : null,
@@ -25,14 +25,20 @@ function leftOutText(out: LeftOut, d: Dials, plain: boolean): string {
     out.noAmount > 0 ? `${out.noAmount} with no ${plain ? "dollar " : ""}amount` : null,
     out.below > 0 ? `${out.below} under ${formatUsd(d.minAmount)}` : null,
   ].filter((p) => p !== null);
-  return parts.length > 0 ? ` Left out: ${parts.join("; ")}.` : "";
+  if (parts.length === 0) return "";
+  // Review I2: the report an amendment replaced is not in the rows, so leaving the amendment out hides both.
+  const forms = plain ? ["form", "forms"] : ["report", "reports"];
+  const amends = amended === 0 ? "" : amended === 1
+    ? ` 1 of these is an amendment; the ${forms[0]} it replaced is not shown.`
+    : ` ${amended} of these are amendments; the ${forms[1]} they replaced are not shown.`;
+  return ` Left out: ${parts.join("; ")}.${amends}`;
 }
 
 export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: Dials; onChange: (d: Dials) => void }) {
   const id = useId();
   const plain = usePlain();
   const bounds = dialBounds(data.rows);
-  const { rows, out } = applyDials(data.rows, dials);
+  const { rows, out, amended } = applyDials(data.rows, dials);
   const what = plain ? "forms" : "filings";
   const total = data.rows.length;
   // Review I1: when the server sent only the most recent filings, every line names them and the total on record.
@@ -77,7 +83,7 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
       ) : null}
       <div className="flex items-start justify-between gap-3">
         <p role="status" className="m-0 text-[13px] text-bone">
-          {isOpen(dials) ? allText : `${someText(rows.length)}${leftOutText(out, dials, plain)}`}
+          {isOpen(dials) ? allText : `${someText(rows.length)}${leftOutText(out, amended, dials, plain)}`}
         </p>
         <button
           type="button"

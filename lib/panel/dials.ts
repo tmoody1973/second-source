@@ -32,14 +32,23 @@ function reasonOut(r: FactRow, d: Dials): Reason | null {
   return null;
 }
 
-export function applyDials(rows: readonly FactRow[], d: Dials): { rows: readonly FactRow[]; out: LeftOut } {
+/**
+ * `amended` counts the amendments the dates leave out (review I2): the reports they replaced were dropped before the rows were
+ * sent, so a range that leaves out the amendment shows neither, and the screen must say so. An amount filter is not counted:
+ * the amendment's amount is the filed one, and the one it corrected never counts.
+ */
+export function applyDials(rows: readonly FactRow[], d: Dials): { rows: readonly FactRow[]; out: LeftOut; amended: number } {
   const out: Record<Reason, number> = { noDate: 0, before: 0, after: 0, noAmount: 0, below: 0 };
+  let amended = 0;
   const kept = rows.filter((r) => {
     const why = reasonOut(r, d);
-    if (why) out[why] += 1;
+    if (why) {
+      out[why] += 1;
+      if (r.replaces > 0 && (why === "noDate" || why === "before" || why === "after")) amended += 1;
+    }
     return why === null;
   });
-  return { rows: kept, out };
+  return { rows: kept, out, amended };
 }
 
 /**

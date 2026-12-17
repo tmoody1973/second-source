@@ -69,6 +69,12 @@ describe("PanelDials", () => {
     expect(screen.getByText("Showing 3 of 57 filings. Left out: 1 with no amount; 53 under $60,000.")).toBeTruthy();
   });
 
+  // Review I2: an amendment left out by the dates took the place of a report that is not in the rows, so the line says so.
+  it("says when amendments it leaves out replaced reports that are not shown", () => {
+    draw({ ...OPEN_DIALS, to: "2026-06-30" });
+    expect(screen.getByRole("status").textContent).toMatch(/ 2 of these are amendments; the reports they replaced are not shown\.$/);
+  });
+
   it("nothing left: no records found for these dates and amounts", () => {
     draw({ ...OPEN_DIALS, from: "2027-01-01" });
     expect(screen.getByText("No records found for these dates and amounts.")).toBeTruthy();

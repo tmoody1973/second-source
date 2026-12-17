@@ -58,6 +58,14 @@ describe("applyDials", () => {
     expect(r.out.below).toBe(53);
   });
 
+  // Review I2: the April Q1 original is not in the rows (its July amendment replaced it), so "to June 30" hides Q1's money.
+  it("counts the amendments it leaves out, whose replaced reports are not in the rows", () => {
+    const r = applyDials(RADIUS, { ...OPEN_DIALS, to: "2026-06-30" });
+    expect(r.rows.map((x) => x.ref)).not.toContain(Q1_AMENDMENT);
+    expect(r.amended).toBe(2);
+    expect(applyDials(RADIUS, OPEN_DIALS).amended).toBe(0);
+  });
+
   it("each row left out is counted once, under the first reason that applies", () => {
     const r = applyDials(RADIUS, { from: "2026-07-01", to: null, minAmount: 60000 });
     const o = r.out;
