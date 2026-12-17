@@ -11,16 +11,17 @@ import { syncRuns } from "@/lib/db/schema";
 import type { CongressBill } from "@/lib/sources/congress";
 import type { LdaFiling } from "@/lib/sources/lda";
 
-/** A NO FAKES filing for quarter q of year y: the bill's own number in the activity, as billMatches needs. */
+/** A filing for quarter q of year y: the bill's own number and its record's title in the activity, as billMatches needs. */
 const filing = (i: number, y: number, q: 1 | 2 | 3 | 4, bill = 1367): LdaFiling => ({
   filing_uuid: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, filing_type: `Q${q}`, filing_year: y,
   filing_period: ["first_quarter", "second_quarter", "third_quarter", "fourth_quarter"][q - 1] as string,
   dt_posted: `${y}-0${q * 3}-20T10:00:00-04:00`, registrant: { id: 1, name: "A FIRM" }, client: { id: 100 + i, name: `CLIENT ${i}` },
-  lobbying_activities: [{ general_issue_code: "CPT", description: `S. ${bill}, NO FAKES Act` }],
+  lobbying_activities: [{ general_issue_code: "CPT", description: `S. ${bill}, TRAIN Act` }],
   filing_document_url: `https://lda.gov/filings/public/filing/${i}/print/`,
 });
 const ok = (rows: readonly LdaFiling[]) => async () => ({ status: "ok" as const, rows, fetchedAt: "2026-12-17T10:00:00.000Z" });
-const bill = (n: string) => async () => ({ status: "ok" as const, rows: [{ ...TRAIN, number: n }], fetchedAt: "2026-12-17T10:00:00.000Z" });
+/** The record of bill n, introduced at the Congress's start so every quarter's filing can be about it. */
+const bill = (n: string, introducedDate = "2025-01-03") => async () => ({ status: "ok" as const, rows: [{ ...TRAIN, number: n, introducedDate }], fetchedAt: "2026-12-17T10:00:00.000Z" });
 
 let db: Db;
 beforeAll(async () => {
@@ -126,6 +127,22 @@ describe("billLoader", () => {
     const r = await billLoader({ db, sources: sources(bill("1374"), ok([found])) })("bill:s1374-119");
     expect(r?.lobbying).toMatchObject({ status: "ok", alsoHeld: 1 });
     if (r?.lobbying.status === "ok") expect(r.lobbying.rows.map((x) => x.ref).sort()).toEqual([`lda:${found.filing_uuid}`, `lda:${held.filing_uuid}`].sort());
+  });
+
+  // Review C1: a filing whose period ended before the bill was introduced cannot be about it (the 119th Congress's S. 1367 was
+  // introduced 2025-04-09; a Q1 2025 filing that names "S. 1367" covers January to March). It is not counted.
+  it("leaves out a filing whose period ended before the bill was introduced, and one that ties the number to another Act", async () => {
+    const q1 = filing(70, 2025, 1, 1375);
+    const q2 = filing(71, 2025, 2, 1375);
+    const other = { ...filing(72, 2025, 3, 1375), lobbying_activities: [{ general_issue_code: "SCI", description: "S. 1375, CHIPS and Science Act" }] };
+    const r = await billLoader({ db, sources: sources(bill("1375", "2025-04-09"), async (q) => ok(q.filing_year === 2025 ? [q1, q2, other] : [])()) })("bill:s1375-119");
+    expect(r?.lobbying.status).toBe("ok");
+    if (r?.lobbying.status === "ok") expect(r.lobbying.rows.map((x) => x.ref)).toEqual([`lda:${q2.filing_uuid}`]);
+  });
+
+  it("the bill's own record could not be read: not counted, since no filing's dates can be checked against it", async () => {
+    const r = await billLoader({ db, sources: sources(async () => ({ status: "could_not_check", source: "congress", reason: "server_error" }), ok([filing(80, 2026, 2, 1376)])) })("bill:s1376-119");
+    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "could_not_check" });
   });
 
   it("no filing names the bill: counted, zero", async () => {

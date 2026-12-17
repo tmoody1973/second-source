@@ -1,0 +1,391 @@
+{
+  "url": "https://lda.gov/api/v1/filings/43876fcf-564b-4783-be19-2512786c6a80/",
+  "filing_uuid": "43876fcf-564b-4783-be19-2512786c6a80",
+  "filing_type": "Q1",
+  "filing_type_display": "1st Quarter - Report",
+  "filing_year": 2025,
+  "filing_period": "first_quarter",
+  "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/43876fcf-564b-4783-be19-2512786c6a80/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": "1550000.00",
+  "expenses_method": "C",
+  "expenses_method_display": "C",
+  "posted_by_name": "Melissa Cortese Foxman",
+  "dt_posted": "2025-04-18T14:10:19-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "601 Massachusetts Ave., NW STE. 300 W",
+  "registrant_address_2": null,
+  "registrant_different_address": true,
+  "registrant_city": "WASHINGTON",
+  "registrant_state": "DC",
+  "registrant_zip": "20001",
+  "registrant": {
+    "id": 19571,
+    "url": "https://lda.gov/api/v1/registrants/19571/",
+    "house_registrant_id": 33535,
+    "name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+    "description": null,
+    "address_1": "601 Massachusetts Ave., NW STE. 300 W",
+    "address_2": "Suite 300W",
+    "address_3": null,
+    "address_4": null,
+    "city": "WASHINGTON",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20001",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "MELISSA FOXMAN",
+    "contact_telephone": "+1 202-853-1579",
+    "dt_updated": "2026-07-28T15:22:16.858446-04:00"
+  },
+  "client": {
+    "id": 126370,
+    "url": "https://lda.gov/api/v1/clients/126370/",
+    "client_id": 12,
+    "name": "ENTERTAINMENT SOFTWARE ASSOCIATION",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "1996-02-14"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "TRD",
+      "general_issue_code_display": "Trade (domestic/foreign)",
+      "description": "Advocate for free and fair trade and the following issues: extending the permanent moratorium on customs duties on electronic transmissions; opposing undue digital trade restrictions and opposing network usage fees; opposing digital services taxes; and protecting intellectual property rights. Monitor S. 172 - Stopping Adversarial Tariff Evasion Act and H.R. 407 -- Prevent Tariff Abuse Act.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 64493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MELISSA",
+            "nickname": null,
+            "middle_name": "CORTESE",
+            "last_name": "FOXMAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 79300,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOHN",
+            "nickname": null,
+            "middle_name": "MARTIN",
+            "last_name": "MICELI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76803,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ADRIANA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BARAJAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 149494,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSEPH",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MONTANO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Field Representative, Rep. John Delaney",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 22,
+          "name": "U.S. Trade Representative (USTR)"
+        },
+        {
+          "id": 12,
+          "name": "White House Office"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CSP",
+      "general_issue_code_display": "Consumer Issues/Safety/Products",
+      "description": "Advocate for S. 146 and H.R. 633 - the Take It Down Act. Monitor S. 836 - Children and Teens' Online Privacy Protection Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 64493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MELISSA",
+            "nickname": null,
+            "middle_name": "CORTESE",
+            "last_name": "FOXMAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 79300,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOHN",
+            "nickname": null,
+            "middle_name": "MARTIN",
+            "last_name": "MICELI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76803,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ADRIANA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BARAJAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 149494,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSEPH",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MONTANO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Field Representative, Rep. John Delaney",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TEC",
+      "general_issue_code_display": "Telecommunications",
+      "description": "Monitor S. 69 -- the COLLUDE Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 64493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MELISSA",
+            "nickname": null,
+            "middle_name": "CORTESE",
+            "last_name": "FOXMAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 79300,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOHN",
+            "nickname": null,
+            "middle_name": "MARTIN",
+            "last_name": "MICELI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76803,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ADRIANA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BARAJAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 149494,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSEPH",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MONTANO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Field Representative, Rep. John Delaney",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CPT",
+      "general_issue_code_display": "Copyright/Patent/Trademark",
+      "description": "Monitor S. 1367 and HR 2794 -- NO FAKES Act; Monitor HR 791 - Foreign Anti-digital Piracy Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 64493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MELISSA",
+            "nickname": null,
+            "middle_name": "CORTESE",
+            "last_name": "FOXMAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 79300,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOHN",
+            "nickname": null,
+            "middle_name": "MARTIN",
+            "last_name": "MICELI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76803,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ADRIANA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BARAJAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 149494,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JOSEPH",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MONTANO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Field Representative, Rep. John Delaney",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

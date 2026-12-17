@@ -245,13 +245,69 @@ export const withoutBills = (text: string): string => text.replace(BILL_IN_TEXT,
 /** True when the text is bill numbers and nothing else (quotes, slashes, commas, "and"). */
 export const onlyBills = (text: string): boolean => billsIn(text).length > 0 && /^[\s\p{P}]*$/u.test(withoutBills(text).replace(/\band\b/gi, ""));
 
-/** True when the activity text names this bill's own number and the filing year is in its Congress. */
-export function billMatches(filing: LdaFiling, bill: BillRef): boolean {
-  const [start] = yearsOf(bill.congress);
-  if (filing.filing_year !== start && filing.filing_year !== start + 1) return false;
-  const re = new RegExp(`(?<![A-Za-z]\\.?)${PREFIX[bill.type]}${bill.number}(?!\\d|,\\s*\\d)`, "i");
-  return (filing.lobbying_activities ?? []).some((a) => re.test(a.description ?? ""));
+/** What the bill's own Congress.gov record says, for the checks a number alone cannot make. */
+export type BillFacts = { readonly title?: string | null; readonly introducedDate?: string | null };
+/** match: the filing names this bill. near: it names the number, but its text ties it to another Act, a law or a Congress
+ * (drawn dashed, never counted). no: the number is not there, the year is outside the Congress, or the filing's period ended
+ * before the bill was introduced. */
+export type BillMatch = { tier: "match" } | { tier: "near"; why: string } | { tier: "no" };
+
+// The last day each period covers. ponytail: a period lda.gov does not name here counts as the whole year, so no date check drops it.
+const PERIOD_END: Record<string, string> = {
+  first_quarter: "03-31", second_quarter: "06-30", mid_year: "06-30", third_quarter: "09-30", fourth_quarter: "12-31", year_end: "12-31",
+};
+const periodEnd = (f: LdaFiling): string => `${f.filing_year}-${PERIOD_END[f.filing_period ?? ""] ?? "12-31"}`;
+
+const ACT = /((?:[\p{Lu}\d][\p{L}\d'’&+.-]*\s+(?:(?:and|of|for|the|to|in|on|&)\s+)*){1,6})Act\b/u;
+const LAW = /\b(?:P\.\s?L\.|Pub(?:lic|\.)\s+L(?:aw|\.))\s*(?:No\.\s*)?(\d{2,3})?/i;
+const CONGRESS = /\b(\d{2,3})(?:st|nd|rd|th)\s+Congress\b/i;
+const word = (s: string): string => s.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+
+/** Why the text around one mention of the number ties it to something else, or null. `before` and `after` stop at a ";", a line
+ * break or another bill's number, so a list's next entry is not read as this one's. */
+function tiedElsewhere(before: string, after: string, bill: BillRef, facts: BillFacts | undefined): string | null {
+  for (const part of [before, after]) {
+    const law = LAW.exec(part);
+    if (law && Number(law[1]) !== bill.congress) return `names ${law[0].trim()}, a law, next to the number`;
+    const c = CONGRESS.exec(part);
+    if (c && Number(c[1]) !== bill.congress) return `names the ${c[0]} next to the number`;
+  }
+  const title = facts?.title ? new Set(facts.title.split(/\s+/).map(word)) : null;
+  if (!title) return null;
+  // The first Act after the number is its name; with none after, an Act written just before it ("CHIPS and Science Act (H.R. 4346)").
+  const act = ACT.exec(after) ?? (/Act(?:\s+of\s+\d{4})?[\s,:(–—-]*$/.test(before) ? [...before.matchAll(new RegExp(ACT.source, "gu"))].at(-1) ?? null : null);
+  if (!act) return null;
+  const last = word(act[1]?.trim().split(/\s+/).at(-1) ?? "");
+  return last && !title.has(last) ? `names the ${act[0].trim()} next to the number, not this bill's title` : null;
 }
+
+/** Whether the filing names this bill: its own number in an activity, in a filing year of its Congress, checked against the
+ * bill's own record when `facts` is given (review C1: a Q1 2025 filing cannot be about S. 1367, introduced 2025-04-09). */
+export function billMatch(filing: LdaFiling, bill: BillRef, facts?: BillFacts): BillMatch {
+  const [start] = yearsOf(bill.congress);
+  if (filing.filing_year !== start && filing.filing_year !== start + 1) return { tier: "no" };
+  if (facts?.introducedDate && periodEnd(filing) < facts.introducedDate.slice(0, 10)) return { tier: "no" };
+  const re = new RegExp(`(?<![A-Za-z]\\.?)${PREFIX[bill.type]}${bill.number}(?!\\d|,\\s*\\d)`, "gi");
+  let near: string | null = null;
+  for (const a of filing.lobbying_activities ?? []) {
+    const text = a.description ?? "";
+    for (const m of text.matchAll(re)) {
+      const [i, j] = [m.index ?? 0, (m.index ?? 0) + m[0].length];
+      const before = text.slice(Math.max(0, i - 120), i).split(/[;\n]/).at(-1) ?? "";
+      const cutBefore = [...before.matchAll(BILL_IN_TEXT)].at(-1);
+      const b = cutBefore ? before.slice((cutBefore.index ?? 0) + cutBefore[0].length) : before;
+      const after = text.slice(j, j + 160).split(/[;\n]/)[0] ?? "";
+      const next = new RegExp(BILL_IN_TEXT.source, "i").exec(after);
+      const why = tiedElsewhere(b, next ? after.slice(0, next.index) : after, bill, facts);
+      if (why === null) return { tier: "match" };
+      near ??= why;
+    }
+  }
+  return near === null ? { tier: "no" } : { tier: "near", why: near };
+}
+
+/** True when the filing names this bill (billMatch's "match"): what may draw a solid line and count in a bill's bars. */
+export const billMatches = (filing: LdaFiling, bill: BillRef, facts?: BillFacts): boolean => billMatch(filing, bill, facts).tier === "match";
 
 /** Dollar figure for the whole filing, never for one issue or bill. */
 export function amountOf(filing: LdaFiling): { usd: number | null; kind: "income" | "expenses"; label: "whole filing, all issues" } {

@@ -6,7 +6,9 @@ import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
 import { MODEL_LINK_ARGS, MODEL_NODE_KINDS } from "./schema";
-import { checkLink, isRecordRef } from "./check-link";
+import { billRef, checkLink, isRecordRef } from "./check-link";
+import { billRecordRef } from "./bill-node";
+import type { CongressBill } from "@/lib/sources/congress";
 import { hasDollars, withoutDollars } from "./display";
 import { createSegmenter, type Piece } from "./prose";
 import {
@@ -59,8 +61,14 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       return;
     }
     const ref = recordRef as RecordRef;
-    const record = isRecordRef(recordRef) ? ((await deps.lookup([ref])).get(ref) ?? null) : null;
-    const v = checkLink({ from: from as NodeId, to: to as NodeId, recordRef, relationship: relationship as Relationship }, record);
+    // A line to a bill is checked against the bill's own record too: its introduction date and title (review C1).
+    const bill = [from, to].flatMap((n) => (n.startsWith("bill:") ? [billRef(n.slice(5))] : [])).find((b) => b !== null);
+    const billKey = bill ? billRecordRef(bill) : null;
+    const found = isRecordRef(recordRef) ? await deps.lookup(billKey ? [ref, billKey] : [ref]) : new Map<RecordRef, SourceRecord>();
+    const record = found.get(ref) ?? null;
+    const billRecord = billKey ? found.get(billKey) : undefined;
+    const facts = billRecord?.source === "congress" ? (billRecord.payload as CongressBill) : null;
+    const v = checkLink({ from: from as NodeId, to: to as NodeId, recordRef, relationship: relationship as Relationship }, record, facts);
     if (v.verdict === "dropped") {
       yield { type: "link_dropped", from, to, recordRef, reason: v.reason };
       return;

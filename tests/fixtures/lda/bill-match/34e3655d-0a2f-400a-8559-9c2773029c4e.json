@@ -1,0 +1,355 @@
+{
+  "url": "https://lda.gov/api/v1/filings/34e3655d-0a2f-400a-8559-9c2773029c4e/",
+  "filing_uuid": "34e3655d-0a2f-400a-8559-9c2773029c4e",
+  "filing_type": "Q4",
+  "filing_type_display": "4th Quarter - Report",
+  "filing_year": 2023,
+  "filing_period": "fourth_quarter",
+  "filing_period_display": "4th Quarter (Oct 1 - Dec 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/34e3655d-0a2f-400a-8559-9c2773029c4e/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": "149221.00",
+  "expenses_method": "B",
+  "expenses_method_display": "B",
+  "posted_by_name": "Brian Sanson",
+  "dt_posted": "2024-01-30T14:20:23-05:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "18354 QUANTICO GATEWAY DR",
+  "registrant_address_2": "SUITE 200",
+  "registrant_different_address": false,
+  "registrant_city": "TRIANGLE",
+  "registrant_state": "VA",
+  "registrant_zip": "22172",
+  "registrant": {
+    "id": 39187,
+    "url": "https://lda.gov/api/v1/registrants/39187/",
+    "house_registrant_id": 32374,
+    "name": "UNITED MINE WORKERS OF AMERICA",
+    "description": "Labor Union",
+    "address_1": "18354 Quantico Gateway Drive",
+    "address_2": "Suite 200",
+    "address_3": null,
+    "address_4": null,
+    "city": "Triangle",
+    "state": "VA",
+    "state_display": "Virginia",
+    "zip": "22172",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "AARON ROBERTS",
+    "contact_telephone": "+1 703-291-2406",
+    "dt_updated": "2026-07-13T10:31:34.113602-04:00"
+  },
+  "client": {
+    "id": 147129,
+    "url": "https://lda.gov/api/v1/clients/147129/",
+    "client_id": 12,
+    "name": "UNITED MINE WORKERS OF AMERICA",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "VA",
+    "state_display": "Virginia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "VA",
+    "ppb_state_display": "Virginia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2007-02-19"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "BUD",
+      "general_issue_code_display": "Budget/Appropriations",
+      "description": "- Continuing Appropriations Act, 2024 and other Extensions Act H.R. 5860 Senate/House - Coal and Energy Research &Development of 2024 No Bill# Senate/House - Coal CCS and Power Systems Program No Bill# Senate/House - DOE Fossil Energy Research & Development Program No Bill# Senate/House - FY 2024 Labor/HHS/Education S. 2624/H.R. 5894 Senate/House - Fiscal Commission Act of 2023 H.R. 5779 House - Fiscal Responsibility Act of 2023 H.R. 3746 Senate/House - Fiscal Stability Act of 2023 S. 3262 Senate - Legislative Branch Appropriations Act, 2024 S. 2302/H.R. 4364 Senate/House - UMWACC/Training No Bill# Senate/House/DOE/DOL",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 138733,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ADAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BANIG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 61493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PHILIP",
+            "nickname": null,
+            "middle_name": "DAVID",
+            "last_name": "SMITH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142057,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "AUDREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MEDLEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 33,
+          "name": "Energy, Dept of"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 38,
+          "name": "Labor, Dept of (DOL)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "LBR",
+      "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+      "description": "- Black Lung Benefits Improvement Act S. 3304/H.R. 6461 Senate/House - No Tax Breaks for Union Busting S. 737/H.R. 5428 Senate/House - Respirable Crystalline Silica MSHA Rule No Bill# DOL/MSHA - Relief for Survivors of Miners Act of 2023 S. 2416/ Senate/House - Richard L. Trumka Protect the Right to Organize Act (PRO Act) S. 567/H.R. 20 Senate/House - Striking and Locked Out Workers Healthcare Protection Act S. 710/H.R. 1447 Senate/House - Tax Fairness for Workers Act S. 738/H.R. 4963 Senate/house",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 61493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PHILIP",
+            "nickname": null,
+            "middle_name": "DAVID",
+            "last_name": "SMITH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 138733,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ADAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BANIG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142057,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "AUDREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MEDLEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 38,
+          "name": "Labor, Dept of (DOL)"
+        },
+        {
+          "id": 168,
+          "name": "Mine Safety & Health Administration (MSHA)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CAW",
+      "general_issue_code_display": "Clean Air and Water (quality)",
+      "description": "- Interior and Environment Appropriations Act of 2024S. 2605/H.R. 4821 Senate/House - Energy & Water Development Appropriations Act of 2024S. 2443/H.R. 4394 Senate/House",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 138733,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ADAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BANIG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142057,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "AUDREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MEDLEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 61493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PHILIP",
+            "nickname": null,
+            "middle_name": "DAVID",
+            "last_name": "SMITH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "ENG",
+      "general_issue_code_display": "Energy/Nuclear",
+      "description": "- Accessing Americas Critical Minerals Act of 2021 H.R. 2604 House - Chips and Science Act H.R. 4346 House/Senate/DOE/DOL - CCU Parity Act of 2023 S. 542/H.R. 1262 Senate/House - EPA New Carbon Pollution Standards for Greenhouse Gas Emissions for New Fossil-Fueled Stationary Sources No Bill# Senate/House/EPA/OMB - Inflation Reduction Act H.R. 5376 House/Senate/DOE/DOL - Infrastructure Investment and Jobs Act H.R. 3684 House/Senate/DOE/DOL - Lower Energy Costs Act H.R. 1 House - Mercury Air Toxins Standards No Bill# EPA/Senate/House - Mining Schools Act of 2023 S. 912 Senate - North American Transatlantic Resource Security Partnership Act of 2023 S. 458 Senate - ONSHORE Manufacturing Act of 2023 S. 44 Senate - Permitting for Mining Needs Act of 2023 H.R. 209 House - Securing Americas Critical Minerals Supply Act H.R. 1068 House - Supply Chain Security and Resilience Act H.R. 826 House - Supply CHAINS Act H.R. 763 House - UMWA Energy Transition Initiative No Bill# Senate/House",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 61493,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PHILIP",
+            "nickname": null,
+            "middle_name": "DAVID",
+            "last_name": "SMITH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 138733,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ADAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BANIG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142057,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "AUDREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MEDLEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 33,
+          "name": "Energy, Dept of"
+        },
+        {
+          "id": 49,
+          "name": "Environmental Protection Agency (EPA)"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 38,
+          "name": "Labor, Dept of (DOL)"
+        },
+        {
+          "id": 18,
+          "name": "Office of Management & Budget (OMB)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

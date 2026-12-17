@@ -1,0 +1,729 @@
+{
+  "url": "https://lda.gov/api/v1/filings/b45fcc71-357f-4dd1-8bc2-52fe5b1a3245/",
+  "filing_uuid": "b45fcc71-357f-4dd1-8bc2-52fe5b1a3245",
+  "filing_type": "Q1",
+  "filing_type_display": "1st Quarter - Report",
+  "filing_year": 2025,
+  "filing_period": "first_quarter",
+  "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/b45fcc71-357f-4dd1-8bc2-52fe5b1a3245/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": "1040000.00",
+  "expenses_method": "A",
+  "expenses_method_display": "A",
+  "posted_by_name": "Mike Harney",
+  "dt_posted": "2025-04-21T17:21:27-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "600 14th STREET, NW",
+  "registrant_address_2": "Suite 300",
+  "registrant_different_address": false,
+  "registrant_city": "WASHINGTON",
+  "registrant_state": "DC",
+  "registrant_zip": "20005",
+  "registrant": {
+    "id": 19877,
+    "url": "https://lda.gov/api/v1/registrants/19877/",
+    "house_registrant_id": 31123,
+    "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+    "description": null,
+    "address_1": "600 14th Street NW",
+    "address_2": "Suite 300",
+    "address_3": null,
+    "address_4": null,
+    "city": "Washington",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20005",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "HRISTO ZLATKOV",
+    "contact_telephone": "+1 202-551-9378",
+    "dt_updated": "2026-07-30T16:13:39.538065-04:00"
+  },
+  "client": {
+    "id": 126409,
+    "url": "https://lda.gov/api/v1/clients/126409/",
+    "client_id": 12,
+    "name": "INTERNATIONAL BUSINESS MACHINES CORPORATION (IBM)",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2007-02-14"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "BUD",
+      "general_issue_code_display": "Budget/Appropriations",
+      "description": "Legislative & Regulatory Issues Related to Budget & Appropriations Matters: FY2026 appropriations provisions relating to technology modernization, quantum computing, the U.S. Artificial Intelligence Safety Institute, and the National Artificial Intelligence Research Resource.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 139776,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PELLETIER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142432,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PATRICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BAILEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 69696,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "CRISTINZIO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 106092,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 138869,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MASON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MOLESKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 59482,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "YELENA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "VAYNBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 219,
+          "name": "Natl Institute of Standards & Technology (NIST)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CPI",
+      "general_issue_code_display": "Computer Industry",
+      "description": "Legislative & Regulatory Issues Related to Technology Policy, including R&D, Cybersecurity, Privacy, Health IT & Technology Procurement: Artificial Intelligence (AI), general purpose AI and foundation models, open source AI, AI regulatory guidance, AI security, AI bias, AI and the workforce, AI use and implementation by federal agencies; cloud computing, secure cloud policy; encryption policy, post quantum cryptography; quantum computing; national data privacy standards; federal agency IT modernization; National Quantum Initiative Reauthorization Act; S. 579, Department of Energy Quantum Leadership Act of 2024; implementation of Public Law no. 115-368, the National Quantum Initiative Act; implementation and issues related to Public Law no. 117-167, CHIPS and Science Act; National AI Research Resource Task Force; NIST AI Risk Management Framework; Interim Final Rule on Framework for Artificial Intelligence Diffusion.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 106092,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 51246,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KATIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "IGNASZEWSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 138869,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MASON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MOLESKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139776,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PELLETIER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142432,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PATRICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BAILEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 71852,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RYAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "HAGEMANN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 59482,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "YELENA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "VAYNBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 69696,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "CRISTINZIO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 138870,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JASON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KANTER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139559,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "GREGORY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PROSEUS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 21646,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARCUS",
+            "nickname": null,
+            "middle_name": "P",
+            "last_name": "WILLIAMS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 146238,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RYAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAJAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 24,
+          "name": "Commerce, Dept of (DOC)"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 37,
+          "name": "Justice, Dept of (DOJ)"
+        },
+        {
+          "id": 219,
+          "name": "Natl Institute of Standards & Technology (NIST)"
+        },
+        {
+          "id": 16,
+          "name": "Natl Security Council (NSC)"
+        },
+        {
+          "id": 21,
+          "name": "Office of Science & Technology Policy (OSTP)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 39,
+          "name": "State, Dept of (DOS)"
+        },
+        {
+          "id": 22,
+          "name": "U.S. Trade Representative (USTR)"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "EDU",
+      "general_issue_code_display": "Education",
+      "description": "Legislative & Regulatory Issues Related to Education, Workforce Training & Related Matters: Modernizing apprenticeships; creating multiple career pathways; advancing skills-based hiring including federal contracts; increasing federal support for Historically Black Colleges & Universities (HBCUs); cybersecurity workforce/skills development policy; quantum computing workforce/skills development policy; artificial intelligence and the future of work; S. 383, Jumpstart Our Businesses By Supporting Students Act.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 59482,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "YELENA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "VAYNBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142432,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PATRICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BAILEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 146238,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RYAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAJAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 22,
+          "name": "U.S. Trade Representative (USTR)"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "LBR",
+      "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+      "description": "Legislative & Regulatory Issues Related to Labor, Workplace & Benefits Policy: Paid family and medical leave. Antitrust policy; 2023 merger guidelines; Final Rule on Premerger Notification, Reporting and Waiting Period Requirements.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 138870,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JASON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KANTER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139559,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "GREGORY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PROSEUS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 21646,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARCUS",
+            "nickname": null,
+            "middle_name": "P",
+            "last_name": "WILLIAMS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 64,
+          "name": "Federal Trade Commission (FTC)"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TAX",
+      "general_issue_code_display": "Taxation/Internal Revenue Code",
+      "description": "Legislative & Regulatory Issues Related to Domestic and International Tax, including Tax Treaties: Tax proposals related to Global Intangible Low-Taxed Income, or GILTI Minimum Tax, and proposed Section 163(n) on interest deductibility; H.Con.Res. 14, Establishing the congressional budget for the United States Government for fiscal year 2025 and setting forth the appropriate budgetary levels for fiscal years 2026 through 2034; S. 559, American Interest in Manufacturing and Main Street Act; H.R. 7024, Tax Relief for American Families and Workers Act of 2024; America First Trade Policy Executive Order; OECD Global Tax Deal Executive Order; Public Law no. 117-169, Inflation Reduction Act, implementation and regulations. Global Digital Taxes, e.g. DSTs; U.S. Treasury guidelines and related regulations on OECD, Addressing Tax Challenges of Digitalization, and BEPS 2.0. T.D. 9959, Final Regulations on foreign tax credits; REG-120653-22, CHIPS Act advanced manufacturing tax credit; Notice 2023-63 and Notice 2024-12 on application of Section 174 on R&D expenses. H.R. 33, U.S.-Taiwan Expedited Double Tax Relief Act.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 22890,
+            "prefix": "ms",
+            "prefix_display": "MS.",
+            "first_name": "LINDA",
+            "nickname": null,
+            "middle_name": "C",
+            "last_name": "EVANS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 188,
+          "name": "Internal Revenue Service (IRS)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 41,
+          "name": "Treasury, Dept of"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TRD",
+      "general_issue_code_display": "Trade (domestic/foreign)",
+      "description": "Legislative & Regulatory Issues Related to International Trade Including Multilateral & Bilateral Trade Agreements: Provisions related to tariffs, cross-border data transfers, digital trade, and new trade agreements.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 55589,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MICHAEL",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DIPAULA-COYLE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 146238,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RYAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAJAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 37,
+          "name": "Justice, Dept of (DOJ)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 39,
+          "name": "State, Dept of (DOS)"
+        },
+        {
+          "id": 22,
+          "name": "U.S. Trade Representative (USTR)"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "GOV",
+      "general_issue_code_display": "Government Issues",
+      "description": "Legislative & Regulatory Issues Related to Government Issues: Federal government adoption of AI.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 69696,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "CRISTINZIO",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142432,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "PATRICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BAILEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CPT",
+      "general_issue_code_display": "Copyright/Patent/Trademark",
+      "description": "Legislative & Regulatory Issues Related to copyright/patent/trademark: Artificial intelligence and intellectual property; H.R. 2794, S. 1367, NO FAKES Act.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 21646,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARCUS",
+            "nickname": null,
+            "middle_name": "P",
+            "last_name": "WILLIAMS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 113,
+          "name": "Patent & Trademark Office (PTO)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

@@ -1,0 +1,2045 @@
+{
+  "url": "https://lda.gov/api/v1/filings/d1fc7251-32b4-4f44-b803-6888f5e8aa05/",
+  "filing_uuid": "d1fc7251-32b4-4f44-b803-6888f5e8aa05",
+  "filing_type": "Q1",
+  "filing_type_display": "1st Quarter - Report",
+  "filing_year": 2025,
+  "filing_period": "first_quarter",
+  "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/d1fc7251-32b4-4f44-b803-6888f5e8aa05/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": "3010000.00",
+  "expenses_method": "A",
+  "expenses_method_display": "A",
+  "posted_by_name": "Anne Wall",
+  "dt_posted": "2025-04-21T15:23:56-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": "United States of America",
+  "registrant_address_1": "25 Massachusetts Avenue, NW",
+  "registrant_address_2": "Ninth Floor - Google Inc.",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20001",
+  "registrant": {
+    "id": 320510,
+    "url": "https://lda.gov/api/v1/registrants/320510/",
+    "house_registrant_id": 39479,
+    "name": "GOOGLE CLIENT SERVICES LLC",
+    "description": null,
+    "address_1": "25 Massachusetts Avenue, NW",
+    "address_2": "Ninth Floor - Google Inc.",
+    "address_3": null,
+    "address_4": null,
+    "city": "Washington",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20001",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "JOHN CONNELL",
+    "contact_telephone": "+1 202-346-1100",
+    "dt_updated": "2026-07-30T16:36:39.620866-04:00"
+  },
+  "client": {
+    "id": 186593,
+    "url": "https://lda.gov/api/v1/clients/186593/",
+    "client_id": 12,
+    "name": "GOOGLE CLIENT SERVICES LLC",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "1999-12-30"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "ADV",
+      "general_issue_code_display": "Advertising",
+      "description": "Regulation of online advertising Privacy and competition issues in online advertising",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CPT",
+      "general_issue_code_display": "Copyright/Patent/Trademark",
+      "description": "Intellectual property enforcement Intermediary liability for copyright infringing content generated by users Generative AI and copyright Generative AI and patents H.R. 2794 / S. 1367 - NO FAKES Act S. XXXX - Generative AI Copyright Disclosure Act of 2024 H.R. 791 -The Foreign Anti-Digital Piracy Act (FADPA)",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CSP",
+      "general_issue_code_display": "Consumer Issues/Safety/Products",
+      "description": "Privacy and data security issues Transparency related to the Foreign Intelligence Surveillance Act and national security orders General online consumer protection issues Online child safety protection issues; COPPA Mobile location privacy issues Cybersecurity Electronic communications privacy Data breach issues Policies on online controversial, inciting, and manipulative content Digital wellbeing Generative AI safety and privacy issues Age assurance H.R. 859 / S. 28 Informing Consumers About Smart Devices Act S. XXXX - Kids Online Safety Act S. 836 - Children and Teens' Online Privacy Protection Act S. 278 - Kids Off Social Media Act H.R. XXXX / S. XXX - App Store Accountability Act H.R. XXX - Preventing Deepfakes of Intimate Images Act H.R. XXX - Verifying Kids' Online Privacy Act S. 737 - Shielding Children's Retinas from Egregious Exposure on the Net",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "EDU",
+      "general_issue_code_display": "Education",
+      "description": "Connected education Rolling Study Halls Digital skilling/Workforce development AI tools for education",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "FOR",
+      "general_issue_code_display": "Foreign Relations",
+      "description": "Freedom of expression and free flow of information Global trade issues Ukraine Response Israel Response Global connectivity/subsea cables/foreign data centers",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "HCR",
+      "general_issue_code_display": "Health Issues",
+      "description": "Health IT Health data policy Opioid and fentanyl crisis Public health information Mental health Health and fitness issues in the National Defense Authorization Act Health & AI",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "HOM",
+      "general_issue_code_display": "Homeland Security",
+      "description": "Cybersecurity issues Online content moderation Cybersecurity workforce S. 438 / H.R. 1000 - Cyber PIVOTT Act H.R. 872 - Federal Contractor Cybersecurity Vulnerability Reduction Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "IMM",
+      "general_issue_code_display": "Immigration",
+      "description": "High-skilled immigration and job creation STEM and innovation DACA H-1B visa reform",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "LBR",
+      "general_issue_code_display": "Labor Issues/Antitrust/Workplace",
+      "description": "Openness and competition in online services and devices Workplace policies; diversity and inclusion Future of work Competition regulation and antitrust law, domestically and internationally Interoperability/messaging standard issues affecting mobile handsets S. 1073 - Advertising Middlemen Endangering Rigorous Internet Competition Accountability Act (AMERICA)",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "SCI",
+      "general_issue_code_display": "Science/Technology",
+      "description": "General issues related to Science, Technology, Engineering and Math (STEM) Open-source software Cloud computing Quantum computing AI principles R&D on artificial intelligence, machine learning, and quantum information science Semiconductor supply chain and domestic production Generative AI CHIPS and Science Act implementation Strengthening Agency Management and Oversight of Software Assets (SAMOSA) Act S. 1106 / H.R. 2321 - US Leadership in Immersive Technology S. XXX / H.R. XXX Expanding Partnerships for Innovation and Competitiveness Act (EPIC) Act S. XXX - AI Modernization of Veterans Benefits Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "SMB",
+      "general_issue_code_display": "Small Business",
+      "description": "Benefits of online services for small businesses Grow with Google Small business advertising issues Small business competitive landscape",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TEC",
+      "general_issue_code_display": "Telecommunications",
+      "description": "Online video Competition in video programming Promoting broadband infrastructure deployment FCC regulation of privacy, broadband USF Reform MVPD Definition",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TRD",
+      "general_issue_code_display": "Trade (domestic/foreign)",
+      "description": "Freedom of expression, intermediary liability, and intellectual property in international trade agreements Data localization New trade agreement negotiations (e.g., USMCA) China tariffs Technology transfer, export administration and licensing, and supply chain security On-shoring the semiconductor supply chain DMA/DSA",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "LAW",
+      "general_issue_code_display": "Law Enforcement/Crime/Criminal Justice",
+      "description": "Anti-human trafficking efforts Internet intermediary liability Law enforcement access to data stored abroad Reporting of online terrorist activity Government access to electronic communications transactional records S. XXX - STOP CSAM Act H.R. 633 / S. 146 - Take It Down Act S. XXX - Protecting Children Over Profits Act H.R. 1623 / S. 737 - SCREEN Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TAX",
+      "general_issue_code_display": "Taxation/Internal Revenue Code",
+      "description": "International tax reform/OECD Digital services taxation On-shoring the semiconductor supply chain Tax Cuts and Jobs Act (TCJA)/foreign-derived intangible income (FDII) Permanency R&D Amortization",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "ENG",
+      "general_issue_code_display": "Energy/Nuclear",
+      "description": "Transmission development and deployment Sustainability efforts Energy Permitting Reform H.R. XXX / S. XXX - Advancing GETS Act H.R. 1077 / S. 456 STEAM Act H.R. 301 - GEO Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 139381,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "DYBAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "BUD",
+      "general_issue_code_display": "Budget/Appropriations",
+      "description": "Continuing Appropriations for FY2025",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 120201,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNA",
+            "nickname": null,
+            "middle_name": "YU",
+            "last_name": "HEGRENESS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "DEF",
+      "general_issue_code_display": "Defense",
+      "description": "Commercial Cloud Enterprise (C2E) and procurement National Defense Authorization Act for Fiscal Year 2025",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 63986,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "PEARSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58436,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANNIE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LASALA",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 56886,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANDREW",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LADNER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "EDWARD",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "AN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141329,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WOODRUFF",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

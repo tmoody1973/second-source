@@ -21,7 +21,7 @@ export function missingBillStatements(bill: BillRef, record: CongressBill | null
     const r = filings.get(ref);
     if (r?.source !== "lda") return [];
     const f = r.payload as LdaFiling;
-    if (!billMatches(f, bill)) return [];
+    if (!billMatches(f, bill, record)) return [];
     const end = [`client:${f.client?.id}`, `registrant:${f.registrant?.id}`].find((n) => drawn.nodeIds.has(n));
     return end ? [{ end, ref, date: typeof f.dt_posted === "string" ? f.dt_posted.slice(0, 10) : null }] : [];
   });

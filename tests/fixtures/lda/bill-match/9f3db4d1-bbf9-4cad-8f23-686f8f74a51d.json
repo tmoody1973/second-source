@@ -1,0 +1,958 @@
+{
+  "url": "https://lda.gov/api/v1/filings/9f3db4d1-bbf9-4cad-8f23-686f8f74a51d/",
+  "filing_uuid": "9f3db4d1-bbf9-4cad-8f23-686f8f74a51d",
+  "filing_type": "Q2",
+  "filing_type_display": "2nd Quarter - Report",
+  "filing_year": 2023,
+  "filing_period": "second_quarter",
+  "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/9f3db4d1-bbf9-4cad-8f23-686f8f74a51d/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": "2340800.00",
+  "expenses_method": "A",
+  "expenses_method_display": "A",
+  "posted_by_name": "Anne Balcer, SEVP, Chief of Government Relations & Public Policy",
+  "dt_posted": "2023-07-18T17:14:33-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1615 L Street, N.W.",
+  "registrant_address_2": "9th FLOOR",
+  "registrant_different_address": false,
+  "registrant_city": "WASHINGTON",
+  "registrant_state": "DC",
+  "registrant_zip": "20036",
+  "registrant": {
+    "id": 19194,
+    "url": "https://lda.gov/api/v1/registrants/19194/",
+    "house_registrant_id": 31122,
+    "name": "INDEPENDENT COMMUNITY BANKERS OF AMERICA",
+    "description": null,
+    "address_1": "1100 New York Avenue, NW",
+    "address_2": "Suite 500 East",
+    "address_3": null,
+    "address_4": null,
+    "city": "WASHINGTON",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20005",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "MARY RANDOLPH GANNON",
+    "contact_telephone": "+1 202-821-4438",
+    "dt_updated": "2026-07-22T15:15:33.170534-04:00"
+  },
+  "client": {
+    "id": 126309,
+    "url": "https://lda.gov/api/v1/clients/126309/",
+    "client_id": 12,
+    "name": "INDEPENDENT COMMUNITY BANKERS OF AMERICA",
+    "general_description": null,
+    "client_government_entity": false,
+    "client_self_select": true,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2007-08-14"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "AGR",
+      "general_issue_code_display": "Agriculture",
+      "description": "H.R. 3139 ACRE Act 2023 Farm Bill Reauthorization Adequate Farm Bill Spending Crop Insurance Cryptocurrency Regulation Digital Asset Market Structure Discussion Draft Digital Assets Durbin Amendment on Credit Card Routing; Extension to Credit Cards Farm Credit System Expansion Guaranteed Farm Loans Rural Agriculture and Banking Relief Sec. 1071 of the Dodd Frank Act",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 140270,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BALCER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 66946,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "STEPHEN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KEEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 140269,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SCOTT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MARKS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 82581,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MICHAEL",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MARSHALL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 43406,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAUL",
+            "nickname": null,
+            "middle_name": "G",
+            "last_name": "MERSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68802,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "REBECA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROMERO RAINEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 19521,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": "K",
+            "last_name": "SCANLAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 43316,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "AARON",
+            "nickname": null,
+            "middle_name": "W",
+            "last_name": "STETTER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76836,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SUSAN",
+            "nickname": null,
+            "middle_name": "J",
+            "last_name": "SULLIVAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "BAN",
+      "general_issue_code_display": "Banking",
+      "description": "H.R. 758 Promoting Access to Capital in Underbanked Communities Act of 2023 H.R. 1059 SECURE Notarization Act of 2023 H.R. 1122 Central Bank Digital Currency Anti-Surveillance State Act H.R. 1165 Financial Data Privacy Act of 2023 H.R. 1313 Transparency in CFPB Cost-Benefit Analysis Act H.R. 1749 Making the CFPB Accountable to Small Business Act H.R. 1806 Small LENDER Act H.R. 1810 Bank Loan Privacy Act H.R. 1817 The Preventing Racial Profiling in Lending Act H.R. 2656 Trigger Leads Abatement Act H.R. 2798 CFPB Transparency and Accountability Reform Act H.R. 2891 SAFE Banking Act of 2023 H.R. 3881 Credit Card Competition Act of 2023 H.R. 4198 To amend section 604(c) of the Fair Credit Reporting Act to address the treatment of pre-screening report requests, and for other purposes. H.R. 4204 Shielding Community Banks from Systemic Risk Assessments Act H.R. 4207 Stopping Bonuses for Unsafe and Unsound Banking Act H.R. 4346 Small Bank Holding Company Relief Act H.J. Res. 50 A Resolution of Disapproval under the Congressional Review Act Re: Dodd-Frank Section 1071 H.J. Res. 66 A Resolution of Disapproval under the Congressional Review Act Re: Dodd-Frank Section 1071 S. 1045 Bank Compensation Clawback S. 1212 SECURE Notarization Act of 2023 S. 1323 SAFE Banking Act of 2023 S. 1838 Credit Card Competition Act of 2023 S. 2190 RECOUP Act S.J. Res. 32 A Resolution of Disapproval under the Congressional Review Act Re: Dodd-Frank Section 1071 A bill to provide for the regulation of payment stablecoins, and for other purposes. Anti-money laundering regulation - digital assets Bank Failures Bank mergers Cannabis Banking/Reintroduction of SAFE Banking Act Central Bank Digital Currency Check Fraud Climate Risk Disclosure Requirements Climate Related Financial Regulation Congressional Review Act Resolution of Disapproval for CFPBs Final Rule relating to Small Business Lending Under ECOA Community Bank Access to Capital Community Development Financial Institutions (CDFI) Fund Appropriations Community Reinvestment Act Credit Card Routing Mandates Credit Reporting Credit Union Acquisitions of Community Banks Credit Union Business Lending Powers Credit Union Field of Membership Rules Crypto Assets, Decentralized Finance, and Central Bank Digital Currency Cryptocurrency Regulation Data privacy De Novo Bank Formation Deposit insurance reform Digital Asset Market Structure Discussion Draft. Digital Assets Regulation Dodd Frank Act 1071- Small Business Loan Data Collection Durbin Amendment on Credit Card Routing; Extension to Credit Cards FDIC Deposit Insurance Assessments FDIC Deposit Insurance Policy FDIC Premium Increases Federal Reserve Master Accounts FHFA Capital Rules Financial Data Privacy Flood Insurance Implementation of Dodd Frank Act Section 1033 Implementation of Dodd Frank Act Section 1071 Implementation issues with the Anti-Money Laundering Act of 2020 Industrial Loan Company Charter Policy Military Base Rent Parity Minority depository institutions Opposing the SBAs proposal to repeal the moratorium on the number of Small Business Lending Companies (SBLC) that are permitted to make 7(a) loans. Request for hearing on unfair Credit Union Competition SBA Direct 7(a) Direct Lending Stablecoin, Crypto Currency Regulatory Policy Stablecoins SVB/Signature Bank Failures (no special assessment)",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 140270,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BALCER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121638,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JENNA",
+            "nickname": null,
+            "middle_name": "M",
+            "last_name": "BURKE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 24868,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CHRISTOPHER",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "COLE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 71113,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MICHAEL",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "EMANCIPATOR",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 53688,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WALTER",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "HAYNIE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 66946,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "STEPHEN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KEEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 51767,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JAMES",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KELLER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 140269,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SCOTT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MARKS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 82581,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MICHAEL",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MARSHALL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 143258,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MAYPER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "January 2014 - January 2015, Office of Congresswoman Carolyn McCarthy (D-NY-4); January 2023 - February 2023, Office of Congressman Brad Sherman (D-CA-32)",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 43406,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAUL",
+            "nickname": null,
+            "middle_name": "G",
+            "last_name": "MERSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68802,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "REBECA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROMERO RAINEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 82584,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "TIMOTHY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 19521,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": "K",
+            "last_name": "SCANLAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 43316,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "AARON",
+            "nickname": null,
+            "middle_name": "W",
+            "last_name": "STETTER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76836,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SUSAN",
+            "nickname": null,
+            "middle_name": "J",
+            "last_name": "SULLIVAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 71114,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "LILLIANE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "THOMAS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 255,
+          "name": "Consumer Financial Protection Bureau (CFPB)"
+        },
+        {
+          "id": 54,
+          "name": "Federal Deposit Insurance Corporation (FDIC)"
+        },
+        {
+          "id": 57,
+          "name": "Federal Housing Finance Agency (FHFA)"
+        },
+        {
+          "id": 62,
+          "name": "Federal Reserve System"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 183,
+          "name": "Office of the Comptroller of the Currency (OCC)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 90,
+          "name": "Small Business Administration (SBA)"
+        },
+        {
+          "id": 41,
+          "name": "Treasury, Dept of"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "BUD",
+      "general_issue_code_display": "Budget/Appropriations",
+      "description": "Adequate Farm Bill Spending CDFI Fund Appropriations",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 140270,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BALCER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 140269,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SCOTT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MARKS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 143258,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MAYPER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "January 2014 - January 2015, Office of Congresswoman Carolyn McCarthy (D-NY-4); January 2023 - February 2023, Office of Congressman Brad Sherman (D-CA-32)",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 43406,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAUL",
+            "nickname": null,
+            "middle_name": "G",
+            "last_name": "MERSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68802,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "REBECA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROMERO RAINEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 19521,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": "K",
+            "last_name": "SCANLAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76836,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SUSAN",
+            "nickname": null,
+            "middle_name": "J",
+            "last_name": "SULLIVAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 41,
+          "name": "Treasury, Dept of"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "HOU",
+      "general_issue_code_display": "Housing",
+      "description": "H.R. 1392 NFIP Extension Act H.R. 3564 Middle Class Borrower Protection Act of 2023 H.R. 4349 NFIP Reauthorization and Reform Act S. 2142 NFIP Reauthorization and Reform Act Capital Requirements and FHLB Advances FHFA FHLB System Review FHFA/FHLB Tangible Capital Rule FHLB Reform Four flood insurance Bills GSEs: Reform, Recapitalization, PSPA Amendments, Climate Change Government Sponsored Enterprises Reform and Recapitalization Housing Finance Reform National Flood Insurance Reauthorization TILA-RESPA Integrated Disclosures",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 140270,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ANNE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BALCER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 53688,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WALTER",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "HAYNIE",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 143258,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAM",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MAYPER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "January 2014 - January 2015, Office of Congresswoman Carolyn McCarthy (D-NY-4); January 2023 - February 2023, Office of Congressman Brad Sherman (D-CA-32)",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 43406,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAUL",
+            "nickname": null,
+            "middle_name": "G",
+            "last_name": "MERSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68802,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "REBECA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROMERO RAINEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 82584,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "TIMOTHY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 255,
+          "name": "Consumer Financial Protection Bureau (CFPB)"
+        },
+        {
+          "id": 57,
+          "name": "Federal Housing Finance Agency (FHFA)"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "SMB",
+      "general_issue_code_display": "Small Business",
+      "description": "Opposing the SBAs proposal to repeal the moratorium on the number of Small Business Lending Companies (SBLC) that are permitted to make 7(a) loans. Small Business Direct SBA Lending",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 66946,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "STEPHEN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KEEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 43406,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAUL",
+            "nickname": null,
+            "middle_name": "G",
+            "last_name": "MERSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68802,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "REBECA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROMERO RAINEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        },
+        {
+          "id": 90,
+          "name": "Small Business Administration (SBA)"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TAX",
+      "general_issue_code_display": "Taxation/Internal Revenue Code",
+      "description": "H.R. 4055, the Opportunity Zones Enhancement Act of 2023 S. 1706 Main Street Tax Certainty Act ECORA/ACRE Act- A bill that would make income from the interest on certain loans tax free.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 66946,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "STEPHEN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KEEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 51767,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JAMES",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "KELLER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 140269,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SCOTT",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MARKS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 43406,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "PAUL",
+            "nickname": null,
+            "middle_name": "G",
+            "last_name": "MERSKI",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68802,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "REBECA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "ROMERO RAINEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 19521,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "MARK",
+            "nickname": null,
+            "middle_name": "K",
+            "last_name": "SCANLAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 76836,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SUSAN",
+            "nickname": null,
+            "middle_name": "J",
+            "last_name": "SULLIVAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

@@ -1,0 +1,271 @@
+{
+  "bill": {
+    "bill": {
+      "actions": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/actions?format=json"
+      },
+      "committees": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/committees?format=json"
+      },
+      "congress": 118,
+      "constitutionalAuthorityStatementText": "<pre>\n[Congressional Record Volume 169, Number 110 (Friday, June 23, 2023)]\n[House]\nFrom the Congressional Record Online through the Government Publishing Office [<a href=\"https://www.gpo.gov\">www.gpo.gov</a>]\nBy Mr. MOONEY:\nH.R. 4346.\nCongress has the power to enact this legislation pursuant\nto the following:\nArticle I, Section 8\nThe single subject of this legislation is:\nBank Holding Companies\n[Page H3144]\n</pre>",
+      "cosponsors": {
+        "count": 8,
+        "countIncludingWithdrawnCosponsors": 8,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/cosponsors?format=json"
+      },
+      "introducedDate": "2023-06-23",
+      "latestAction": {
+        "actionDate": "2023-06-23",
+        "text": "Referred to the House Committee on Financial Services."
+      },
+      "legislationUrl": "https://www.congress.gov/bill/118th-congress/house-bill/4346",
+      "number": "4346",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "policyArea": {
+        "name": "Finance and Financial Sector"
+      },
+      "relatedBills": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/relatedbills?format=json"
+      },
+      "sponsors": [
+        {
+          "bioguideId": "M001195",
+          "district": 2,
+          "firstName": "Alexander",
+          "fullName": "Rep. Mooney, Alexander X. [R-WV-2]",
+          "isByRequest": "N",
+          "lastName": "Mooney",
+          "middleName": "X.",
+          "party": "R",
+          "state": "WV",
+          "url": "https://api.congress.gov/v3/member/M001195?format=json"
+        }
+      ],
+      "subjects": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/subjects?format=json"
+      },
+      "summaries": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/summaries?format=json"
+      },
+      "textVersions": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/text?format=json"
+      },
+      "title": "Small Bank Holding Company Relief Act of 2023",
+      "titles": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/118/hr/4346/titles?format=json"
+      },
+      "type": "HR",
+      "updateDate": "2025-05-27T14:16:51Z",
+      "updateDateIncludingText": "2025-05-27T14:16:51Z"
+    },
+    "request": {
+      "billNumber": "4346",
+      "billType": "hr",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "actionCode": "H11100",
+        "actionDate": "2023-06-23",
+        "committees": [
+          {
+            "name": "Financial Services Committee",
+            "systemCode": "hsba00",
+            "url": "https://api.congress.gov/v3/committee/house/hsba00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Referred to the House Committee on Financial Services.",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "Intro-H",
+        "actionDate": "2023-06-23",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in House",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "1000",
+        "actionDate": "2023-06-23",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in House",
+        "type": "IntroReferral"
+      }
+    ],
+    "pagination": {
+      "count": 3
+    },
+    "request": {
+      "billNumber": "4346",
+      "billType": "hr",
+      "billUrl": "https://api.congress.gov/v3/bill/118/hr/4346?format=json",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  },
+  "cosponsors": {
+    "cosponsors": [
+      {
+        "bioguideId": "B001282",
+        "district": 6,
+        "firstName": "Andy",
+        "fullName": "Rep. Barr, Andy [R-KY-6]",
+        "isOriginalCosponsor": true,
+        "lastName": "Barr",
+        "party": "R",
+        "sponsorshipDate": "2023-06-23",
+        "state": "KY",
+        "url": "https://api.congress.gov/v3/member/B001282?format=json"
+      },
+      {
+        "bioguideId": "D000032",
+        "district": 19,
+        "firstName": "Byron",
+        "fullName": "Rep. Donalds, Byron [R-FL-19]",
+        "isOriginalCosponsor": true,
+        "lastName": "Donalds",
+        "party": "R",
+        "sponsorshipDate": "2023-06-23",
+        "state": "FL",
+        "url": "https://api.congress.gov/v3/member/D000032?format=json"
+      },
+      {
+        "bioguideId": "D000594",
+        "district": 15,
+        "firstName": "Monica",
+        "fullName": "Rep. De La Cruz, Monica [R-TX-15]",
+        "isOriginalCosponsor": true,
+        "lastName": "De La Cruz",
+        "party": "R",
+        "sponsorshipDate": "2023-06-23",
+        "state": "TX",
+        "url": "https://api.congress.gov/v3/member/D000594?format=json"
+      },
+      {
+        "bioguideId": "O000175",
+        "district": 5,
+        "firstName": "Andrew",
+        "fullName": "Rep. Ogles, Andrew [R-TN-5]",
+        "isOriginalCosponsor": true,
+        "lastName": "Ogles",
+        "party": "R",
+        "sponsorshipDate": "2023-06-23",
+        "state": "TN",
+        "url": "https://api.congress.gov/v3/member/O000175?format=json"
+      },
+      {
+        "bioguideId": "N000193",
+        "district": 3,
+        "firstName": "Zachary",
+        "fullName": "Rep. Nunn, Zachary [R-IA-3]",
+        "isOriginalCosponsor": true,
+        "lastName": "Nunn",
+        "party": "R",
+        "sponsorshipDate": "2023-06-23",
+        "state": "IA",
+        "url": "https://api.congress.gov/v3/member/N000193?format=json"
+      },
+      {
+        "bioguideId": "L000569",
+        "district": 3,
+        "firstName": "Blaine",
+        "fullName": "Rep. Luetkemeyer, Blaine [R-MO-3]",
+        "isOriginalCosponsor": false,
+        "lastName": "Luetkemeyer",
+        "party": "R",
+        "sponsorshipDate": "2023-07-17",
+        "state": "MO",
+        "url": "https://api.congress.gov/v3/member/L000569?format=json"
+      },
+      {
+        "bioguideId": "W000816",
+        "district": 25,
+        "firstName": "Roger",
+        "fullName": "Rep. Williams, Roger [R-TX-25]",
+        "isOriginalCosponsor": false,
+        "lastName": "Williams",
+        "party": "R",
+        "sponsorshipDate": "2024-02-09",
+        "state": "TX",
+        "url": "https://api.congress.gov/v3/member/W000816?format=json"
+      },
+      {
+        "bioguideId": "H001072",
+        "district": 2,
+        "firstName": "J.",
+        "fullName": "Rep. Hill, J. French [R-AR-2]",
+        "isOriginalCosponsor": false,
+        "lastName": "Hill",
+        "middleName": "French",
+        "party": "R",
+        "sponsorshipDate": "2024-04-11",
+        "state": "AR",
+        "url": "https://api.congress.gov/v3/member/H001072?format=json"
+      }
+    ],
+    "pagination": {
+      "count": 8,
+      "countIncludingWithdrawnCosponsors": 8
+    },
+    "request": {
+      "billNumber": "4346",
+      "billType": "hr",
+      "billUrl": "https://api.congress.gov/v3/bill/118/hr/4346?format=json",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  },
+  "committees": {
+    "committees": [
+      {
+        "activities": [
+          {
+            "date": "2023-06-23T13:01:25Z",
+            "name": "Referred To"
+          }
+        ],
+        "chamber": "House",
+        "name": "Financial Services Committee",
+        "systemCode": "hsba00",
+        "type": "Standing",
+        "url": "https://api.congress.gov/v3/committee/house/hsba00?format=json"
+      }
+    ],
+    "pagination": {
+      "count": 1
+    },
+    "request": {
+      "billNumber": "4346",
+      "billType": "hr",
+      "billUrl": "https://api.congress.gov/v3/bill/118/hr/4346?format=json",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  }
+}

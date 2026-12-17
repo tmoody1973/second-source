@@ -2,12 +2,13 @@
 // The model's own `solid` or `tier` value never reaches this function.
 import { parseNodeId, type NodeId, type Relationship } from "@/lib/domain";
 import type { SourceRecord } from "@/lib/records/cache";
-import { billMatches, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { billMatch, type BillFacts, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 
 export type LinkToCheck = { from: NodeId; to: NodeId; recordRef: string; relationship: Relationship };
 export type LinkVerdict =
   | { verdict: "solid" }
-  // ponytail: nothing returns "dashed" yet; the checks that earn a dashed line arrive with the leads work (Phase 2).
+  // Dashed: the filing names the bill's number, but the bill's own record is not on file to check it against, or the text ties
+  // the number to another Act, a law or a Congress (review C1).
   | { verdict: "dashed"; why: string }
   | { verdict: "dropped"; reason: "record_not_on_file" | "record_does_not_show_link" };
 
@@ -15,7 +16,7 @@ export type LinkVerdict =
 export const isRecordRef = (ref: string): boolean => /^(lda|fec|congress|senate):\S+$/.test(ref);
 
 const BILL = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/;
-const billRef = (identifier: string): BillRef | null => {
+export const billRef = (identifier: string): BillRef | null => {
   const m = BILL.exec(identifier);
   return m ? { type: m[1] as BillRef["type"], number: Number(m[2]), congress: Number(m[3]) } : null;
 };
@@ -35,10 +36,6 @@ function ldaShows(f: LdaFiling, kind: string, identifier: string): boolean {
   if (kind === "client") return idIs(f.client?.id, identifier);
   if (kind === "registrant") return idIs(f.registrant?.id, identifier);
   if (kind === "lobbyist") return lobbyistIds(f).has(identifier);
-  if (kind === "bill") {
-    const ref = billRef(identifier);
-    return ref !== null && billMatches(f, ref);
-  }
   return false; // a member, committee or lead is not something an lda.gov filing identifies
 }
 
@@ -52,7 +49,17 @@ function fits(relationship: Relationship, a: string, b: string): boolean {
   return false;
 }
 
-export function checkLink(link: LinkToCheck, record: SourceRecord | null): LinkVerdict {
+/** The bill end of a link: the bill's own record says when it was introduced and what it is called (review C1). */
+function billVerdict(f: LdaFiling, identifier: string, bill: BillFacts | null | undefined): LinkVerdict {
+  const ref = billRef(identifier);
+  const m = ref === null ? null : billMatch(f, ref, bill ?? undefined);
+  if (m === null || m.tier === "no") return { verdict: "dropped", reason: "record_does_not_show_link" };
+  if (m.tier === "near") return { verdict: "dashed", why: `The filing ${m.why}.` };
+  return bill ? { verdict: "solid" } : { verdict: "dashed", why: "The bill's own record is not on file, so the filing's dates are not checked against it." };
+}
+
+/** `bill`: the Congress.gov record of the link's bill end, when it has one. Without it a bill line is never solid. */
+export function checkLink(link: LinkToCheck, record: SourceRecord | null, bill?: BillFacts | null): LinkVerdict {
   if (!isRecordRef(link.recordRef) || record === null) return { verdict: "dropped", reason: "record_not_on_file" };
   const notShown: LinkVerdict = { verdict: "dropped", reason: "record_does_not_show_link" };
   // Structured checks per source (FEC, Congress, Senate) come later (ledger blocker); until then they fail closed.
@@ -60,5 +67,7 @@ export function checkLink(link: LinkToCheck, record: SourceRecord | null): LinkV
   const [a, b] = [parseNodeId(link.from), parseNodeId(link.to)];
   if (a === null || b === null || link.from === link.to || !fits(link.relationship, a.kind, b.kind)) return notShown;
   const f = record.payload as LdaFiling;
-  return ldaShows(f, a.kind, a.identifier) && ldaShows(f, b.kind, b.identifier) ? { verdict: "solid" } : notShown;
+  const [party, other] = a.kind === "bill" ? [b, a] : [a, b];
+  if (!ldaShows(f, party.kind, party.identifier)) return notShown;
+  return other.kind === "bill" ? billVerdict(f, other.identifier, bill) : ldaShows(f, other.kind, other.identifier) ? { verdict: "solid" } : notShown;
 }

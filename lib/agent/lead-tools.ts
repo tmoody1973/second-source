@@ -6,9 +6,11 @@ import { flatten } from "@/lib/hunts/parse";
 import { saveLeads } from "@/lib/leads/store";
 import { raiseLeads } from "@/lib/leads/raise";
 import { leadWithSteps, runLeadChecks, type LeadWithSteps } from "@/lib/leads/steps";
-import { checkLink } from "@/lib/map/check-link";
+import { billRef, checkLink } from "@/lib/map/check-link";
+import { billNodeId, billRecordRef } from "@/lib/map/bill-node";
+import type { CongressBill } from "@/lib/sources/congress";
 import { getRecords, refFor, type SourceRecord } from "@/lib/records/cache";
-import type { LdaFiling, LdaFilingQuery } from "@/lib/sources/lda";
+import { billsIn, congressOf, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import { searchLobbying, type ToolDeps } from "./tools";
 
 const MAX_LEADS_RETURNED = 12;
@@ -20,24 +22,29 @@ async function cachedFilings(db: Db, uuids: readonly string[]): Promise<{ record
 }
 
 /** Bills a filing's own text names ("S. 1367", "H.R. 2794"), in the Congress its filing year falls in. */
-function billsNamed(f: LdaFiling): readonly NodeId[] {
-  const congress = Math.floor((f.filing_year - 1789) / 2) + 1;
+const billsNamed = (f: LdaFiling): readonly NodeId[] => {
+  const congress = congressOf(f.filing_year);
   const text = (f.lobbying_activities ?? []).map((a) => `${a.description ?? ""}`).join("\n");
-  const ids = new Set<NodeId>();
-  for (const m of text.matchAll(/\b(S\.?|H\.?\s?R\.?|S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?)\s*(\d{1,5})\b/gi)) {
-    const kind = (m[1] ?? "").toLowerCase().replace(/[.\s]/g, "");
-    const type = kind === "s" ? "s" : kind === "hr" ? "hr" : kind === "sjres" ? "sjres" : "hjres";
-    ids.add(nodeId("bill", `${type}${Number(m[2])}-${congress}`));
-  }
-  return [...ids];
-}
+  return billsIn(text).map((b) => billNodeId({ ...b, congress }) as NodeId);
+};
 
-export type LinkCandidate = { from: string; to: string; relationship: Relationship; recordRef: string; verdict: "solid" | "dropped"; reason?: string };
+export type LinkCandidate = { from: string; to: string; relationship: Relationship; recordRef: string; verdict: "solid" | "dashed" | "dropped"; reason?: string };
 
 /** The links each cached filing can back, already run through the same check the server applies to the model's own lines. */
 export async function getLinks(db: Db, uuids: readonly string[]) {
   const { records, missing } = await cachedFilings(db, uuids);
   const out: LinkCandidate[] = [];
+  // Each named bill's own record, for its introduction date and title (review C1); one read for all of them.
+  const billIds = [...new Set(records.flatMap((r) => billsNamed(r.payload as LdaFiling)))];
+  const billRecords = await getRecords(db, billIds.flatMap((id) => {
+    const b = billRef(id.slice(5));
+    return b ? [billRecordRef(b)] : [];
+  }));
+  const factsOf = (id: string): CongressBill | null => {
+    const b = billRef(id.slice(5));
+    const r = b ? billRecords.get(billRecordRef(b)) : undefined;
+    return r?.source === "congress" ? (r.payload as CongressBill) : null;
+  };
   for (const rec of records) {
     const f = rec.payload as LdaFiling;
     if (f.registrant?.id == null || f.client?.id == null) continue;
@@ -50,8 +57,8 @@ export async function getLinks(db: Db, uuids: readonly string[]) {
       }
     }
     for (const [from, to, relationship] of pairs) {
-      const v = checkLink({ from, to, relationship, recordRef: rec.ref }, rec);
-      out.push({ from, to, relationship, recordRef: rec.ref, verdict: v.verdict === "solid" ? "solid" : "dropped", ...(v.verdict === "dropped" ? { reason: v.reason } : {}) });
+      const v = checkLink({ from, to, relationship, recordRef: rec.ref }, rec, to.startsWith("bill:") ? factsOf(to) : undefined);
+      out.push({ from, to, relationship, recordRef: rec.ref, verdict: v.verdict, ...(v.verdict === "dropped" ? { reason: v.reason } : v.verdict === "dashed" ? { reason: v.why } : {}) });
     }
   }
   return { status: "ok" as const, links: out, notInCache: missing };

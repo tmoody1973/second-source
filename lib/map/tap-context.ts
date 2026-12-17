@@ -8,8 +8,11 @@ import { parseNodeId } from "@/lib/domain";
 import { filingView, searchLobbying, type ToolSources } from "@/lib/agent/tools";
 import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import type { ChatMessage } from "@/lib/model/gateway";
-import type { SourceRecord } from "@/lib/records/cache";
-import { applyAmendments, billMatches, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+import { getRecords, type SourceRecord } from "@/lib/records/cache";
+import type { CongressBill } from "@/lib/sources/congress";
+import { applyAmendments, billMatches, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+import { billRef } from "./check-link";
+import { billRecordRef } from "./bill-node";
 
 /** The MapNode statements of what is already on the map, as lang-core text. */
 export type MapProgram = string;
@@ -37,10 +40,6 @@ export async function savedMap(db: Db, owner: string, investigationId: string): 
   return { program, nodeIds: saved.map((r) => r.id) };
 }
 
-function billRef(identifier: string): BillRef | null {
-  const m = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(identifier);
-  return m ? { type: m[1] as BillRef["type"], number: Number(m[2]), congress: Number(m[3]) } : null;
-}
 
 type Row = typeof sourceRecords.$inferSelect;
 const toRecord = (r: Row): SourceRecord => ({ ref: r.ref as SourceRecord["ref"], source: "lda", nativeId: r.recordId, url: r.url, fetchedAt: r.fetchedAt.toISOString(), payload: r.payload });
@@ -60,7 +59,11 @@ export async function cachedFor(db: Db, node: string): Promise<readonly SourceRe
   } else if (p.kind === "bill") {
     const b = billRef(p.identifier);
     if (!b) return [];
-    rows = (await db.select().from(sourceRecords).where(and(lda, sql`${sourceRecords.payload}::text like ${`%${b.number}%`}`))).filter((r) => billMatches(r.payload as LdaFiling, b));
+    // Checked against the bill's own record when it is cached: a filing whose period ended before the bill was introduced, or
+    // whose text ties the number to another Act, is not one of its filings (review C1).
+    const bill = (await getRecords(db, [billRecordRef(b)])).get(billRecordRef(b));
+    const facts = bill?.source === "congress" ? (bill.payload as CongressBill) : undefined;
+    rows = (await db.select().from(sourceRecords).where(and(lda, sql`${sourceRecords.payload}::text like ${`%${b.number}%`}`))).filter((r) => billMatches(r.payload as LdaFiling, b, facts));
   }
   return rows.map(toRecord);
 }

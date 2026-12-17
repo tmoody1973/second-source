@@ -9,7 +9,7 @@ import { billCacheKey, billFilings, billRecord, filingRecord, type ToolDeps } fr
 import { factRows } from "@/lib/panel/rows";
 import { cached } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
-import { applyAmendments, shortTitle, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { applyAmendments, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 import { cachedFor } from "@/lib/map/tap-context";
 import type { FactRow } from "@/lib/panel/facts";
 import type { BillLobbying, BillResult } from "./card";
@@ -62,8 +62,10 @@ async function withHeld(d: ToolDeps, nodeId: string, found: readonly LdaFiling[]
 
 async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>): Promise<BillLobbying> {
   const got = await bill;
+  // Without the bill's own record its introduction date is unknown, so no filing can be checked against it (review C1).
+  if (got.status !== "ok") return { status: "not_counted", reason: "could_not_check" };
   const nodeId = `bill:${b.type}${b.number}-${b.congress}`;
-  const { searched, result: r } = await billFilings([b], d, [got.status === "ok" ? shortTitle(got.bill.title) : null]);
+  const { searched, result: r } = await billFilings([b], d, [got.bill]);
   if (r.status === "none") {
     const { rows, alsoHeld } = await withHeld(d, nodeId, []);
     return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}) };

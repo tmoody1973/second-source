@@ -9,7 +9,7 @@ import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
 import type { CongressBill, CongressBillRef } from "@/lib/sources/congress";
 import type { FecReceipt } from "@/lib/sources/fec";
 import { billNodeId } from "@/lib/map/bill-node";
-import { applyAmendments, billLabel, billMatches, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+import { applyAmendments, billLabel, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
 import type { SourceName, SourceResult } from "@/lib/sources/result";
 
@@ -102,29 +102,34 @@ const postedDesc = (a: LdaFiling, b: LdaFiling): number => String(b.dt_posted ??
  * shared limiter waits rather than fail. A query with more is marked partial, never passed off as whole. */
 export const BILL_MAX_PAGES = 20;
 
-/** A bill's short title from its Congress.gov record, read through the cache under get_bill's key; null when there is none. */
-async function titleOf(b: BillRef, d: ToolDeps): Promise<string | null> {
+/** A bill's Congress.gov record, read through the cache under get_bill's key; null when there is none. */
+async function factsOf(b: BillRef, d: ToolDeps): Promise<CongressBill | null> {
   try {
     const r = await cached(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS);
-    return r.status === "ok" ? shortTitle(r.rows[0]?.title) : null;
+    return r.status === "ok" ? (r.rows[0] ?? null) : null;
   } catch {
-    return null; // no title: the number spellings are still searched, and `searched` says so
+    return null; // no record: the number spellings are still searched, and `searched` says so
   }
 }
 
-export type BillFilings = { readonly searched: readonly string[]; readonly result: SourceResult<LdaFiling> };
+/** `near`: filings that name the number but whose text ties it to another Act, a law or a Congress (review C1). They are not
+ * the bill's filings: never counted, never solid. */
+export type BillFilings = { readonly searched: readonly string[]; readonly result: SourceResult<LdaFiling>; readonly near: readonly { filing: LdaFiling; why: string }[] };
 
 /**
  * The filings that name these bills in one Congress: each bill in every spelling and by its short title, in both of the
- * Congress's years, every page, joined by filing_uuid, kept only when billMatches finds the bill's own number in an activity,
- * with amendments applied. Read through the record cache. `searched` is every phrase sent to lda.gov; `truncated` when any
- * query hit the page cap: the list is partial. `titles` skips the Congress.gov read when the caller already has the record.
+ * Congress's years, every page, joined by filing_uuid, kept when billMatch finds the bill's own number in an activity,
+ * with amendments applied. Read through the record cache. Then each is checked against its bill's own record (review C1):
+ * a filing whose period ended before the bill was introduced is left out, and one whose text ties the number to another Act
+ * is a near match. `searched` is every phrase sent to lda.gov; `truncated` when any query hit the page cap: the list is
+ * partial. `records` skips the Congress.gov read when the caller already has them.
  * The key starts "bills-all" because manifests cached under the older bills/ key were read two pages a query and not marked partial.
  */
-export async function billFilings(bills: readonly BillRef[], d: ToolDeps, titles?: readonly (string | null)[]): Promise<BillFilings> {
+export async function billFilings(bills: readonly BillRef[], d: ToolDeps, records?: readonly (BillFacts | null)[]): Promise<BillFilings> {
   const congress = bills[0]?.congress;
   if (congress === undefined || bills.some((b) => b.congress !== congress)) throw new Error("billFilings takes bills of one Congress");
-  const named = [...new Set((titles ?? (await Promise.all(bills.map((b) => titleOf(b, d))))).filter((t): t is string => !!t))];
+  const facts = records ?? (await Promise.all(bills.map((b) => factsOf(b, d))));
+  const named = [...new Set(facts.map((f) => shortTitle(f?.title ?? undefined)).filter((t): t is string => !!t))];
   const searched = [...bills.flatMap(billSpellings), ...named.map((t) => JSON.stringify(t))];
   const years = yearsOf(congress);
   const queries: LdaFilingQuery[] = searched.flatMap((p) => years.map((filing_year) => ({ filing_specific_lobbying_issues: p, filing_year })));
@@ -133,7 +138,7 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, titles
     const failed = answers.find((a) => a.status === "could_not_check");
     if (failed) return failed; // one phrase unanswered means the list could be short: say we could not check
     const joined = new Map<string, LdaFiling>();
-    for (const a of answers) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatches(f, b))) joined.set(f.filing_uuid, f);
+    for (const a of answers) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
     const rows = [...applyAmendments([...joined.values()])].sort(postedDesc);
     const fetchedAt = answers.map((a) => (a.status === "could_not_check" ? "" : a.fetchedAt)).sort().at(-1) ?? nowIso(d);
     const partial = answers.some((a) => a.status === "ok" && a.truncated);
@@ -141,7 +146,16 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, titles
     return { status: "ok", rows, fetchedAt, ...(partial ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
   };
   const key = { source: "lda" as const, query: `bills-all/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}${named.length ? `/${named.join("+")}` : ""}` };
-  return { searched, result: await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS) };
+  const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS);
+  if (r.status !== "ok") return { searched, result: r, near: [] };
+  const verdicts = r.rows.map((f) => {
+    const ms = bills.map((b, i) => billMatch(f, b, facts[i] ?? undefined));
+    return { f, match: ms.some((m) => m.tier === "match"), near: ms.find((m): m is Extract<BillMatch, { tier: "near" }> => m.tier === "near") };
+  });
+  const rows = verdicts.filter((v) => v.match).map((v) => v.f);
+  const near = verdicts.flatMap((v) => (!v.match && v.near ? [{ filing: v.f, why: v.near.why }] : []));
+  if (rows.length === 0 && !r.truncated) return { searched, result: { status: "none", fetchedAt: r.fetchedAt }, near };
+  return { searched, result: { ...r, rows, ...(r.truncated ? { truncated: { ...r.truncated, fetched: rows.length } } : {}) }, near };
 }
 
 /**
@@ -153,7 +167,8 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], f
   const congress = congressOf(filingYear ?? Number(nowIso(d).slice(0, 4)));
   const bills: BillRef[] = asked.map((b) => ({ ...b, congress }));
   const years = yearsOf(congress);
-  const r = shaped((await billFilings(bills, d)).result, "lda", filingRecord(d), filingView);
+  const found = await billFilings(bills, d);
+  const r = shaped(found.result, "lda", filingRecord(d), filingView);
   const total = r.status === "ok" ? r.records.length : 0;
   const partial = r.status === "ok" && r.truncated === true;
   const bill = {
@@ -161,7 +176,7 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], f
     congress,
     years,
     ids: bills.map(billNodeId),
-    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${bills.map(billLabel).join(" or ")}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${total > MAX_BILL_FILINGS ? ` The list was cut: the ${MAX_BILL_FILINGS} newest of ${total} filings.` : ""}${partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}`,
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${bills.map(billLabel).join(" or ")}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${total > MAX_BILL_FILINGS ? ` The list was cut: the ${MAX_BILL_FILINGS} newest of ${total} filings.` : ""}${partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
