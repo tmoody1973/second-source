@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { createParser } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -39,14 +39,17 @@ describe("map library", () => {
     expect(prompt).toContain("At most 12 new nodes per reply");
   });
 
-  it("renders the first answer: 12 node buttons, 8 solid links, none dashed", async () => {
+  it("renders the first answer: 12 node buttons (8 until '+ 2 more' shows the last 2 organizations and their firms), 8 solid links, none dashed", async () => {
     const program = await firstAnswer();
     const { container } = render(
       <MapProvider value={{ onSelectNode: () => {} }}>
         <div style={{ width: 1600, height: 900 }}><Renderer response={program} library={mapUiLibrary} /></div>
       </MapProvider>,
     );
-    expect(screen.getAllByRole("button", { name: /^[A-Z]/ }).filter((b) => b.hasAttribute("data-state"))).toHaveLength(12);
+    const boxes = () => screen.getAllByRole("button", { name: /^[A-Z]/ }).filter((b) => b.hasAttribute("data-state"));
+    expect(boxes()).toHaveLength(8); // two firms hired only by the hidden two are hidden with them
+    fireEvent.click(screen.getByRole("button", { name: "+ 2 more organizations" }));
+    expect(boxes()).toHaveLength(12);
     expect(container.querySelectorAll('path[data-tier="solid"]')).toHaveLength(8);
     expect(container.querySelectorAll('path[data-tier="dashed"]')).toHaveLength(0);
   });

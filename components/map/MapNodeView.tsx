@@ -1,9 +1,12 @@
 "use client";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { formatUsd } from "@/components/evidence/style";
 import type { NodeView } from "@/lib/map/display";
+import { TOP_ORGS, type MapBox } from "@/lib/map/layout";
 import { useMapContext } from "./map-context";
 
-export type MapNodeData = { node: NodeView; border: "solid" | "dashed"; [key: string]: unknown };
+/** `dim`: another box is hovered or focused and this one is not connected to it. `onHover`: that box changes. */
+export type MapNodeData = { node: NodeView; border: "solid" | "dashed"; box?: MapBox; dim?: boolean; onHover?: (id: string | null) => void; [key: string]: unknown };
 export type MapFlowNode = Node<MapNodeData, "mapnode">;
 
 const KIND_LABEL: Record<string, string> = {
@@ -22,7 +25,7 @@ const hidden = { opacity: 0, pointerEvents: "none" as const };
  * React Flow turns pointer events off on nodes that are neither selectable nor draggable, so the button turns them back on. */
 export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const { onSelectNode, selectedNodeId } = useMapContext();
-  const { node, border } = data;
+  const { node, border, box, dim, onHover } = data;
   const dropped = node.state === "dropped";
   const selected = node.state === "selected" || (selectedNodeId != null && selectedNodeId === node.id);
   const lead = node.kind === "lead" && !dropped;
@@ -30,7 +33,11 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const edge = selected && !lead ? "border-coral" : dropped ? "border-dim" : lead ? "border-coral" : "border-bone";
   const tone = `${edge} ${dropped ? "text-mute" : lead ? "bg-coral text-on-light" : "bg-panel text-bone"}`;
   const ring = selected && lead ? "outline outline-2 outline-offset-2 outline-bone" : "";
-  const kind = `${KIND_LABEL[node.kind] ?? node.kind}${dropped ? ", dropped" : ""}`;
+  const inHouse = box?.inHouse === true;
+  const kind = `${inHouse ? "Organization" : (KIND_LABEL[node.kind] ?? node.kind)}${dropped ? ", dropped" : ""}`;
+  const folded = box && box.folded > 0 ? `${box.folded} ${box.folded === 1 ? "lobbyist" : "lobbyists"}` : null;
+  // Dollars sit in the organization's box (rule 7), counted from its own filings; the model's sublabel shows when there are none.
+  const detail = box?.amountUsd != null ? `${formatUsd(box.amountUsd)} reported` : (node.sublabel ?? null);
   return (
     <>
       <Handle type="target" position={Position.Left} isConnectable={false} style={hidden} />
@@ -41,19 +48,46 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         data-border={border}
         data-kind={node.kind}
         data-node-id={node.id}
+        data-in-house={inHouse || undefined}
+        title={[node.label, node.sublabel].filter(Boolean).join(". ")}
         onClick={() => onSelectNode(node.id)}
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;
           e.preventDefault(); // one call per press: the browser's own click on Enter is suppressed
           onSelectNode(node.id);
         }}
-        className={`nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring}`}
+        onMouseEnter={() => onHover?.(node.id)}
+        onMouseLeave={() => onHover?.(null)}
+        onFocus={() => onHover?.(node.id)}
+        onBlur={() => onHover?.(null)}
+        className={`nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
-        <span className="line-clamp-2 font-body text-[13px] font-bold leading-tight">{node.label}</span>
-        {node.sublabel ? <span className="truncate font-body text-xs">{node.sublabel}</span> : null}
-        <span className="font-mono text-xs uppercase tracking-wider">{kind}</span>
+        <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}</span>
+        {detail ? <span className="truncate font-body text-xs">{detail}</span> : null}
+        <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
+          <span>{kind}</span>
+          {inHouse ? <span className="border border-current px-1">In-house</span> : null}
+          {folded ? <span className="truncate normal-case tracking-normal">· {folded}</span> : null}
+        </span>
       </button>
       <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />
     </>
+  );
+}
+
+export type MapMoreData = { hidden: number; expanded: boolean; onToggle: () => void; [key: string]: unknown };
+export type MapMoreNode = Node<MapMoreData, "mapmore">;
+
+/** "+ N more" under the organizations: the rest of them, smaller by reported dollars, a press away (rule 4). */
+export function MapMoreView({ data }: NodeProps<MapMoreNode>) {
+  return (
+    <button
+      type="button"
+      aria-expanded={data.expanded}
+      onClick={data.onToggle}
+      className="nodrag nopan pointer-events-auto h-full w-full cursor-pointer rounded-none border-2 border-bone bg-ground px-3 text-left font-mono text-xs uppercase tracking-wider text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+    >
+      {data.expanded ? `Show the top ${TOP_ORGS} only` : `+ ${data.hidden} more ${data.hidden === 1 ? "organization" : "organizations"}`}
+    </button>
   );
 }

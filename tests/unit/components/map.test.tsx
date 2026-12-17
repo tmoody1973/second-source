@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MapCanvasView } from "@/components/map/MapCanvas";
-import { labelPoint } from "@/components/map/MapLinkEdge";
 import { MapProvider } from "@/components/map/map-context";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
@@ -113,27 +112,76 @@ describe("map components", () => {
   });
 });
 
-describe("link labels (task 22: labels on a shared trunk stacked on one spot)", () => {
-  it("a label sits at the end of its line, left of the box it points to, not at the line's midpoint", () => {
-    expect(labelPoint(500, 300)).toEqual({ x: 492, y: 300 });
-  });
+describe("a map a person can read (task 24a)", () => {
+  const filed = { filedPeriod: "Q1 2026", filedDate: "2026-01-15", onBehalfOf: false, selfFiled: false } as const;
+  const ids = (container: HTMLElement) => [...container.querySelectorAll("button[data-node-id]")].map((b) => b.getAttribute("data-node-id"));
 
-  it("labels into the same box stack a touch target apart, centred on the box", () => {
-    const ys = [0, 1].map((s) => labelPoint(500, 300, s, 2).y);
-    expect(ys).toEqual([278, 322]);
-  });
-
-  it("many labels into one box stay within its band, so they never reach the next box's labels", () => {
-    const ys = [0, 1, 2, 3, 4].map((s) => labelPoint(500, 300, s, 5).y);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(96 - 20);
-    expect(new Set(ys).size).toBe(5);
-  });
-
-  it("two links into one box get different label positions on the map", () => {
-    const both: LinkView[] = [solid, { ...solid, from: "client:74403", recordRef: "lda:dd1167c8-bdd9-4b20-970d-a5c0523e07fc", relationship: "lists_lobbyist" }];
+  it("no words on the lines: each line has only its square, at its own spot", () => {
+    const both: LinkView[] = [solid, { ...solid, to: "client:74403", recordRef: "lda:dd1167c8-bdd9-4b20-970d-a5c0523e07fc" }];
     const { container } = draw(both);
-    const spots = [...container.querySelectorAll<HTMLElement>(".react-flow__edgelabel-renderer [style*='translate']")].map((e) => e.style.transform);
+    const labels = container.querySelector(".react-flow__edgelabel-renderer")!;
+    expect(labels.textContent).toBe("");
+    const spots = [...labels.querySelectorAll<HTMLElement>("[style*='translate']")].map((e) => e.style.transform);
     expect(spots).toHaveLength(2);
     expect(new Set(spots).size).toBe(2);
+    expect(within(screen.getByRole("group", { name: "Legend" })).getByText("Dollars are whole filings, all issues")).toBeTruthy();
+  });
+
+  it("the organization's box carries the dollars its own filing reports", () => {
+    draw([{ ...solid, ...filed, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }]);
+    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$30,000 reported");
+  });
+
+  it("an organization that files for itself is one box tagged in-house, only on the filing's own flag", () => {
+    const pin: NodeView[] = [
+      { id: "registrant:401108841", kind: "lobbying_firm", label: "PINTEREST, INC.", tier: "tentative" },
+      { id: "client:61226", kind: "organization", label: "PINTEREST, INC.", tier: "tentative" },
+    ];
+    const link = (selfFiled: boolean): LinkView => ({ ...solid, ...filed, from: pin[0]!.id, to: pin[1]!.id, filedFirm: 401108841, filedClient: 61226, selfFiled });
+    const { container } = draw([link(true)], { nodes: pin });
+    expect(ids(container)).toEqual(["client:61226"]);
+    expect(container.querySelector('[data-node-id="client:61226"]')!.getAttribute("data-in-house")).toBe("true");
+    cleanup();
+    const two = draw([link(false)], { nodes: pin });
+    expect(ids(two.container).sort()).toEqual(["client:61226", "registrant:401108841"]);
+  });
+
+  it("shows the top six organizations; '+ N more' shows the rest", () => {
+    const firm = nodes[0]!;
+    const orgs: NodeView[] = Array.from({ length: 8 }, (_, i) => ({ id: `client:${i + 1}`, kind: "organization", label: `ORG ${i + 1}`, tier: "tentative" }));
+    const links = orgs.map((o, i): LinkView => ({ ...solid, ...filed, to: o.id, recordRef: `lda:00000000-0000-0000-0000-00000000000${i}`, filedUsd: (i + 1) * 1000, filedKind: "income", filedFirm: 76855, filedClient: i + 1 }));
+    const { container } = draw(links, { nodes: [firm, ...orgs] });
+    expect(container.querySelectorAll('button[data-kind="organization"]')).toHaveLength(6);
+    const more = screen.getByRole("button", { name: "+ 2 more organizations" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(container.querySelectorAll('button[data-kind="organization"]')).toHaveLength(8);
+  });
+
+  it("lobbyists stay folded under their firm until it is chosen", () => {
+    const lob: NodeView = { id: "lobbyist:1", kind: "lobbyist", label: "A LOBBYIST", tier: "tentative" };
+    const listed: LinkView = { ...solid, to: lob.id, relationship: "lists_lobbyist" };
+    const { container } = draw([solid, listed], { nodes: [...nodes, lob] });
+    expect(ids(container)).not.toContain("lobbyist:1");
+    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).textContent).toContain("1 lobbyist");
+    cleanup();
+    const open = draw([solid, listed], { nodes: [...nodes, lob], selectedNodeId: "registrant:76855" });
+    expect(ids(open.container)).toContain("lobbyist:1");
+  });
+
+  it("pointing at a box lights its lines and boxes and dims the rest; leaving puts it back", () => {
+    const other: NodeView = { id: "registrant:1", kind: "lobbying_firm", label: "OTHER FIRM", tier: "tentative" };
+    const { container } = draw([solid, { ...dashed, from: other.id }], { nodes: [...nodes, other] });
+    const fanuc = screen.getByRole("button", { name: /^FANUC/ });
+    fireEvent.mouseEnter(fanuc);
+    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).className).not.toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");
+    const widths = [...container.querySelectorAll<SVGPathElement>("path[data-tier]")].map((p) => p.style.strokeWidth);
+    expect(widths.sort()).toEqual(["2", "3"]);
+    fireEvent.mouseLeave(fanuc);
+    expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).not.toContain("opacity-25");
+    fireEvent.focus(fanuc); // keyboard focus does the same
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");
   });
 });

@@ -88,6 +88,8 @@ test("Tab reaches every map node, and Enter opens its panel", async ({ page }) =
   await serveFixtures(page);
   await askDemo(page);
   const nodes = page.locator("button[data-kind]");
+  // The map shows the top 6 of its 8 organizations; the rest are one press away (Task 24a, rule 4).
+  await page.getByRole("button", { name: "+ 2 more organizations" }).click();
   await expect(nodes).toHaveCount(12);
   const want = new Set(await nodes.evaluateAll((bs) => bs.map((b) => b.textContent ?? "")));
   const reached = new Set<string>();

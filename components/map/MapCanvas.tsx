@@ -4,13 +4,13 @@ import { Position, ReactFlow, useReactFlow, useViewportStore, type EdgeTypes, ty
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, zoomToFit } from "@/lib/map/fit";
-import { layout, NODE_HEIGHT, NODE_WIDTH, type Point } from "@/lib/map/layout";
+import { BOX_H, BOX_W, mapScene, type Point } from "@/lib/map/layout";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
 import { MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
-import { MapNodeView, type MapFlowNode } from "./MapNodeView";
+import { MapMoreView, MapNodeView, type MapFlowNode, type MapMoreNode } from "./MapNodeView";
 
-const nodeTypes: NodeTypes = { mapnode: MapNodeView };
+const nodeTypes: NodeTypes = { mapnode: MapNodeView, mapmore: MapMoreView };
 const edgeTypes: EdgeTypes = { maplink: MapLinkEdge };
 
 export type MapCanvasProps = {
@@ -61,9 +61,13 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
 }
 
 const handles = [
-  { type: "target" as const, position: Position.Left, x: 0, y: NODE_HEIGHT / 2, width: 1, height: 1 },
-  { type: "source" as const, position: Position.Right, x: NODE_WIDTH, y: NODE_HEIGHT / 2, width: 1, height: 1 },
+  { type: "target" as const, position: Position.Left, x: 0, y: BOX_H / 2, width: 1, height: 1 },
+  { type: "source" as const, position: Position.Right, x: BOX_W, y: BOX_H / 2, width: 1, height: 1 },
 ];
+const MORE_H = 44;
+
+/** "id:x,y" for every box: a stable value to tell whether the positions changed. */
+const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
 export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
   const { selectedNodeId, streaming = false } = useMapContext();
@@ -72,42 +76,70 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
   const onMoveStart = useCallback<OnMoveStart>((event) => {
     if (event && streaming) pannedMidStreamRef.current = true;
   }, [streaming]);
-  // Boxes already shown keep their place when more arrive.
-  const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map());
-  const positions = useMemo(() => layout(nodes, links, placed), [nodes, links, placed]);
-  if (placed.size !== positions.size) setPlaced(positions); // remember new boxes (state adjusted while rendering, not in an effect)
 
-  const ids = useMemo(() => nodes.map((n) => n.id), [nodes]);
-  const flowNodes = useMemo<MapFlowNode[]>(
-    () =>
-      nodes.map((node) => ({
-        id: node.id,
-        type: "mapnode",
-        position: positions.get(node.id) ?? { x: 0, y: 0 },
-        width: NODE_WIDTH,
-        height: NODE_HEIGHT,
-        // Every box is a fixed size. Without measured, fitView skips every box rebuilt here since its last resize (xyflow adopts
-        // measured from the node it is given), so a tap's refit framed only the new branch.
-        measured: { width: NODE_WIDTH, height: NODE_HEIGHT },
-        handles,
-        data: { node, border: displayTier(node, links) === "ground_truth" ? "solid" : "dashed" },
-      })),
-    [nodes, links, positions],
+  // Boxes a person has opened show the lobbyists listed under them (rule 5). State adjusted while rendering, not in an effect.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const chosen = [selectedNodeId, focusNodeId].filter((id): id is string => id != null && !opened.has(id));
+  if (chosen.length > 0) setOpened(new Set([...opened, ...chosen]));
+  const [allOrgs, setAllOrgs] = useState(false);
+  const [hover, setHover] = useState<string | null>(null);
+
+  // While boxes stream in, the ones already drawn keep their place; once the stream ends the map is ranked again.
+  const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map());
+  const scene = useMemo(
+    () => mapScene(nodes, links, { opened, allOrgs, placed: streaming ? placed : undefined }),
+    [nodes, links, opened, allOrgs, streaming, placed],
   );
+  const now = useMemo(() => new Map(scene.boxes.map((b) => [b.id, { x: b.x, y: b.y }])), [scene]);
+  if (signature(now) !== signature(placed)) setPlaced(now);
+
+  const ids = useMemo(() => scene.boxes.map((b) => b.id), [scene]);
+  const lit = useMemo(() => {
+    if (!hover) return null;
+    const on = new Set([hover]);
+    for (const r of scene.routes) if (r.from === hover || r.to === hover) [r.from, r.to].forEach((id) => on.add(id));
+    return on;
+  }, [hover, scene]);
+
+  const flowNodes = useMemo<(MapFlowNode | MapMoreNode)[]>(() => {
+    const boxes: MapFlowNode[] = scene.boxes.map((box) => ({
+      id: box.id,
+      type: "mapnode",
+      position: { x: box.x, y: box.y },
+      width: BOX_W,
+      height: BOX_H,
+      // Every box is a fixed size. Without measured, fitView skips every box rebuilt here since its last resize (xyflow adopts
+      // measured from the node it is given), so a tap's refit framed only the new branch.
+      measured: { width: BOX_W, height: BOX_H },
+      handles,
+      data: { node: box.node, box, border: displayTier(box.node, links) === "ground_truth" ? "solid" : "dashed", dim: lit != null && !lit.has(box.id), onHover: setHover },
+    }));
+    const m = scene.more;
+    if (!m) return boxes;
+    const more: MapMoreNode = {
+      id: "more-organizations",
+      type: "mapmore",
+      position: { x: m.x, y: m.y },
+      width: BOX_W,
+      height: MORE_H,
+      measured: { width: BOX_W, height: MORE_H },
+      data: { hidden: m.hidden, expanded: m.expanded, onToggle: () => setAllOrgs((v) => !v) },
+    };
+    return [...boxes, more];
+  }, [scene, links, lit]);
+
   const flowEdges = useMemo<MapFlowEdge[]>(() => {
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    const drawn = links.flatMap((link, i) => (byId.has(link.from) && byId.has(link.to) ? [{ link, i }] : []));
-    const into = new Map<string, number>();
-    for (const { link } of drawn) into.set(link.to, (into.get(link.to) ?? 0) + 1);
-    const seen = new Map<string, number>();
-    return drawn.map(({ link, i }) => {
-      const [from, to] = [byId.get(link.from) as NodeView, byId.get(link.to) as NodeView];
-      const slot = seen.get(link.to) ?? 0;
-      seen.set(link.to, slot + 1);
-      const data = { link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped", slot, slots: into.get(link.to) ?? 1 };
-      return { id: `link-${i}`, type: "maplink" as const, source: link.from, target: link.to, data };
+    return scene.routes.map((r) => {
+      const [from, to] = [byId.get(r.link.from) as NodeView, byId.get(r.link.to) as NodeView];
+      const touches = hover != null && (r.from === hover || r.to === hover);
+      const data = {
+        link: r.link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped",
+        points: r.points, marker: r.marker, dim: hover != null && !touches, lit: touches,
+      };
+      return { id: r.key, type: "maplink" as const, source: r.from, target: r.to, data };
     });
-  }, [nodes, links]);
+  }, [nodes, scene, hover]);
 
   return (
     <div className="flex h-full w-full flex-col bg-ground">

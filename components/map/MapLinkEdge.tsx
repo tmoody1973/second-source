@@ -1,13 +1,17 @@
 "use client";
-import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type Edge, type EdgeProps } from "@xyflow/react";
+import { BaseEdge, EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/react";
 import { useState } from "react";
 import { relationshipLabel, type Relationship } from "@/lib/domain";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { isSolid, type LinkView } from "@/lib/map/display";
+import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
 
-/** `slot` and `slots`: this link's place among the drawn links into the same box, so their labels stack instead of colliding. */
-export type MapEdgeData = { link: LinkView; fromLabel: string; toLabel: string; dropped: boolean; slot?: number; slots?: number; [key: string]: unknown };
+/**
+ * `points`: the line's own route (lib/map/route.ts), so no two lines share a stretch. `marker`: where its control sits.
+ * `dim`: a box is hovered or focused and this line does not touch it; `lit`: it does.
+ */
+export type MapEdgeData = { link: LinkView; fromLabel: string; toLabel: string; dropped: boolean; points?: readonly Point[]; marker?: Point; dim?: boolean; lit?: boolean; [key: string]: unknown };
 export type MapFlowEdge = Edge<MapEdgeData, "maplink">;
 
 export const INFERRED_TEXT = "Inferred. Needs a check.";
@@ -17,55 +21,43 @@ export const NO_RECORD_TEXT = "Record link not available";
 export const linkName = (d: MapEdgeData): string =>
   ["From " + d.fromLabel + " to " + d.toLabel, relationshipLabel(d.link.relationship as Relationship), d.link.amountLabel].filter(Boolean).join(", ");
 
-const chip = "nodrag nopan pointer-events-auto flex min-h-11 min-w-11 items-center justify-center bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
-const chipText = "border border-rule bg-panel px-2 py-0.5 font-body text-xs text-bone";
+export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
 
-/** Box height plus the gap between boxes (lib/map/layout.ts): the band one box's labels may use without reaching the next box's. */
-const BAND = 96;
-const CHIP = 20; // the visible chip's height at text-xs
-const STEP = 44; // one touch target
+// A 24px target (WCAG 2.2 target size) around a small square on the line: no words on the map's lines (rule 7).
+const control = "nodrag nopan pointer-events-auto flex h-6 w-6 items-center justify-center bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-coral";
 
-/**
- * Where a link's label sits (task 22): at the end of the line, just left of the box it points to, rather than at the line's
- * midpoint, where every link sharing a trunk put its label on the same few pixels. Links into the same box stack around its
- * centre, as far apart as a touch target when they fit in the box's band; the chip's right edge is at `x`.
- */
-export function labelPoint(targetX: number, targetY: number, slot = 0, slots = 1): { x: number; y: number } {
-  const step = slots > 1 ? Math.min(STEP, (BAND - CHIP) / (slots - 1)) : 0;
-  return { x: targetX - 8, y: targetY + (slot - (slots - 1) / 2) * step };
-}
-
-/** Right-angle line. Solid only for one filed record (rule 1); the label is the way in to the record or the check. */
+/** Right-angle line. Solid only for one filed record (rule 1); its square opens that filing, a dashed one's says it needs a check. */
 export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
-  const { id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data } = props;
+  const { id, sourceX, sourceY, targetX, targetY, data } = props;
   const { recordFor } = useRecordContext();
   const [note, setNote] = useState<string | null>(null);
   if (!data) return null;
-  const [path] = getSmoothStepPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, borderRadius: 0 });
-  const at = labelPoint(targetX, targetY, data.slot, data.slots);
+  const points = data.points ?? [{ x: sourceX, y: sourceY }, { x: targetX, y: targetY }];
+  const at = data.marker ?? { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 };
   const solid = isSolid(data.link.tier);
   const url = solid ? openableUrl(recordFor(data.link.recordRef)?.url) : null; // the stored record's own url (ruling 5d)
   const name = linkName(data);
-  const text = [relationshipLabel(data.link.relationship as Relationship), data.link.amountLabel].filter(Boolean).join(" · ");
-  const body = <span className={`${chipText} ${data.dropped ? "text-mute" : ""}`}>{text}</span>;
+  const stroke = data.dropped ? "var(--dim)" : "var(--bone)";
+  const square = <span aria-hidden="true" className={`block h-2.5 w-2.5 border-2 ${solid ? "bg-bone" : "bg-ground"} ${data.dropped ? "border-dim" : "border-bone"}`} />;
+  const opacity = data.dim ? 0.15 : 1;
   return (
     <>
       <BaseEdge
         id={id}
-        path={path}
+        path={pathOf(points)}
         data-tier={solid ? "solid" : "dashed"}
         strokeDasharray={solid ? undefined : "6 6"}
-        style={{ stroke: data.dropped ? "var(--dim)" : "var(--bone)", strokeWidth: 2 }}
+        style={{ stroke, strokeWidth: data.lit ? 3 : 2, opacity }}
       />
       <EdgeLabelRenderer>
         <div
-          style={{ position: "absolute", transform: `translate(-100%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none" }}
-          className="flex flex-col items-end"
+          style={{ position: "absolute", transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none", opacity }}
+          className="flex flex-col items-center"
         >
           {url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" aria-label={name} className={chip}>{body}</a>
+            <a href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={`${name}. Opens the filing.`} className={control}>{square}</a>
           ) : (
-            <button type="button" aria-label={name} onClick={() => setNote(solid ? NO_RECORD_TEXT : INFERRED_TEXT)} className={chip}>{body}</button>
+            <button type="button" aria-label={name} title={name} onClick={() => setNote(solid ? NO_RECORD_TEXT : INFERRED_TEXT)} className={control}>{square}</button>
           )}
           {note ? <span role="status" className="border border-rule bg-panel px-2 py-0.5 font-body text-xs text-bone">{note}</span> : null}
         </div>
