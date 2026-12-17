@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { relationshipLabel, type Relationship } from "@/lib/domain";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { formatUsd } from "@/components/evidence/style";
-import { isSolid, lineWeight, type LinkView } from "@/lib/map/display";
+import { isSolid, linkWidth, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
 import { LinkReceipt } from "./LinkReceipt";
@@ -70,7 +70,7 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
         // Draw-in (app/globals.css): a solid line draws along its path, so its length is 1; a dashed one's dashes are pixels.
         pathLength={solid ? 1 : undefined}
         className={solid ? "map-line-draw" : "map-line-fade"}
-        style={{ stroke, strokeWidth: solid ? lineWeight(data.link.filedUsd) : 2, opacity }} // width carries dollars; hover dims the rest
+        style={{ stroke, strokeWidth: linkWidth(data.link), opacity }} // width carries dollars on hired lines only; hover dims the rest
       />
       <EdgeLabelRenderer>
         {/* The receipt opens on hover or focus and stays while the pointer is over it (WCAG 1.4.13); Escape closes it. */}

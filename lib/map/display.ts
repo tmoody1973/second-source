@@ -30,6 +30,11 @@ export const isSolid = (tier: Tier): boolean => tier === "ground_truth";
 export const lineWeight = (filedUsd: number | undefined): number =>
   filedUsd === undefined || filedUsd < 50_000 ? 2 : filedUsd < 250_000 ? 3.5 : filedUsd < 1_000_000 ? 5 : 6.5;
 
+/** A drawn line's width: only a solid firm-to-client (hired) line carries dollars. A thick line to a bill would read as money
+ * spent on that bill, and one to a lobbyist as a person's money, so those stay at the base width. */
+export const linkWidth = (l: Pick<LinkView, "tier" | "relationship" | "filedUsd">): number =>
+  isSolid(l.tier) && l.relationship === "hired" ? lineWeight(l.filedUsd) : 2;
+
 /**
  * The stream stamps every model-written node "tentative" (Task 11), so a node is drawn solid when it is
  * ground_truth itself or when a ground_truth link touches it.

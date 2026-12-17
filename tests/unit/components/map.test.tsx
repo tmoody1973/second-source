@@ -195,7 +195,19 @@ describe("money as line weight (task 24b)", () => {
     const { container } = draw([{ ...solid, filedUsd: 300000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }, dashed]);
     const byTier = Object.fromEntries([...container.querySelectorAll<SVGPathElement>("path[data-tier]")].map((p) => [p.dataset.tier, p.style.strokeWidth]));
     expect(byTier).toEqual({ solid: "5", dashed: "2" });
-    expect(within(screen.getByRole("group", { name: "Legend" })).getByText("Thicker line: more dollars reported. Thin: smaller or no amount reported.")).toBeTruthy();
+    expect(within(screen.getByRole("group", { name: "Legend" })).getByText("Thicker line, firm to client only: more dollars reported. Thin: smaller or no amount reported.")).toBeTruthy();
+  });
+
+  it("a line that touches a bill, or lists a lobbyist, is base width whatever its filing reports: thickness would read as money spent on the bill", () => {
+    const bill: NodeView = { id: "bill:s1367-119", kind: "bill", label: "S. 1367", tier: "tentative" };
+    const lob: NodeView = { id: "lobbyist:1", kind: "lobbyist", label: "A LOBBYIST", tier: "tentative" };
+    const money = { filedUsd: 2_000_000, filedKind: "income" as const, filedFirm: 76855, filedClient: 70592 };
+    const onBill: LinkView = { ...solid, ...money, to: bill.id, relationship: "lobbied_on" };
+    const orgOnBill: LinkView = { ...solid, ...money, from: "client:70592", to: bill.id, relationship: "lobbied_on", recordRef: "lda:00000000-0000-0000-0000-000000000301" };
+    const listed: LinkView = { ...solid, ...money, to: lob.id, relationship: "lists_lobbyist", recordRef: "lda:00000000-0000-0000-0000-000000000302" };
+    const { container } = draw([onBill, orgOnBill, listed], { nodes: [...nodes, bill, lob], selectedNodeId: "registrant:76855" });
+    const widths = [...container.querySelectorAll<SVGPathElement>('path[data-tier="solid"]')].map((p) => p.style.strokeWidth);
+    expect(widths).toEqual(["2", "2", "2"]);
   });
 });
 
