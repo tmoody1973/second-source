@@ -76,8 +76,8 @@ export async function runHuntsTool(db: Db, uuids: readonly string[]) {
   if (records.length === 0) return { status: "none" as const, notInCache: missing, leads: [] as readonly LeadWithSteps[] };
   await saveLeads(db, raised);
   const ctx = { filings: tables.filings, activities: tables.activities };
-  const leads: LeadWithSteps[] = [];
-  for (const lead of raised.slice(0, MAX_LEADS_RETURNED)) leads.push(await runLeadChecks(db, ctx, lead));
+  // Leads are separate rows: their checks run side by side (Task 29: one after another took 7 s live); each lead's own stay in order.
+  const leads: readonly LeadWithSteps[] = await Promise.all(raised.slice(0, MAX_LEADS_RETURNED).map((lead) => runLeadChecks(db, ctx, lead)));
   return {
     status: "ok" as const,
     hunted: records.length,
