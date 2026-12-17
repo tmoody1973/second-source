@@ -66,6 +66,15 @@ describe("the side panel while the first answer streams", () => {
   });
 });
 
+describe("error notices (fix round 1)", () => {
+  it("only the newest error has a Try again button, so a button never resends some other request", async () => {
+    const { PanelNotices } = await import("@/components/workspace/Notices");
+    render(<PanelNotices subject="x" notices={[{ channel: "panel", event: { type: "error", message: "First failed." } }, { channel: "panel", event: { type: "error", message: "Second failed." } }]} />);
+    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1);
+    expect(within(screen.getByText("Second failed.").closest("[role=alert]") as HTMLElement).getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+});
+
 describe("the side panel once the answer has finished", () => {
   it("with no panel: says what the map shows and to select a box, and collapses the list to one line", async () => {
     const s = streamed([

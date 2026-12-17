@@ -62,14 +62,17 @@ export function useInvestigation() {
     const accept = (e: StreamEvent) => {
       if (e.type === "statements" && limited) return false;
       if (e.type === "limit") limited = true;
-      if (e.type === "could_not_check") retries.current.set(e.source, spec);
-      if (e.type === "error") retries.current.set(TRY_AGAIN, spec); // the error's Try again sends this request again
       return !writesPanel(e) || gen === panelGen.current;
     };
     const apply = (events: readonly StreamEvent[]) => {
       drew(events);
       const kept = events.filter(accept);
       if (kept.length === 0 || !current()) return;
+      // Only for events that are shown: a Try again must resend the request behind the notice on screen (fix round 1).
+      for (const e of kept) {
+        if (e.type === "could_not_check") retries.current.set(e.source, spec);
+        if (e.type === "error") retries.current.set(TRY_AGAIN, spec); // the newest error's Try again sends this request again
+      }
       // Only the first answer writes the working view; its times count from the question being sent.
       const at = performance.now();
       const work = (s: InvestigationState) => (spec.kind === "first" && s.work ? kept.reduce((w, e) => workEvent(w, e, at - w.t0), s.work) : s.work);
@@ -189,8 +192,12 @@ export function useInvestigation() {
       const spec = retries.current.get(source);
       if (spec === undefined) return;
       retries.current.delete(source);
-      const cleared = (e: StreamEvent) => (source === TRY_AGAIN ? e.type === "error" : e.type === "could_not_check" && e.source === source);
-      setState((s) => ({ ...s, notices: s.notices.filter((n) => !cleared(n.event)) }));
+      setState((s) => {
+        // Try again clears the newest error (and its repeats); a source's retry clears that source's notices.
+        const newest = JSON.stringify(s.notices.findLast((n) => n.event.type === "error")?.event ?? null);
+        const cleared = (e: StreamEvent) => (source === TRY_AGAIN ? e.type === "error" && JSON.stringify(e) === newest : e.type === "could_not_check" && e.source === source);
+        return { ...s, notices: s.notices.filter((n) => !cleared(n.event)) };
+      });
       if (spec.kind === "first") return ask(live.current.question);
       const { investigationId, nodeId, person } = spec.body as { investigationId: string; nodeId: string; person: Person };
       if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person);

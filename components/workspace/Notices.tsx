@@ -52,18 +52,18 @@ const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"],
   aborted: "The reply was cut short when the request stopped, so some of it may be missing.",
 };
 
-/** An error, with Try again: it sends the request that failed once more (use-investigation's TRY_AGAIN). */
-function ErrorNotice({ message }: { message: string }) {
+/** An error. The newest one has Try again, which sends the request behind it once more (use-investigation's TRY_AGAIN). */
+function ErrorNotice({ message, retryable }: { message: string; retryable: boolean }) {
   const { onRetry } = useRecordContext();
   return (
     <div role="alert" className="flex flex-col gap-3 border-2 border-bone p-3">
       <p className={NOTE}>{message}</p>
-      <button type="button" onClick={() => onRetry(TRY_AGAIN)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone">Try again</button>
+      {retryable ? <button type="button" onClick={() => onRetry(TRY_AGAIN)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone">Try again</button> : null}
     </div>
   );
 }
 
-function PanelNotice({ event: e, subject }: { event: StreamEvent; subject: string }) {
+function PanelNotice({ event: e, subject, newest }: { event: StreamEvent; subject: string; newest: boolean }) {
   switch (e.type) {
     case "could_not_check":
       return <CouldNotCheck source={e.source} retryAfterSec={e.retryAfterSec} />;
@@ -76,7 +76,7 @@ function PanelNotice({ event: e, subject }: { event: StreamEvent; subject: strin
     case "repaired":
       return <p className="m-0 text-[13px] text-mute">Part of this reply did not fit the screen&apos;s rules and was repaired once.</p>;
     case "error":
-      return <ErrorNotice message={e.message} />;
+      return <ErrorNotice message={e.message} retryable={newest} />;
     case "statement_dropped": // grouped by component below
     case "statements":
     case "link_dropped":
@@ -98,6 +98,7 @@ export function PanelNotices({ notices, subject, failed = [] }: { notices: reado
   for (const c of failed) dropped.set(c, (dropped.get(c) ?? 0) + 1);
   const shown = [...new Map(panel.map((n) => [JSON.stringify(n.event), n])).values()]; // the same notice twice shows once
   if (dropped.size === 0 && shown.every((n) => n.event.type === "statement_dropped" || n.event.type === "done")) return null;
+  const newestError = shown.findLast((n) => n.event.type === "error")?.event;
   return (
     <div className="flex flex-col gap-3 px-6 pb-6">
       {[...dropped].map(([component, n]) => (
@@ -105,7 +106,7 @@ export function PanelNotices({ notices, subject, failed = [] }: { notices: reado
           {n === 1 ? "Could not show this item" : `Could not show ${n} items`} ({component})
         </p>
       ))}
-      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} />)}
+      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} newest={n.event === newestError} />)}
     </div>
   );
 }

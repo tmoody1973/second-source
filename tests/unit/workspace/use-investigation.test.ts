@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useInvestigation } from "@/lib/workspace/use-investigation";
+import { TRY_AGAIN, useInvestigation } from "@/lib/workspace/use-investigation";
 import { decodeEvents, encodeEvent, type StreamEvent } from "@/lib/stream/events";
 
 const INV = "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11";
@@ -244,6 +244,28 @@ describe("useInvestigation: person and retry", () => {
     await tapped(hook, "registrant:314237");
     expect(last("/api/ask").body).toMatchObject({ kind: "panel", person: "broadcast" });
     expect(hook.result.current.panelPerson).toBe("broadcast");
+  });
+
+  it("Try again resends the request of the newest error, and clears only that error's notice (fix round 1)", async () => {
+    const hook = await answered();
+    const { map, panel: p } = await tapped(hook, "registrant:314237");
+    act(() => {
+      p.send({ type: "error", message: "The panel could not be completed. Try again." }, DONE);
+      p.end();
+    });
+    await waitFor(() => expect(hook.result.current.pending.panel).toBe(0));
+    act(() => {
+      map.send({ type: "error", message: "The tap could not be completed. Try again." }, DONE);
+      map.end();
+    });
+    await waitFor(() => expect(hook.result.current.pending.tap).toBe(0));
+    const before = calls.length;
+    act(() => void hook.result.current.retry(TRY_AGAIN));
+    await waitFor(() => expect(calls.length).toBe(before + 1));
+    expect(calls.at(-1)!.url).toBe("/api/tap");
+    expect(calls.at(-1)!.body).toEqual(map.body);
+    const errors = hook.result.current.notices.flatMap((n) => (n.event.type === "error" ? [n.event.message] : []));
+    expect(errors).toEqual(["The panel could not be completed. Try again."]);
   });
 
   it("retry(source) runs again the request whose stream said that source could not be checked", async () => {
