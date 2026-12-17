@@ -9,14 +9,20 @@ import { usePlain, useWords } from "@/lib/plain/wording-context";
 const when = (l: LinkView): string | null =>
   l.filedPeriod && l.filedDate ? `${l.filedPeriod}, posted ${l.filedDate}` : (l.filedPeriod ?? (l.filedDate ? `Posted ${l.filedDate}` : null));
 
-/** The receipt's lines for a solid line, in order, each omitted when the filing does not give it. */
+/**
+ * The receipt's lines for a solid line, in order, each omitted when the filing does not give it. An in-house or expense
+ * filing reads "Filed by / For" (review I2): "Client / Firm" would turn into "who hired them / lobbying firm" in Everyone,
+ * which says a firm was hired when the form does not. An affiliate's expenses are not "its own lobbying".
+ */
 export function receiptFacts(l: LinkView): string[] {
+  const own = l.selfFiled === true || l.filedKind === "expenses";
+  const kind = l.filedKind === "expenses" && l.selfFiled !== true ? "expenses, reported by the filer" : l.filedKind;
   return [
-    l.filedClientName ? `Client: ${l.filedClientName}` : null,
-    l.filedFirmName ? `Firm: ${l.filedFirmName}` : null,
+    l.filedClientName ? `${own ? "For" : "Client"}: ${l.filedClientName}` : null,
+    l.filedFirmName ? `${own ? "Filed by" : "Firm"}: ${l.filedFirmName}` : null,
     l.filedType ? typeWords(l.filedType) : null,
     when(l),
-    l.filedUsd !== undefined ? `${formatUsd(l.filedUsd)}${l.filedKind ? ` ${l.filedKind}` : ""}, whole filing, all issues` : null,
+    l.filedUsd !== undefined ? `${formatUsd(l.filedUsd)}${kind ? ` ${kind}` : ""}, whole filing, all issues` : null,
   ].filter((x): x is string => x !== null);
 }
 

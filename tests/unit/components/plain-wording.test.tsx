@@ -86,6 +86,29 @@ describe("Everyone's wording on the map", () => {
     expect(screen.getByRole("link", { name: "Open the government form" })).toBeTruthy();
   });
 
+  it("an in-house line's receipt says who filed it and for whom, never 'who hired them' (review I2)", () => {
+    const link = { id: "l2", from: "registrant:9", to: "bill:s1367-119", relationship: "lobbied_on", tier: "ground_truth", recordRef: LDA_REF, selfFiled: true, filedClientName: "GOOGLE LLC", filedFirmName: "GOOGLE LLC", filedType: "Q3", filedPeriod: "Q3 2026", filedUsd: 500000, filedKind: "expenses" } as never;
+    plain(<LinkReceipt id="r" link={link} url="https://lda.gov/x" status={null} />);
+    const card = screen.getByRole("group", { name: "Filing receipt" }).textContent ?? "";
+    expect(card).toContain("Filed by: GOOGLE LLC");
+    expect(card).toContain("For: GOOGLE LLC");
+    expect(card).toContain("$500,000 spent on its own lobbying");
+    expect(card).not.toMatch(/Who hired them|Lobbying firm|Client:|Firm:/);
+  });
+
+  it("an affiliate's expense line names the filer and the client, and is not 'its own lobbying' (review I2)", () => {
+    const link = { id: "l3", from: "registrant:50", to: "client:51", relationship: "hired", tier: "ground_truth", recordRef: LDA_REF, selfFiled: false, filedClientName: "Northwind Holdings", filedFirmName: "Northwind Government Affairs", filedType: "Q3", filedPeriod: "Q3 2026", filedUsd: 300000, filedKind: "expenses" } as never;
+    plain(<LinkReceipt id="r" link={link} url="https://lda.gov/x" status={null} />);
+    const card = screen.getByRole("group", { name: "Filing receipt" }).textContent ?? "";
+    expect(card).toContain("Filed by: Northwind Government Affairs");
+    expect(card).toContain("For: Northwind Holdings");
+    expect(card).toContain("$300,000 spent on lobbying, as the filer reported it");
+    expect(card).not.toMatch(/Who hired them|Lobbying firm|its own lobbying/);
+    cleanup();
+    renderWith(<LinkReceipt id="r" link={link} url="https://lda.gov/x" status={null} />);
+    expect(screen.getByRole("group", { name: "Filing receipt" }).textContent).toContain("$300,000 expenses, reported by the filer, whole filing, all issues");
+  });
+
   it("with plain off the legend and receipt are unchanged", () => {
     renderWith(<Legend />);
     expect(screen.getByText("Solid line: one filed record")).toBeTruthy();

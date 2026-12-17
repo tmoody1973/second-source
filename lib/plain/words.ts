@@ -61,6 +61,7 @@ const phrases = (o: WordingOptions): readonly (readonly [RegExp, string])[] => {
     // A lead headline: "The ... filing shows income of $X".
     [/\bshows income\b/g, "shows pay to the firm"],
     [/\bshows expenses\b/g, "shows spending on its own lobbying"],
+    [/\bexpenses, reported by the filer\b/g, "spent on lobbying, as the filer reported it"], // an affiliate's receipt (review I2)
     [/\bincome\b/g, "paid to the firm"],
     [/\bexpenses\b/g, "spent on its own lobbying"],
   ];
