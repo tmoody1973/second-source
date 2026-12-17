@@ -30,7 +30,7 @@ export type AskStart =
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
 
 type Clock = { t0: number; firstStatementsMs: number | null };
-type Tally = { hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -91,7 +91,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   try {
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
     const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records }), new Set(known), maxNew, clock);
+    const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures }), new Set(known), maxNew, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -164,7 +165,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
   for await (const e of checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing })) {
-    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t)) : e;
+    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures) : e;
     note(t, out);
     if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = Math.round(performance.now() - clock.t0);
     yield out;

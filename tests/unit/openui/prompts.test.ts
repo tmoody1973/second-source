@@ -4,9 +4,11 @@ import { checkStream } from "@/lib/map/check-stream";
 import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { PERSONS } from "@/lib/openui/persons-core";
-import { FIRST_ANSWER_EXAMPLE, PANEL_EXAMPLE, promptFor } from "@/lib/openui/prompts";
+import { FIRST_ANSWER_EXAMPLE, PANEL_EXAMPLE, PANEL_EXAMPLE_GIVEN, promptFor } from "@/lib/openui/prompts";
+import { factRows } from "@/lib/panel/rows";
+import { panelFigures } from "@/lib/panel/statements";
 import type { StreamEvent } from "@/lib/stream/events";
-import { chunked, lookupFromCache } from "../map/helpers";
+import { cachedRecords, chunked, lookupFromCache } from "../map/helpers";
 
 const KINDS = ["first_answer", "panel", "tap_map"] as const;
 
@@ -125,12 +127,21 @@ describe("the first-answer example", () => {
 describe("the panel example (Task 19 review: worked FilingCard, typed refs)", () => {
   it.each(["reporter", "broadcast"] as const)("%s: is shown in the panel prompt and parses with nothing unresolved or orphaned", (person) => {
     expect(promptFor("panel", person)).toContain(PANEL_EXAMPLE);
+    expect(promptFor("panel", person)).toContain(PANEL_EXAMPLE_GIVEN);
     const lib = libraryForPrompt(person, "panel");
-    const { root, meta } = createParser(lib.toJSONSchema(), "Panel").parse(PANEL_EXAMPLE);
+    // The model's part references the app's statements, so the two are read as the browser reads them: together.
+    const { root, meta } = createParser(lib.toJSONSchema(), "Panel").parse(`${PANEL_EXAMPLE}\n${PANEL_EXAMPLE_GIVEN}`);
     expect(meta.errors).toEqual([]);
     expect(meta.unresolved).toEqual([]);
     expect(meta.orphaned).toEqual([]);
     expect(root).not.toBeNull();
+  });
+
+  it("the app's part is exactly what panelFigures writes for those filings, and the model's part writes no figure (decision 021)", () => {
+    const records = [...cachedRecords().values()].filter((r) => (r.payload as { registrant?: { id: number } }).registrant?.id === 76855);
+    const fig = panelFigures("registrant:76855", factRows(records));
+    expect(fig?.text.replace(/root = Panel\(.*\n$/, "").trimEnd()).toBe(PANEL_EXAMPLE_GIVEN);
+    expect(PANEL_EXAMPLE).not.toMatch(/StatTile|Bars\(/);
   });
 
   it("says a FilingCard takes the typed ref, never a bare uuid, and parts as {label, value} objects", () => {

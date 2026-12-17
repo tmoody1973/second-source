@@ -47,7 +47,9 @@ describe("panelSession", { timeout: 60_000 }, () => {
     const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal, onHunts: (id, u) => heard.push([id, u]), records };
     let out = "";
     for await (const c of panelSession(db, fakeChat(PANEL, calls))(req)) out += c;
-    expect(out).toBe(PANEL);
+    // The app's figure statements first (decision 021), then the model's reply as it came.
+    expect(out.startsWith("fig_filings = StatTile(4,")).toBe(true);
+    expect(out.endsWith(PANEL)).toBe(true);
     expect(heard).toEqual([[expect.any(String), records.records.map((r) => r.nativeId)]]);
     expect(records.records.length).toBe(4);
     expect(calls).toHaveLength(1);
@@ -79,7 +81,7 @@ describe("panelSession", { timeout: 60_000 }, () => {
     const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: (id, u) => heard.push([id, u]), records: { status: "ok", source: "lda", records: [broken], text: "Records: one" } };
     let out = "";
     for await (const c of panelSession(db, fakeChat(PANEL, calls))(req)) out += c;
-    expect(out).toBe(PANEL);
+    expect(out).toBe(PANEL); // the figures could not be counted from this filing either: none are written, never wrong ones
     expect(heard).toEqual([]);
     expect(calls[0]?.messages.at(-1)?.content).toMatch(/hunts could not run/i);
   });
@@ -169,6 +171,23 @@ describe("POST /api/ask kind panel", { timeout: 60_000 }, () => { // each panel 
     for (const r of rows) expect(r.filingUuids).toEqual(uuids);
   });
 
+  it("the figures on screen are the app's: a model StatTile is dropped and a rewritten figure is replaced (decision 021)", async () => {
+    const reply = [
+      'root = Panel("A firm", [sec_figures, mine], "Lobbying firm")',
+      'fig_filings = StatTile(999, "filings", "Filings in these records", null, ["lda:5e482f9b-018d-4823-a4c8-9ca11c77bf4e"])',
+      'mine = StatTile(123456, "USD", "Made up", "lda:5e482f9b-018d-4823-a4c8-9ca11c77bf4e")',
+    ].join("\n");
+    const es = await events(await askPanel(guest(), NODE, panelSession(db, fakeChat(reply))));
+    const panel = panelText(es);
+    expect(panel).not.toContain("999");
+    expect(panel).not.toContain("123456");
+    expect(panel.match(/fig_filings = StatTile\(4, "filings"/g)?.length).toBe(2); // the app's, then the app's again in place of the model's
+    expect(es).toContainEqual({ type: "statement_dropped", name: "mine", reason: "model_wrote_figure", component: "StatTile" });
+    // The figures stream before anything the model wrote.
+    const first = es.find((e) => e.type === "statements");
+    expect(first).toMatchObject({ target: "panel", text: expect.stringMatching(/^fig_filings = StatTile\(4,/) });
+  });
+
   it("leaving the stream aborts the signal handed to the gateway call", async () => {
     let signal: AbortSignal | undefined;
     const slow: PanelChat = (req) => (async function* () {
@@ -180,6 +199,7 @@ describe("POST /api/ask kind panel", { timeout: 60_000 }, () => { // each panel 
     })();
     const res = await askPanel(guest(), NODE, panelSession(db, slow));
     const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    while (signal === undefined) await reader.read(); // the figures arrive before the model call starts
     await reader.read();
     await reader.cancel();
     expect(signal?.aborted).toBe(true);

@@ -6,6 +6,8 @@ import { leadWithSteps, type LeadStep, type LeadWithSteps } from "@/lib/leads/st
 import type { StreamEvent } from "@/lib/stream/events";
 
 const LEAD_COMPONENTS = new Set(["LeadCard", "CheckSteps"]);
+/** Figures the server computes for a tap's panel (decision 021): the model never writes one of its own there. */
+const FIGURE_COMPONENTS = new Set(["StatTile", "Bars"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A value written the way OpenUI Lang reads it: strings JSON-quoted, objects with bare keys. */
@@ -28,17 +30,19 @@ function serverStatement(name: string, component: string, l: LeadWithSteps): str
   return `${name} = LeadCard(${args.map(literal).join(", ")})\n`;
 }
 
-type Shape = { name: string; root: ASTNode; nested: string[] };
+type Shape = { name: string; root: ASTNode; nested: string[]; figures: string[] };
 function shapeOf(text: string): Shape | null {
   try {
     const st = split(tokenize(text))[0];
     if (!st) return null;
     const root = parseExpression(st.tokens);
     const nested: string[] = [];
+    const figures: string[] = [];
     walkAST(root, (n) => {
       if (n !== root && n.k === "Comp" && LEAD_COMPONENTS.has(n.name)) nested.push(n.name);
+      if (n.k === "Comp" && FIGURE_COMPONENTS.has(n.name)) figures.push(n.name);
     });
-    return { name: st.id, root, nested };
+    return { name: st.id, root, nested, figures };
   } catch {
     return null;
   }
@@ -46,10 +50,17 @@ function shapeOf(text: string): Shape | null {
 
 /** One panel statement from the checked stream, vetted: passed on, replaced by the server's lead statement, or dropped. */
 /** `supplied`: the lead ids this request's own run_hunts calls raise; any other id is not supplied. */
-export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>): Promise<StreamEvent> {
+/** `figures`: a tap panel's server-written figure statements by name (lib/panel/statements.ts). When given, a statement under
+ * one of those names is replaced by the server's, and any other StatTile or Bars is dropped, so no other number is shown. */
+export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>): Promise<StreamEvent> {
   const pass: StreamEvent = { type: "statements", target: "panel", text };
   const s = shapeOf(text);
   if (!s) return pass;
+  if (figures) {
+    const server = figures.get(s.name);
+    if (server !== undefined) return { type: "statements", target: "panel", text: server };
+    if (s.figures.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.figures[0] };
+  }
   const rootIsLead = s.root.k === "Comp" && LEAD_COMPONENTS.has(s.root.name);
   // A lead written inside another statement cannot be replaced piece by piece: it is dropped whole, never shown as the model wrote it.
   if (s.nested.length > 0 && !rootIsLead) return { type: "statement_dropped", name: s.name, reason: "unknown_lead", component: s.nested[0] };

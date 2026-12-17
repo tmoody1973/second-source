@@ -88,6 +88,8 @@ export type NodeRecords = {
   retryAfterSec?: number;
   /** At most 40, newest first then by uuid. */
   records: readonly SourceRecord[];
+  /** How many filings the cache holds for the node; more than records.length when the list was cut. */
+  total?: number;
   /** The records as the model reads them (filingView JSON, with the cut note), or the "none found" line. */
   text: string;
 };
@@ -120,7 +122,7 @@ export async function nodeRecords(db: Db, node: string, deps: TapDeps = {}): Pro
   const text = sent.length === 0
     ? NO_RECORDS_TEXT
     : `Records for this node (the record cache, newest first, JSON; ref is each record's ID and is what a MapLink cites):\n${JSON.stringify(views)}${cut}`;
-  return { status, source: "lda", ...(retryAfterSec !== undefined ? { retryAfterSec } : {}), records: sent, text };
+  return { status, source: "lda", ...(retryAfterSec !== undefined ? { retryAfterSec } : {}), records: sent, total: ordered.length, text };
 }
 
 export async function tapContext(db: Db, node: string, existing: MapProgram, deps: TapDeps = {}): Promise<TapContext> {

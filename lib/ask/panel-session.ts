@@ -5,6 +5,8 @@ import { runHuntsTool } from "@/lib/agent/lead-tools";
 import type { Db } from "@/lib/db/client";
 import type { ChatMessage, ChatModel } from "@/lib/model/gateway";
 import { promptFor } from "@/lib/openui/prompts";
+import { factRows } from "@/lib/panel/rows";
+import { panelFigures } from "@/lib/panel/statements";
 import { MODEL_FOR } from "./models";
 import { ReplyCutOff, type SessionFn } from "./session";
 
@@ -18,6 +20,22 @@ export function panelSession(db: Db, chat: PanelChat): SessionFn {
     const found = req.records;
     if (found?.status !== "ok" || found.records.length === 0) throw new Error("a panel is written only from the node's records");
     const uuids = found.records.map((r) => r.nativeId);
+    // The figures go out first, before the hunts and the model (decision 021): counted in code, so they arrive at once.
+    const cut = found.total !== undefined ? { shown: found.records.length, total: found.total } : null;
+    let figures: ReturnType<typeof panelFigures> = null;
+    try {
+      figures = req.nodeId ? panelFigures(req.nodeId, factRows(found.records), cut) : null;
+    } catch (e) {
+      // A filing the counting cannot read: no figures rather than wrong ones, and the panel is still written.
+      console.error(`panel: the figures failed (${e instanceof Error ? e.constructor.name : typeof e})`);
+    }
+    if (figures) {
+      req.onFigures?.(figures.byName);
+      yield figures.text;
+    }
+    const written = figures
+      ? `The app has already written these statements from the records; every figure in them is counted in code:\n${figures.text}\nThey are on screen now. Write your own root = Panel(...) listing them by name (${figures.order.join(", ")}) in the order the recipe and the question call for, then anything you add. Never write these statements again, and never write a StatTile or Bars.`
+      : "The app wrote no figures for this node: write no StatTile or Bars.";
     const t0 = performance.now();
     let leads: string;
     try {
@@ -33,7 +51,7 @@ export function panelSession(db: Db, chat: PanelChat): SessionFn {
     const ask = [`Selected node: ${req.nodeId}`, `Question: ${(req.question ?? "").trim() || "Show what the records say about this node."}`, "Write the side panel for the selected node from these records and leads only, in OpenUI Lang and no other text."].join("\n");
     const messages: ChatMessage[] = [
       { role: "system", content: promptFor("panel", req.person) },
-      { role: "user", content: `${found.text}\n\n${leads}\n\n${ask}` },
+      { role: "user", content: `${found.text}\n\n${leads}\n\n${written}\n\n${ask}` },
     ];
     const t1 = performance.now();
     let first: number | null = null;

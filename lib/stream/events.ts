@@ -1,6 +1,6 @@
 import type { SourceName } from "@/lib/sources/result";
 
-export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap";
+export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap" | "model_wrote_figure";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
 
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */

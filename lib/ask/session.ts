@@ -25,6 +25,8 @@ export type SessionRequest = AgentRequest & {
   onHunts: HuntsListener;
   /** A panel's node filings, gathered (and found) before the charge; the panel session writes from these (decision 020). */
   records?: NodeRecords;
+  /** Called with a tap panel's server-written figure statements by name, before they are yielded (decision 021). */
+  onFigures?: (byName: ReadonlyMap<string, string>) => void;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 
