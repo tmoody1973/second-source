@@ -1,0 +1,167 @@
+// "Check against the filings" (Task 26 part 2): an article's dollar figures and lobbyist names against the records held for one
+// node, in code. No model reads the article, and nothing here says an article is right or wrong: MATCHES means the same figure
+// appears, IN FILING that the name is listed, NOT IN THESE RECORDS only that the records held here do not show it.
+// Ambiguity fails closed: a figure equal only after rounding, or a surname alone, is not a match.
+import type { RecordRef } from "@/lib/domain";
+import { countedRows, type FactRow, type SubjectKind } from "@/lib/panel/facts";
+import { factRows } from "@/lib/panel/rows";
+import type { SourceRecord } from "@/lib/records/cache";
+import type { LdaFiling } from "@/lib/sources/lda";
+
+export type CheckState = "matches" | "in_filing" | "not_in_records";
+export type CheckRow = {
+  readonly kind: "figure" | "person" | "position";
+  /** A short verbatim excerpt around the figure or name. */
+  readonly article: string;
+  /** What the filings say, in words, or what was looked for and not found. */
+  readonly filings: string;
+  readonly refs: readonly RecordRef[];
+  readonly state: CheckState;
+};
+export type Comparison = { readonly rows: readonly CheckRow[]; readonly checked: { readonly subject: string; readonly filings: number; readonly reports: number } };
+
+const MAX_FIGURES = 12;
+const RADIUS = 70;
+const MULTIPLIER: Readonly<Record<string, number>> = { thousand: 1e3, k: 1e3, million: 1e6, mn: 1e6, m: 1e6, billion: 1e9, bn: 1e9, b: 1e9 };
+const FIGURE = /\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s?(thousand|million|billion|mn|bn|k|m|b)\b)?/gi;
+
+const usd = (cents: number): string => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const centsOf = (usdAmount: number): number => Math.round(usdAmount * 100);
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Page text as a person reads it: markdown links, emphasis and escapes removed, whitespace collapsed. */
+export const readable = (text: string): string =>
+  text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\\([\\`*_{}[\]()#+\-.!$])/g, "$1").replace(/\*\*|__/g, "").replace(/\s+/g, " ").trim();
+
+/** The words around [start, end), widened to whole words; "…" marks a cut. */
+export function excerpt(text: string, start: number, end: number, radius = RADIUS): string {
+  let s = Math.max(0, start - radius);
+  let e = Math.min(text.length, end + radius);
+  while (s > 0 && text[s - 1] !== " ") s--;
+  while (e < text.length && text[e] !== " ") e++;
+  return `${s > 0 ? "…" : ""}${text.slice(s, e).trim()}${e < text.length ? "…" : ""}`;
+}
+
+export type Figure = { readonly cents: number; readonly start: number; readonly end: number; readonly written: string };
+
+/** Every dollar figure as written, its value exact: "$740 million" is 740,000,000, never 740,000. */
+export function figuresIn(text: string): Figure[] {
+  return [...text.matchAll(FIGURE)].map((m) => {
+    const value = Number(`${m[1]!.replace(/,/g, "")}${m[2] ?? ""}`) * (m[3] ? (MULTIPLIER[m[3].toLowerCase()] ?? 1) : 1);
+    return { cents: Math.round(value * 100), start: m.index, end: m.index + m[0].length, written: m[0] };
+  });
+}
+
+type Group = { cents: number; rows: readonly FactRow[] };
+
+const names = (rows: readonly FactRow[], side: "firm" | "client"): string => {
+  const set = [...new Set(rows.flatMap((r) => (r[side] ? [r[side]!.name] : [])))];
+  return set.length === 1 ? set[0]! : `${set.length} ${side === "firm" ? "firms" : "clients"}`;
+};
+const span = (rows: readonly FactRow[]): string => {
+  const sorted = [...rows].sort((a, b) => (a.periodKey ?? 0) - (b.periodKey ?? 0));
+  const [a, b] = [sorted[0]?.period ?? sorted[0]?.date, sorted[sorted.length - 1]?.period ?? sorted[sorted.length - 1]?.date];
+  return a === b ? `${a}` : `${a} to ${b}`;
+};
+const who = (rows: readonly FactRow[]): string => `${names(rows, "firm")} for ${names(rows, "client")}`;
+
+/** Sums of two or more counted reports: by firm, by client, and all of them. The same set of reports is offered once. */
+function sums(counted: readonly FactRow[]): Group[] {
+  const by = (key: (r: FactRow) => number | undefined) => {
+    const m = new Map<number, FactRow[]>();
+    for (const r of counted) {
+      const k = key(r);
+      if (k !== undefined) m.set(k, [...(m.get(k) ?? []), r]);
+    }
+    return [...m.values()];
+  };
+  const seen = new Set<string>();
+  return [...by((r) => r.firm?.id), ...by((r) => r.client?.id), [...counted]]
+    .filter((g) => g.length > 1)
+    .filter((g) => {
+      const k = g.map((r) => r.ref).sort().join("|");
+      return seen.has(k) ? false : (seen.add(k), true);
+    })
+    .map((g) => ({ cents: g.reduce((n, r) => n + centsOf(r.amountUsd ?? 0), 0), rows: g }));
+}
+
+function figureRow(text: string, f: Figure, counted: readonly FactRow[], groups: readonly Group[]): CheckRow {
+  const article = excerpt(text, f.start, f.end);
+  const single = counted.filter((r) => centsOf(r.amountUsd ?? 0) === f.cents);
+  if (single.length === 1) {
+    const r = single[0]!;
+    return { kind: "figure", article, state: "matches", refs: [r.ref], filings: `${usd(f.cents)}: one report, ${r.period ?? r.date}, ${who([r])} (${r.amountKind}, whole filing, all issues).` };
+  }
+  if (single.length > 1) {
+    return { kind: "figure", article, state: "matches", refs: single.map((r) => r.ref), filings: `${single.length} reports each show ${usd(f.cents)}: ${single.map((r) => r.period ?? r.date).join(", ")}, ${who(single)}.` };
+  }
+  const g = groups.find((x) => x.cents === f.cents);
+  if (g) {
+    return {
+      kind: "figure",
+      article,
+      state: "matches",
+      refs: g.rows.map((r) => r.ref),
+      filings: `${usd(f.cents)}: a sum computed here of ${g.rows.length} reports, ${span(g.rows)}, ${who(g.rows)}. An amendment replaces the report it corrects, so each amount is counted once.`,
+    };
+  }
+  return { kind: "figure", article, state: "not_in_records", refs: [], filings: `No report held here, and no sum of them, shows ${usd(f.cents)}.` };
+}
+
+type Person = { name: string; first: string; last: string; positions: Set<string>; refs: RecordRef[] };
+
+function lobbyistsOn(rows: readonly FactRow[], payloadOf: ReadonlyMap<RecordRef, LdaFiling>): Person[] {
+  const people = new Map<number, Person>();
+  for (const r of rows) {
+    for (const a of payloadOf.get(r.ref)?.lobbying_activities ?? []) {
+      for (const l of (a as { lobbyists?: { lobbyist?: { id?: number; first_name?: string; last_name?: string }; covered_position?: string | null }[] }).lobbyists ?? []) {
+        const { id, first_name: first = "", last_name: last = "" } = l.lobbyist ?? {};
+        if (typeof id !== "number" || !first.trim() || !last.trim()) continue;
+        const p = people.get(id) ?? { name: `${first.trim()} ${last.trim()}`, first: first.trim(), last: last.trim(), positions: new Set<string>(), refs: [] };
+        if (l.covered_position?.trim()) p.positions.add(l.covered_position.trim());
+        if (!p.refs.includes(r.ref)) p.refs.push(r.ref);
+        people.set(id, p);
+      }
+    }
+  }
+  return [...people.values()];
+}
+
+/** A lobbyist counts only when the article gives the full name (first, an optional middle initial, last). A surname alone never does. */
+function personRows(text: string, people: readonly Person[]): (CheckRow & { at: number })[] {
+  return people.flatMap((p) => {
+    const out: (CheckRow & { at: number })[] = [];
+    const hit = new RegExp(`(?<![\\p{L}])${escape(p.first)}\\s+(?:\\p{L}\\.?\\s+)?${escape(p.last)}(?![\\p{L}])`, "iu").exec(text);
+    if (hit) {
+      const positions = [...p.positions].map((x) => `"${x}"`).join("; ");
+      out.push({
+        at: hit.index,
+        kind: "person",
+        article: excerpt(text, hit.index, hit.index + hit[0].length),
+        state: "in_filing",
+        refs: p.refs,
+        filings: `${p.name} is listed as a lobbyist on ${p.refs.length} of these filings${positions ? `; covered position as filed: ${positions}` : ""}.`,
+      });
+    }
+    for (const pos of p.positions) {
+      const at = pos.length >= 8 ? text.toLowerCase().indexOf(pos.toLowerCase()) : -1;
+      if (at >= 0) out.push({ at, kind: "position", article: excerpt(text, at, at + pos.length), state: "matches", refs: p.refs, filings: `Covered position for ${p.name} as filed: "${pos}".` });
+    }
+    return out;
+  });
+}
+
+export function compareArticle(raw: string, records: readonly SourceRecord[], subject: SubjectKind, subjectName: string): Comparison {
+  const text = readable(raw);
+  const rows = factRows(records);
+  const counted = countedRows(rows, subject);
+  const groups = sums(counted);
+  const payloadOf = new Map(records.map((r) => [r.ref, r.payload as LdaFiling]));
+  const seen = new Set<number>();
+  const figures = figuresIn(text).filter((f) => (seen.has(f.cents) ? false : (seen.add(f.cents), true))).slice(0, MAX_FIGURES);
+  const all = [...figures.map((f) => ({ ...figureRow(text, f, counted, groups), at: f.start })), ...personRows(text, lobbyistsOn(rows, payloadOf))];
+  return {
+    rows: all.sort((a, b) => a.at - b.at).map(({ at: _at, ...r }) => r),
+    checked: { subject: subjectName, filings: rows.length, reports: counted.length },
+  };
+}

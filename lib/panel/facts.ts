@@ -107,6 +107,12 @@ function byPeriod(rows: readonly FactRow[]): PeriodTotal[] {
   return [...groups.entries()].sort(([a], [b]) => a - b).map(([key, g]) => ({ label: g[0]?.period ?? "", key, ...sum(g) }));
 }
 
+/** The rows whose amounts the dollar figures add up: an amount, not a repeat of another filing's, and not "on behalf of" off the firm's own screen. */
+export const countedRows = (rows: readonly FactRow[], subject: SubjectKind): FactRow[] => {
+  const extra = new Set(repeatsOf(rows)?.extra ?? []);
+  return rows.filter((r) => counted(r, subject, extra));
+};
+
 export function panelFacts(rows: readonly FactRow[], subject: SubjectKind, cut: Facts["cut"] = null): Facts {
   const dated = rows.flatMap((r) => (r.date ? [{ date: r.date, ref: r.ref }] : [])).sort((a, b) => a.date.localeCompare(b.date) || a.ref.localeCompare(b.ref));
   const repeats = repeatsOf(rows);

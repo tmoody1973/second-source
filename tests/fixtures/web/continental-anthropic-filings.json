@@ -1,0 +1,942 @@
+[
+ {
+  "url": "https://lda.gov/api/v1/filings/bcba8bc2-f110-44eb-b076-b49bedea9a7c/",
+  "filing_uuid": "bcba8bc2-f110-44eb-b076-b49bedea9a7c",
+  "filing_type": "RR",
+  "filing_type_display": "Registration",
+  "filing_year": 2025,
+  "filing_period": "second_quarter",
+  "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/bcba8bc2-f110-44eb-b076-b49bedea9a7c/print/",
+  "filing_document_content_type": "text/html",
+  "income": null,
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2025-05-07T12:06:41-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": null,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": null,
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": true
+     },
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Chief of Staff to Senator Marco Rubio",
+      "new": true
+     }
+    ],
+    "government_entities": []
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ },
+ {
+  "url": "https://lda.gov/api/v1/filings/5fff5235-f4d1-4296-bca8-1d1c78567a8d/",
+  "filing_uuid": "5fff5235-f4d1-4296-bca8-1d1c78567a8d",
+  "filing_type": "Q2",
+  "filing_type_display": "2nd Quarter - Report",
+  "filing_year": 2025,
+  "filing_period": "second_quarter",
+  "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/5fff5235-f4d1-4296-bca8-1d1c78567a8d/print/",
+  "filing_document_content_type": "text/html",
+  "income": "90000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2025-07-18T13:52:07-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": "",
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former Chief of Staff to Marco Rubio",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": false
+     }
+    ],
+    "government_entities": [
+     {
+      "id": 11,
+      "name": "Executive Office of the President (EOP)"
+     },
+     {
+      "id": 2,
+      "name": "HOUSE OF REPRESENTATIVES"
+     },
+     {
+      "id": 1,
+      "name": "SENATE"
+     },
+     {
+      "id": 41,
+      "name": "Treasury, Dept of"
+     }
+    ]
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ },
+ {
+  "url": "https://lda.gov/api/v1/filings/9030b970-d3ec-45ce-b494-ab27bdc93532/",
+  "filing_uuid": "9030b970-d3ec-45ce-b494-ab27bdc93532",
+  "filing_type": "Q3",
+  "filing_type_display": "3rd Quarter - Report",
+  "filing_year": 2025,
+  "filing_period": "third_quarter",
+  "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/9030b970-d3ec-45ce-b494-ab27bdc93532/print/",
+  "filing_document_content_type": "text/html",
+  "income": "90000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2025-10-20T11:05:04-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": "",
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former Chief of Staff to Marco Rubio",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": false
+     }
+    ],
+    "government_entities": [
+     {
+      "id": 24,
+      "name": "Commerce, Dept of (DOC)"
+     },
+     {
+      "id": 11,
+      "name": "Executive Office of the President (EOP)"
+     },
+     {
+      "id": 2,
+      "name": "HOUSE OF REPRESENTATIVES"
+     },
+     {
+      "id": 18,
+      "name": "Office of Management & Budget (OMB)"
+     },
+     {
+      "id": 1,
+      "name": "SENATE"
+     },
+     {
+      "id": 41,
+      "name": "Treasury, Dept of"
+     }
+    ]
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ },
+ {
+  "url": "https://lda.gov/api/v1/filings/e905059b-0f1e-42e1-bf49-527cb5faf5bb/",
+  "filing_uuid": "e905059b-0f1e-42e1-bf49-527cb5faf5bb",
+  "filing_type": "Q4",
+  "filing_type_display": "4th Quarter - Report",
+  "filing_year": 2025,
+  "filing_period": "fourth_quarter",
+  "filing_period_display": "4th Quarter (Oct 1 - Dec 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/e905059b-0f1e-42e1-bf49-527cb5faf5bb/print/",
+  "filing_document_content_type": "text/html",
+  "income": "110000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2026-01-19T11:15:50-05:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": "",
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former Chief of Staff to Marco Rubio",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": false
+     }
+    ],
+    "government_entities": [
+     {
+      "id": 11,
+      "name": "Executive Office of the President (EOP)"
+     },
+     {
+      "id": 2,
+      "name": "HOUSE OF REPRESENTATIVES"
+     },
+     {
+      "id": 1,
+      "name": "SENATE"
+     }
+    ]
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ },
+ {
+  "url": "https://lda.gov/api/v1/filings/7f7435b4-526f-4004-99d2-83d9becd5186/",
+  "filing_uuid": "7f7435b4-526f-4004-99d2-83d9becd5186",
+  "filing_type": "Q1",
+  "filing_type_display": "1st Quarter - Report",
+  "filing_year": 2026,
+  "filing_period": "first_quarter",
+  "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/7f7435b4-526f-4004-99d2-83d9becd5186/print/",
+  "filing_document_content_type": "text/html",
+  "income": "150000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2026-04-17T16:07:33-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": "",
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former Chief of Staff to Marco Rubio",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 114736,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "CARLOS",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "TRUJILLO",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former US OAS Ambassador",
+      "new": false
+     }
+    ],
+    "government_entities": [
+     {
+      "id": 11,
+      "name": "Executive Office of the President (EOP)"
+     },
+     {
+      "id": 2,
+      "name": "HOUSE OF REPRESENTATIVES"
+     },
+     {
+      "id": 1,
+      "name": "SENATE"
+     }
+    ]
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ },
+ {
+  "url": "https://lda.gov/api/v1/filings/94ed28d3-d272-40ba-994d-34045d92c6da/",
+  "filing_uuid": "94ed28d3-d272-40ba-994d-34045d92c6da",
+  "filing_type": "Q2",
+  "filing_type_display": "2nd Quarter - Report",
+  "filing_year": 2026,
+  "filing_period": "second_quarter",
+  "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/94ed28d3-d272-40ba-994d-34045d92c6da/print/",
+  "filing_document_content_type": "text/html",
+  "income": "150000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2026-07-19T13:17:29-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": "",
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former Chief of Staff to Marco Rubio",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 114736,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "CARLOS",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "TRUJILLO",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former US OAS Ambassador",
+      "new": false
+     }
+    ],
+    "government_entities": [
+     {
+      "id": 24,
+      "name": "Commerce, Dept of (DOC)"
+     },
+     {
+      "id": 25,
+      "name": "Defense, Dept of (DOD)"
+     },
+     {
+      "id": 2,
+      "name": "HOUSE OF REPRESENTATIVES"
+     },
+     {
+      "id": 16,
+      "name": "Natl Security Council (NSC)"
+     },
+     {
+      "id": 1,
+      "name": "SENATE"
+     },
+     {
+      "id": 41,
+      "name": "Treasury, Dept of"
+     }
+    ]
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ },
+ {
+  "url": "https://lda.gov/api/v1/filings/abc974e3-a2b3-41a8-aa82-08e2fae4756c/",
+  "filing_uuid": "abc974e3-a2b3-41a8-aa82-08e2fae4756c",
+  "filing_type": "Q3",
+  "filing_type_display": "3rd Quarter - Report",
+  "filing_year": 2026,
+  "filing_period": "third_quarter",
+  "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/abc974e3-a2b3-41a8-aa82-08e2fae4756c/print/",
+  "filing_document_content_type": "text/html",
+  "income": "150000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Alyssa Specht Garcia",
+  "dt_posted": "2026-10-19T11:24:58-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "1747 Pennsylvania Ave NW",
+  "registrant_address_2": "Suite 875",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20006",
+  "registrant": {
+   "id": 401106285,
+   "url": "https://lda.gov/api/v1/registrants/401106285/",
+   "house_registrant_id": null,
+   "name": "CONTINENTAL STRATEGY, LLC",
+   "description": "Governmental and Business Consulting",
+   "address_1": "1747 Pennsylvania Ave NW",
+   "address_2": "Suite 875",
+   "address_3": null,
+   "address_4": null,
+   "city": "Washington",
+   "state": "DC",
+   "state_display": "District of Columbia",
+   "zip": "20006",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "contact_name": "ALYSSA SPECHT GARCIA",
+   "contact_telephone": "+1 305-677-2063",
+   "dt_updated": "2026-08-06T17:20:09.978161-04:00"
+  },
+  "client": {
+   "id": 66450,
+   "url": "https://lda.gov/api/v1/clients/66450/",
+   "client_id": 66450,
+   "name": "ANTHROPIC, PBC",
+   "general_description": "AI safety and research company, to build reliable, interpretable, and steerable AI systems",
+   "client_government_entity": null,
+   "client_self_select": false,
+   "state": "CA",
+   "state_display": "California",
+   "country": "US",
+   "country_display": "United States of America",
+   "ppb_state": "CA",
+   "ppb_state_display": "California",
+   "ppb_country": "US",
+   "ppb_country_display": "United States of America",
+   "effective_date": "2025-04-24"
+  },
+  "lobbying_activities": [
+   {
+    "general_issue_code": "SCI",
+    "general_issue_code_display": "Science/Technology",
+    "description": "AI development and national security",
+    "foreign_entity_issues": "",
+    "lobbyists": [
+     {
+      "lobbyist": {
+       "id": 114736,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "CARLOS",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "TRUJILLO",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former US OAS Ambassador",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 154391,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "CAROLINE",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "FARR",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Senior Advisor, Department of Treasury",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 148927,
+       "prefix": "mr",
+       "prefix_display": "MR.",
+       "first_name": "ALBERTO",
+       "nickname": null,
+       "middle_name": "ENRIQUE",
+       "last_name": "MARTINEZ",
+       "suffix": null,
+       "suffix_display": null
+      },
+      "covered_position": "Former Chief of Staff to Marco Rubio",
+      "new": false
+     },
+     {
+      "lobbyist": {
+       "id": 150036,
+       "prefix": null,
+       "prefix_display": null,
+       "first_name": "PAUL",
+       "nickname": null,
+       "middle_name": null,
+       "last_name": "CALKINS",
+       "suffix": "jr",
+       "suffix_display": "JR"
+      },
+      "covered_position": null,
+      "new": false
+     }
+    ],
+    "government_entities": [
+     {
+      "id": 24,
+      "name": "Commerce, Dept of (DOC)"
+     },
+     {
+      "id": 11,
+      "name": "Executive Office of the President (EOP)"
+     },
+     {
+      "id": 39,
+      "name": "State, Dept of (DOS)"
+     },
+     {
+      "id": 41,
+      "name": "Treasury, Dept of"
+     }
+    ]
+   }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+ }
+]
