@@ -1,0 +1,91 @@
+// Task 29: the "Working on it" list is built only from events the stream really sent. Every count is a real count; a step
+// that failed says "Could not check" with its source; "no records found" stays its own words.
+import { describe, expect, it } from "vitest";
+import type { StreamEvent } from "@/lib/stream/events";
+import { startWork, workEvent, workRows, workSummary, type WorkLog } from "@/lib/workspace/work-log";
+
+const act = (id: string, step: string, state: string, extra: Record<string, unknown> = {}): StreamEvent => ({ type: "activity", atMs: 0, id, step, state, ...extra }) as StreamEvent;
+const node = (id: string) => `${id} = MapNode("client:${id.length}${id}", "organization", "X", null, "tentative")`;
+const feed = (pairs: [StreamEvent, number][], q = "Who lobbied on S. 1367?"): WorkLog => pairs.reduce((l, [e, at]) => workEvent(l, e, at), startWork(q));
+const rows = (l: WorkLog, now = 99_000) => workRows(l, now).map((r) => `${r.state} | ${r.label}${r.elapsed ? ` | ${r.elapsed}` : ""}`);
+
+describe("the working view's rows", () => {
+  it("before anything comes back: the map and the panel wait; nothing is made up", () => {
+    expect(rows(startWork("q"))).toEqual(["waiting | Draw the map", "waiting | Build your panel"]);
+  });
+
+  it("each tool call as it starts and ends, with its source and real count, then the map with its boxes so far", () => {
+    const l = feed([
+      [act("model:1", "model", "running"), 300],
+      [act("c1", "search_lobbying", "running", { source: "lda" }), 1600],
+      [act("model:1", "model", "done"), 1610],
+      [act("c1", "search_lobbying", "done", { source: "lda", count: 41 }), 4700],
+      [act("c1:hunts", "hunts", "done", { count: 12 }), 4700],
+      [act("model:2", "model", "running"), 5000],
+      [{ type: "statements", target: "map", text: node("n1") }, 9000],
+      [{ type: "statements", target: "map", text: node("n2") }, 9100],
+    ]);
+    expect(rows(l, 10_000)).toEqual([
+      "done | Read the question | 1.3 s",
+      "done | Searched lobbying filings · Senate LDA · 41 found | 3.1 s",
+      "done | Ran the lead hunts · 12 leads",
+      "done | Read what came back | 4.0 s",
+      "running | Drawing the map · 2 boxes so far | 1.0 s",
+      "waiting | Build your panel",
+    ]);
+  });
+
+  it("the panel builds once its first statement arrives; done closes both", () => {
+    const l = feed([
+      [{ type: "statements", target: "map", text: node("n1") }, 9000],
+      [{ type: "statements", target: "panel", text: 'root = Panel("X", [])' }, 12_000],
+      [{ type: "done", timings: { firstStatementsMs: 9000, totalMs: 20_000 } }, 20_000],
+    ]);
+    expect(rows(l)).toEqual(["done | Drew the map · 1 box | 3.0 s", "done | Built your panel | 8.0 s"]);
+    expect(l.phase).toBe("done");
+  });
+
+  it("no records found and could not check are different words; a failed call says could not check with its source", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "none", { source: "lda" }), 3000],
+      [act("c2", "get_bill", "could_not_check", { source: "congress", detail: "S. 1367" }), 3500],
+      [act("c3", "get_filing", "failed", { source: "lda" }), 3600],
+      [act("c4", "search_lobbying", "done", { source: "lda", count: 0 }), 3700],
+    ]);
+    expect(rows(l).slice(0, 4)).toEqual([
+      "none | Searched lobbying filings · Senate LDA · no records found",
+      "could_not_check | Could not check S. 1367 · Congress.gov",
+      "could_not_check | Could not check a filing · Senate LDA",
+      "none | Searched lobbying filings · Senate LDA · no records found",
+    ]);
+  });
+
+  it("names a bill only when the server sent its number", () => {
+    expect(rows(feed([[act("c1", "get_bill", "running", { source: "congress", detail: "S. 1367" }), 100]]), 1100)[0]).toBe("running | Looking up S. 1367 · Congress.gov | 1.0 s");
+    expect(rows(feed([[act("c1", "get_bill", "running", { source: "congress" }), 100]]), 1100)[0]).toBe("running | Looking up a bill · Congress.gov | 1.0 s");
+  });
+
+  it("an error stops the steps still running and marks the log failed; the map and panel that never began say so", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "running", { source: "lda" }), 100],
+      [{ type: "error", message: "The answer could not be completed. Try again." }, 5000],
+    ]);
+    expect(l.phase).toBe("failed");
+    expect(rows(l)).toEqual(["failed | Stopped: Searching lobbying filings · Senate LDA | 4.9 s", "none | No map drawn", "none | No panel built"]);
+  });
+});
+
+describe("the one-line summary once the answer is done", () => {
+  it("counts the filings the searches really returned, and the time to done", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "done", { source: "lda", count: 41 }), 4700],
+      [act("c2", "search_lobbying", "done", { source: "lda", count: 3 }), 6000],
+      [{ type: "done" }, 39_400],
+    ]);
+    expect(workSummary(l)).toBe("Checked 44 filings in 39 s");
+  });
+  it("with no search, says only how long it took; after an error, that it stopped", () => {
+    expect(workSummary(feed([[{ type: "done" }, 2400]]))).toBe("Finished in 2 s");
+    expect(workSummary(feed([[{ type: "error", message: "x" }, 2400]]))).toBe("Stopped after 2 s");
+  });
+});

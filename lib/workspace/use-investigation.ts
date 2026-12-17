@@ -5,11 +5,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
 import type { Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
+import { startWork, workEvent } from "./work-log";
 import { applyEvent, channelOf, clickBox, drawingEnded, drawingEvent, drawingStarted, initialState, noDrawing, startPanel, type Drawing, type InvestigationState } from "./investigation";
 
 type Kind = "first" | "tap" | "panel";
 type Spec = { kind: Kind; url: "/api/ask" | "/api/tap"; body: Record<string, unknown> };
 
+/** The retry key an error's Try again uses (sources use their own names). */
+export const TRY_AGAIN = "error";
 const UNREACHABLE = "Could not reach Second Source. Check the connection and try again.";
 const REFUSED = "The request could not be completed. Try again.";
 
@@ -49,8 +52,10 @@ export function useInvestigation() {
     const draws = spec.kind !== "panel" ? `${spec.kind}-${++streamSeq.current}` : null; // a first answer or a tap draws boxes
     if (draws) drawing.current = drawingStarted(drawing.current, draws);
     let sawDone = false;
+    let sawError = false;
     const drew = (events: readonly StreamEvent[]) => {
       if (events.some((e) => e.type === "done")) sawDone = true;
+      if (events.some((e) => e.type === "error")) sawError = true;
       if (draws) drawing.current = events.reduce((d, e) => drawingEvent(d, draws, e), drawing.current);
     };
     let limited = false; // after a limit, nothing more from this stream is drawn
@@ -58,12 +63,17 @@ export function useInvestigation() {
       if (e.type === "statements" && limited) return false;
       if (e.type === "limit") limited = true;
       if (e.type === "could_not_check") retries.current.set(e.source, spec);
+      if (e.type === "error") retries.current.set(TRY_AGAIN, spec); // the error's Try again sends this request again
       return !writesPanel(e) || gen === panelGen.current;
     };
     const apply = (events: readonly StreamEvent[]) => {
       drew(events);
       const kept = events.filter(accept);
-      if (kept.length > 0 && current()) setState((s) => kept.reduce(applyEvent, s));
+      if (kept.length === 0 || !current()) return;
+      // Only the first answer writes the working view; its times count from the question being sent.
+      const at = performance.now();
+      const work = (s: InvestigationState) => (spec.kind === "first" && s.work ? kept.reduce((w, e) => workEvent(w, e, at - w.t0), s.work) : s.work);
+      setState((s) => ({ ...kept.reduce(applyEvent, s), work: work(s) }));
     };
     controllers.current.add(controller);
     setState((s) => bump(s, spec.kind, 1));
@@ -90,6 +100,7 @@ export function useInvestigation() {
     } finally {
       controllers.current.delete(controller);
       if (epoch.current === mine) setState((s) => bump(s, spec.kind, -1));
+      if (spec.kind === "first" && !sawDone && !sawError && current()) apply([fail(REFUSED)]); // ended with no done: say so, never "working" forever
       if (draws && epoch.current === mine) {
         if (!sawDone) drew([fail(REFUSED)]); // no done (refused, unreachable, left): its boxes may not be saved
         const ended = drawingEnded(drawing.current, draws);
@@ -121,7 +132,7 @@ export function useInvestigation() {
       drawing.current = noDrawing; // the old investigation's streams and any held click go with it
       const person = live.current.person;
       live.current = { investigationId: null, person, selectedNodeId: null, question };
-      setState(initialState(person));
+      setState({ ...initialState(person), work: startWork(question, performance.now()) });
       void run({ kind: "first", url: "/api/ask", body: { kind: "first_answer", person, question } });
     },
     [run],
@@ -178,7 +189,8 @@ export function useInvestigation() {
       const spec = retries.current.get(source);
       if (spec === undefined) return;
       retries.current.delete(source);
-      setState((s) => ({ ...s, notices: s.notices.filter((n) => !(n.event.type === "could_not_check" && n.event.source === source)) }));
+      const cleared = (e: StreamEvent) => (source === TRY_AGAIN ? e.type === "error" : e.type === "could_not_check" && e.source === source);
+      setState((s) => ({ ...s, notices: s.notices.filter((n) => !cleared(n.event)) }));
       if (spec.kind === "first") return ask(live.current.question);
       const { investigationId, nodeId, person } = spec.body as { investigationId: string; nodeId: string; person: Person };
       if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person);

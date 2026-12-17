@@ -2,6 +2,8 @@
 // Every stream event that is not a statement gets words on screen or a count (ruling 4). Map events are counted on the map's
 // status line; panel events show in the panel. Both switches are exhaustive: a new event type will not compile until it has a home.
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
+import { useRecordContext } from "@/lib/records/record-context";
+import { TRY_AGAIN } from "@/lib/workspace/use-investigation";
 import { NoRecords } from "@/components/evidence/NoRecords";
 import type { StreamEvent } from "@/lib/stream/events";
 import { mapCounts, type Notice } from "@/lib/workspace/investigation";
@@ -50,6 +52,17 @@ const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"],
   aborted: "The reply was cut short when the request stopped, so some of it may be missing.",
 };
 
+/** An error, with Try again: it sends the request that failed once more (use-investigation's TRY_AGAIN). */
+function ErrorNotice({ message }: { message: string }) {
+  const { onRetry } = useRecordContext();
+  return (
+    <div role="alert" className="flex flex-col gap-3 border-2 border-bone p-3">
+      <p className={NOTE}>{message}</p>
+      <button type="button" onClick={() => onRetry(TRY_AGAIN)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone">Try again</button>
+    </div>
+  );
+}
+
 function PanelNotice({ event: e, subject }: { event: StreamEvent; subject: string }) {
   switch (e.type) {
     case "could_not_check":
@@ -63,7 +76,7 @@ function PanelNotice({ event: e, subject }: { event: StreamEvent; subject: strin
     case "repaired":
       return <p className="m-0 text-[13px] text-mute">Part of this reply did not fit the screen&apos;s rules and was repaired once.</p>;
     case "error":
-      return <p role="alert" className={`${NOTE} border-2 border-bone p-3`}>{e.message}</p>;
+      return <ErrorNotice message={e.message} />;
     case "statement_dropped": // grouped by component below
     case "statements":
     case "link_dropped":

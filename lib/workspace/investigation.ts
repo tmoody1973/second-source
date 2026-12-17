@@ -5,6 +5,7 @@ import { parseStatement, stringArg } from "@/lib/map/statements";
 import type { Person } from "@/lib/openui/persons-core";
 import type { StreamEvent } from "@/lib/stream/events";
 import { hasPanelHead, panelProgram } from "@/lib/stream/panel-program";
+import type { WorkLog } from "./work-log";
 
 /** Where a notice shows: on the map's status line, or in the panel. Panel notices clear when a new panel is asked for. */
 export type Channel = "map" | "panel";
@@ -21,6 +22,8 @@ export type InvestigationState = {
   selectedNodeId: string | null;
   pending: { tap: number; panel: number };
   notices: readonly Notice[];
+  /** The first answer's "Working on it" list (./work-log.ts); null before any question. */
+  work: WorkLog | null;
 };
 
 export const initialState = (person: Person = "reporter"): InvestigationState => ({
@@ -33,6 +36,7 @@ export const initialState = (person: Person = "reporter"): InvestigationState =>
   selectedNodeId: null,
   pending: { tap: 0, panel: 0 },
   notices: [],
+  work: null,
 });
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);

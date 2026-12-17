@@ -13,12 +13,13 @@ import { libraryFor, PERSON_LABELS } from "@/lib/openui/persons";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
-import { nodeLabel } from "@/lib/workspace/investigation";
+import { mapCounts, nodeLabel, type InvestigationState } from "@/lib/workspace/investigation";
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { MapStatus, PanelNotices } from "./Notices";
 import { TopBar } from "./TopBar";
+import { Working } from "./Working";
 
 const recordFor = (ref: string): RecordLookup | null => {
   const url = recordUrl(ref);
@@ -35,13 +36,29 @@ function useRenderFailures() {
   return { failed, onError };
 }
 
-function PanelEmpty({ asked }: { asked: boolean }) {
+type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string } | { kind: "finished"; boxes: number } | { kind: "failed" };
+
+/** What the side panel says when it holds no panel: it depends on the stream, never "on its way" for ever (Task 29). */
+function emptyPhase(inv: InvestigationState, subject: string): EmptyPhase {
+  if (inv.work === null && inv.investigationId === null) return { kind: "intro" };
+  if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
+  if (inv.pending.panel > 0) return { kind: "panel", subject };
+  if (inv.work?.phase === "failed" || inv.notices.some((n) => n.channel === "panel" && n.event.type === "error")) return { kind: "failed" }; // the error and its Try again show below
+  return { kind: "finished", boxes: mapCounts(inv.map).nodes };
+}
+
+const EMPTY_TEXT = "m-0 text-sm text-bone";
+
+function PanelEmpty({ phase }: { phase: EmptyPhase }) {
+  if (phase.kind === "working" || phase.kind === "failed") return null;
   return (
     <div className="flex flex-col gap-2 p-6">
       <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Side panel</p>
-      <p className="m-0 text-sm text-bone">
-        {asked ? "The panel for this answer is on its way." : "Ask a question above. The map draws what the filings show, and this panel explains the box you pick."}
-      </p>
+      {phase.kind === "intro" ? <p className={EMPTY_TEXT}>Ask a question above. The map draws what the filings show, and this panel explains the box you pick.</p> : null}
+      {phase.kind === "panel" ? <p role="status" className={EMPTY_TEXT}>Building the panel for {phase.subject}.</p> : null}
+      {phase.kind === "finished" ? (
+        <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>
+      ) : null}
     </div>
   );
 }
@@ -82,9 +99,10 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
           </section>
           <aside aria-label="Side panel" aria-busy={inv.pending.panel > 0} className="flex w-[480px] shrink-0 flex-col border-l border-rule bg-panel">
             <div className="min-h-0 flex-1 overflow-y-auto">
+              {inv.work ? <Working log={inv.work} /> : null}
               <ToolProvider tools={tools}>
                 {inv.panel === "" ? (
-                  <PanelEmpty asked={inv.investigationId !== null || busy} />
+                  <PanelEmpty phase={emptyPhase(inv, subject)} />
                 ) : (
                   <>
                     {inv.panelPerson !== inv.person ? (
