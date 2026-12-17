@@ -252,6 +252,12 @@ describe("switching the person (finding 4)", () => {
     expect(screen.getByText("Organization")).toBeTruthy();
     expect(screen.getByText("Q3 2026")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Show official wording" }).getAttribute("aria-pressed")).toBe("true");
+    // T30a: the code-written summary is Everyone's sentence and does not switch; the toggle says so while it is on
+    const note = "Labels and figures now use the forms' own terms. The summary sentence stays in plain words.";
+    expect(screen.getByText(note)).toBeTruthy();
+    expect(document.getElementById(toggle.getAttribute("aria-describedby") ?? "")?.textContent).toBe(note);
+    fireEvent.click(toggle);
+    expect(screen.queryByText(note)).toBeNull();
   });
 
   it("Reporter's panel draws the official wording and offers no toggle", async () => {

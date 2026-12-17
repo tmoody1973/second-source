@@ -86,6 +86,8 @@ function useDials(rows: PanelRows | null) {
   return { dials, setDials };
 }
 
+const OFFICIAL_NOTE_ID = "official-wording-note";
+
 const TOGGLE =
   "min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone aria-pressed:bg-bone aria-pressed:text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
 
@@ -190,11 +192,15 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
                   </button>
                 ) : null}
                 {offersPlain ? (
-                  <button type="button" aria-pressed={official} onClick={() => setOfficial((v) => !v)} className={TOGGLE}>
+                  <button type="button" aria-pressed={official} aria-describedby={official ? OFFICIAL_NOTE_ID : undefined} onClick={() => setOfficial((v) => !v)} className={TOGGLE}>
                     Show official wording
                   </button>
                 ) : null}
               </div>
+            ) : null}
+            {offersPlain && official ? (
+              // The code-written summary is Everyone's sentence (lib/plain/summary.ts); it has no official form, so the toggle says so.
+              <p id={OFFICIAL_NOTE_ID} className="m-0 border-b border-rule px-6 py-2 text-[13px] text-mute">Labels and figures now use the forms&apos; own terms. The summary sentence stays in plain words.</p>
             ) : null}
             <div ref={scrollRef} data-testid="panel-scroll" className="min-h-0 flex-1 overflow-y-auto">
               <BillScopeLine notices={inv.notices} />
