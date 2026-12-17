@@ -5,6 +5,7 @@ import type { Db } from "@/lib/db/client";
 import { leadWithSteps, type LeadStep, type LeadWithSteps } from "@/lib/leads/steps";
 import type { StreamEvent } from "@/lib/stream/events";
 import { literal } from "@/lib/openui/literal";
+import { recordProblem } from "./panel-records";
 
 export { literal };
 
@@ -85,9 +86,17 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
  * one of those names is replaced by the server's, and any other StatTile or Bars is dropped, so no other number is shown. */
 /** `investigationId`: the lead is shown as this investigation sees it (its own person answers, no one else's). */
 export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string): Promise<StreamEvent> {
-  const pass: StreamEvent = { type: "statements", target: "panel", text };
   const s = shapeOf(text);
-  if (!s) return pass;
+  if (!s) return { type: "statements", target: "panel", text };
+  const out = await vetShape(db, s, text, supplied, figures, investigationId);
+  // What the model wrote and the server let through as written: every record it leans on must be on file and show it (Important 4).
+  if (out.type !== "statements" || out.text !== text || figures?.get(s.name) === text) return out;
+  const problem = await recordProblem(db, s.root);
+  return problem ? { type: "statement_dropped", name: s.name, ...problem } : out;
+}
+
+async function vetShape(db: Db, s: Shape, text: string, supplied: ReadonlySet<string>, figures: ReadonlyMap<string, string> | undefined, investigationId: string | undefined): Promise<StreamEvent> {
+  const pass: StreamEvent = { type: "statements", target: "panel", text };
   const server = figures?.get(s.name);
   if (server !== undefined) return { type: "statements", target: "panel", text: server };
   if (s.serverOnly.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.serverOnly[0] };
