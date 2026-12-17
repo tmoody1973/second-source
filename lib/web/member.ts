@@ -5,7 +5,9 @@
 //   title. A visitor's timeline reaches only an account's newest few hundred posts, so the window read is reported too.
 // - Their official website: Exa (lite) on the website's domain only, published since the bill was introduced, kept only when
 //   the page's title names the bill (the search is by meaning, so it also returns their releases on other bills).
-// - The news: Exa (lite, news), published since the bill was introduced.
+// - The news: Exa (lite, news), published since the bill was introduced, kept only when the headline names the member's
+//   last name (the search is by meaning, so it also returns stories on the bill's subject that never mention them).
+// A result with no date is left out: it cannot be shown to be from since the bill was introduced.
 // Monid catalogue checked 2026-12-17: crawl4ai /x/search $0.00031 a call, healthy; exa /search lite $0.004 a call.
 import type { MemberProfileProps } from "@/lib/openui/member-schema";
 import type { CongressBill } from "@/lib/sources/congress";
@@ -99,10 +101,13 @@ export async function memberSaid(b: CongressBill, m: MemberProfileProps, env: We
     domain ? exa({ query: `Press release from ${m.name} about ${about}`, includeDomains: [domain], ...after }, key, http) : null,
     exa({ query: `News article about ${m.name} and ${about}`, category: "news", ...after }, key, http),
   ]);
-  // Exa is asked for nothing older than `since`; a dated page from before it is still left out here (an earlier Congress's bill).
-  const recent = (h: WebHit) => since === null || h.date === null || h.date >= since;
+  // Exa is asked for nothing older than `since`; a page from before it, or with no date, is still left out here: the
+  // 118th Congress's NO FAKES Act release names S. 1367's short title too.
+  const recent = (h: WebHit) => since === null || (h.date !== null && h.date >= since);
+  const last = m.lastName ?? m.name.split(" ").at(-1) ?? "";
+  const namesMember = (h: WebHit) => last !== "" && new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(h.title);
   const siteHits = site?.hits?.filter((h) => onDomain(h, domain!) && namesBill(h.title, b) && recent(h)) ?? [];
-  const newsHits = news.hits?.filter(recent) ?? null;
+  const newsHits = news.hits?.filter((h) => recent(h) && namesMember(h)) ?? null;
   return {
     member: m.name,
     bill: m.bill.label,

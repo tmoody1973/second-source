@@ -109,7 +109,7 @@ function Site({ s, since, bill }: { s: SaidReply["site"]; since: string; bill: s
 function News({ n, since }: { n: SaidReply["news"]; since: string }) {
   return (
     <Group title="News" ran={n.ran}>
-      <p className={NOTE}>News found for the member and the bill. An article may not quote the member.</p>
+      <p className={NOTE}>News whose headline names the member, found for the bill. An article may not quote the member.</p>
       {n.status === "could_not_check" ? <Line>Could not check: the news search did not answer.</Line> : null}
       {n.status === "none" ? <Line>{`No news results found${since}.`}</Line> : null}
       {n.status === "ok" ? <Hits hits={n.hits} /> : null}

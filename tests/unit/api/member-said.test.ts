@@ -105,8 +105,22 @@ describe("member_said", () => {
     expect(body.site.hits[0].title).toContain("NO FAKES Act");
     expect(body.site.hits.every((h: { domain: string }) => h.domain === "coons.senate.gov")).toBe(true);
     expect(body.site.ran).toMatchObject({ tool: "Exa", viaMonid: true, costUsd: 0.004 });
-    expect(body.news).toMatchObject({ status: "ok", ran: { tool: "Exa", costUsd: 0.004 } });
+    // The five recorded news results are about Anthropic's lobbying; none names Coons, so none is shown as his (review I7).
+    expect(body.news).toMatchObject({ status: "none", hits: [], ran: { tool: "Exa", costUsd: 0.004 } });
     expect(await spent()).toMatchObject({ replies: 1, cents: 1 });
+  });
+
+  it("a news result is kept only when its title names the member (review I7)", async () => {
+    const named = { ...NEWS, output: { ...NEWS.output, results: [{ title: "Test row: Coons on the NO FAKES Act", url: "https://news.example.org/a", publishedDate: "2025-05-01T00:00:00.000Z" }, ...NEWS.output.results] } };
+    const body = await (await call({ investigationId, nodeId: NODE, bioguideId: COONS }, { f: monid({ news: named }) })).json();
+    expect(body.news.status).toBe("ok");
+    expect(body.news.hits.map((h: { title: string }) => h.title)).toEqual(["Test row: Coons on the NO FAKES Act"]);
+  });
+
+  it("a page with no date is left out: it cannot be shown to be from since the bill was introduced (review minor)", async () => {
+    const undated = { ...SITE, output: { ...SITE.output, results: [{ title: "Test row: Coons on the NO FAKES Act", url: "https://www.coons.senate.gov/news/undated" }] } };
+    const body = await (await call({ investigationId, nodeId: NODE, bioguideId: COONS }, { f: monid({ site: undated }) })).json();
+    expect(body.site).toMatchObject({ status: "none", hits: [] });
   });
 
   it("keeps only his own posts that name the bill, never reposts or another account's, with the date and link", async () => {
