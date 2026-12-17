@@ -131,8 +131,13 @@ describe("summarySentence: no amount, lobbyists, bills, cuts", () => {
   it("a bill's sentence says who lobbied on it and never attaches dollars to the bill", () => {
     const rows = [row({}), row({ client: { id: 6, name: "Third Co" }, amountUsd: 999999 })];
     const s = say("bill", "S. 1367", rows);
-    expect(s).toBe("2 organizations lobbied on S. 1367, on 2 lobbying forms, from July to September 2026.");
+    expect(s).toBe("2 organizations lobbied on S. 1367, on 2 lobbying forms, from July to September 2026. They are counted by the ID number on each form, so one that hired two firms counts twice.");
     expect(s).not.toMatch(/\$/);
+  });
+
+  it("one client name under two ids counts as two, and the sentence says how it counts (review I3)", () => {
+    const rows = [row({ client: { id: 2, name: "Anthropic" } }), row({ firm: { id: 3, name: "Harbor Policy" }, client: { id: 7, name: "Anthropic" } })];
+    expect(say("bill", "S. 1367", rows)).toMatch(/^2 organizations lobbied on S\. 1367, .* counted by the ID number on each form, so one that hired two firms counts twice\.$/);
   });
 
   it("a cut list says so", () => {

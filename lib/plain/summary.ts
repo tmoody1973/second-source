@@ -119,9 +119,11 @@ export function summarySentence(subject: SubjectKind, name: string, rows: readon
     const months = when(rows);
     s = `${name} is listed as a lobbyist on ${forms(f.filings.count)} filed by ${by}${months ? `, for work ${months}` : ""}.`;
   } else if (subject === "bill") {
-    // No dollars: a filing's amount covers all its issues, never this bill alone.
+    // No dollars: a filing's amount covers all its issues, never this bill alone. The count is of filed client ids, and one
+    // organization has an id per firm it hires (review I3), so the sentence says how it counts.
     const orgs = f.clients > 0 ? `${count(f.clients, "organization")} lobbied on ${name}` : `${name} is named`;
-    s = `${orgs}, on ${forms(f.filings.count)}${when(rows) ? `, ${when(rows)}` : ""}.`;
+    const how = f.clients > 1 ? " They are counted by the ID number on each form, so one that hired two firms counts twice." : "";
+    s = `${orgs}, on ${forms(f.filings.count)}${when(rows) ? `, ${when(rows)}` : ""}.${how}`;
   } else {
     s = moneySentences(subject, name, rows, f);
   }
