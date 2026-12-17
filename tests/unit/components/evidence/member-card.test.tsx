@@ -32,6 +32,12 @@ describe("MemberCard", () => {
     expect(screen.getByRole("img", { name: /Sen\. Coons, Christopher A\./ })).toBeTruthy();
   });
 
+  it("draws no portrait from a url off the congress-legislators image host, so a model-written image cannot load (security review minor)", () => {
+    const { container } = renderWith(<MemberCard {...base} member={{ ...base.member, portraitUrl: "https://tracker.example/pixel.gif?u=1" }} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByRole("img", { name: /No portrait on record for Sen\. Coons, Christopher A\./ })).toBeTruthy();
+  });
+
   it("names the member in the portrait slot when no portrait url exists", () => {
     renderWith(<MemberCard {...base} />);
     expect(screen.getByRole("img", { name: /No portrait on record for Sen\. Coons, Christopher A\./ })).toBeTruthy();

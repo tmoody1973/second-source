@@ -8,6 +8,7 @@ import type { CommitteeSeat, MemberProfileProps } from "@/lib/openui/member-sche
 import { usePlain } from "@/lib/plain/wording-context";
 import { MemberSaid } from "@/components/web/MemberSaid";
 import { Photo } from "./bill/People";
+import { openableUrl } from "./SourceChip";
 import { BADGE, H3, LABEL, NOTE } from "./style";
 
 const SERVICE_LABEL: Readonly<Record<string, string>> = { x: "X", bluesky: "Bluesky", facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", mastodon: "Mastodon" };
@@ -90,22 +91,25 @@ const hostOf = (u: string): string => {
 };
 
 function Links({ roster }: { roster: NonNullable<MemberProfileProps["roster"]> }) {
-  const none = !roster.website && roster.accounts.length === 0;
+  // Only http(s) urls are opened (security review minor): the snapshot's values are not trusted to be links.
+  const website = openableUrl(roster.website);
+  const accounts = roster.accounts.flatMap((a) => { const url = openableUrl(a.url); return url ? [{ ...a, url }] : []; });
+  const none = !website && accounts.length === 0;
   return (
     <section aria-label="Official website and accounts" className="flex flex-col gap-1 border-t border-rule pt-4">
       <h4 className={H3}>Official website and accounts</h4>
       {none ? <p className="text-[13px]">No official website or accounts in the snapshot.</p> : null}
       <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0">
-        {roster.website ? (
+        {website ? (
           <li>
-            <a href={roster.website} target="_blank" rel="noopener noreferrer" className={LINK}>
-              {hostOf(roster.website)}
+            <a href={website} target="_blank" rel="noopener noreferrer" className={LINK}>
+              {hostOf(website)}
               <span className="sr-only">, official website (opens in a new tab)</span>
               <span aria-hidden="true">↗</span>
             </a>
           </li>
         ) : null}
-        {roster.accounts.map((a) => (
+        {accounts.map((a) => (
           <li key={a.service}>
             <a href={a.url} target="_blank" rel="noopener noreferrer" className={LINK}>
               {`${SERVICE_LABEL[a.service] ?? a.service} ${a.service === "x" ? "@" : ""}${a.handle}`}

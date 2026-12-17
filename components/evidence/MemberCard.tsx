@@ -5,8 +5,20 @@ import { Ledger } from "./Ledger";
 import { SourceChip } from "./SourceChip";
 import { BLOCK, CELL, H3, HEAD, LABEL, NOTE, TABLE } from "./style";
 
-function Portrait({ name, url }: { name: string; url: string | undefined }) {
+/** The congress-legislators portraits (the bill card's photos come from the same host). A url anywhere else, which a model can
+ * write, is never loaded: an image from an outside host can track who views the panel (security review minor). */
+const PORTRAIT_PREFIX = "https://unitedstates.github.io/images/congress/";
+const portraitSrc = (url: string | undefined): string | null => {
+  try {
+    return url && new URL(url).href.startsWith(PORTRAIT_PREFIX) ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+function Portrait({ name, url: written }: { name: string; url: string | undefined }) {
   const slot = "h-[120px] w-24 flex-none";
+  const url = portraitSrc(written);
   // eslint-disable-next-line @next/next/no-img-element -- the portrait is a remote Congress.gov image, not an asset we host
   if (url) return <img src={url} alt={`Official portrait of ${name}`} className={`${slot} object-cover`} />;
   return <div role="img" aria-label={`No portrait on record for ${name}`} className={`${slot} flex items-center justify-center bg-rule p-1 text-center text-xs text-bone`}>No portrait</div>;

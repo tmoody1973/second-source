@@ -106,6 +106,19 @@ describe("clickable members on the bill card", () => {
     expect(within(card).getByRole("link", { name: /Bluesky coons\.senate\.gov/ })).toBeTruthy();
   });
 
+  it("a website url that is not http(s) is not drawn as a link (security review minor)", () => {
+    const odd: Roster = (id) => {
+      const r = rosterEntry(id);
+      return r && { ...r, website: "javascript:alert(1)", social: {} };
+    };
+    draw(program(odd));
+    fireEvent.click(screen.getByRole("button", { name: /^Sen\. Christopher A\. Coons, open/ }));
+    const card = screen.getByRole("region", { name: /^Member card/ });
+    const hrefs = within(card).queryAllByRole("link").map((l) => l.getAttribute("href") ?? "");
+    expect(hrefs.some((h) => /^(javascript|data):/.test(h))).toBe(false);
+    expect(within(card).getByText("No official website or accounts in the snapshot.")).toBeTruthy();
+  });
+
   it("Back to the bill shows the bill again and puts focus back on the name that was pressed", () => {
     draw(program());
     const btn = screen.getByRole("button", { name: /^Sen\. Christopher A\. Coons, open/ });
