@@ -51,6 +51,27 @@ async function bump(tx: Pick<Db, "insert">, day: string, who: string, cents: num
 }
 
 /**
+ * After a call, the cost the Gateway reported beyond what charge() took (security review I2): added to the person's row, the
+ * network's and the overall guest ceiling's, with no cap check, since the call has already run. The next charge sees it.
+ * Nothing is ever refunded: a call cheaper than its estimate keeps the estimate.
+ */
+export async function chargeActual(db: Db, who: Who, what: ChargeKind, costUsd: number, today: string = easternDay()): Promise<number> {
+  const extra = Math.ceil(costUsd * 100) - COST_CENTS[what];
+  if (!(extra > 0) || who.id === "" || who.id === "*") return 0;
+  const add = (tx: Pick<Db, "insert">, row: string) =>
+    tx
+      .insert(spendDaily)
+      .values({ day: today, who: row, cents: extra, replies: 0 })
+      .onConflictDoUpdate({ target: [spendDaily.day, spendDaily.who], set: { cents: sql`${spendDaily.cents} + ${extra}` } });
+  await db.transaction(async (tx) => {
+    await add(tx, `${who.kind}:${who.id}`);
+    if (who.kind === "guest" && who.network !== undefined && /^net:[0-9a-f]{16}$/.test(who.network)) await add(tx, who.network);
+    if (who.kind === "guest") await add(tx, OVERALL_ROW);
+  });
+  return extra;
+}
+
+/**
  * Charge one model call to a person for the day. Replies are counted per person; guests also add their cents to the shared
  * "guest:*" row, which stops all guests at the overall ceiling. The person row is checked first, so when both would refuse the
  * answer is person_cap. If the ceiling refuses, the transaction rolls back and nothing is charged.

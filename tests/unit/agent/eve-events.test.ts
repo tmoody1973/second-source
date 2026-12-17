@@ -135,4 +135,11 @@ describe("replyText: the bill the agent looks up (Task 24b, rule 2)", () => {
     await collect(replyText(of(ask("b1", { congress: 119, type: "s", number: 1367 }), ask("b2", { congress: 119, type: "xx", number: 1 }), ask("b3", { congress: 119, type: "hr", number: 2794 }, { inputError: "bad" }), settled("completed")), undefined, undefined, (b) => seen.push(b)));
     expect(seen).toEqual([{ congress: 119, type: "s", number: 1367 }]);
   });
+
+  it("hears the Gateway's cost of each model answer from usage.recorded (security review I2)", async () => {
+    const heard: number[] = [];
+    const usage = (costUsd?: number) => ({ type: "usage.recorded", data: { kind: "model", usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0, ...(costUsd === undefined ? {} : { costUsd }) } } });
+    await collect(replyText(of(usage(0.12), d("b", "root", "text"), usage(), usage(0.3), settled("completed")), undefined, undefined, undefined, (c) => heard.push(c)));
+    expect(heard).toEqual([0.12, 0.3]);
+  });
 });

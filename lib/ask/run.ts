@@ -5,7 +5,7 @@ import type { OpenUIError } from "@openuidev/lang-core";
 import type { Db } from "@/lib/db/client";
 import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
-import { charge, type Who } from "@/lib/limits/spend";
+import { charge, chargeActual, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
 import { billRecordRef, missingBillStatements } from "@/lib/map/bill-node";
 import type { RecordRef } from "@/lib/domain";
@@ -104,6 +104,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
+  let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
   try {
     if (scope) yield scopeEvent(scope);
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
@@ -121,7 +122,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       bills.push(b);
       startCard(b);
     };
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill }), new Set(known), maxNew, clock, side);
+    const onUsage = (usd: number) => { costUsd += usd; };
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage }), new Set(known), maxNew, clock, side);
     if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
@@ -139,6 +141,11 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     console.error(`ask: stream failed (${errorClass(e)})`);
     yield { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
+    try {
+      if (costUsd > 0) await chargeActual(deps.db, deps.who, body.kind, costUsd);
+    } catch (e) {
+      console.error(`ask: charging the turn's reported cost failed (${errorClass(e)})`);
+    }
     try {
       await persistMap(deps.db, investigationId, [...tally.nodes.values()], tally.links);
     } catch (e) {

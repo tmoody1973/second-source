@@ -46,6 +46,12 @@ describe("streamChat request", () => {
     expect(body.messages).toEqual(MSGS); // not an Anthropic model: no cache_control
   });
 
+  it("caps every panel and tap reply at 8,000 output tokens (security review I2)", async () => {
+    const f = fakeFetch(["data: [DONE]\n\n"]);
+    await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl }));
+    expect(JSON.parse(String(f.calls[0]?.init.body)).max_tokens).toBe(8000);
+  });
+
   it("marks Anthropic system blocks as ephemeral cache points and leaves other turns alone", async () => {
     const f = fakeFetch(["data: [DONE]\n\n"]);
     await collect(streamChat({ model: "anthropic/claude-sonnet-5.5", messages: MSGS, fetchImpl: f.impl }));

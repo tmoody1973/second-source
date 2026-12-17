@@ -38,6 +38,8 @@ export type SessionRequest = AgentRequest & {
   onActivity?: (a: Activity) => void;
   /** Called with each bill the agent asks get_bill for: the bill the map puts first (Task 24b, rule 2). */
   onBill?: (b: BillRef) => void;
+  /** Called with the Gateway's cost, in dollars, of each model answer the agent's turn received (security review I2). */
+  onUsage?: (costUsd: number) => void;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 

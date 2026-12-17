@@ -75,6 +75,27 @@ describe("POST /api/ask: the stream", () => {
     await events(await post(db, fakeSession(reply(NO_RECORDS)), FIRST));
     expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 25 });
   });
+
+  // Security review I2: the ceiling counted the 25-cent estimate while a first answer can run to the $1 session cap.
+  it("after a turn the Gateway priced above the estimate, charges the difference to the guest, the network and the ceiling", async () => {
+    const priced: SessionFn = async function* (req) {
+      req.onUsage?.(0.4);
+      req.onUsage?.(0.213);
+      yield* fakeSession(reply(NO_RECORDS))(req);
+    };
+    await events(await post(db, priced, FIRST));
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 62 });
+    expect(await spentRow(db, "guest:*")).toMatchObject({ cents: 62 });
+  });
+
+  it("a turn priced under the estimate keeps the estimate: nothing is refunded", async () => {
+    const cheap: SessionFn = async function* (req) {
+      req.onUsage?.(0.05);
+      yield* fakeSession(reply(NO_RECORDS))(req);
+    };
+    await events(await post(db, cheap, FIRST));
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 25 });
+  });
 });
 
 describe("POST /api/ask: the body", () => {

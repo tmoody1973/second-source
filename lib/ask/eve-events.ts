@@ -33,7 +33,8 @@ function searchHunted(output: unknown): string[] | null {
 /** `onHunts` hears the filings of every run_hunts call that really ran, and of every search whose hunts ran, so the route knows which leads this request's agent raised. */
 /** `onActivity` hears each tool call and model step as it starts and ends (the working view, Task 29). */
 /** `onBill` hears each bill get_bill is asked for, when its input has the shape the tool's schema allows. */
-export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener, onActivity?: (a: Activity) => void, onBill?: (b: BillRef) => void): AsyncGenerator<string> {
+/** `onUsage` hears the cost AI Gateway reported for each model answer, from eve's usage.recorded facts. */
+export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener, onActivity?: (a: Activity) => void, onBill?: (b: BillRef) => void, onUsage?: (costUsd: number) => void): AsyncGenerator<string> {
   const track = activityTracker();
   const kinds = new Map<string, string>();
   const tools = new Map<string, string>(); // call id to tool name
@@ -43,6 +44,10 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
   for await (const e of events) {
     const d = (e.data ?? {}) as Record<string, unknown>;
     if (onActivity) for (const a of track(e)) onActivity(a);
+    if (e.type === "usage.recorded") {
+      const cost = (d.usage as { costUsd?: unknown } | undefined)?.costUsd;
+      if (typeof cost === "number" && Number.isFinite(cost) && cost >= 0) onUsage?.(cost);
+    }
     if (e.type === "content.delta") {
       const part = String(d.partId ?? "");
       if (typeof d.kind === "string") kinds.set(part, d.kind);

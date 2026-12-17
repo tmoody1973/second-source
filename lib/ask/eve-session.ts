@@ -53,7 +53,7 @@ export function eveSession(origin: string | null, token: string | undefined = pr
     if (req.signal.aborted) return void cancel(); // the browser left while the session was being created
     req.signal.addEventListener("abort", cancel, { once: true });
     try {
-      yield* replyText(delivery.stream(), req.onHunts, req.onActivity, req.onBill);
+      yield* replyText(delivery.stream(), req.onHunts, req.onActivity, req.onBill, req.onUsage);
     } catch (e) {
       cancel(); // a turn paused at its usage cap would otherwise stay open waiting for an answer
       throw e;
