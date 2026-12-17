@@ -39,7 +39,7 @@ const draw = (links: LinkView[], over: Over = {}) => {
 describe("map components", () => {
   it("draws a ground_truth link solid, named for a screen reader, and opens the stored record's filing in a new tab", () => {
     const { container } = draw([solid]);
-    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, whole filing, all issues" });
+    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" });
     expect(a.getAttribute("href")).toBe(STORED_URL);
     expect(a.getAttribute("target")).toBe("_blank");
     expect(a.getAttribute("rel")).toBe("noopener noreferrer");
@@ -62,7 +62,7 @@ describe("map components", () => {
   it("a solid link with no record address is not a link and says so", () => {
     draw([solid], { recordFor: () => null });
     expect(screen.queryByRole("link", { name: /^FANUC/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /FANUC AMERICA CORPORATION, hired, whole filing, all issues/ }));
+    fireEvent.click(screen.getByRole("button", { name: /FANUC AMERICA CORPORATION, hired$/ }));
     expect(screen.getByRole("status").textContent).toBe("Record link not available");
   });
 
@@ -109,6 +109,26 @@ describe("map components", () => {
     expect(within(legend).getByText(/one filed record/i)).toBeTruthy();
     expect(within(legend).getByText(/inferred, needs a check/i)).toBeTruthy();
     expect(within(legend).getByText(/selected/i)).toBeTruthy();
+  });
+});
+
+describe("dollars the model typed never reach the screen (review I3)", () => {
+  it("a line's name carries the dollars of its own filing, on hired lines only, never the model's label", () => {
+    const hired: LinkView = { ...solid, amountLabel: "$999 model words", filedUsd: 40000, filedKind: "income", filedFirm: 76855, filedClient: 70592 };
+    const onBill: LinkView = { ...solid, to: "bill:s1367-119", relationship: "lobbied_on", amountLabel: "$40,000", filedUsd: 40000, filedKind: "income", filedFirm: 76855, filedClient: 70592 };
+    const bill: NodeView = { id: "bill:s1367-119", kind: "bill", label: "S. 1367", tier: "tentative" };
+    draw([hired, onBill], { nodes: [...nodes, bill] });
+    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, $40,000 income, whole filing" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to S. 1367, lobbied on" })).toBeTruthy();
+    expect(document.body.textContent).not.toContain("$999");
+  });
+
+  it("an organization's box never shows the model's sublabel where a figure would sit", () => {
+    const org: NodeView = { id: "client:1", kind: "organization", label: "AN ORG", sublabel: "$200,000 in Q2", tier: "tentative" };
+    draw([], { nodes: [org] });
+    const b = screen.getByRole("button", { name: /^AN ORG/ });
+    expect(b.textContent).not.toContain("$200,000");
+    expect(b.getAttribute("title")).not.toContain("$200,000");
   });
 });
 

@@ -36,8 +36,11 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const inHouse = box?.inHouse === true;
   const kind = `${inHouse ? "Organization" : (KIND_LABEL[node.kind] ?? node.kind)}${dropped ? ", dropped" : ""}`;
   const folded = box && box.folded > 0 ? `${box.folded} ${box.folded === 1 ? "lobbyist" : "lobbyists"}` : null;
-  // Dollars sit in the organization's box (rule 7), counted from its own filings; the model's sublabel shows when there are none.
-  const detail = box?.amountUsd != null ? `${formatUsd(box.amountUsd)} reported` : (node.sublabel ?? null);
+  // Dollars sit in the organization's box (rule 7), counted from its own filings. The model's sublabel never sits in that slot, and
+  // an organization never shows one at all, so model words cannot pass for a figure the code computed (review I3).
+  const isOrg = box ? box.column === 1 : node.kind === "organization";
+  const figure = box?.amountUsd != null ? `${formatUsd(box.amountUsd)} reported` : null;
+  const sublabel = isOrg ? null : (node.sublabel ?? null);
   return (
     <>
       <Handle type="target" position={Position.Left} isConnectable={false} style={hidden} />
@@ -49,7 +52,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         data-kind={node.kind}
         data-node-id={node.id}
         data-in-house={inHouse || undefined}
-        title={[node.label, node.sublabel].filter(Boolean).join(". ")}
+        title={[node.label, sublabel].filter(Boolean).join(". ")}
         onClick={() => onSelectNode(node.id)}
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;
@@ -63,7 +66,8 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         className={`nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
         <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}</span>
-        {detail ? <span className="truncate font-body text-xs">{detail}</span> : null}
+        {figure ? <span className="truncate font-body text-xs">{figure}</span> : null}
+        {sublabel ? <span className="truncate font-body text-xs italic text-mute">{sublabel}</span> : null}
         <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
           <span>{kind}</span>
           {inHouse ? <span className="border border-current px-1">In-house</span> : null}

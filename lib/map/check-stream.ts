@@ -19,7 +19,8 @@ export type CheckDeps = {
 };
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
-const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
+const NODE_TIER_ARG = 4;
+const MODEL_AMOUNT_ARGS = [5, 6]; // MapLink(..., tier, amountUsd, amountLabel, date) // MapNode(id, kind, label, sublabel, tier, ...)
 
 type DropReason = "model_wrote_lead" | "malformed";
 const isModelKind = (k: string | null): boolean => k !== null && (MODEL_NODE_KINDS as readonly string[]).includes(k);
@@ -60,6 +61,8 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     }
     const args = p.args.slice(0, MODEL_LINK_ARGS); // anything the model wrote past `date` is not its to write
     args[TIER_ARG] = v.verdict === "solid" ? '"ground_truth"' : '"tentative"'; // the model's own claim is overwritten
+    // Dollars on the map come only from the filing (filedArgs): the model's amount and its label are dropped (review I3).
+    for (const i of MODEL_AMOUNT_ARGS) if (args.length > i) args[i] = "null";
     if (v.verdict === "solid" && record?.source === "lda") {
       while (args.length < MODEL_LINK_ARGS) args.push("null");
       args.push(...filedArgs(record.payload as LdaFiling, ref));

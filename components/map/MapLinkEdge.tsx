@@ -3,6 +3,7 @@ import { BaseEdge, EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/
 import { useState } from "react";
 import { relationshipLabel, type Relationship } from "@/lib/domain";
 import { openableUrl } from "@/components/evidence/SourceChip";
+import { formatUsd } from "@/components/evidence/style";
 import { isSolid, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
@@ -17,9 +18,13 @@ export type MapFlowEdge = Edge<MapEdgeData, "maplink">;
 export const INFERRED_TEXT = "Inferred. Needs a check.";
 export const NO_RECORD_TEXT = "Record link not available";
 
-/** "From <from> to <to>, <relationship>[, <amount>]": the text equivalent of the line (DESIGN.md accessibility). */
+/** The filing's own dollars, on a hired line only: a figure on a lobbied_on line would read as money for that bill (review I3). */
+const filedAmount = (l: LinkView): string | null =>
+  l.relationship === "hired" && l.filedUsd !== undefined ? `${formatUsd(l.filedUsd)}${l.filedKind ? ` ${l.filedKind}` : ""}, whole filing` : null;
+
+/** "From <from> to <to>, <relationship>[, <filed amount>]": the text equivalent of the line (DESIGN.md accessibility). */
 export const linkName = (d: MapEdgeData): string =>
-  ["From " + d.fromLabel + " to " + d.toLabel, relationshipLabel(d.link.relationship as Relationship), d.link.amountLabel].filter(Boolean).join(", ");
+  ["From " + d.fromLabel + " to " + d.toLabel, relationshipLabel(d.link.relationship as Relationship), filedAmount(d.link)].filter(Boolean).join(", ");
 
 export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
 

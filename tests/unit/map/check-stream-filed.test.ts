@@ -89,3 +89,18 @@ describe("solid links carry their filing's own facts", () => {
     expect(v.filedFirm).toBe(76855);
   });
 });
+
+describe("dollars the model typed never reach the map (review I3)", () => {
+  it("drops the model's amount and amount label on every line, solid or not", async () => {
+    const [l] = await links(
+      [
+        'a = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)", null, "tentative")',
+        'b = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")',
+        `l1 = MapLink("registrant:76855", "client:70592", "hired", "${FANUC_REF}", "tentative", 40000, "$40,000", "2026-01-15")`,
+      ].join("\n") + "\n",
+    );
+    const v = view(l as string);
+    expect(v.amountUsd).toBeUndefined();
+    expect(v.amountLabel).toBeUndefined();
+  });
+});
