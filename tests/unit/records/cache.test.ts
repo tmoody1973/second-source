@@ -35,6 +35,23 @@ beforeEach(async () => {
   await db.delete(sourceRecords);
 });
 
+describe("cached with no age allowed", () => {
+  // T30a's flaky "a bill cached before summaries were kept is read again": a read at age 0 compared the run's start time with
+  // Date.now(), so a run started in the same millisecond (the clock's grain) counted as fresh and the stale record came back.
+  it("always fetches, even when a run was saved this very moment", async () => {
+    await cached(db, key, async () => ok([filing]), toRecord, 24);
+    const now = Date.now();
+    const spy = vi.spyOn(Date, "now").mockReturnValue(now - 1_000); // the clock a moment behind the database's: the same race, made certain
+    let calls = 0;
+    try {
+      await cached(db, key, async () => (calls++, ok([filing])), toRecord, 0);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(calls).toBe(1);
+  });
+});
+
 describe("records", () => {
   it("refFor builds a ref and never a URL", () => {
     expect(refFor("fec", "123")).toBe("fec:123");

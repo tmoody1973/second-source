@@ -86,7 +86,8 @@ export async function cached<T>(
   toRecord: (row: T) => SourceRecord,
   maxAgeHours: number,
 ): Promise<SourceResult<T>> {
-  const hit = await fromCache<T>(db, key, maxAgeHours);
+  // Age 0 means "read it again": never from the cache, since a run saved in the same millisecond is not older than Date.now().
+  const hit = maxAgeHours > 0 ? await fromCache<T>(db, key, maxAgeHours) : null;
   if (hit) return hit;
 
   const result = await fetcher();
