@@ -55,9 +55,10 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
     );
   }
   const max = Math.max(1, ...lobbying.quarters.map((q) => q.count));
+  const terms = lobbying.searched.join(", ");
   const coverage = plain
-    ? `Counted from all ${forms(lobbying.counted)} on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}).`
-    : `Counted from all ${lobbying.counted} filings on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}); an amendment replaces the report it corrects.`;
+    ? `Counted from all ${forms(lobbying.counted)} on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}), found by searching lda.gov for ${terms}.`
+    : `Counted from all ${lobbying.counted} filings on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}), found by searching lda.gov for ${terms}; an amendment replaces the report it corrects.`;
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className={LABEL}>{caption}</figcaption>

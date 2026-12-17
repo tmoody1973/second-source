@@ -16,7 +16,7 @@
 **What we gave up.**
 - *Speed on big bills.* A bill named in thousands of filings now takes up to 160 lda.gov requests to search (8 phrases, 20 pages each). The pages after the first are read at once. S. 1367 takes about 23 seconds the first time, so its first panel opens with "still being counted" unless the first answer's search already filled the cache. Before, the search sent 12 requests and quietly read only part of the list.
 - *Bars on the biggest bills.* Above 500 filings in one spelling and year, the card shows no bars and says there are more than one search reads.
-- *Filings the search still cannot find.* For S. 1367, 7 filings found earlier by searching "NO FAKES" alone or by the House companion's number are not in the 271. Searching the short title without "Act" would also match unrelated text for a title like "TRAIN Act", so it is not searched.
+- *Filings the search still cannot find.* For S. 1367, about 8 filings found earlier by searching "NO FAKES" alone or by the House companion's number are not in the 271. Searching the short title without "Act" would also match unrelated text for a title like "TRAIN Act", so it is not searched.
 - *An amendment that drops the bill.* If an amendment removes the bill from a report, the bill search cannot find the amendment, so the original report is still counted. This matches how the panel and the map already treat amendments.
 
 **How we'll know if this was right.** For S. 1367 and S. 2455, count the filings on lda.gov by hand for each quarter of the 119th Congress, across the three spellings, with amendments replacing the reports they correct. Every bar should match. No card should ever show bars with a "most recent of" line again.
