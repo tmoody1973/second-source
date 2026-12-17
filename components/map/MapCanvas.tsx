@@ -57,7 +57,7 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
       return;
     }
     if (zoomToFit(getNodesBounds([...ids]), width, height) >= READABLE_ZOOM) {
-      void fitView({ padding: FIT_PADDING, duration: 0 });
+      void fitView({ padding: FIT_PADDING, duration: 0, maxZoom: READABLE_ZOOM }); // never enlarged past reading size (T30a)
       return;
     }
     const branch = [...new Set([...(focusId ? [focusId] : []), ...fresh])];
@@ -73,7 +73,7 @@ function FitButton() {
   return (
     <button
       type="button"
-      onClick={() => void fitView({ padding: FIT_PADDING, minZoom: READABLE_ZOOM, duration: 300 })}
+      onClick={() => void fitView({ padding: FIT_PADDING, minZoom: READABLE_ZOOM, maxZoom: READABLE_ZOOM, duration: 300 })}
       className="min-h-11 shrink-0 border-2 border-bone bg-panel px-3 font-mono text-xs uppercase tracking-wider text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
     >
       Fit map
@@ -203,7 +203,7 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           fitView={fitOnLoad}
-          fitViewOptions={{ padding: FIT_PADDING, minZoom: READABLE_ZOOM }}
+          fitViewOptions={{ padding: FIT_PADDING, minZoom: READABLE_ZOOM, maxZoom: READABLE_ZOOM }}
           onMoveStart={onMoveStart}
           nodesDraggable={false}
           nodesConnectable={false}

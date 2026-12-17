@@ -33,11 +33,12 @@ function keep(offset: number, start: number, size: number, zoom: number, lo: num
 }
 
 /**
- * The view of a tapped box and its new branch: centred, never below READABLE_ZOOM, then moved just enough to keep the tapped
+ * The view of a tapped box and its new branch: centred at READABLE_ZOOM, then moved just enough to keep the tapped
  * box inside the padded canvas. When the branch is too tall for the floor, its far end is a pan away.
  */
 export function branchView(branch: Rect, tapped: Rect | null, width: number, height: number): Viewport {
-  const centred = getViewportForBounds(branch, width, height, READABLE_ZOOM, MAX_ZOOM, FIT_PADDING);
+  // At reading zoom exactly (T30a): a small branch framed larger made the boxes jump in size and hid the rest of the map.
+  const centred = getViewportForBounds(branch, width, height, READABLE_ZOOM, READABLE_ZOOM, FIT_PADDING);
   const { zoom } = centred;
   // T30a: with no tapped box (a first answer), keep the layout's top-left corner, where the subject sits, inside the canvas.
   if (tapped === null) return { zoom, x: Math.max(centred.x, FIT_PAD.left - branch.x * zoom), y: Math.max(centred.y, FIT_PAD.top - branch.y * zoom) };

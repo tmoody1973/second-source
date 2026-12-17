@@ -19,6 +19,11 @@ describe("branchView", () => {
     expect(screenTop(300, v)).toBeLessThanOrEqual(H - FIT_PAD.bottom);
   });
 
+  // T30a: a tapped bill with one new box was framed at 1.6x, so the boxes jumped in size and the rest of the map left the screen.
+  it("never enlarges a small branch past the reading zoom", () => {
+    expect(branchView({ x: 0, y: 0, width: 400, height: 300 }, box(0, 0), W, H).zoom).toBe(READABLE_ZOOM);
+  });
+
   it("keeps a tapped box at the top of a tall branch in view", () => {
     const tapped = box(0, 0);
     const v = branchView({ x: 0, y: 0, width: 496, height: 888 }, tapped, W, H);
