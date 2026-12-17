@@ -348,7 +348,10 @@ describe("a map a person can read (task 24a)", () => {
     const other: NodeView = { id: "registrant:1", kind: "lobbying_firm", label: "OTHER FIRM", tier: "tentative" };
     const { container } = draw([solid, { ...dashed, from: other.id }], { nodes: [...nodes, other] });
     const fanuc = screen.getByRole("button", { name: /^FANUC/ });
+    // T30a: a box the map slides under a still pointer (after a tap re-ranks it) is not lit; only the pointer moving lights it.
     fireEvent.mouseEnter(fanuc);
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).not.toContain("opacity-25");
+    fireEvent.pointerMove(fanuc);
     expect(screen.getByRole("button", { name: /^DLA PIPER/ }).className).not.toContain("opacity-25");
     expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).toContain("opacity-25");
     expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");

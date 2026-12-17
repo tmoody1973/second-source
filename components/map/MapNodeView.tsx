@@ -69,7 +69,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           e.preventDefault(); // one call per press: the browser's own click on Enter is suppressed
           onSelectNode(node.id);
         }}
-        onMouseEnter={() => onHover?.(node.id)}
+        onPointerMove={() => onHover?.(node.id)} // not mouseenter: a box the map slides under a still pointer stays unlit (T30a)
         onMouseLeave={() => onHover?.(null)}
         onFocus={() => onHover?.(node.id)}
         onBlur={() => onHover?.(null)}
