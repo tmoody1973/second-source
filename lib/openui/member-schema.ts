@@ -29,8 +29,6 @@ export const memberProfile = z.object({
   state: z.string(),
   district: z.number().int().optional(),
   chamber: z.enum(["Senate", "House"]).optional(),
-  /** The chamber the snapshot has the member in today, only when it is not the record's. */
-  chamberNow: z.enum(["Senate", "House"]).optional(),
   /** What this member did on the bill, from its Congress.gov record. */
   role: z.object({ kind: z.enum(["sponsor", "cosponsor"]), date: day.optional(), original: z.boolean().optional(), withdrawn: day.optional() }),
   /** The bill this card was opened from; `node` is its box on the map (bill:s1367-119), what the web search is asked about. */
@@ -44,6 +42,8 @@ export const memberProfile = z.object({
       committees: z.array(committeeSeat.extend({ subcommittees: z.array(committeeSeat) })),
     })
     .optional(),
+  /** The chamber the snapshot has the member in today, only when it is not the record's. Last, so saved cards still read. */
+  chamberNow: z.enum(["Senate", "House"]).optional(),
 });
 
 export type MemberProfileProps = z.infer<typeof memberProfile>;
