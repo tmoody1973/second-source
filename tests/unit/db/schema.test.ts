@@ -66,3 +66,17 @@ describe("edges", () => {
     await db.insert(edges).values(edge("lobbied_on"));
   });
 });
+
+describe("investigation_log and shares (shares wave)", () => {
+  it("refuse a log kind outside first, tap and panel, and go with their investigation", async () => {
+    const { investigations, investigationLog, shares } = await import("@/lib/db/schema");
+    const [inv] = await db.insert(investigations).values({ owner: "guest:x", title: "t", startQuestion: "q" }).returning();
+    const row = { investigationId: inv!.id, kind: "first", nodeId: null, person: "reporter", events: [], startedAt: new Date() };
+    await db.insert(investigationLog).values(row);
+    await expect(db.insert(investigationLog).values({ ...row, kind: "chat" })).rejects.toThrow();
+    await db.insert(shares).values({ id: "abcdefghijklmnopqrstuv", investigationId: inv!.id, snapshot: {}, bytes: 2 });
+    await db.delete(investigations).where(sql`${investigations.id} = ${inv!.id}`);
+    expect((await db.select().from(shares)).length).toBe(0);
+    expect((await db.select().from(investigationLog)).length).toBe(0);
+  });
+});

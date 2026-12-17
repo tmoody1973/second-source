@@ -217,6 +217,40 @@ export const queueItems = pgTable(
   (t) => [check("queue_items_status_ok", sql`${t.status} in ('new', 'chased', 'dismissed', 'pinned')`)],
 );
 
+/**
+ * What each request sent to the browser for one investigation (shares wave): the checked, server-filled events only, written
+ * once as the request's stream ends. It is what a reload restores and what a share copies; it is never model text.
+ */
+export const investigationLog = pgTable(
+  "investigation_log",
+  {
+    investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull().generatedAlwaysAsIdentity(),
+    kind: text("kind").notNull(), // first, tap or panel
+    nodeId: text("node_id"),
+    person: text("person").notNull(),
+    events: jsonb("events").$type<unknown[]>().notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.investigationId, t.seq] }), check("investigation_log_kind_ok", sql`${t.kind} in ('first', 'tap', 'panel')`)],
+);
+
+/**
+ * A shared link (shares wave): an unguessable id and a frozen copy of the investigation's log when it was shared. Opening it
+ * replays the copy (rule 7): no model call, no source call. It holds no owner, guest id, network or spend.
+ */
+export const shares = pgTable(
+  "shares",
+  {
+    id: text("id").primaryKey(), // 128 random bits, base64url
+    investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
+    snapshot: jsonb("snapshot").notNull(),
+    bytes: integer("bytes").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("shares_investigation_idx").on(t.investigationId)],
+);
+
 // Records
 
 export const sourceRecords = pgTable(
