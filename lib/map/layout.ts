@@ -94,6 +94,15 @@ function inHouseMerges(ids: ReadonlySet<string>, solid: readonly LinkView[]): Ma
 
 type Draft = { id: string; node: NodeView; arrival: number; column: number; inHouse: boolean; amountUsd: number | null; merged: string[] };
 
+/** Whether a filing behind a line is this box's own: it names the box as its client, or the box's registrant files for itself. */
+function ownFiling(id: string, l: LinkView): boolean {
+  const [kind, n] = id.split(":");
+  const num = Number(n);
+  if (kind === "client") return l.filedClient === num;
+  if (kind === "registrant") return l.selfFiled === true && l.filedFirm === num;
+  return false;
+}
+
 function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: ReadonlyMap<string, string>): Draft[] {
   const boxOf = (id: string) => alias.get(id) ?? id;
   const inHouse = new Set<string>();
@@ -103,9 +112,11 @@ function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: R
   }
   return nodes.flatMap((node, arrival) => {
     if (alias.has(node.id)) return [];
-    const column = inHouse.has(node.id) ? 1 : columnOf(node.kind);
     const mine = solid.filter((l) => boxOf(l.from) === node.id || boxOf(l.to) === node.id);
-    const money = column === 1 ? countedRows(rowsOf(mine), "client") : [];
+    // A registrant is drawn as an organization only when every filing it is drawn through is its own (review C1).
+    const ownOnly = mine.length > 0 && mine.every((l) => ownFiling(node.id, l));
+    const column = inHouse.has(node.id) && (node.id.startsWith("client:") || ownOnly) ? 1 : columnOf(node.kind);
+    const money = column === 1 ? countedRows(rowsOf(mine.filter((l) => ownFiling(node.id, l))), "client") : [];
     const merged = [...alias].flatMap(([r, c]) => (c === node.id ? [r] : []));
     return [{ id: node.id, node, arrival, column, inHouse: inHouse.has(node.id), amountUsd: money.length > 0 ? sum(money).total : null, merged }];
   });

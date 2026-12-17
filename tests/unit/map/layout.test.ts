@@ -94,6 +94,36 @@ describe("in-house filers", () => {
   });
 });
 
+describe("a box counts only filings that name it as the client (review C1)", () => {
+  // R files for itself (client C) and, as a firm, for an outside client D.
+  const R = node("registrant:500", "lobbying_firm", "ACME TRADE GROUP");
+  const C = node("client:600", "organization", "ACME TRADE GROUP");
+  const D = node("client:700", "organization", "ACME AFFILIATE");
+  const self = filed(R.id, C.id, "hired", { filedUsd: 100000, filedKind: "expenses", filedFirm: 500, filedClient: 600, selfFiled: true });
+  const forD = filed(R.id, D.id, "hired", { filedUsd: 30000, filedKind: "income", filedFirm: 500, filedClient: 700 });
+
+  it("a merged in-house box leaves out what its registrant was paid by another client", () => {
+    const s = mapScene([R, C, D], [self, forD]);
+    expect(box(s, C.id).amountUsd).toBe(100000);
+    expect(box(s, D.id).amountUsd).toBe(30000);
+  });
+
+  it("a registrant that files for itself and for others stays a firm, with no figure from its clients' filings", () => {
+    const bill = node("bill:s1367-119", "bill");
+    const s = mapScene([R, D, bill], [forD, filed(R.id, bill.id, "lobbied_on", { filedUsd: 100000, filedKind: "expenses", filedFirm: 500, filedClient: 600, selfFiled: true })]);
+    expect(box(s, R.id).inHouse).toBe(true); // the tag stays: one of its filings is its own
+    expect(box(s, R.id).column).toBe(2);
+    expect(box(s, R.id).amountUsd).toBeNull();
+  });
+
+  it("a registrant box drawn only through its own self-filed filings is an organization with its own figure", () => {
+    const bill = node("bill:s1367-119", "bill");
+    const s = mapScene([R, bill], [filed(R.id, bill.id, "lobbied_on", { filedUsd: 100000, filedKind: "expenses", filedFirm: 500, filedClient: 600, selfFiled: true })]);
+    expect(box(s, R.id).column).toBe(1);
+    expect(box(s, R.id).amountUsd).toBe(100000);
+  });
+});
+
 describe("organizations ranked by reported dollars", () => {
   it("orders the column by the dollars on their own filings, each filing counted once", () => {
     const { nodes, links } = noFakes();
