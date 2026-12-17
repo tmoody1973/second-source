@@ -83,6 +83,13 @@ describe("web_coverage", () => {
     expect(again.savedAt).toEqual(expect.any(String));
   });
 
+  it("a completed search with no results array is not cached: the next click searches again", async () => {
+    const f = fakeFetch({ status: "COMPLETED", output: {} }, SEARCH);
+    expect((await (await call("web_coverage", { investigationId, nodeId: NODE }, { f })).json()).status).toBe("could_not_check");
+    expect((await (await call("web_coverage", { investigationId, nodeId: NODE }, { f })).json()).status).toBe("ok");
+    expect(f.seen).toHaveLength(2);
+  });
+
   it("a failed search is not cached and says could_not_check", async () => {
     const f = fakeFetch({ status: "FAILED" });
     const body = await (await call("web_coverage", { investigationId, nodeId: NODE }, { f })).json();

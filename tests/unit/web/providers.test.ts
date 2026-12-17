@@ -90,6 +90,13 @@ describe("searchNews", () => {
     expect((await searchNews("q", {}, fake())).status).toBe("could_not_check");
   });
 
+  it("a completed run with no results array is could_not_check, never zero results (review I3)", async () => {
+    for (const output of [{}, { data: [] }, null, { results: "none" }]) {
+      expect((await searchNews("q", { monidKey: "k" }, fake(json(200, { status: "COMPLETED", output })))).status).toBe("could_not_check");
+    }
+    expect((await searchNews("q", { exaKey: "e" }, fake(json(200, { requestId: "x" })))).status).toBe("could_not_check");
+  });
+
   it("a result whose link is not http(s) is left out", async () => {
     const r = await searchNews("q", { monidKey: "k" }, fake(json(200, { status: "COMPLETED", output: { results: [{ title: "x", url: "javascript:alert(1)" }, { title: "y", url: "https://ok.example/" }] } })));
     expect(r.status === "ok" && r.hits.map((h) => h.url)).toEqual(["https://ok.example/"]);

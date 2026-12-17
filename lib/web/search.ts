@@ -31,9 +31,10 @@ export function httpUrl(raw: unknown): URL | null {
 
 const dayOf = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
 
-function hitsOf(output: unknown): WebHit[] {
+/** null when the answer has no results array: that is a broken answer, not zero results (rule 5). */
+function hitsOf(output: unknown): WebHit[] | null {
   const results = (output as { results?: unknown } | null)?.results;
-  if (!Array.isArray(results)) return [];
+  if (!Array.isArray(results)) return null;
   return results.flatMap((r: { title?: unknown; url?: unknown; publishedDate?: unknown }) => {
     const u = httpUrl(r?.url);
     if (!u) return [];
@@ -42,7 +43,8 @@ function hitsOf(output: unknown): WebHit[] {
   });
 }
 
-const settle = (hits: WebHit[], ran: Ran): NewsSearch => (hits.length > 0 ? { status: "ok", hits, ran } : { status: "none", ran });
+const settle = (hits: WebHit[] | null, ran: Ran): NewsSearch =>
+  hits === null ? { status: "could_not_check", ran: { ...ran, ok: false } } : hits.length > 0 ? { status: "ok", hits, ran } : { status: "none", ran };
 
 async function exaDirect(query: string, key: string, deps: HttpDeps): Promise<NewsSearch> {
   const { fetchImpl = fetch, now = () => performance.now() } = deps;
