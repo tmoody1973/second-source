@@ -98,33 +98,39 @@ export function coreName(filed: string): string {
 const namesOf = (rows: readonly FactRow[]): string[] =>
   [...new Set([...rows.flatMap((r) => (r.client ? [coreName(r.client.name)] : [])), ...rows.flatMap((r) => (r.firm ? [coreName(r.firm.name)] : []))])].filter((n) => n.length >= 3);
 
-/** Whether one of the names appears within the excerpt window around [start, end). */
-function namedNear(text: string, start: number, end: number, names: readonly string[]): boolean {
+/** Whether the name appears wholly inside the excerpt window around [start, end) (review I1). */
+function namedNear(text: string, start: number, end: number, name: string): boolean {
+  if (name.length < 3) return false;
   const window = text.slice(Math.max(0, start - RADIUS), Math.min(text.length, end + RADIUS));
-  return names.some((n) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(n).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "iu").test(window));
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escape(name).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "iu").test(window);
 }
 
-type Candidate = { rows: readonly FactRow[]; filings: string };
+const single = (f: Figure, rows: readonly FactRow[]): string => {
+  if (rows.length > 1) return `${rows.length} reports each show ${usd(f.cents)}: ${rows.map((r) => r.period ?? r.date).join(", ")}, ${who(rows)}.`;
+  const r = rows[0]!;
+  return `${usd(f.cents)}: one report, ${r.period ?? r.date}, ${who([r])} (${r.amountKind}, whole filing, all issues).`;
+};
+const summed = (f: Figure, rows: readonly FactRow[]): string =>
+  `${usd(f.cents)}: a sum computed here of ${rows.length} reports, ${span(rows)}, ${who(rows)}. An amendment replaces the report it corrects, so each amount is counted once.`;
 
-function candidateFor(f: Figure, counted: readonly FactRow[], groups: readonly Group[]): Candidate | null {
-  const single = counted.filter((r) => centsOf(r.amountUsd ?? 0) === f.cents);
-  if (single.length === 1) {
-    const r = single[0]!;
-    return { rows: single, filings: `${usd(f.cents)}: one report, ${r.period ?? r.date}, ${who([r])} (${r.amountKind}, whole filing, all issues).` };
-  }
-  if (single.length > 1) return { rows: single, filings: `${single.length} reports each show ${usd(f.cents)}: ${single.map((r) => r.period ?? r.date).join(", ")}, ${who(single)}.` };
-  const g = groups.find((x) => x.cents === f.cents);
-  if (!g) return null;
-  return { rows: g.rows, filings: `${usd(f.cents)}: a sum computed here of ${g.rows.length} reports, ${span(g.rows)}, ${who(g.rows)}. An amendment replaces the report it corrects, so each amount is counted once.` };
-}
-
-/** A figure MATCHES only when it equals filed amounts and the article names their client or firm beside it (review I2). */
+/**
+ * A figure MATCHES only when it equals filed amounts and the article names, beside it, who those amounts belong to (review I2).
+ * A single report needs its client or firm named; a sum needs every contributing client named, or the firm for its own total.
+ */
 function figureRow(text: string, f: Figure, counted: readonly FactRow[], groups: readonly Group[]): CheckRow {
   const article = excerpt(text, f.start, f.end);
-  const c = candidateFor(f, counted, groups);
-  if (!c) return { kind: "figure", article, state: "not_in_records", refs: [], filings: `No report held here, and no sum of them, shows ${usd(f.cents)}.` };
-  const names = namesOf(c.rows);
-  if (namedNear(text, f.start, f.end, names)) return { kind: "figure", article, state: "matches", refs: c.rows.map((r) => r.ref), filings: c.filings };
+  const named = (n: string) => namedNear(text, f.start, f.end, n);
+  const singles = counted.filter((r) => centsOf(r.amountUsd ?? 0) === f.cents);
+  const sums = groups.filter((g) => g.cents === f.cents);
+  if (!singles.length && !sums.length) return { kind: "figure", article, state: "not_in_records", refs: [], filings: `No report held here, and no sum of them, shows ${usd(f.cents)}.` };
+  const vouched = singles.filter((r) => [r.client, r.firm].some((e) => e && named(coreName(e.name))));
+  if (vouched.length) return { kind: "figure", article, state: "matches", refs: vouched.map((r) => r.ref), filings: single(f, vouched) };
+  const sum = sums.find(({ rows }) => {
+    const firms = new Set(rows.map((r) => r.firm?.id));
+    return rows.every((r) => r.client && named(coreName(r.client.name))) || (firms.size === 1 && !!rows[0]!.firm && named(coreName(rows[0]!.firm.name)));
+  });
+  if (sum) return { kind: "figure", article, state: "matches", refs: sum.rows.map((r) => r.ref), filings: summed(f, sum.rows) };
+  const names = namesOf(singles.length ? singles : sums.flatMap((g) => g.rows));
   return {
     kind: "figure",
     article,

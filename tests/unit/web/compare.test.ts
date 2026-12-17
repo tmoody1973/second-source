@@ -130,6 +130,21 @@ const GAP = "lda:0b0b0b0b-0000-4000-8000-000000000002";
 const firmCheck = (text: string) => compareArticle(text, [...RECORDS, GAP_REPORT], "registrant", "CONTINENTAL STRATEGY, LLC");
 
 describe("fix round 2: what a name beside a figure can vouch for", () => {
+  it("naming one client matches only that client's equal-amount reports, never the other client's", () => {
+    const anthropic = firmCheck("Anthropic paid $90,000 that quarter.").rows[0]!;
+    expect(anthropic.state).toBe("matches");
+    expect(anthropic.refs).not.toContain(GAP);
+    expect(anthropic.refs).toHaveLength(2);
+    const gap = firmCheck("Gap Inc. paid $90,000 that quarter.").rows[0]!;
+    expect(gap).toMatchObject({ state: "matches", refs: [GAP] });
+  });
+
+  it("a sum over two clients needs both named, or the firm for its own total", () => {
+    expect(firmCheck("Anthropic's lobbying bill reached $830,000.").rows[0]?.state).toBe("unlinked");
+    expect(firmCheck("Continental Strategy took in $830,000 in all.").rows[0]).toMatchObject({ state: "matches" });
+    expect(firmCheck("Continental Strategy took in $830,000 in all.").rows[0]!.refs).toContain(GAP);
+  });
+
   it("a lobbyist's name only partly inside the window, or just outside it, does not vouch for a covered position", () => {
     const position = "former chief of staff to Marco Rubio";
     for (const gap of [70, 65]) {
