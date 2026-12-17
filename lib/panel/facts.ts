@@ -1,0 +1,110 @@
+// The figures a tapped box's panel may show (decision 021), computed in code from the node's filings, never by the model.
+// Pure and free of server imports: a later task re-runs panelFacts in the browser over the same rows, filtered by a date
+// range and a minimum amount, with no model call. A figure whose inputs are missing is absent (null or omitted), never 0.
+import type { RecordRef } from "@/lib/domain";
+
+export type Party = { readonly id: number; readonly name: string };
+
+/** One filing as the panel counts it. Amendments are already applied: a row that an amendment replaced is not here. */
+export type FactRow = {
+  readonly ref: RecordRef;
+  /** dt_posted, YYYY-MM-DD; null when the filing carries none. */
+  readonly date: string | null;
+  readonly year: number;
+  /** "Q1 2026", "Mid-year 2026"; null when the filing names no period. */
+  readonly period: string | null;
+  /** Sort key for the period: year * 10 + period number (Q1 = 1 ... Q4 = 4, mid-year 2, year-end 4). */
+  readonly periodKey: number | null;
+  readonly typeCode: string;
+  /** What the filing type says, in words: "Registration", "Report", "Amendment", "Termination". */
+  readonly typeWords: string;
+  readonly noActivity: boolean;
+  /** How many earlier filings this amendment replaces (0 for anything else). */
+  readonly replaces: number;
+  readonly firm: Party | null;
+  readonly client: Party | null;
+  /** Income or expenses as filed, whole filing, all issues; null when the filing gives no amount. */
+  readonly amountUsd: number | null;
+  readonly amountKind: "income" | "expenses" | null;
+  /** The client reads "A on behalf of B" or "OBO" (decision 012). */
+  readonly onBehalfOf: boolean;
+  readonly lobbyists: readonly Party[];
+};
+
+export type SubjectKind = "registrant" | "client" | "lobbyist" | "bill";
+
+export type Sum = { readonly total: number; readonly refs: readonly RecordRef[] };
+export type PartyTotal = { readonly id: number; readonly name: string; readonly filings: number; readonly total: number | null; readonly refs: readonly RecordRef[] };
+export type PeriodTotal = { readonly label: string; readonly key: number; readonly total: number; readonly refs: readonly RecordRef[] };
+
+export type Facts = {
+  readonly subject: SubjectKind;
+  readonly filings: { readonly count: number; readonly refs: readonly RecordRef[] };
+  readonly span: { readonly from: string; readonly to: string } | null;
+  readonly latest: { readonly date: string; readonly ref: RecordRef } | null;
+  readonly clients: number;
+  readonly firms: number;
+  /** Counted amounts; null when no counted filing gives one. */
+  readonly dollars: (Sum & { readonly reports: number }) | null;
+  /** "On behalf of" amounts kept out of `dollars` (decision 012); null when there are none or they are counted. */
+  readonly subcontracts: Sum | null;
+  readonly byPeriod: readonly PeriodTotal[];
+  readonly byClient: readonly PartyTotal[];
+  readonly byFirm: readonly PartyTotal[];
+  /** The rows were cut (nodeRecords sends at most 40): every figure covers `shown` of `total`. */
+  readonly cut: { readonly shown: number; readonly total: number } | null;
+};
+
+/** A subcontract's amount counts on the firm's own screen (it is that firm's income); everywhere else it stays out (decision 012). */
+export const countsSubcontracts = (subject: SubjectKind): boolean => subject === "registrant";
+
+const counted = (r: FactRow, subject: SubjectKind): boolean => r.amountUsd !== null && (countsSubcontracts(subject) || !r.onBehalfOf);
+
+/** Adds cents as integers, so 0.1 + 0.2 sums the way the filing's figures do. */
+const sum = (rows: readonly FactRow[]): Sum => ({
+  total: rows.reduce((cents, r) => cents + Math.round((r.amountUsd ?? 0) * 100), 0) / 100,
+  refs: rows.map((r) => r.ref),
+});
+
+function byParty(rows: readonly FactRow[], side: "firm" | "client", subject: SubjectKind): PartyTotal[] {
+  const groups = new Map<number, FactRow[]>();
+  for (const r of rows) {
+    const p = r[side];
+    if (p) groups.set(p.id, [...(groups.get(p.id) ?? []), r]);
+  }
+  return [...groups.values()]
+    .map((g) => {
+      const p = g[0]?.[side] as Party;
+      const money = g.filter((r) => counted(r, subject));
+      return { id: p.id, name: p.name, filings: g.length, total: money.length > 0 ? sum(money).total : null, refs: g.map((r) => r.ref) };
+    })
+    .sort((a, b) => (b.total ?? -1) - (a.total ?? -1) || b.filings - a.filings || a.name.localeCompare(b.name));
+}
+
+function byPeriod(rows: readonly FactRow[]): PeriodTotal[] {
+  const groups = new Map<number, FactRow[]>();
+  for (const r of rows) if (r.periodKey !== null) groups.set(r.periodKey, [...(groups.get(r.periodKey) ?? []), r]);
+  return [...groups.entries()].sort(([a], [b]) => a - b).map(([key, g]) => ({ label: g[0]?.period ?? "", key, ...sum(g) }));
+}
+
+export function panelFacts(rows: readonly FactRow[], subject: SubjectKind, cut: Facts["cut"] = null): Facts {
+  const dated = rows.flatMap((r) => (r.date ? [{ date: r.date, ref: r.ref }] : [])).sort((a, b) => a.date.localeCompare(b.date) || a.ref.localeCompare(b.ref));
+  const money = rows.filter((r) => counted(r, subject));
+  const subs = countsSubcontracts(subject) ? [] : rows.filter((r) => r.amountUsd !== null && r.onBehalfOf);
+  const first = dated[0];
+  const last = dated[dated.length - 1];
+  return {
+    subject,
+    filings: { count: rows.length, refs: rows.map((r) => r.ref) },
+    span: first && last ? { from: first.date, to: last.date } : null,
+    latest: last ?? null,
+    clients: new Set(rows.flatMap((r) => (r.client ? [r.client.id] : []))).size,
+    firms: new Set(rows.flatMap((r) => (r.firm ? [r.firm.id] : []))).size,
+    dollars: money.length > 0 ? { ...sum(money), reports: money.length } : null,
+    subcontracts: subs.length > 0 ? sum(subs) : null,
+    byPeriod: byPeriod(money),
+    byClient: byParty(rows, "client", subject),
+    byFirm: byParty(rows, "firm", subject),
+    cut: cut && cut.total > cut.shown ? cut : null,
+  };
+}
