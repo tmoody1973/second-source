@@ -14,7 +14,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const LIVE = process.env.DEMO_LIVE === "1";
 const QUESTION = "Who started lobbying on the NO FAKES bills this year?";
 const CALL_SHEET_QUESTION = "Make a call sheet of who to ask for comment about lobbying on the NO FAKES bills.";
-const FILING_URL = /^https:\/\/([a-z0-9-]+\.)*(lda\.gov|fec\.gov|congress\.gov)\//;
+// LDA links are built on lda.senate.gov (PRINT_URL, lib/hunts/common.ts), the Senate LDA's filing pages; lda.gov, fec.gov and congress.gov are the other filing hosts
+const FILING_URL = /^https:\/\/(lda\.senate\.gov|([a-z0-9-]+\.)*(lda\.gov|fec\.gov|congress\.gov))\//;
 const TAPPABLE = ["lobbying_firm", "organization", "lobbyist", "bill"]; // the node kinds a tap opens (client, registrant, lobbyist, bill ids)
 const MEASURED_TAPS = 5; // ruling 4
 const MAX_CHECK_RUNS = 12; // each /api/tools call spends a guest reply
