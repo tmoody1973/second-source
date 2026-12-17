@@ -24,6 +24,7 @@ import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
 import { HeldProvider, heldPieces } from "@/lib/workspace/held";
+import { liveStatus } from "@/lib/workspace/live-status";
 import { BillScopeLine, MapStatus, PanelNotices } from "./Notices";
 import { PanelChromeProvider } from "./panel-chrome";
 import { PanelDials } from "./PanelDials";
@@ -145,6 +146,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const [official, setOfficial] = useState(false);
   const offersPlain = plainFor(inv.person) || plainFor(inv.panelPerson);
   const mapWords = useMemo(() => ({ plain: plainFor(inv.person) && !official, bill: false }), [inv.person, official]);
+  const now = inv.work ? liveStatus(inv.work, mapWords.plain) : null;
   const panelWords = useMemo(() => ({ plain: plainFor(inv.panelPerson) && !official, bill: inv.selectedNodeId?.startsWith("bill:") === true }), [inv.panelPerson, inv.selectedNodeId, official]);
   const outside = web.search && canGoDeeper && inv.investigationId !== null && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
   const outsideView = useMemo(() => (outside ? <Renderer key={inv.selectedNodeId} response={outside} library={libraryFor(inv.panelPerson)} /> : null), [outside, inv.selectedNodeId, inv.panelPerson]);
@@ -169,7 +171,18 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
           <WordingProvider value={mapWords}>
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={expanded} className="flex min-w-0 flex-1 flex-col bg-ground">
             {/* Above the canvas, not over it (T30a): the first box can never sit under the "N of M nodes shown" line. */}
-            {inv.map !== "" || inv.work !== null ? <div className="shrink-0 px-6 pt-4 pb-1"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div> : null}
+            {inv.map !== "" || inv.work !== null ? (
+              <div className="flex shrink-0 flex-col gap-1 px-6 pt-4 pb-1">
+                {now !== null ? (
+                  // Streaming wave, item 3: what is happening now, from the working list's own steps (lib/workspace/live-status.ts)
+                  <p data-testid="live-status" role="status" className="m-0 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-bone">
+                    <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-coral motion-safe:animate-pulse" />
+                    {now}
+                  </p>
+                ) : null}
+                <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} />
+              </div>
+            ) : null}
             <div className="relative min-h-0 flex-1">
             {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
             {inv.map === "" ? (

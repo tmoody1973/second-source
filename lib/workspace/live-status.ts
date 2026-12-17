@@ -1,0 +1,43 @@
+// Streaming wave, item 3: the one line that says what is happening now ("Counting the filings that name S. 1367 · Writing the
+// map"), read off the working list's own state (./work-log.ts). It names only steps still running, so it never claims work
+// that has finished or never began, and it is gone once the answer ends. plain: Everyone's words.
+import type { WorkLog } from "./work-log";
+
+type Step = WorkLog["entries"][number];
+
+/** [the forms' own terms, Everyone's words] for a step still running. */
+function phrase(x: Step): [string, string] {
+  const bill = x.detail ?? "the bill";
+  switch (x.step) {
+    case "model":
+      return x.first ? ["Reading the question", "Reading your question"] : ["Reading what came back", "Reading what came back"];
+    case "search_lobbying":
+      return ["Searching Senate LDA filings", "Searching the lobbying forms"];
+    case "count_bill":
+      return [`Counting the filings that name ${bill}`, `Counting the forms that name ${bill}`];
+    case "get_bill":
+      return [`Reading the Congress.gov record for ${bill}`, `Looking up ${bill}`];
+    case "hunts":
+    case "run_hunts":
+      return ["Running the lead hunts", "Checking for possible leads"];
+    case "get_filing":
+      return ["Reading a filing", "Reading a form"];
+    case "get_links":
+      return ["Checking which lines the filings back", "Checking the lines on the map"];
+    case "get_member":
+      return ["Looking up a member of Congress", "Looking up a member of Congress"];
+    case "get_committee_money":
+      return ["Reading committee receipts", "Reading campaign money records"];
+    case "get_lead":
+      return ["Reading a saved lead", "Reading a saved lead"];
+  }
+}
+
+/** The line for `l` now, or null once the answer has ended. */
+export function liveStatus(l: WorkLog, plain: boolean): string | null {
+  if (l.phase !== "running") return null;
+  const parts = new Set(l.entries.filter((x) => x.endMs === null).map((x) => phrase(x)[plain ? 1 : 0]));
+  if (l.mapStartMs !== null && l.panelStartMs === null) parts.add(plain ? "Drawing the map" : "Writing the map");
+  if (l.panelStartMs !== null) parts.add(plain ? "Filling your panel" : "Filling the panel");
+  return parts.size > 0 ? [...parts].join(" · ") : "Starting";
+}
