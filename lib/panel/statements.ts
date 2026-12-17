@@ -49,6 +49,15 @@ function titleOf(subject: SubjectKind, identifier: string, rows: readonly FactRo
   return rows.flatMap((r) => r.lobbyists).find((l) => l.id === id)?.name ?? identifier;
 }
 
+/** The node's name as its filings give it (a bill: its number and Congress); null when the rows do not name it. */
+export function subjectTitle(nodeId: string, rows: readonly FactRow[]): string | null {
+  const p = parseNodeId(nodeId);
+  const subject = p ? SUBJECT[p.kind] : undefined;
+  if (!p || !subject) return null;
+  const t = titleOf(subject, p.identifier, rows);
+  return subject === "bill" || t !== p.identifier ? t : null;
+}
+
 const cutLine = (f: Facts): string => (f.cut ? ` These are the ${f.cut.shown} most recent of ${f.cut.total} filings on record; every figure covers those ${f.cut.shown} only.` : "");
 
 function tiles(f: Facts, partyTile: readonly ("clients" | "firms")[], withDollars: boolean): string[] {

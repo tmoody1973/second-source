@@ -16,8 +16,8 @@ const set = (v: string | undefined): v is string => typeof v === "string" && v.t
 
 export const webCaps = (env: WebEnv) => ({ search: set(env.monidKey) || set(env.exaKey), check: set(env.monidKey) });
 
-/** The query, from the name the records give the node. Exa asks for a description of the page wanted. */
-export const newsQuery = (name: string): string => `News article reporting on lobbying by ${name}`;
+/** The query, from the name the records give the node (a bill: its number and title). Exa asks for a description of the page wanted. */
+export const newsQuery = (name: string, bill = false): string => `News article reporting on lobbying ${bill ? "on" : "by"} ${name}`;
 
 export function httpUrl(raw: unknown): URL | null {
   if (typeof raw !== "string") return null;

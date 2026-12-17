@@ -6,9 +6,11 @@ export const GUEST_OVERALL_DAILY_CENTS = 2500;
 /**
  * What one call costs against the ceiling, in cents. A repair is the same reply fixed, so it adds no reply (see spend.ts).
  * A panel tool call (/api/tools) runs no model: it costs a reply against the person's cap and nothing against the ceiling.
+ * A web call (news search or article read through Monid or Exa, Task 26) costs a reply and 1 cent: Monid returned $0.004 for
+ * a search and $0 or $0.001 for a read on 2026-12-17, so 1 cent covers either with room.
  */
 // Measured on the Task 20 live run (AI Gateway cost figures, Dec 15 2026); see decision 020.
-export const COST_CENTS = { first_answer: 25, panel: 4, tap_map: 1, repair: 2, tool: 0 } as const;
+export const COST_CENTS = { first_answer: 25, panel: 4, tap_map: 1, repair: 2, tool: 0, web: 1 } as const;
 export type ChargeKind = keyof typeof COST_CENTS;
 
 export const PERSON_CAP_MESSAGE = "You've used today's free answers. They reset at midnight Eastern.";

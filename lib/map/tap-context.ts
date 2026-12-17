@@ -45,8 +45,8 @@ function billRef(identifier: string): BillRef | null {
 type Row = typeof sourceRecords.$inferSelect;
 const toRecord = (r: Row): SourceRecord => ({ ref: r.ref as SourceRecord["ref"], source: "lda", nativeId: r.recordId, url: r.url, fetchedAt: r.fetchedAt.toISOString(), payload: r.payload });
 
-/** Cached lobbying filings that name this node: by filed id for a client, registrant or lobbyist; by the bill's own number for a bill. */
-async function cachedFor(db: Db, node: string): Promise<readonly SourceRecord[]> {
+/** Cached lobbying filings that name this node: by filed id for a client, registrant or lobbyist; by the bill's own number for a bill. All of them, never cut. */
+export async function cachedFor(db: Db, node: string): Promise<readonly SourceRecord[]> {
   const p = parseNodeId(node);
   if (!p) return [];
   // Filings only: the lda source also caches client records (lda:client:<id>), whose payload names a registrant too.

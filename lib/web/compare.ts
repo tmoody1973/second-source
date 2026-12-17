@@ -161,7 +161,7 @@ export function compareArticle(raw: string, records: readonly SourceRecord[], su
   const figures = figuresIn(text).filter((f) => (seen.has(f.cents) ? false : (seen.add(f.cents), true))).slice(0, MAX_FIGURES);
   const all = [...figures.map((f) => ({ ...figureRow(text, f, counted, groups), at: f.start })), ...personRows(text, lobbyistsOn(rows, payloadOf))];
   return {
-    rows: all.sort((a, b) => a.at - b.at).map(({ at: _at, ...r }) => r),
+    rows: all.sort((a, b) => a.at - b.at).map((r): CheckRow => ({ kind: r.kind, article: r.article, filings: r.filings, refs: r.refs, state: r.state })),
     checked: { subject: subjectName, filings: rows.length, reports: counted.length },
   };
 }

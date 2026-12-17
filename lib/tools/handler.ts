@@ -18,6 +18,9 @@ import { NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
 import { guestId, type CookieReader } from "@/lib/limits/guest";
 import { charge } from "@/lib/limits/spend";
 import { isRecordRef } from "@/lib/map/check-link";
+import { resultUrl } from "@/lib/web/ids";
+import { webCaps } from "@/lib/web/search";
+import { checkArticle, webCoverage, webSubject, type WebDeps } from "@/lib/web/tools";
 
 export type ToolDeps = {
   db: Db;
@@ -25,9 +28,13 @@ export type ToolDeps = {
   sources: ToolSources;
   /** The filings a check reads. Default: the cached filings of the lead's first raise (lead_hunts), whoever runs the check. */
   checkContext?: (db: Db, lead: Lead) => Promise<CheckContext | null>;
+  /** The web keys and HTTP for web_coverage and check_article. Default: MONID_API_KEY and EXA_API_KEY from the server env. */
+  web?: WebDeps;
 };
 
-type Ctx = ToolDeps & { guest: string; cookie: HeadersInit };
+const serverWeb = (): WebDeps => ({ env: { monidKey: process.env.MONID_API_KEY, exaKey: process.env.EXA_API_KEY } });
+
+type Ctx = ToolDeps & { guest: string; cookie: HeadersInit; subject?: string; articleUrl?: string };
 const NOT_YOURS = "This lead was not raised in an investigation you own, so its checks cannot be run here.";
 const ok = (body: unknown, c: Ctx) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...c.cookie } });
 
@@ -35,12 +42,18 @@ const id = z.guid(); // lead ids are uuids (lib/leads/raise.ts)
 const nodeIdArg = z.string().max(200).regex(TYPED_NODE_ID);
 const recordRefArg = z.string().max(200).refine(isRecordRef, { message: "not a record ref" });
 
+const oneBox = (a: { nodeId?: string; leadId?: string }) => (a.nodeId === undefined) !== (a.leadId === undefined);
+const webBox = { investigationId: z.uuid(), nodeId: nodeIdArg.optional(), leadId: id.optional() };
+
 const SCHEMAS = {
   get_filing: z.object({ uuid: z.guid() }),
   get_lead: z.object({ id }),
   get_links: z.object({ uuids: z.array(z.guid()).min(1).max(50) }),
   run_check: z.object({ leadId: id, investigationId: z.uuid(), checkId: z.string().min(1).max(100), personAnswer: z.enum(["rules_it_out", "does_not_rule_it_out"]).optional() }),
   resolve_near_match: z.object({ investigationId: z.uuid(), a: nodeIdArg, b: nodeIdArg, decision: z.enum(NEAR_MATCH_DECISIONS), evidenceRefs: z.array(recordRefArg).max(50) }),
+  // Exactly one box: a box on the map, or the lead whose subject it is. Results come back as ids the server signed (SSRF).
+  web_coverage: z.object(webBox).refine(oneBox, { message: "exactly one of nodeId and leadId" }),
+  check_article: z.object({ ...webBox, resultId: z.string().min(3).max(4000) }).refine(oneBox, { message: "exactly one of nodeId and leadId" }),
 } as const;
 type Name = keyof typeof SCHEMAS;
 type Args<N extends Name> = z.infer<(typeof SCHEMAS)[N]>;
@@ -85,6 +98,10 @@ async function call(name: Name, args: unknown, c: Ctx): Promise<Response> {
       return runCheckCall(args as Args<"run_check">, c);
     case "resolve_near_match":
       return nearMatchCall(args as Args<"resolve_near_match">, c);
+    case "web_coverage":
+      return ok(await webCoverage(c.db, c.subject!, c.web ?? serverWeb(), c.sources), c);
+    case "check_article":
+      return ok(await checkArticle(c.db, c.subject!, c.articleUrl!, c.web ?? serverWeb()), c);
     default: {
       const never: never = name;
       return never;
@@ -113,7 +130,20 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
     const a = parsed.data as Args<"run_check">;
     if (!(await ownsLeadHunt(deps.db, `guest:${guest.id}`, a.investigationId, a.leadId))) return json(403, NOT_YOURS, cookie);
   }
-  const paid = await charge(deps.db, { kind: "guest", id: guest.id }, "tool");
+  let subject: string | undefined;
+  let articleUrl: string | undefined;
+  if (name === "web_coverage" || name === "check_article") {
+    const env = (deps.web ?? serverWeb()).env;
+    const caps = webCaps(env);
+    if (!(name === "web_coverage" ? caps.search : caps.check)) return json(404, "No such tool.", cookie);
+    subject = (await webSubject(deps.db, `guest:${guest.id}`, parsed.data as Args<"web_coverage">)) ?? undefined;
+    if (subject === undefined) return json(404, "That box is not on a map you own.", cookie);
+    if (name === "check_article") {
+      articleUrl = resultUrl(env.monidKey!, subject, (parsed.data as Args<"check_article">).resultId) ?? undefined;
+      if (articleUrl === undefined) return json(400, "Invalid request. resultId: not a result this server returned for this box.", cookie);
+    }
+  }
+  const paid = await charge(deps.db, { kind: "guest", id: guest.id }, subject === undefined ? "tool" : "web");
   if (!paid.ok) return json(429, paid.message, cookie);
-  return call(name, parsed.data, { ...deps, guest: guest.id, cookie });
+  return call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl });
 }
