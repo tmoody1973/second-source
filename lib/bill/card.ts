@@ -18,7 +18,7 @@ export type BillResult =
 /** Every filing on record that names the bill in its Congress, as rows; or why they were not counted. Never a cut list. */
 export type BillLobbying =
   | { readonly status: "ok"; readonly rows: readonly FactRow[]; /** The phrases lda.gov was searched for. */ readonly searched: readonly string[]; /** Filings the app already held that name the bill, which that search did not return. */ readonly alsoHeld?: number }
-  | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late"; readonly retryAfterSec?: number };
+  | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late" | "counting"; readonly retryAfterSec?: number };
 
 const MAX_EXCERPT = 320;
 const PATH: Readonly<Record<BillRef["type"], string>> = {

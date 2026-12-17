@@ -86,8 +86,8 @@ export const billTimelineProps = z.object({
         alsoHeld: z.number().int().min(1).optional(),
       }),
       z.object({
-        /** lda.gov did not answer, asked us to wait, had more than one search reads, or the count ran past the card's wait. */
-        notCounted: z.enum(["could_not_check", "rate_limited", "partial", "late"]),
+        /** lda.gov did not answer, asked us to wait, had more than one search reads, the count ran past the card's wait, or it is running now (a first answer streams the card before the count lands). */
+        notCounted: z.enum(["could_not_check", "rate_limited", "partial", "late", "counting"]),
         retryAfterSec: z.number().int().min(0).optional(),
       }),
     ])

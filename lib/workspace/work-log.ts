@@ -58,6 +58,7 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
     case "activity":
       return withActivity(l, e, at);
     case "statements": {
+      if (e.by === "app") return l; // the bill card the server wrote: the model has not begun the panel
       if (e.target === "panel") return l.panelStartMs === null ? { ...l, panelStartMs: at, entries: closeModel(l.entries, at) } : l;
       const n = [...e.text.matchAll(MAP_NODE)].length;
       if (l.mapStartMs !== null) return { ...l, boxes: l.boxes + n };
@@ -94,6 +95,10 @@ function words(x: Entry): [string, string, string] {
       const bill = x.detail ?? "a bill";
       return [`Looking up ${bill}`, `Looked up ${bill}`, bill];
     }
+    case "count_bill": {
+      const forms = `the filings that name ${x.detail ?? "the bill"}`;
+      return [`Counting ${forms}`, `Counted ${forms}`, forms];
+    }
     case "get_filing":
       return ["Reading a filing", "Read a filing", "a filing"];
     case "get_links":
@@ -112,6 +117,7 @@ function countWords(x: Entry): string {
   if (x.count === undefined) return "";
   if (x.step === "search_lobbying") return x.count === 0 ? " · no records found" : x.truncated ? ` · first ${x.count} returned` : ` · ${x.count} found`;
   if (x.step === "hunts" || x.step === "run_hunts") return ` · ${x.count === 0 ? "no possible leads" : plural(x.count, "possible lead", "possible leads")}`;
+  if (x.step === "count_bill") return x.count === 0 ? " · no records found" : ` · ${plural(x.count, "filing", "filings")}`;
   if (x.step === "get_links") return ` · ${plural(x.count, "line", "lines")}`;
   if (x.step === "get_committee_money") return ` · ${plural(x.count, "receipt", "receipts")}`;
   return "";

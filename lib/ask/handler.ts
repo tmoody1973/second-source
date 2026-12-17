@@ -8,9 +8,9 @@ import { parseBody } from "./body";
 import { ask } from "./run";
 import type { ToolSources } from "@/lib/agent/tools";
 import type { SessionFn } from "./session";
-import type { BillLoader } from "@/lib/bill/load";
+import type { BillLoader, BillStages } from "@/lib/bill/load";
 
-export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; loadBill?: BillLoader };
+export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; loadBill?: BillLoader; billStages?: BillStages };
 
 /** A box the server has not saved on this investigation's map (yet: a stream still drawing saves its boxes as it ends). Echoes nothing. */
 export const NOT_SAVED = "That box is not saved on this map yet. Try again once the map finishes drawing.";
@@ -45,7 +45,7 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   if (!parsed.ok) return json(400, parsed.message);
   const guest = guestId(deps.cookies);
   const abort = new AbortController();
-  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal, loadBill: deps.loadBill });
+  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal, loadBill: deps.loadBill, billStages: deps.billStages });
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
   if (started.status === "bad_node") return json(400, NOT_SAVED, cookie);

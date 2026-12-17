@@ -143,3 +143,24 @@ describe("the one-line summary once the answer is done", () => {
     expect(workSummary(feed([[{ type: "done", timings: { firstStatementsMs: 1, totalMs: 2 } }, 40]]))).toBe("Finished in under 1 s");
   });
 });
+
+describe("the bill card the server streams first (streaming wave)", () => {
+  it("its reads are rows of their own; its statements do not start the panel, so the map still counts as drawing", () => {
+    const l = feed([
+      [act("card:bill", "get_bill", "running", { source: "congress", detail: "S. 1367" }), 50],
+      [act("card:count", "count_bill", "running", { source: "lda", detail: "S. 1367" }), 50],
+      [act("card:bill", "get_bill", "done", { source: "congress", detail: "S. 1367" }), 900],
+      [{ type: "statements", target: "panel", text: 'bill_card = BillTimeline({label: "S. 1367"})\n', by: "app" }, 900],
+      [{ type: "statements", target: "map", text: node("n1") }, 9000],
+    ]);
+    expect(l.panelStartMs).toBeNull();
+    expect(rows(l, 10_000)).toEqual([
+      "done | Looked up S. 1367 · Congress.gov | 0.8 s",
+      "running | Counting the filings that name S. 1367 · Senate LDA | 9.9 s",
+      "running | Drawing the map · 1 box so far | 1.0 s",
+      "waiting | Build your panel",
+    ]);
+    const counted = feed([[act("card:count", "count_bill", "running", { source: "lda", detail: "S. 1367" }), 50], [act("card:count", "count_bill", "done", { source: "lda", detail: "S. 1367", count: 235 }), 20_050]]);
+    expect(rows(counted, 21_000)[0]).toBe("done | Counted the filings that name S. 1367 · Senate LDA · 235 filings | 20.0 s");
+  });
+});

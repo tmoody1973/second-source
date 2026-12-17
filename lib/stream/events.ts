@@ -5,7 +5,7 @@ export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_pr
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
 
 /** What a tool call or model step is doing, from the agent's own events (Task 29). No model text ever rides on one. */
-export type ActivityStep = "model" | "search_lobbying" | "hunts" | "get_filing" | "get_bill" | "get_links" | "run_hunts" | "get_member" | "get_committee_money" | "get_lead";
+export type ActivityStep = "model" | "search_lobbying" | "hunts" | "get_filing" | "get_bill" | "count_bill" | "get_links" | "run_hunts" | "get_member" | "get_committee_money" | "get_lead";
 export type ActivityState = "running" | "done" | "none" | "could_not_check" | "failed";
 export type Activity = {
   id: string;
@@ -28,7 +28,8 @@ export type PanelRows = { nodeId: string; rows: readonly FactRow[]; cut: Facts["
 
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
 export type StreamEvent =
-  | { type: "statements"; target: "map" | "panel"; text: string }
+  // by: "app" marks a statement the server wrote from the records (the bill card, its panel), not the model's reply.
+  | { type: "statements"; target: "map" | "panel"; text: string; by?: "app" }
   | { type: "link_dropped"; from: string; to: string; recordRef: string; reason: LinkDropReason }
   // A map statement the server could not read in canonical form is dropped, never sent on.
   // A lead is raised only by the app's hunts, with its checks; one the model writes is dropped (rule 6).

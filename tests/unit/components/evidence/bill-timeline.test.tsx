@@ -176,6 +176,15 @@ describe("BillTimeline", () => {
     expect(at({ status: "not_counted", reason: "late" }, false)).toMatch(/still being counted.*open this panel again/i);
   });
 
+  it("while a first answer counts the forms: a placeholder the bars replace, the height they will take kept (streaming wave)", () => {
+    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "not_counted", reason: "counting" }, today: "2026-12-17" }), false);
+    const fig = screen.getByRole("figure");
+    expect(fig.textContent).toMatch(/counting the filings that name S\. 1367/i);
+    expect(fig.textContent).not.toMatch(/\d+ (forms|filings)\b/);
+    expect(fig.querySelector('[data-placeholder="bars"]')?.className).toMatch(/\bh-20\b/);
+    expect(within(fig).getByRole("status").textContent).toMatch(/counting/i);
+  });
+
   it("no filing on record names the bill: says so and draws no bars", () => {
     draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [], searched: SEARCHED }, today: "2026-12-17" }), false);
     expect(screen.queryByRole("list", { name: /forms per quarter/i })).toBeNull();

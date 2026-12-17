@@ -10,7 +10,7 @@ import { checkStream } from "@/lib/map/check-stream";
 import { billRecordRef, missingBillStatements } from "@/lib/map/bill-node";
 import type { RecordRef } from "@/lib/domain";
 import type { CongressBill } from "@/lib/sources/congress";
-import type { BillRef } from "@/lib/sources/lda";
+import { billLabel, type BillRef } from "@/lib/sources/lda";
 import { stripProse } from "@/lib/map/prose";
 import { getRecords } from "@/lib/records/cache";
 import type { ToolSources } from "@/lib/agent/tools";
@@ -28,15 +28,14 @@ import { cutOffReason, type CutOffReason, type SessionFn, type SessionRequest } 
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
 import { billScope, scopeEvent, type BillScope } from "./bill-scope";
 import { getBillTool } from "../agent/tools";
-import type { BillLoader } from "@/lib/bill/load";
-import { billCardStatement } from "@/lib/panel/statements";
-import { cardFor } from "./panel-session";
+import type { BillLoader, BillStages, CardStages } from "@/lib/bill/load";
+import { streamCard, type CardStream } from "./card-stream";
 import { coverageLine, scrubProseCounts, type Read } from "./prose-counts";
 import { plainFor } from "@/lib/openui/persons-core";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
-export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader };
+export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader; billStages?: BillStages };
 export type AskStart =
   | { status: "not_found" }
   | { status: "bad_node" }
@@ -45,7 +44,7 @@ export type AskStart =
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
 /** `read`: what the searches returned (activity), for the coverage line. `scrub`: a first answer's prose counts go (prose-counts.ts). */
-type Tally = { read: Read; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: Promise<string | null>; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { read: Read; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -122,7 +121,19 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const bills: BillRef[] = [];
     // A bill question's card is read while the agent works (the question's bill, else the first it looks up), and opens the panel.
     const startCard = (b: BillRef) => {
-      if (body.kind === "first_answer" && deps.loadBill && tally.card === undefined) tally.card = billCardText(deps.loadBill, b);
+      if (body.kind !== "first_answer" || tally.card !== undefined) return;
+      const nodeId = `bill:${b.type}${b.number}-${b.congress}`;
+      const stages = cardStages(deps, nodeId);
+      if (!stages) return;
+      tally.card = streamCard({
+        nodeId, label: billLabel(b), title: body.question ?? billLabel(b), stages, at: () => since(clock),
+        send: (e) => {
+          if (e.type === "statements" && !SERVER_HEAD.test(e.text)) note(tally, e);
+          side.push(e);
+        },
+        pin: (name, text) => { tally.pins = new Map([...(tally.pins ?? []), [name, text]]); },
+        modelStarted: () => tally.modelPanel === true,
+      });
     };
     if (scope?.bills[0]) startCard(scope.bills[0]);
     const onBill = (b: BillRef) => {
@@ -164,6 +175,11 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       console.error(`ask: saving the hunts failed (${errorClass(e)})`); // its leads' checks then cannot be written from this investigation
     }
   }
+  for (const s of side.drain()) yield s; // a count that landed after the reply ended
+  for (const e of tally.card?.finish() ?? []) {
+    note(tally, e);
+    yield e;
+  }
   yield done(clock);
 }
 
@@ -188,10 +204,18 @@ async function suppliedLeads(db: Db, t: Tally): Promise<ReadonlySet<string>> {
   return out;
 }
 
-/** The bill card's statement for a first answer, or null when its reads fail (the panel is then the model's alone). */
-async function billCardText(load: BillLoader, b: BillRef): Promise<string | null> {
-  const card = await cardFor(load, `bill:${b.type}${b.number}-${b.congress}`);
-  return card ? `${billCardStatement(card)}\n` : null;
+// The server's own panel head, sent with the card before the model writes; the model's Panel replaces it (the last root wins).
+const SERVER_HEAD = /^panel = Panel\(/;
+
+/** The card's two reads: staged when the route gives them, else both at once from the loader (a tap panel's, and tests'). */
+function cardStages(deps: AskDeps, nodeId: string): CardStages | null {
+  if (deps.billStages) return deps.billStages(nodeId);
+  if (!deps.loadBill) return null;
+  const both = deps.loadBill(nodeId).then((x) => {
+    if (!x) throw new Error("not a bill node");
+    return x;
+  });
+  return { bill: both.then((x) => x.bill), lobbying: both.then((x) => x.lobbying) };
 }
 
 /** The coverage line's facts: every search's filings and the filings the hunts ran over, as the activity reported them. */
@@ -228,14 +252,11 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
       continue;
     }
     const e = x.main;
-    if (e.type === "statements" && e.target === "panel" && t.card !== undefined) {
-      const card = await t.card; // before the panel's first statement, so the card is drawn first
-      t.card = undefined;
-      if (card !== null) {
-        t.pins = new Map([["bill_card", card]]);
-        const ev: StreamEvent = { type: "statements", target: "panel", text: card };
-        note(t, ev);
-        yield ev;
+    if (e.type === "statements" && e.target === "panel" && t.modelPanel === undefined) {
+      t.modelPanel = true;
+      if (t.card) {
+        await t.card.first; // the facts are sent and pinned before the model's first panel statement
+        for (const s of side.drain()) yield s;
       }
     }
     let out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId, t.pins) : e;

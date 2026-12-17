@@ -184,3 +184,27 @@ describe("POST /api/ask: counts in a first answer's prose (the owner's ruling)",
     expect(t).toEqual({ type: "statements", target: "panel", text: 't = TextBlock("What the app read: 41 filings from the Senate LDA search; the lead hunts ran on 40 of them.")\n' });
   });
 });
+
+describe("POST /api/ask: the bill's facts before the model writes (streaming wave)", () => {
+  const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on the NO FAKES Act (S. 1367)?" } as const;
+  const ok = { status: "ok", bill: BILL_RECORD.payload, fetchedAt: "2026-12-17T00:00:00.000Z" } as never;
+
+  it("the card and a panel to hold it go out first, written by the app; the model's panel follows; a count still running ends as late", async () => {
+    let releaseModel!: () => void;
+    const modelMayWrite = new Promise<void>((r) => (releaseModel = r));
+    const session: SessionFn = async function* () {
+      await modelMayWrite;
+      yield REPLY;
+    };
+    const stages = () => ({ bill: Promise.resolve(ok), lobbying: new Promise<never>(() => {}) });
+    const res = await post(db, session, ASKED, { billStages: stages });
+    setTimeout(releaseModel, 50);
+    const es = await events(res);
+    const panel = es.flatMap((e) => (e.type === "statements" && e.target === "panel" ? [`${e.by ?? "model"}: ${e.text.slice(0, e.text.indexOf("(") + 1)}${/notCounted: "(\w+)"/.exec(e.text)?.[1] ?? ""}`] : []));
+    expect(panel).toEqual(["app: bill_card = BillTimeline(counting", "app: panel = Panel(", "model: panel = Panel(", "model: t = TextBlock(", "app: bill_card = BillTimeline(late"]);
+    const modelPanel = es.find((e) => e.type === "statements" && e.text.startsWith("panel = Panel(") && !e.by);
+    expect(modelPanel).toMatchObject({ text: 'panel = Panel("NO FAKES filers", [bill_card, t])\n' });
+    const firstModel = es.findIndex((e) => e.type === "statements" && !e.by);
+    expect(es.findIndex((e) => e.type === "statements" && e.by === "app")).toBeLessThan(firstModel);
+  });
+});

@@ -19,6 +19,9 @@ const TIMEOUT_MS = 8_000;
 
 export type BillLoad = { readonly bill: BillResult; readonly lobbying: BillLobbying };
 export type BillLoader = (nodeId: string) => Promise<BillLoad | null>;
+/** The two reads as they land: a first answer sends the record before the count (lib/ask/card-stream.ts). */
+export type CardStages = { readonly bill: Promise<BillResult>; readonly lobbying: Promise<BillLobbying> };
+export type BillStages = (nodeId: string) => CardStages | null;
 
 const why = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
 
@@ -80,18 +83,27 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
   return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}) };
 }
 
-/** null for a node that is not a bill. */
-export function billLoader(d: ToolDeps, o: { timeoutMs?: number } = {}): BillLoader {
+/** The two reads for a bill node, each with its own wait timed from the same start; null for a node that is not a bill. */
+export function billStages(d: ToolDeps, o: { timeoutMs?: number; countMs?: number } = {}): BillStages {
   const ms = o.timeoutMs ?? TIMEOUT_MS;
-  return async (nodeId) => {
+  const countMs = o.countMs ?? ms;
+  return (nodeId) => {
     const b: BillRef | null = nodeId.startsWith("bill:") ? parseBillId(nodeId.slice(5)) : null;
     if (!b) return null;
-    // The count waits on the record only for the bill's short title; each has its own wait, timed from the same start.
-    const record = within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read");
-    const [bill, lobbying] = await Promise.all([
-      record,
-      within<BillLobbying>(countLobbying(d, b, record), ms, { status: "not_counted", reason: "late" }, { status: "not_counted", reason: "could_not_check" }, "lobbying count"),
-    ]);
+    // The count waits on the record only for the bill's short title.
+    const bill = within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read");
+    const lobbying = within<BillLobbying>(countLobbying(d, b, bill), countMs, { status: "not_counted", reason: "late" }, { status: "not_counted", reason: "could_not_check" }, "lobbying count");
+    return { bill, lobbying };
+  };
+}
+
+/** Both reads at once, for a tapped bill's panel; null for a node that is not a bill. */
+export function billLoader(d: ToolDeps, o: { timeoutMs?: number } = {}): BillLoader {
+  const stages = billStages(d, o);
+  return async (nodeId) => {
+    const s = stages(nodeId);
+    if (!s) return null;
+    const [bill, lobbying] = await Promise.all([s.bill, s.lobbying]);
     return { bill, lobbying };
   };
 }

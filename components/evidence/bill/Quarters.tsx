@@ -38,6 +38,16 @@ function whyNot(l: NotCounted, bill: string, plain: boolean): string {
 export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bill: string; congress: number }) {
   const plain = usePlain();
   const caption = plain ? `Lobbying forms that name ${bill}, by three months covered` : `Lobbying filings listing ${bill}, per quarter`;
+  if ("notCounted" in lobbying && lobbying.notCounted === "counting") {
+    // A first answer streams the card before every form is read: no number until the count lands, the bars' height kept.
+    return (
+      <figure className="flex flex-col gap-2">
+        <figcaption className={LABEL}>{caption}</figcaption>
+        <p role="status" className="text-[13px]">{plain ? `Counting the forms that name ${bill}…` : `Counting the filings that name ${bill}…`}</p>
+        <div aria-hidden="true" data-placeholder="bars" className="h-20 w-full bg-rule/40 motion-safe:animate-pulse" />
+      </figure>
+    );
+  }
   if ("notCounted" in lobbying) {
     return (
       <figure className="flex flex-col gap-2">
