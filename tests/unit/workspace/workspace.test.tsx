@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { BillScopeLine, MapStatus, PanelNotices } from "@/components/workspace/Notices";
@@ -215,6 +215,39 @@ describe("switching the person (finding 4)", () => {
     await expectNoAxeViolations(container);
     fireEvent.click(toggle);
     expect(screen.queryByRole("region", { name: "The code" })).toBeNull();
+  });
+
+  it("each code line lights the piece it drew on hover or keyboard focus, and Enter brings it into view (streaming wave)", async () => {
+    const events: StreamEvent[] = [
+      { type: "statements", target: "map", text: 'n1 = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")\n' },
+      { type: "statements", target: "panel", text: 'root = Panel("Asked as reporter", [t])\n' },
+      { type: "statements", target: "panel", text: 't = TierChip("ground_truth")\n' },
+      { type: "done" },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(events.map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": "6b1d2a40-5e1f-4c2a-9d0e-7f3a8b9c0d11" } })));
+    const { container } = render(<Workspace />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("On the record")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Show the code" }));
+    const drawer = screen.getByRole("region", { name: "The code" });
+    const chip = container.querySelector('[data-openui-source="t"]') as HTMLElement;
+    expect(chip.textContent).toContain("On the record");
+    const line = within(drawer).getByRole("button", { name: /t = TierChip/ });
+    fireEvent.mouseEnter(line);
+    expect(chip.hasAttribute("data-code-highlight")).toBe(true);
+    fireEvent.mouseLeave(line);
+    expect(container.querySelector("[data-code-highlight]")).toBeNull();
+    const box = within(drawer).getByRole("button", { name: /n1 = MapNode/ });
+    fireEvent.focus(box);
+    const lit = container.querySelector('[data-node-id="client:70592"]') as HTMLElement;
+    expect(lit.hasAttribute("data-code-highlight")).toBe(true);
+    const into = vi.fn();
+    lit.scrollIntoView = into;
+    fireEvent.click(box); // a button: Enter and Space press it
+    expect(into).toHaveBeenCalled();
+    fireEvent.blur(box);
+    expect(container.querySelector("[data-code-highlight]")).toBeNull();
   });
 
   it("keeps drawing the panel with the library it was asked for, and says the switch applies to the next box", async () => {

@@ -23,6 +23,7 @@ import { outsideInPanel as outsideInPanelFor } from "@/lib/workspace/panel-root"
 import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
+import { HeldProvider, heldPieces } from "@/lib/workspace/held";
 import { BillScopeLine, MapStatus, PanelNotices } from "./Notices";
 import { PanelChromeProvider } from "./panel-chrome";
 import { PanelDials } from "./PanelDials";
@@ -133,7 +134,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
   const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
   const drawing = mapStreaming(inv);
-  const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): over the side panel, beside the map
+  const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): above the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
   const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown }), [inv.tap, inv.selectedNodeId, drawing]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
@@ -154,6 +155,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const { dials, setDials } = useDials(rows);
   const overrides = useMemo(() => (rows ? dialOverrides(rows.nodeId, rows.rows, rows.cut, rows.plain, dials) : null), [rows, dials]);
   const response = overrides ? `${inv.panel}\n${overrides}\n` : inv.panel;
+  const held = useMemo(() => heldPieces(response, inv.pending.panel > 0), [response, inv.pending.panel]);
   const chrome = useMemo(() => ({ dials: rows ? <PanelDials data={rows} dials={dials} onChange={setDials} /> : null, outside: outsideInPanel ? outsideView : null }), [rows, dials, setDials, outsideInPanel, outsideView]);
   const { expanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand(inv.panel !== "");
 
@@ -230,7 +232,9 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
                       </p>
                     ) : null}
                     <PanelChromeProvider value={chrome}>
-                      <Renderer key={inv.panelPerson} response={response} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
+                      <HeldProvider value={held}>
+                        <Renderer key={inv.panelPerson} response={response} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
+                      </HeldProvider>
                     </PanelChromeProvider>
                     {outsideView && !outsideInPanel ? <div className="border-t border-rule px-6 py-6">{outsideView}</div> : null}
                   </>

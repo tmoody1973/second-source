@@ -142,8 +142,19 @@
   from { opacity: 0; transform: translateY(4px); }
 }
 .bill-step-in { animation: bill-step 180ms ease-out; }
+/* Streaming wave: each panel piece fades up once, when it mounts (pieces are keyed by statement name, so a later statement
+   under the same name, or one arriving before it, never replays it); each code line does the same as it prints. */
+@keyframes panel-piece-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.panel-piece { animation: panel-piece-in 260ms ease-out backwards; }
+.code-line-in { animation: map-line-fade 200ms ease-out backwards; }
+/* "Show the code": the piece a hovered or focused line drew. An outline, so nothing moves. */
+[data-code-highlight] { outline: 2px solid var(--coral); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .bill-step-in,
+  .panel-piece,
+  .code-line-in,
   .panel-expand-in,
   .learn-step-in,
   .map-box-in,

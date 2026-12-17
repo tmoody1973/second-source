@@ -2,6 +2,7 @@
 // The layout group (Stack, Panel, TextBlock), CallSheet and the PersonSwitch spec. Panel's children are the components
 // a person's library allows, so each person's Panel is built from that list.
 import { defineComponent, reactive, useStateField, type ComponentRenderProps } from "@openuidev/react-lang";
+import { useHeld } from "@/lib/workspace/held";
 import { z } from "zod/v4";
 import { PersonSwitch } from "@/components/controls/PersonSwitch";
 import { CallSheet } from "@/components/outputs/CallSheet";
@@ -11,6 +12,12 @@ import type { PanelChild } from "@/lib/panel/tabs";
 import * as d from "./definitions";
 import { evidence } from "./library";
 import { PERSONS } from "./persons-core";
+
+/** The statement an element came from (lang-core tags each element with it); undefined for a literal. */
+const sourceOf = (c: unknown): string | undefined => {
+  const id = (c as { statementId?: unknown } | null)?.statementId;
+  return typeof id === "string" ? id : undefined;
+};
 
 /** Anything defineComponent made: only its ref is used here. */
 export type Part = { readonly ref: object };
@@ -29,7 +36,10 @@ export function panelSpec(children: readonly Part[], size: "normal" | "large" = 
     props: d.panelProps(children),
     component: ({ props, renderNode }: ComponentRenderProps<{ title: string; children: unknown[]; tag?: string }>) => {
       // Each child keeps its element node, so the Panel can put it in its tab (Task 23).
-      const items = (props.children ?? []).map((c, i) => ({ node: c as PanelChild, view: <div key={i}>{renderNode(c)}</div> }));
+      // Keyed and marked by statement name: "Show the code" lights a piece from its line, and a piece keeps its mount (and
+      // plays its entrance once) when a statement before it arrives later.
+      const held = useHeld(); // pieces written before one listed above them: shown once it arrives, so nothing jumps
+      const items = (props.children ?? []).filter((c) => !held.has(sourceOf(c) ?? "")).map((c, i) => ({ node: c as PanelChild, view: <div key={sourceOf(c) ?? i} data-openui-source={sourceOf(c)} className="panel-piece">{renderNode(c)}</div> }));
       const panel = <Panel title={props.title} tag={props.tag ?? undefined} items={items} />;
       return size === "large" ? <LargeFrame>{panel}</LargeFrame> : panel;
     },
@@ -42,11 +52,14 @@ export function sectionSpec(children: readonly Part[]) {
     name: "Section",
     description: d.SECTION_DESCRIPTION,
     props: d.sectionProps(children),
-    component: ({ props, renderNode }: ComponentRenderProps<{ title: string; subtitle?: string; children: unknown[]; columns?: number }>) => (
-      <Section title={props.title} subtitle={props.subtitle ?? undefined} columns={props.columns === 2 ? 2 : 1}>
-        {(props.children ?? []).map((c, i) => <div key={i} className="min-w-0">{renderNode(c)}</div>)}
-      </Section>
-    ),
+    component: function SectionView({ props, renderNode }: ComponentRenderProps<{ title: string; subtitle?: string; children: unknown[]; columns?: number }>) {
+      const held = useHeld();
+      return (
+        <Section title={props.title} subtitle={props.subtitle ?? undefined} columns={props.columns === 2 ? 2 : 1}>
+          {(props.children ?? []).filter((c) => !held.has(sourceOf(c) ?? "")).map((c, i) => <div key={sourceOf(c) ?? i} data-openui-source={sourceOf(c)} className="panel-piece min-w-0">{renderNode(c)}</div>)}
+        </Section>
+      );
+    },
   });
 }
 
