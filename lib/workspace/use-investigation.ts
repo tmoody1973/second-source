@@ -3,7 +3,7 @@
 // (lib/stream/events.ts) into the pure state in ./investigation.ts. There is no transcript: only the map and the panel.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
-import type { Person } from "@/lib/openui/persons-core";
+import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
 import { startWork, workEvent } from "./work-log";
 import { applyEvent, channelOf, clickBox, drawingEnded, drawingEvent, drawingStarted, initialState, noDrawing, startPanel, type Drawing, type InvestigationState } from "./investigation";
@@ -35,7 +35,7 @@ async function errorText(res: Response): Promise<string> {
 export function useInvestigation() {
   const [state, setState] = useState<InvestigationState>(() => initialState());
   // What actions read between renders. Updated where it changes, never during render.
-  const live = useRef({ investigationId: null as string | null, person: "reporter" as Person, selectedNodeId: null as string | null, question: "" });
+  const live = useRef({ investigationId: null as string | null, person: DEFAULT_PERSON as Person, selectedNodeId: null as string | null, question: "" });
   const epoch = useRef(0); // a new question starts a new investigation; streams from the old one are ignored
   const panelGen = useRef(0); // only the newest panel request may write the panel
   const controllers = useRef(new Set<AbortController>());

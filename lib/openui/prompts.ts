@@ -9,7 +9,7 @@ import type { Library } from "@openuidev/lang-core";
 import { relationshipLabel, type NodeKind } from "@/lib/domain";
 import { MAX_NEW_NODES_RULE, MAX_TAP_NODES_RULE } from "./caps";
 import { libraryForPrompt } from "./prompt-library";
-import { isBuilt, type Person } from "./persons-core";
+import { isBuilt, plainFor, type Person } from "./persons-core";
 
 export type PromptKind = "first_answer" | "panel" | "tap_map";
 
@@ -38,6 +38,13 @@ const REPORTER_LEAD_RULE =
   "Never write a LeadCard or CheckSteps of your own. Render a LeadCard or CheckSteps only for leads supplied in the records, copying their ids and check questions exactly.";
 const BROADCAST_LEAD_RULE = "Never write a lead: leads are not shown on this screen.";
 const BROADCAST_RULE = "This screen is read from across a room: few blocks (at most 4 in a Panel), one idea each, the figure first.";
+
+// ---- Everyone (Task 31): the reporter's screen in plain English for a reader with no politics background ----
+const PLAIN_RULE =
+  'PLAIN ENGLISH: this screen is for someone with no politics background. In every TextBlock, title and FilingCard title you write, use short sentences, one idea each, in everyday words. Say "lobbying firm", never "registrant"; "the organization that hired them", never "client"; "paid to the firm" for income and "spent on its own lobbying" for expenses. Write months, never quarter codes: "July to September 2026", not "Q3 2026". Define any other official term in the same sentence, or leave it out. Still records and dates only: "lobbied on", never "for" or "against", never "to influence", and no motive.';
+const PLAIN_PANEL_RULE =
+  "The app also writes summary = TextBlock(...), one plain sentence on what the filings show, and for a bill bill_line = TextBlock(...), its number, title and status. Keep summary first in your root = Panel(...) list, then bill_line when the app wrote it; never write either again.";
+const plainRules = (p: Person, panel: boolean): string[] => (plainFor(p) ? [PLAIN_RULE, ...(panel ? [PLAIN_PANEL_RULE] : [])] : []);
 
 // ---- The default screen by node kind (docs/COMPONENTS.md, "Default screen by node kind"; decision 021) ----
 // For a client, firm, lobbyist or bill the app writes the figures and tables itself (lib/panel/statements.ts) and the recipe
@@ -111,6 +118,7 @@ const FIRST_ANSWER_RULES = (p: Person): string[] => [
   p === "broadcast" ? BROADCAST_LEAD_RULE : REPORTER_LEAD_RULE,
   ...(p === "broadcast" ? [BROADCAST_RULE] : []),
   "The Panel summarises what the map shows for the question, in records-and-dates words, with each fact carrying its record.",
+  ...plainRules(p, false),
 ];
 
 const TAP_MAP_RULES: readonly string[] = [
@@ -130,12 +138,13 @@ const panelRules = (p: Person): string[] => [
   ...(p === "broadcast" ? [BROADCAST_RULE] : []),
   ...FIGURES_RULES,
   defaultsRule(),
+  ...plainRules(p, true),
 ];
 
 const build = (lib: Library, rules: readonly string[], examples: readonly string[]): string =>
   lib.prompt({ preamble: PREAMBLE, additionalRules: [...rules], examples: [...examples] });
 
-/** The system prompt for one kind of request and one person. Student, advocacy and company get the reporter's (not built yet). */
+/** The system prompt for one kind of request and one person. Everyone gets the reporter's plus plain English; student, advocacy and company get the reporter's (not built yet). */
 export function promptFor(kind: PromptKind, p: Person): string {
   const person: Person = isBuilt(p) ? p : "reporter";
   if (kind === "tap_map") return build(libraryForPrompt(person, "map"), TAP_MAP_RULES, [TAP_MAP_EXAMPLE]);

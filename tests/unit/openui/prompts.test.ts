@@ -57,6 +57,22 @@ describe("promptFor", () => {
     expect(p).toMatch(/only for leads supplied in the records/i);
   });
 
+  it("Everyone's panel and first answer are the reporter's prompts plus the plain-English rule (Task 31)", () => {
+    for (const kind of ["panel", "first_answer"] as const) {
+      const [e, r] = [promptFor(kind, "everyone"), promptFor(kind, "reporter")];
+      expect(e).toContain("PLAIN ENGLISH");
+      expect(r).not.toContain("PLAIN ENGLISH");
+      expect(e).toMatch(/short sentences/i);
+      expect(e).toContain("July to September 2026");
+    }
+  });
+
+  it("Everyone's panel prompt keeps the app's summary sentence first, and never writes it again", () => {
+    const p = promptFor("panel", "everyone");
+    expect(p).toContain("summary");
+    expect(p).toMatch(/summary first/i);
+  });
+
   it("the broadcast panel prompt does not offer forms or editors", () => {
     const p = promptFor("panel", "broadcast");
     for (const c of ["EntityPicker", "NearMatch", "CheckSteps", "CallSheet"]) expect(p).not.toContain(c);

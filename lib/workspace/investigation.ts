@@ -2,7 +2,7 @@
 // The map only ever grows (decision 001, ruling 1: merge keys on node id and on from, to and record, never on a name).
 import { mergeMap, type MapProgram } from "@/lib/map/merge";
 import { parseStatement, stringArg } from "@/lib/map/statements";
-import type { Person } from "@/lib/openui/persons-core";
+import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
 import type { StreamEvent } from "@/lib/stream/events";
 import { hasPanelHead, panelProgram } from "@/lib/stream/panel-program";
 import type { WorkLog } from "./work-log";
@@ -30,7 +30,7 @@ export type InvestigationState = {
 
 export type CodeLine = { target: "map" | "panel"; text: string };
 
-export const initialState = (person: Person = "reporter"): InvestigationState => ({
+export const initialState = (person: Person = DEFAULT_PERSON): InvestigationState => ({
   investigationId: null,
   person,
   panelPerson: person,

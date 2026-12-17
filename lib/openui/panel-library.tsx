@@ -68,7 +68,7 @@ function PersonSwitchRenderer({ props: raw }: ComponentRenderProps<Record<string
 
 export const PersonSwitchSpec = defineComponent({
   name: "PersonSwitch",
-  description: "Chooses reporter, student, advocacy, company or broadcast. Sets $person.",
+  description: "Chooses who the screen is built for: everyone, reporter or broadcast. Sets $person.",
   props: z.object({ person: reactive(z.enum(PERSONS).optional()) }) as unknown as z.ZodObject,
   component: PersonSwitchRenderer,
 });

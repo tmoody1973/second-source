@@ -71,7 +71,7 @@ describe("useInvestigation: the first answer", () => {
   it("asks once for a first answer, then holds the map, the panel and the investigation id", async () => {
     const { result } = await answered();
     expect(calls[0]!.url).toBe("/api/ask");
-    expect(calls[0]!.body).toEqual({ kind: "first_answer", person: "reporter", question: "Who started lobbying on AI bills this year?" });
+    expect(calls[0]!.body).toEqual({ kind: "first_answer", person: "everyone", question: "Who started lobbying on AI bills this year?" });
     expect(result.current.investigationId).toBe(INV);
     expect(nodeIds(result.current.map)).toHaveLength(12);
     expect(result.current.panel).toMatch(/^root = Panel\("New AI-related registrations, 2026"/);
@@ -108,8 +108,8 @@ describe("useInvestigation: taps (Review Focus 4)", () => {
   it("the tap body carries person, investigation and node only (the server rebuilds the map)", async () => {
     const hook = await answered();
     const { map, panel: p } = await tapped(hook, "registrant:314237");
-    expect(map.body).toEqual({ person: "reporter", investigationId: INV, nodeId: "registrant:314237" });
-    expect(p.body).toEqual({ kind: "panel", person: "reporter", investigationId: INV, nodeId: "registrant:314237" });
+    expect(map.body).toEqual({ person: "everyone", investigationId: INV, nodeId: "registrant:314237" });
+    expect(p.body).toEqual({ kind: "panel", person: "everyone", investigationId: INV, nodeId: "registrant:314237" });
   });
 
   it("merge keys on node id and on (from, to, record), never on the statement name (ruling 1)", async () => {
@@ -237,10 +237,10 @@ describe("useInvestigation: person and retry", () => {
 
   it("the panel keeps the person it was asked for; a new box picked after the switch is asked as the new person (finding 4)", async () => {
     const hook = await answered();
-    expect(hook.result.current.panelPerson).toBe("reporter");
+    expect(hook.result.current.panelPerson).toBe("everyone"); // Everyone is the default (Task 31)
     act(() => void hook.result.current.setPerson("broadcast"));
     expect(hook.result.current.person).toBe("broadcast");
-    expect(hook.result.current.panelPerson).toBe("reporter"); // the first answer's panel is not asked again
+    expect(hook.result.current.panelPerson).toBe("everyone"); // the first answer's panel is not asked again
     await tapped(hook, "registrant:314237");
     expect(last("/api/ask").body).toMatchObject({ kind: "panel", person: "broadcast" });
     expect(hook.result.current.panelPerson).toBe("broadcast");

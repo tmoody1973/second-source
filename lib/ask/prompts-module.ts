@@ -3,7 +3,7 @@ import { promptFor } from "@/lib/openui/prompts";
 import type { Person } from "@/lib/openui/persons-core";
 import type { AskKind } from "./message";
 
-export const BUILT_PERSONS: readonly Person[] = ["reporter", "broadcast"];
+export const BUILT_PERSONS: readonly Person[] = ["everyone", "reporter", "broadcast"];
 export const AGENT_PROMPT_KEYS = (["first_answer", "panel"] as const).flatMap((k) => BUILT_PERSONS.map((p) => `${k}/${p}` as const));
 
 export function renderPromptsModule(): string {

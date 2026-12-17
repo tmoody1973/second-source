@@ -5,7 +5,7 @@ import type { Person } from "@/lib/openui/persons-core";
 export type AskKind = "first_answer" | "panel";
 export type AgentRequest = { kind: AskKind; person: Person };
 
-const HEADER = /^\[ss:kind=(first_answer|panel);person=(reporter|student|advocacy|company|broadcast)\]/;
+const HEADER = /^\[ss:kind=(first_answer|panel);person=(everyone|reporter|student|advocacy|company|broadcast)\]/;
 
 export function buildMessage(r: AgentRequest & { question?: string; nodeId?: string; existingNodeIds?: readonly string[] }): string {
   return [

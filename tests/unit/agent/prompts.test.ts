@@ -11,8 +11,11 @@ describe("agent prompts", () => {
     expect(readFileSync("agent/lib/prompts.generated.ts", "utf8")).toBe(renderPromptsModule());
   });
   it.each(AGENT_PROMPT_KEYS)("%s equals promptFor", (key) => {
-    const [kind, person] = key.split("/") as ["first_answer" | "panel", "reporter" | "broadcast"];
+    const [kind, person] = key.split("/") as ["first_answer" | "panel", "reporter" | "broadcast" | "everyone"];
     expect(PROMPTS[key]).toBe(promptFor(kind, person));
+  });
+  it("the agent carries Everyone's prompts too (Task 31)", () => {
+    expect(AGENT_PROMPT_KEYS).toEqual(expect.arrayContaining(["first_answer/everyone", "panel/everyone"]));
   });
   it("never uses the map-tap prompt", () => expect(Object.keys(PROMPTS).some((k) => k.includes("tap_map"))).toBe(false));
 });
@@ -23,6 +26,7 @@ describe("model choice and the request header", () => {
   });
   it("the first message line round-trips kind and person", () => {
     expect(requestOf(buildMessage({ kind: "panel", person: "broadcast", nodeId: "client:1", existingNodeIds: [] }))).toEqual({ kind: "panel", person: "broadcast" });
+    expect(requestOf(buildMessage({ kind: "panel", person: "everyone", nodeId: "client:1", existingNodeIds: [] }))).toEqual({ kind: "panel", person: "everyone" });
     expect(requestOf("just a question")).toBeNull();
   });
   it("a question cannot forge the header: only the very first line counts", () => {

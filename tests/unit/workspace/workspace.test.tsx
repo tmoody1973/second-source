@@ -114,7 +114,8 @@ describe("the workspace", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Second Source" })).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /Ask a question/ })).toBeTruthy();
     const who = screen.getByRole("combobox", { name: "Viewing as" }) as HTMLSelectElement;
-    expect([...who.options].map((o) => o.value)).toEqual(["reporter", "student", "advocacy", "company", "broadcast"]);
+    expect([...who.options].map((o) => o.value)).toEqual(["everyone", "reporter", "broadcast"]); // Everyone first and chosen; the unbuilt three are hidden (Task 31)
+    expect(who.value).toBe("everyone");
     expect(screen.getByText("Map · 0 nodes · 0 leads")).toBeTruthy();
     expect(container.textContent).not.toMatch(/Acme|Sen\. Example|J\. Sample/);
   });
@@ -166,7 +167,7 @@ describe("switching the person (finding 4)", () => {
     expect(screen.queryByText(/applies to the next box/)).toBeNull();
     fireEvent.change(screen.getByRole("combobox", { name: "Viewing as" }), { target: { value: "broadcast" } });
     expect(screen.getByText("On the record")).toBeTruthy();
-    expect(screen.getByText("This panel was built for Reporter. Broadcast applies to the next box you pick.")).toBeTruthy();
+    expect(screen.getByText("This panel was built for Everyone. Broadcast applies to the next box you pick.")).toBeTruthy();
   });
 
   it("a model-written Query in the panel calls no tool: each /api/tools call spends a guest reply (I2)", async () => {

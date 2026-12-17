@@ -37,7 +37,12 @@ describe("libraryFor", () => {
     expect(isBuilt("broadcast")).toBe(true);
   });
 
-  it("names the five people in the order the switch shows them", () => {
-    expect(PERSONS.map((p) => PERSON_LABELS[p])).toEqual(["Reporter", "Student", "Advocacy", "Company", "Broadcast"]);
+  it("names the six people, Everyone first", () => {
+    expect(PERSONS.map((p) => PERSON_LABELS[p])).toEqual(["Everyone", "Reporter", "Student", "Advocacy", "Company", "Broadcast"]);
+  });
+
+  it("Everyone is built and draws with the reporter's components (only its words differ, Task 31)", () => {
+    expect(isBuilt("everyone")).toBe(true);
+    expect(libraryFor("everyone")).toBe(libraryFor("reporter"));
   });
 });

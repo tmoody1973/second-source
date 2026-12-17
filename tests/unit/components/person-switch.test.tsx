@@ -9,18 +9,16 @@ import { expectNoAxeViolations } from "./evidence/helpers";
 afterEach(cleanup);
 
 describe("PersonSwitch", () => {
-  it("lists five radio inputs labelled Reporter, Student, Advocacy, Company, Broadcast", () => {
+  it("lists only the people built so far: Everyone, Reporter, Broadcast (Task 31: the other three are hidden until built)", () => {
     render(<PersonSwitch selected="reporter" onSelect={() => {}} />);
-    const radios = screen.getAllByRole("radio");
-    expect(radios).toHaveLength(5);
-    for (const name of ["Reporter", "Student", "Advocacy", "Company", "Broadcast"]) expect(screen.getByRole("radio", { name: new RegExp(`^${name}`) })).toBeTruthy();
+    expect(screen.getAllByRole("radio").map((r) => r.closest("label")?.textContent)).toEqual(["Everyone", "Reporter", "Broadcast"]);
+    expect(screen.queryByText("Not built yet")).toBeNull();
   });
 
-  it("disables the three not built, with the words 'Not built yet' visible", () => {
-    render(<PersonSwitch selected="reporter" onSelect={() => {}} />);
-    for (const name of ["Student", "Advocacy", "Company"]) expect((screen.getByRole("radio", { name: new RegExp(`^${name}`) }) as HTMLInputElement).disabled).toBe(true);
-    for (const name of ["Reporter", "Broadcast"]) expect((screen.getByRole("radio", { name: new RegExp(`^${name}`) }) as HTMLInputElement).disabled).toBe(false);
-    expect(screen.getAllByText("Not built yet")).toHaveLength(3);
+  it("the top bar's select lists the same three, Everyone first", () => {
+    render(<PersonSwitch variant="select" selected="everyone" onSelect={() => {}} />);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Everyone", "Reporter", "Broadcast"]);
+    expect((screen.getByRole("combobox", { name: "Viewing as" }) as HTMLSelectElement).value).toBe("everyone");
   });
 
   it("choosing Broadcast calls onSelect with 'broadcast'", () => {
