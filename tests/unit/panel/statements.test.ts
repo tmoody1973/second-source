@@ -195,3 +195,17 @@ describe("the model's root keeps the summary first (Task 31)", () => {
     expect(await vetPanelStatement(db, "bill_card = BillTimeline({})", new Set(), new Map([["bill_card", server]]))).toEqual({ type: "statements", target: "panel", text: server });
   });
 });
+
+// Rule 4 (T30a): a model heading said "Organizations that lobbied for themselves". It meant in-house filers, but "lobbied for"
+// is the wording rule 4 rules out. The server writes it as "in-house" before it reaches the screen.
+describe("records-and-dates wording in what the model writes (rule 4)", () => {
+  const db = {} as Db;
+  it("'lobbied for themselves' and its forms become 'in-house'", async () => {
+    const e = await vetPanelStatement(db, 'sec = Section("Organizations that lobbied for themselves", "Each one lobbying for itself", [])', new Set());
+    expect(e).toEqual({ type: "statements", target: "panel", text: 'sec = Section("Organizations that lobbied in-house", "Each one lobbying in-house", [])' });
+  });
+  it("leaves 'lobbied on' and a firm's client alone", async () => {
+    const t = 'sec = Section("Who lobbied on S. 1367", "Firms lobbying for their clients", [])';
+    expect(await vetPanelStatement(db, t, new Set())).toEqual({ type: "statements", target: "panel", text: t });
+  });
+});

@@ -1,6 +1,7 @@
 // Leads in a reply (rule 6, ruling 5). A LeadCard or CheckSteps the model writes is replaced by the one the server builds from the
 // saved lead and its stored checks, copying only the lead's id. An id the app's hunts never saved is dropped, with its component named.
 import { parseExpression, split, tokenize, walkAST, type ASTNode } from "@openuidev/lang-core";
+import { recordsOnly } from "./wording";
 import type { Db } from "@/lib/db/client";
 import { leadWithSteps, type LeadStep, type LeadWithSteps } from "@/lib/leads/steps";
 import type { StreamEvent } from "@/lib/stream/events";
@@ -86,7 +87,8 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
  * one of those names is replaced by the server's, and any other StatTile or Bars is dropped, so no other number is shown. */
 /** `investigationId`: the lead is shown as this investigation sees it (its own person answers, no one else's). */
 /** `pins`: server statements a first answer's panel opens with (a bill question's card): kept first, never written by the model. */
-export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string, pins?: ReadonlyMap<string, string>): Promise<StreamEvent> {
+export async function vetPanelStatement(db: Db, written: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string, pins?: ReadonlyMap<string, string>): Promise<StreamEvent> {
+  const text = recordsOnly(written); // rule 4: "lobbied for themselves" is written "in-house"
   const s = shapeOf(text);
   if (!s) return { type: "statements", target: "panel", text };
   const pinned = pins?.get(s.name);
