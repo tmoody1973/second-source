@@ -3,7 +3,7 @@
 // Every filing here is a real lda.gov record (tests/fixtures/lda/bill-match and filings), recorded 2026-12-17.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { billMatch, billMatches, type BillFacts, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { billMatch, billMatches, ordinal, type BillFacts, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 
 const filing = (uuid: string) => {
   const dir = existsSync(`tests/fixtures/lda/bill-match/${uuid}.json`) ? "bill-match" : "filings";
@@ -109,5 +109,11 @@ describe("resolutions", () => {
     expect(parseBillId("hconres14-119")).toEqual({ type: "hconres", number: 14, congress: 119 });
     expect(parseBillId("sres1-119")).toEqual({ type: "sres", number: 1, congress: 119 });
     expect(parseBillId("xres1-119")).toBeNull();
+  });
+});
+
+describe("ordinal (review minor: the panel wrote '121th Congress')", () => {
+  it("says 121st, 122nd, 123rd, 111th and 119th", () => {
+    expect([121, 122, 123, 111, 112, 119].map(ordinal)).toEqual(["121st", "122nd", "123rd", "111th", "112th", "119th"]);
   });
 });
