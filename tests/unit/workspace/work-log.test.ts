@@ -132,4 +132,14 @@ describe("the one-line summary once the answer is done", () => {
     expect(workSummary(feed([[{ type: "done" }, 2400]]))).toBe("Finished in 2 s");
     expect(workSummary(feed([[{ type: "error", message: "x" }, 2400]]))).toBe("Stopped after 2 s");
   });
+  it("a stream the browser read all at once (a replay) takes the server's own time, never \"in 0 s\"", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "done", { source: "lda", count: 40 }), 30],
+      [{ type: "done", timings: { firstStatementsMs: 17_899, totalMs: 28_100 } }, 40],
+    ]);
+    expect(workSummary(l)).toBe("Checked 40 filings in 28 s");
+  });
+  it("under half a second on both clocks reads \"under 1 s\"", () => {
+    expect(workSummary(feed([[{ type: "done", timings: { firstStatementsMs: 1, totalMs: 2 } }, 40]]))).toBe("Finished in under 1 s");
+  });
 });

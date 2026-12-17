@@ -87,7 +87,7 @@ describe("the side panel once the answer has finished", () => {
     render(<Workspace />);
     ask();
     await waitFor(() => expect(side().getByText("The map shows 2 boxes from the filings. Select a box to see its filings.")).toBeTruthy());
-    expect(side().getByText(/^Checked 41 filings in \d+ s · see how$/)).toBeTruthy();
+    expect(side().getByText(/^Checked 41 filings in (?:under 1|\d+) s · see how$/)).toBeTruthy();
     expect(screen.queryByText(/on its way/)).toBeNull();
     expect(side().queryByText(/Working on it/)).toBeNull();
   });
@@ -99,7 +99,7 @@ describe("the side panel once the answer has finished", () => {
     ask();
     await waitFor(() => expect(side().getByText("The answer could not be completed. Try again.")).toBeTruthy());
     expect(screen.queryByText(/on its way/)).toBeNull();
-    expect(side().getByText(/^Stopped after \d+ s · see what ran$/)).toBeTruthy();
+    expect(side().getByText(/^Stopped after (?:under 1|\d+) s · see what ran$/)).toBeTruthy();
     fireEvent.click(side().getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     const body = JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body));

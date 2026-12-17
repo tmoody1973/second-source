@@ -19,11 +19,13 @@ export type WorkLog = {
   mapStartMs: number | null;
   panelStartMs: number | null;
   endMs: number | null;
+  /** The server's own time for the whole answer, from `done`: a replayed stream reaches the browser all at once. */
+  serverMs: number | null;
 };
 export type RowState = "waiting" | ActivityState;
 export type WorkRow = { key: string; state: RowState; label: string; elapsed: string | null };
 
-export const startWork = (question: string, t0 = 0): WorkLog => ({ question, t0, phase: "running", entries: [], boxes: 0, mapStartMs: null, panelStartMs: null, endMs: null });
+export const startWork = (question: string, t0 = 0): WorkLog => ({ question, t0, phase: "running", entries: [], boxes: 0, mapStartMs: null, panelStartMs: null, endMs: null, serverMs: null });
 
 const SOURCE_LABEL: Record<SourceName, string> = { lda: "Senate LDA", congress: "Congress.gov", fec: "FEC", senate: "Senate votes", legislators: "congress-legislators" };
 const MAP_NODE = /^\s*[A-Za-z_][\w]*\s*=\s*MapNode\(/gm;
@@ -62,7 +64,7 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
       return { ...l, boxes: n, mapStartMs: at, entries: closeModel(l.entries, at) }; // the model is writing now
     }
     case "done":
-      return l.phase === "running" ? { ...l, phase: "done", endMs: at, entries: stopRunning(closeModel(l.entries, at), at) } : l;
+      return l.phase === "running" ? { ...l, phase: "done", endMs: at, serverMs: e.timings?.totalMs ?? null, entries: stopRunning(closeModel(l.entries, at), at) } : l;
     case "limit": // the spending limit: the server says so, then done; nothing ran
       return l.phase === "running" ? { ...l, phase: "refused", endMs: at, entries: stopRunning(l.entries, at) } : l;
     case "error":
@@ -153,7 +155,9 @@ export function workRows(l: WorkLog, now: number): readonly WorkRow[] {
 
 /** The one line the list collapses to: "Checked 279 filings in 41 s". */
 export function workSummary(l: WorkLog): string {
-  const s = `${Math.round((l.endMs ?? 0) / 1000)} s`;
+  // The longer of the two clocks: the browser's is ~0 for a replay, the server's leaves out the network (fix: "in 0 s").
+  const ms = Math.max(l.endMs ?? 0, l.serverMs ?? 0);
+  const s = ms < 500 ? "under 1 s" : `${Math.round(ms / 1000)} s`;
   if (l.phase === "refused") return "Not run · spending limit";
   if (l.phase === "failed") return `Stopped after ${s}`;
   const filings = l.entries.reduce((n, x) => n + (x.step === "search_lobbying" && x.state === "done" ? (x.count ?? 0) : 0), 0);
