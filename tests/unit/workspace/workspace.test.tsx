@@ -120,6 +120,23 @@ describe("the workspace", () => {
     expect(container.textContent).not.toMatch(/Acme|Sen\. Example|J\. Sample/);
   });
 
+  it("offers the beginner walkthrough before anything is asked (Task 32a)", () => {
+    render(<Workspace />);
+    expect(screen.getByText("New to this?")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Show me how lobbying works" }).getAttribute("href")).toBe("/learn");
+  });
+
+  it("the walkthrough's last screen lands here with its question typed, not asked (Task 32a)", () => {
+    window.history.replaceState(null, "", "/?q=Who%20lobbied%20on%20S.%201367%3F");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Workspace />);
+    expect((screen.getByRole("textbox", { name: /Ask a question/ }) as HTMLInputElement).value).toBe("Who lobbied on S. 1367?");
+    expect(fetchMock).not.toHaveBeenCalled(); // a live answer costs money: the person presses Submit
+    window.history.replaceState(null, "", "/");
+    vi.unstubAllGlobals();
+  });
+
   it("has no axe violations when empty", async () => {
     const { container } = render(<Workspace />);
     await expectNoAxeViolations(container);

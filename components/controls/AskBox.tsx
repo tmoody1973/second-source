@@ -9,11 +9,13 @@ type AskBoxProps = {
   label?: string;
   /** The top bar's compact form (mockup 01): the label is read by screen readers only. */
   compact?: boolean;
+  /** Text already in the box, not yet asked (the walkthrough's last screen, Task 32a). */
+  initial?: string;
 };
 
-export function AskBox({ onSubmit, label = "Ask or enter a name", compact = false }: AskBoxProps) {
+export function AskBox({ onSubmit, label = "Ask or enter a name", compact = false, initial = "" }: AskBoxProps) {
   const id = useId();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const tooLong = text.length > ASK_LIMIT;
   const submit = (e: FormEvent) => {
     e.preventDefault();

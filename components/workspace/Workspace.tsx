@@ -4,7 +4,7 @@
 // model-written Query or Mutation runs nothing (I2: each /api/tools call spends a guest reply). The panel's own components
 // (CheckSteps, NearMatch) reach the tools through the ToolProvider context instead.
 import { Renderer, type OpenUIError } from "@openuidev/react-lang";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { Legend } from "@/components/map/Legend";
 import { MapProvider } from "@/components/map/map-context";
 import { ToolProvider } from "@/components/testing/tool-context";
@@ -22,6 +22,7 @@ import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
 import { MapStatus, PanelNotices } from "./Notices";
 import { TopBar } from "./TopBar";
+import { ASK_LIMIT } from "@/components/controls/AskBox";
 import { Working } from "./Working";
 
 const recordFor = (ref: string): RecordLookup | null => {
@@ -69,9 +70,31 @@ function PanelEmpty({ phase }: { phase: EmptyPhase }) {
 
 const NO_WEB: WebCaps = { search: false, check: false };
 
+/** `/?q=…` puts a question in the box without asking it (Task 32a): a live answer costs money, so the person presses Submit. */
+const noSubscribe = () => () => {};
+const useQuestionParam = (): string =>
+  useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("q")?.slice(0, ASK_LIMIT) ?? "", () => "");
+
+/** The way in for someone new (Task 32a), on the empty map before anything is asked. */
+function NewToThis() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center p-6">
+      <div className="flex max-w-[560px] flex-col items-start gap-4 border-2 border-bone bg-panel p-8">
+        <p className="m-0 font-display text-[40px] leading-none uppercase">New to this?</p>
+        <p className="m-0 text-[15px] leading-relaxed text-bone">Five short screens, on one real bill and its government forms: who lobbied on it, the firm one of them hired, what the firm reported, and what the forms cannot tell you.</p>
+        <a href="/learn" className="flex min-h-12 items-center border-2 border-bone bg-bone px-5 text-sm font-semibold uppercase tracking-[0.06em] text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+          Show me how lobbying works
+        </a>
+        <p className="m-0 text-[13px] text-mute">Or ask a question in the box above.</p>
+      </div>
+    </div>
+  );
+}
+
 /** `web`: which web tools the server has keys for (app/page.tsx). Without them the "Outside the filings" section is not drawn. */
 export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const inv = useInvestigation();
+  const question = useQuestionParam();
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
   const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
@@ -93,11 +116,12 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   return (
     <RecordProvider value={records}>
       <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
-        <TopBar onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
+        <TopBar initialQuestion={question} onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
         <main className="flex min-h-0 flex-1">
           <WordingProvider value={mapWords}>
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
             <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div>
+            {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
             {inv.map === "" ? (
               <div className="absolute bottom-5 left-6"><Legend /></div>
             ) : (
