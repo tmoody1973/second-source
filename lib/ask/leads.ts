@@ -83,7 +83,8 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
 /** `supplied`: the lead ids this request's own run_hunts calls raise; any other id is not supplied. */
 /** `figures`: a tap panel's server-written figure statements by name (lib/panel/statements.ts). When given, a statement under
  * one of those names is replaced by the server's, and any other StatTile or Bars is dropped, so no other number is shown. */
-export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>): Promise<StreamEvent> {
+/** `investigationId`: the lead is shown as this investigation sees it (its own person answers, no one else's). */
+export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string): Promise<StreamEvent> {
   const pass: StreamEvent = { type: "statements", target: "panel", text };
   const s = shapeOf(text);
   if (!s) return pass;
@@ -101,7 +102,7 @@ export async function vetPanelStatement(db: Db, text: string, supplied: Readonly
   if (!rootIsLead || s.root.k !== "Comp") return pass;
   const first = s.root.args[0];
   const id = first?.k === "Str" ? first.v : null;
-  const found = id !== null && UUID.test(id) && supplied.has(id) ? await leadWithSteps(db, id) : null;
+  const found = id !== null && UUID.test(id) && supplied.has(id) ? await leadWithSteps(db, id, investigationId) : null;
   if (!found) return { type: "statement_dropped", name: s.name, reason: "unknown_lead", component: s.root.name };
   return { type: "statements", target: "panel", text: serverStatement(s.name, s.root.name, found) };
 }

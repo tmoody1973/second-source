@@ -126,6 +126,28 @@ export const checks = pgTable(
   ],
 );
 
+/**
+ * A person's answer to a lead's person check, in one investigation (final review, Important 3). Code checks are app-wide in
+ * `checks` (their outcome is the same whoever runs them); a person's answer counts only in the investigation that gave it, so
+ * one guest cannot drop, or un-drop, a lead for anyone else. The shared `checks` row of a person check stays needs_you.
+ */
+export const personAnswers = pgTable(
+  "person_answers",
+  {
+    investigationId: uuid("investigation_id").notNull().references(() => investigations.id, { onDelete: "cascade" }),
+    leadId: uuid("lead_id").notNull().references(() => leads.id, { onDelete: "cascade" }),
+    checkId: text("check_id").notNull(),
+    result: text("result").$type<"rules_it_out" | "does_not_rule_it_out">().notNull(),
+    resultText: text("result_text").notNull().default(""),
+    evidenceRefs: jsonb("evidence_refs").$type<string[]>().notNull().default([]),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.investigationId, t.leadId, t.checkId] }),
+    check("person_answers_result_ok", sql`${t.result} in ('rules_it_out', 'does_not_rule_it_out')`),
+  ],
+);
+
 // A person's answer on a possible same-entity pair (decision 016). The app stores node_a < node_b in JS order (no DB check: collations differ), so (a, b) and (b, a) are one row.
 /**
  * The filings each hunt that raised a lead ran over, per investigation (Task 19 review, finding 5; approved by Tarik 2026-12-15).

@@ -68,7 +68,7 @@ async function runCheckCall(a: Args<"run_check">, c: Ctx): Promise<Response> {
   if (a.personAnswer !== undefined && def.settledBy !== "person") return json(400, "Invalid request. personAnswer: only a person check takes one.", c.cookie);
   const ctx = await (c.checkContext ?? ((db, l) => firstHuntContext(db, l.id)))(c.db, lead);
   if (ctx === null) return json(403, NOT_YOURS, c.cookie); // unreachable past the ownership test, which needs a row
-  return ok(await runCheck(c.db, ctx, lead.id, def.id, a.personAnswer), c);
+  return ok(await runCheck(c.db, ctx, lead.id, def.id, a.personAnswer, a.investigationId), c);
 }
 
 /** Rule 3: two records become one only on the person's explicit confirm, with a filing behind it; nothing else merges. */

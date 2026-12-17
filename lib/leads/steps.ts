@@ -1,12 +1,10 @@
 // A saved lead as the screen shows it: the lead, and every check that could rule it out in order, with the answer stored so far.
 // The server builds this from the database, never from what the model wrote (rule 6).
-import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
-import { checks } from "@/lib/db/schema";
 import { checksFor } from "@/lib/checks";
 import type { CheckState, Lead } from "@/lib/checks/types";
 import type { CheckContext } from "@/lib/checks/types";
-import { getLead, runCheck } from "./store";
+import { getLead, runCheck, stepRows } from "./store";
 
 export type LeadStep = {
   id: string;
@@ -18,11 +16,11 @@ export type LeadStep = {
 };
 export type LeadWithSteps = { lead: Lead; steps: readonly LeadStep[] };
 
-/** Null when no such lead was ever raised by the app's hunts. */
-export async function leadWithSteps(db: Db, id: string): Promise<LeadWithSteps | null> {
-  const lead = await getLead(db, id);
+/** Null when no such lead was ever raised by the app's hunts. `investigationId`: whose person answers count (store.ts stepRows). */
+export async function leadWithSteps(db: Db, id: string, investigationId?: string): Promise<LeadWithSteps | null> {
+  const lead = await getLead(db, id, investigationId);
   if (!lead) return null;
-  const rows = await db.select().from(checks).where(eq(checks.leadId, id));
+  const rows = await stepRows(db, id, investigationId);
   const steps = checksFor(lead.patternId).map((def): LeadStep => {
     const r = rows.find((x) => x.checkId === def.id);
     return {

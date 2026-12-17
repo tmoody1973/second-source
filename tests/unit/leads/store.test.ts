@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { checks, leads as leadsTable } from "@/lib/db/schema";
 import { getLead, listLeads, runCheck, saveLeads } from "@/lib/leads/store";
+import { leadWithSteps } from "@/lib/leads/steps";
+import { createInvestigation } from "@/lib/ask/persist";
 import { raiseLeads } from "@/lib/leads/raise";
 import type { HuntRow } from "@/lib/hunts";
 import { activity, filing, huntRows, type Fixture } from "../checks/fixture";
@@ -22,6 +24,7 @@ beforeAll(async () => {
 }, 120_000);
 
 const raise = (hr: HuntRow) => raiseLeads([hr], { filings: fx.filings })[0];
+const inv = (owner = "guest:3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11") => createInvestigation(db, owner, { title: "t", startQuestion: "q", personSetting: "reporter" });
 
 describe("lead store (PGlite, real migrations)", () => {
   it("saves and reads back a lead, including its headline, evidence and hunt row (R1)", async () => {
@@ -36,11 +39,12 @@ describe("lead store (PGlite, real migrations)", () => {
     await saveLeads(db, [l, l]);
     await saveLeads(db, [l]);
     expect((await db.select().from(leadsTable).where(eq(leadsTable.id, l.id)))).toHaveLength(1);
+    const a = await inv();
     await runCheck(db, fx, l.id, "fp_line"); // does not rule it out
-    await runCheck(db, fx, l.id, "fp_fara", "does_not_rule_it_out");
-    expect((await getLead(db, l.id))?.status).toBe("holds");
+    await runCheck(db, fx, l.id, "fp_fara", "does_not_rule_it_out", a);
+    expect((await getLead(db, l.id, a))?.status).toBe("holds");
     await saveLeads(db, [l]);
-    expect((await getLead(db, l.id))?.status).toBe("holds");
+    expect((await getLead(db, l.id, a))?.status).toBe("holds");
   });
 
   it("status is earned only through checks: a lead object claiming holds is stored as open", async () => {
@@ -82,14 +86,37 @@ describe("lead store (PGlite, real migrations)", () => {
     expect(o.resultText).toContain("legal research");
   });
 
-  it("re-running a person check with no answer resets it to needs_you, on purpose", async () => {
+  // Final review, Important 3: a rerun with no answer reset an answered step, so a stranger could un-drop a dropped lead.
+  it("re-running a person check with no answer keeps that investigation's answer (rule 6)", async () => {
     const l = raise(fanucRow);
     await saveLeads(db, [l]);
-    await runCheck(db, fx, l.id, "fp_fara", "does_not_rule_it_out");
-    const again = await runCheck(db, fx, l.id, "fp_fara");
-    expect(again.outcome.state).toBe("needs_you");
+    const a = await inv();
+    await runCheck(db, fx, l.id, "fp_fara", "rules_it_out", a);
+    const again = await runCheck(db, fx, l.id, "fp_fara", undefined, a);
+    expect(again.outcome.state).toBe("rules_it_out");
+    expect(again.lead.status).toBe("dropped");
+    expect((await getLead(db, l.id, a))?.status).toBe("dropped");
+  });
+
+  // Final review, Important 3: one guest's answer dropped a lead for every investigation, the presenter's included.
+  it("a person's answer counts only in the investigation that gave it; the shared check row stays needs_you", async () => {
+    const l = raise(fanucRow);
+    await saveLeads(db, [l]);
+    const [a, b] = [await inv(), await inv("guest:a1b2c3d4-0000-4000-8000-000000000002")];
+    await runCheck(db, fx, l.id, "fp_fara", "rules_it_out", a);
+    expect((await getLead(db, l.id, a))?.status).toBe("dropped");
+    expect((await getLead(db, l.id, b))?.status).toBe("open");
+    expect((await getLead(db, l.id))?.status).toBe("open");
+    expect((await leadWithSteps(db, l.id, b))?.steps.find((x) => x.id === "fp_fara")?.state).toBe("needs_you");
+    expect((await leadWithSteps(db, l.id, a))?.steps.find((x) => x.id === "fp_fara")?.state).toBe("rules_it_out");
     const [row] = (await db.select().from(checks).where(eq(checks.leadId, l.id))).filter((c) => c.checkId === "fp_fara");
     expect(row.result).toBe("needs_you");
+  });
+
+  it("a person's answer with no investigation is refused", async () => {
+    const l = raise(fanucRow);
+    await saveLeads(db, [l]);
+    await expect(runCheck(db, fx, l.id, "fp_fara", "rules_it_out")).rejects.toThrow(/investigation/);
   });
 
   it("a person's answer is stored as the check's state and decides the verdict", async () => {
@@ -97,7 +124,7 @@ describe("lead store (PGlite, real migrations)", () => {
     const l = raise(hr);
     await saveLeads(db, [l]);
     await runCheck(db, fx, l.id, "fp_line");
-    const r = await runCheck(db, fx, l.id, "fp_fara", "rules_it_out");
+    const r = await runCheck(db, fx, l.id, "fp_fara", "rules_it_out", await inv());
     expect(r.outcome.state).toBe("rules_it_out");
     expect(r.lead.status).toBe("dropped");
     expect(r.lead.droppedBy?.checkId).toBe("fp_fara");

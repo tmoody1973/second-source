@@ -171,6 +171,20 @@ describe("guest limit and ownership (finding 6)", () => {
     await unchanged(lead.id, G, { checkId: "pa_amend", investigationId });
   });
 
+  // Final review, Important 3: a stranger who raised the same lead in their own investigation could drop it for the owner too.
+  it("a stranger's person answer in their own investigation never changes the owner's lead", async () => {
+    const mine = await huntedBy(OWNER);
+    const theirs = await huntedBy(STRANGER);
+    const l = mine.leads.find((x) => x.steps.some((s) => s.settledBy === "person"))!;
+    const person = l.steps.find((s) => s.settledBy === "person")!;
+    const res = await call("run_check", { leadId: l.lead.id, checkId: person.id, investigationId: theirs.investigationId, personAnswer: "rules_it_out" }, { guest: STRANGER });
+    expect(res.status).toBe(200);
+    expect((await res.json()).lead.status).toBe("dropped"); // in the stranger's own investigation
+    expect((await getLead(db, l.lead.id, mine.investigationId))?.status).not.toBe("dropped");
+    const owner = await call("run_check", { leadId: l.lead.id, checkId: person.id, investigationId: mine.investigationId });
+    expect((await owner.json()).outcome.state).toBe("needs_you");
+  });
+
   it("run_check without an investigation is 400", async () => {
     const res = await call("run_check", { leadId: "00000000-0000-5000-8000-000000000000", checkId: "x" });
     expect(res.status).toBe(400);

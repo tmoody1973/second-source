@@ -38,7 +38,7 @@ export type AskStart =
 
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
-type Tally = { only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -96,7 +96,7 @@ async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string
 async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined): AsyncGenerator<StreamEvent> {
   // A bill question's Congress, from the question alone (the owner's S. 1367 bug): the agent is told it, the screen says it.
   const scope: BillScope | null = body.kind === "first_answer" ? billScope(body.question ?? "", new Date()) : null;
-  const tally: Tally = { ...(scope ? { only: new Set(scope.ids) } : {}), hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+  const tally: Tally = { investigationId, ...(scope ? { only: new Set(scope.ids) } : {}), hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
   // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
@@ -188,7 +188,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
       continue;
     }
     const e = x.main;
-    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures) : e;
+    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId) : e;
     note(t, out);
     if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = since(clock);
     yield out;
