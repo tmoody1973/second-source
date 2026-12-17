@@ -6,6 +6,7 @@ import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
 import { easternDay } from "@/lib/limits/spend";
 import { parseTapBody } from "./body";
 import { tap, type TapChat } from "./run";
+import { recorded } from "@/lib/share/log";
 
 export type TapDeps = { db: Db; cookies: CookieReader; chat: TapChat; sources?: ToolSources };
 
@@ -24,7 +25,9 @@ export async function handleTap(req: Request, deps: TapDeps): Promise<Response> 
   const started = await tap(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, chat: deps.chat, sources: deps.sources, signal: abort.signal });
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
   if (started.status === "bad_node") return json(400, NOT_SAVED, cookie);
-  return new Response(ndjson(started.events, abort), {
+  const b = parsed.body;
+  const events = recorded(started.events, deps.db, { investigationId: b.investigationId, kind: "tap", nodeId: b.nodeId, person: b.person });
+  return new Response(ndjson(events, abort), {
     status: 200,
     headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", ...cookie },
   });

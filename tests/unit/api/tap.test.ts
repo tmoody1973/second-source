@@ -73,6 +73,17 @@ describe("POST /api/tap: the Gemini tap", () => {
     expect(es.at(-1)).toMatchObject({ type: "done" });
   });
 
+  it("saves the branch it sent, for a reload or a shared link (shares wave)", async () => {
+    const g = guest();
+    const id = await seeded(g);
+    const es = await events(await post(g, body(id), fakeChat(reply(GEMINI_TAP))));
+    const { readLog } = await import("@/lib/share/log");
+    const log = await readLog(db, `guest:${g}`, id);
+    expect(log?.segments).toHaveLength(1);
+    expect(log?.segments[0]).toMatchObject({ kind: "tap", nodeId: "registrant:314237", person: "reporter" });
+    expect(log?.segments[0]?.events).toEqual(es.filter((e) => e.type !== "done"));
+  });
+
   it("done carries first-statements and total timings", async () => {
     const g = guest();
     const es = await events(await post(g, body(await seeded(g)), fakeChat(reply(GEMINI_TAP))));
