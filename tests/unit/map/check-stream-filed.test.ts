@@ -144,3 +144,28 @@ describe("dollars the model typed never reach the map (review I3)", () => {
     expect(v.amountLabel).toBeUndefined();
   });
 });
+
+describe("dollars the model typed into a box's name never reach the screen (map re-review)", () => {
+  const nodeText = async (text: string): Promise<string[]> => {
+    const out: StreamEvent[] = [];
+    for await (const e of checkStream(chunked(text, 9999), { lookup, maxNewNodes: 12, existingNodeIds: new Set() })) out.push(e);
+    return out.flatMap((e) => (e.type === "statements" && e.text.includes("MapNode(") ? [e.text] : []));
+  };
+  const args = (s: string) => parseStatement(s.trim())!.args.map((a) => JSON.parse(a) as unknown);
+
+  it("cuts a dollar phrase out of a label, and drops a sublabel that carries dollars", async () => {
+    const [firm, lob] = await nodeText(
+      [
+        'a = MapNode("registrant:76833", "lobbying_firm", "NVG, LLC ($60,000 for S. 1367)", "$60,000 in Q2", "tentative")',
+        'b = MapNode("lobbyist:1", "lobbyist", "A LOBBYIST: $5,000", "Listed 2026, 40,000 USD", "tentative")',
+      ].join("\n") + "\n",
+    );
+    expect(args(firm!).slice(2, 4)).toEqual(["NVG, LLC", null]);
+    expect(args(lob!).slice(2, 4)).toEqual(["A LOBBYIST", null]);
+  });
+
+  it("leaves a name with no dollar text alone, digits included", async () => {
+    const [n] = await nodeText('a = MapNode("client:1", "organization", "3M COMPANY", "Listed on 2 filings", "tentative")\n');
+    expect(args(n!).slice(2, 4)).toEqual(["3M COMPANY", "Listed on 2 filings"]);
+  });
+});

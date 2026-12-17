@@ -35,6 +35,32 @@ export const lineWeight = (filedUsd: number | undefined): number =>
 export const linkWidth = (l: Pick<LinkView, "tier" | "relationship" | "filedUsd">): number =>
   isSolid(l.tier) && l.relationship === "hired" ? lineWeight(l.filedUsd) : 2;
 
+// Dollar text: a $ sign, "USD" or "dollars". Bare digits are not dollars ("3M COMPANY", "Listed on 2 filings").
+const DOLLARS = /\$|\bUSD\b|\bdollars?\b/i;
+export const hasDollars = (s: string): boolean => DOLLARS.test(s);
+
+/** A model-typed box name without its dollar text: any bracketed part that carries dollars goes, then everything from the first
+ * dollar token on. Dollars on the map come only from the filings (review I3). Empty when nothing else is left. */
+export function withoutDollars(label: string): string {
+  const cut = label.replace(/\s*[([][^)\]]*[)\]]/g, (m) => (hasDollars(m) ? "" : m));
+  const at = cut.search(DOLLARS);
+  return (at < 0 ? cut : cut.slice(0, at)).replace(/[\s,:;·—–-]+$/u, "").trim();
+}
+
+/** Each box named as its filing names it, where a solid line's filing carries the name (registrant and client ids). */
+export function withFiledNames(nodes: readonly NodeView[], links: readonly LinkView[]): NodeView[] {
+  const filed = new Map<string, string>();
+  for (const l of links) {
+    if (!isSolid(l.tier)) continue;
+    if (l.filedFirm !== undefined && l.filedFirmName) filed.set(`registrant:${l.filedFirm}`, l.filedFirmName);
+    if (l.filedClient !== undefined && l.filedClientName) filed.set(`client:${l.filedClient}`, l.filedClientName);
+  }
+  return nodes.map((n) => {
+    const name = filed.get(n.id);
+    return name && name !== n.label ? { ...n, label: name } : n;
+  });
+}
+
 /**
  * The stream stamps every model-written node "tentative" (Task 11), so a node is drawn solid when it is
  * ground_truth itself or when a ground_truth link touches it.

@@ -377,3 +377,17 @@ describe("the end-of-stream re-rank glides (task 24b)", () => {
     vi.useRealTimers();
   });
 });
+
+describe("a box's name comes from its filing where a solid line carries it (map re-review)", () => {
+  it("the box, its title and the line's name use the filed names, not the model's label", () => {
+    const typed: NodeView[] = [
+      { id: "registrant:76855", kind: "lobbying_firm", label: "DLA ($9,000 for S. 1367)", tier: "tentative" },
+      { id: "client:70592", kind: "organization", label: "FANUC paid $9,000", tier: "tentative" },
+    ];
+    const line: LinkView = { ...solid, filedFirm: 76855, filedClient: 70592, filedFirmName: "DLA PIPER LLP (US)", filedClientName: "FANUC AMERICA CORPORATION" };
+    draw([line], { nodes: typed });
+    expect(screen.getByRole("button", { name: /^DLA PIPER LLP \(US\)/ }).getAttribute("title")).not.toContain("$9,000");
+    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" })).toBeTruthy();
+    expect(document.body.textContent).not.toContain("$9,000");
+  });
+});

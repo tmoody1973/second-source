@@ -2,7 +2,7 @@
 import "@xyflow/react/dist/style.css";
 import { Position, ReactFlow, useReactFlow, useViewportStore, type EdgeTypes, type NodeTypes, type OnMoveStart } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { displayTier, type LinkView, type NodeView } from "@/lib/map/display";
+import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
 import { BOX_H, BOX_W, mapScene, type Point } from "@/lib/map/layout";
 import { Legend } from "./Legend";
@@ -79,7 +79,9 @@ const SETTLE_MS = 700;
 /** "id:x,y" for every box: a stable value to tell whether the positions changed. */
 const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
-export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
+export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasProps) {
+  // A box is named as its filing names it where a solid line carries the name: the model's label is only the fallback.
+  const nodes = useMemo(() => withFiledNames(typed, links), [typed, links]);
   const { selectedNodeId, streaming = false, onShown } = useMapContext();
   const pannedMidStreamRef = useRef(false);
   // React Flow passes the source event only for a person's pan or zoom; a fitView passes null.

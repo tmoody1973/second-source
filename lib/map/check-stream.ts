@@ -7,6 +7,7 @@ import type { LdaFiling } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
 import { MODEL_LINK_ARGS, MODEL_NODE_KINDS } from "./schema";
 import { checkLink, isRecordRef } from "./check-link";
+import { hasDollars, withoutDollars } from "./display";
 import { createSegmenter, type Piece } from "./prose";
 import {
   canvasRefs, mapComponentsIn, parseStatement, readIsolated, routeOf, statementName, stringArg, type ParsedStatement,
@@ -20,6 +21,7 @@ export type CheckDeps = {
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
 const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
+const NODE_LABEL_ARG = 2;
 const MODEL_AMOUNT_ARGS = [5, 6]; // MapLink(..., tier, amountUsd, amountLabel, date)
 
 type DropReason = "model_wrote_lead" | "malformed";
@@ -125,6 +127,11 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         const args = [...p.args];
         while (args.length <= NODE_TIER_ARG) args.push("null");
         args[NODE_TIER_ARG] = '"tentative"'; // the model's tier is ignored; a ground_truth link makes a node solid
+        // Dollars on a box come only from its filings: the model's label loses any dollar text, a sublabel with some goes.
+        const label = stringArg(args[NODE_LABEL_ARG]);
+        if (label !== null && hasDollars(label)) args[NODE_LABEL_ARG] = JSON.stringify(withoutDollars(label) || id);
+        const sub = stringArg(args[NODE_LABEL_ARG + 1]);
+        if (sub !== null && hasDollars(sub)) args[NODE_LABEL_ARG + 1] = "null";
         yield { type: "statements", target: "map", text: asStatement(p, args) };
       } else if (p.component === "MapLink") {
         waiting.push(p);
