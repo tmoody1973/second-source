@@ -43,6 +43,10 @@ describe("plainText", () => {
       "The same wording appears in 6 forms from 1 lobbying firms and 1 organizations that hired them.",
     );
     expect(plainText("Filings that name it", off)).toBe("Forms that name it");
+    expect(plainText("The third quarter 2026 filing shows income of $90,000, 4 times this filer's median of $20,000 across 8 filings.", off)).toBe(
+      "The third quarter 2026 form shows pay to the firm of $90,000, 4 times this filer's median of $20,000 across 8 forms.",
+    );
+    expect(plainText("The 2026 filing shows expenses.", off)).toBe("The 2026 form shows spending on its own lobbying.");
     expect(plainText("Clients on these filings", off)).toBe("Who hired them, on these forms");
   });
 });
