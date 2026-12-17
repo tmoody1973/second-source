@@ -3,7 +3,7 @@
 // model's own `root = Panel(...)` then replaces that root and may reorder, but a StatTile or Bars it writes is dropped and a
 // statement it writes under one of these names is replaced by the server's (lib/ask/leads.ts vetPanelStatement).
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
-import { literal } from "@/lib/ask/leads";
+import { literal } from "@/lib/openui/literal";
 import { NODE_KIND_DEFAULTS } from "@/lib/openui/prompts";
 import { billLine, summarySentence, type BillFacts } from "@/lib/plain/summary";
 import { countsSubcontracts, panelFacts, type FactRow, type Facts, type PartyTotal, type SubjectKind } from "./facts";

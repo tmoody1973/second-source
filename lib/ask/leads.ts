@@ -4,20 +4,14 @@ import { parseExpression, split, tokenize, walkAST, type ASTNode } from "@openui
 import type { Db } from "@/lib/db/client";
 import { leadWithSteps, type LeadStep, type LeadWithSteps } from "@/lib/leads/steps";
 import type { StreamEvent } from "@/lib/stream/events";
+import { literal } from "@/lib/openui/literal";
+
+export { literal };
 
 const LEAD_COMPONENTS = new Set(["LeadCard", "CheckSteps"]);
 /** Figures the server computes for a tap's panel (decision 021): the model never writes one of its own there. */
 const FIGURE_COMPONENTS = new Set(["StatTile", "Bars"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** A value written the way OpenUI Lang reads it: strings JSON-quoted, objects with bare keys. */
-export function literal(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(literal).join(", ")}]`;
-  if (v !== null && typeof v === "object") {
-    return `{${Object.entries(v).flatMap(([k, x]) => (x === undefined ? [] : [`${k}: ${literal(x)}`])).join(", ")}}`;
-  }
-  return JSON.stringify(v) ?? "null";
-}
 
 const stepLiteral = (s: LeadStep) => ({ id: s.id, question: s.question, state: s.state, settledBy: s.settledBy, resultText: s.resultText, evidenceRefs: s.evidenceRefs });
 
