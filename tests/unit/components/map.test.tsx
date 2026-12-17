@@ -112,6 +112,18 @@ describe("map components", () => {
   });
 });
 
+describe("an in-house box opens its own filing (review I2b)", () => {
+  it("the In-house tag is a link to the self-filed filing, beside the box's button, not inside it", () => {
+    const R: NodeView = { id: "registrant:76855", kind: "lobbying_firm", label: "DLA PIPER LLP (US)", tier: "tentative" };
+    const C: NodeView = { id: "client:70592", kind: "organization", label: "FANUC AMERICA CORPORATION", tier: "tentative" };
+    const own: LinkView = { ...solid, filedUsd: 200000, filedKind: "expenses", filedFirm: 76855, filedClient: 70592, selfFiled: true };
+    draw([own], { nodes: [R, C] });
+    const a = screen.getByRole("link", { name: "In-house filing for FANUC AMERICA CORPORATION. Opens the filing." });
+    expect(a.getAttribute("href")).toBe(STORED_URL);
+    expect(a.closest("button")).toBeNull();
+  });
+});
+
 describe("dollars the model typed never reach the screen (review I3)", () => {
   it("a line's name carries the dollars of its own filing, on hired lines only, never the model's label", () => {
     const hired: LinkView = { ...solid, amountLabel: "$999 model words", filedUsd: 40000, filedKind: "income", filedFirm: 76855, filedClient: 70592 };

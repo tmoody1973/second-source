@@ -3,6 +3,8 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { formatUsd } from "@/components/evidence/style";
 import type { NodeView } from "@/lib/map/display";
 import { TOP_ORGS, type MapBox } from "@/lib/map/layout";
+import { openableUrl } from "@/components/evidence/SourceChip";
+import { useRecordContext } from "@/lib/records/record-context";
 import { useMapContext } from "./map-context";
 
 /** `dim`: another box is hovered or focused and this one is not connected to it. `onHover`: that box changes. */
@@ -25,6 +27,7 @@ const hidden = { opacity: 0, pointerEvents: "none" as const };
  * React Flow turns pointer events off on nodes that are neither selectable nor draggable, so the button turns them back on. */
 export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const { onSelectNode, selectedNodeId } = useMapContext();
+  const { recordFor } = useRecordContext();
   const { node, border, box, dim, onHover } = data;
   const dropped = node.state === "dropped";
   const selected = node.state === "selected" || (selectedNodeId != null && selectedNodeId === node.id);
@@ -41,8 +44,10 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const isOrg = box ? box.column === 1 : node.kind === "organization";
   const figure = box?.amountUsd != null ? `${formatUsd(box.amountUsd)} reported` : null;
   const sublabel = isOrg ? null : (node.sublabel ?? null);
+  // The In-house tag opens the box's own filing. A link cannot sit inside a button, so it is the button's sibling, over its corner.
+  const ownUrl = inHouse && box?.inHouseRef ? openableUrl(recordFor(box.inHouseRef)?.url) : null;
   return (
-    <>
+    <div className="relative h-full w-full">
       <Handle type="target" position={Position.Left} isConnectable={false} style={hidden} />
       <button
         type="button"
@@ -70,12 +75,24 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         {sublabel ? <span className="truncate font-body text-xs italic text-mute">{sublabel}</span> : null}
         <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
           <span>{kind}</span>
-          {inHouse ? <span className="border border-current px-1">In-house</span> : null}
+          {inHouse && !ownUrl ? <span className="border border-current px-1">In-house</span> : null}
           {folded ? <span className="truncate normal-case tracking-normal">· {folded}</span> : null}
         </span>
       </button>
+      {ownUrl ? (
+        <a
+          href={ownUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`In-house filing for ${node.label}. Opens the filing.`}
+          title="In-house: the organization files for itself. Opens the filing."
+          className={`nodrag nopan pointer-events-auto absolute bottom-2 right-2 border border-current bg-panel px-1 font-mono text-xs uppercase tracking-wider text-bone underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${dim ? "opacity-25" : ""}`}
+        >
+          In-house
+        </a>
+      ) : null}
       <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />
-    </>
+    </div>
   );
 }
 

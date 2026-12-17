@@ -35,6 +35,8 @@ export type MapBox = {
   y: number;
   /** The filing itself marks the client as the registrant (client_self_select): the organization lobbies for itself. */
   inHouse: boolean;
+  /** A filing it files for itself: the In-house tag opens it, since a merged box's own hired line is not drawn (review I2b). */
+  inHouseRef: string | null;
   /** Dollars its own filings report, counted with the panel's rules (lib/panel/facts.ts); null when none gives an amount. */
   amountUsd: number | null;
   /** Lobbyists listed under this box and folded away until it is opened. */
@@ -103,20 +105,22 @@ function rowsOf(links: readonly LinkView[]): CountedRow[] {
   return [...byRef.values()];
 }
 
-/** registrant id -> client id, only where a solid hired line's own filing marks the client as the registrant itself (rule 3). */
+/**
+ * registrant id -> client id, where a solid line's own filing marks the client as the registrant itself (client_self_select)
+ * and both its registrant and its client are drawn (rule 3): the filing's own ids are the shared identifier, whatever the line.
+ */
 function inHouseMerges(ids: ReadonlySet<string>, solid: readonly LinkView[]): Map<string, string> {
   const alias = new Map<string, string>();
   for (const l of solid) {
-    if (l.relationship !== "hired" || l.selfFiled !== true) continue;
+    if (l.selfFiled !== true) continue;
     const r = `registrant:${l.filedFirm}`;
     const c = `client:${l.filedClient}`;
-    const ends = new Set([l.from, l.to]);
-    if (ends.has(r) && ends.has(c) && ids.has(r) && ids.has(c)) alias.set(r, c);
+    if (ids.has(r) && ids.has(c)) alias.set(r, c);
   }
   return alias;
 }
 
-type Draft = { id: string; node: NodeView; arrival: number; column: number; inHouse: boolean; amountUsd: number | null; merged: string[] };
+type Draft = { id: string; node: NodeView; arrival: number; column: number; inHouse: boolean; inHouseRef: string | null; amountUsd: number | null; merged: string[] };
 
 /** Whether a filing behind a line is this box's own: it names the box as its client, or the box's registrant files for itself. */
 function ownFiling(id: string, l: LinkView): boolean {
@@ -142,7 +146,8 @@ function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: R
     const column = inHouse.has(node.id) && (node.id.startsWith("client:") || ownOnly) ? 1 : columnOf(node.kind);
     const money = column === 1 ? countedRows(rowsOf(mine.filter((l) => ownFiling(node.id, l))), "client") : [];
     const merged = [...alias].flatMap(([r, c]) => (c === node.id ? [r] : []));
-    return [{ id: node.id, node, arrival, column, inHouse: inHouse.has(node.id), amountUsd: money.length > 0 ? sum(money).total : null, merged }];
+    const inHouseRef = inHouse.has(node.id) ? (mine.find((l) => l.selfFiled === true && ownFiling(node.id, l))?.recordRef ?? null) : null;
+    return [{ id: node.id, node, arrival, column, inHouse: inHouse.has(node.id), inHouseRef, amountUsd: money.length > 0 ? sum(money).total : null, merged }];
   });
 }
 
@@ -235,9 +240,13 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
   const alias = inHouseMerges(ids, solid);
   const boxOf = (id: string) => alias.get(id) ?? id;
   const all = drafts(nodes, solid, alias);
+  const seen = new Set<string>(); // a merged box's two lines on one filing to one box are one line
   const drawnAll: DrawnLink[] = links.flatMap((link, i) => {
     const [from, to] = [boxOf(link.from), boxOf(link.to)];
-    return ids.has(link.from) && ids.has(link.to) && from !== to ? [{ key: `link-${i}`, link, from, to }] : [];
+    const same = `${from}|${to}|${link.recordRef}`;
+    if (!ids.has(link.from) || !ids.has(link.to) || from === to || seen.has(same)) return [];
+    seen.add(same);
+    return [{ key: `link-${i}`, link, from, to }];
   });
   const vis = visibility(all, drawnAll, o);
   const ds = all.filter((d) => vis.shown.has(d.id));
@@ -247,7 +256,7 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
     for (const [c, list] of cols) cols.set(c, [...list].sort((a, b) => y(a) - y(b) || a.arrival - b.arrival));
   }
   const at = positions(cols, vis.near, o.placed);
-  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, amountUsd: d.amountUsd, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
+  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, inHouseRef: d.inHouseRef, amountUsd: d.amountUsd, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
   const drawn = drawnAll.filter((l) => vis.shown.has(l.from) && vis.shown.has(l.to));
   const orgBottom = Math.max(-ROW_GAP, ...boxes.filter((b) => b.column === 1).map((b) => b.y + BOX_H));
   const more = vis.orgCount > TOP_ORGS ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;

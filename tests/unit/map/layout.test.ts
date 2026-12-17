@@ -124,6 +124,20 @@ describe("a box counts only filings that name it as the client (review C1)", () 
   });
 });
 
+describe("an in-house filer is one box through any line its own filing backs (review I2)", () => {
+  const R = node("registrant:401108841", "lobbying_firm", "PINTEREST, INC.");
+  const C = node("client:61226", "organization", "PINTEREST, INC.");
+  const bill = node("bill:s1367-119", "bill", "S. 1367");
+  const own = { filedUsd: 200000, filedKind: "expenses" as const, filedFirm: 401108841, filedClient: 61226, selfFiled: true, recordRef: "lda:98e5f9ac-0000-0000-0000-000000000001" };
+  it("merges on two lobbied_on lines with no hired line, counts the filing once and draws one line", () => {
+    const s = mapScene([R, C, bill], [filed(R.id, bill.id, "lobbied_on", own), filed(C.id, bill.id, "lobbied_on", own)]);
+    expect(s.boxes.map((b) => b.id).sort()).toEqual([bill.id, C.id]);
+    expect(box(s, C.id).amountUsd).toBe(200000);
+    expect(box(s, C.id).inHouseRef).toBe(own.recordRef);
+    expect(s.routes.filter((r) => r.from === C.id && r.to === bill.id)).toHaveLength(1);
+  });
+});
+
 describe("an amendment replaces the report it amends, as in the panel (review I1)", () => {
   const firm = node("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)");
   const org = node("client:70592", "organization", "FANUC AMERICA CORPORATION");
