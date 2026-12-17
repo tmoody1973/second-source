@@ -92,7 +92,7 @@ describe("Everyone's wording on the map", () => {
     const card = screen.getByRole("group", { name: "Filing receipt" }).textContent ?? "";
     expect(card).toContain("Who hired them: Anthropic");
     expect(card).toContain("Lobbying firm: Continental Strategy");
-    expect(card).toContain("July–September 2026, posted 2026-10-20");
+    expect(card).toContain("July–September 2026, posted Oct 20, 2026");
     expect(card).toContain("$150,000 paid to the firm, for all their lobbying that quarter");
     expect(screen.getByRole("link", { name: "Open the government form" })).toBeTruthy();
   });

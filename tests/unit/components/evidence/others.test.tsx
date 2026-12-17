@@ -8,6 +8,7 @@ import { Section } from "@/components/workspace/Panel";
 import { FilingCard } from "@/components/evidence/FilingCard";
 import { PeerComparison } from "@/components/evidence/PeerComparison";
 import { StatTile } from "@/components/evidence/StatTile";
+import { WordingProvider } from "@/lib/plain/wording-context";
 import { Timeline } from "@/components/evidence/Timeline";
 import { CONGRESS_REF, FEC_REF, LDA_REF, LDA_REF_2, LDA_URL, expectNoAxeViolations, renderWith, row } from "./helpers";
 
@@ -27,7 +28,11 @@ describe("StatTile", () => {
 describe("computed figures (decision 021)", () => {
   it("a StatTile counted from many filings writes dollars out, says what it covers, and opens to every filing", async () => {
     const { container } = renderWith(<StatTile value={2220000} unit="USD" label="Reported income and expenses" sub="56 reports, whole filing, all issues" sourceRefs={[LDA_REF, LDA_REF_2]} />);
-    expect(screen.getByText("$2,220,000")).toBeTruthy();
+    // T30a: a million or more is shown short, with the exact figure on hover and in the text a screen reader reads
+    const fig = container.querySelector("[data-figure]") as HTMLElement;
+    expect(fig.getAttribute("title")).toBe("$2,220,000");
+    expect(within(fig).getByText("$2.2M").getAttribute("aria-hidden")).toBe("true");
+    expect(within(fig).getByText("$2,220,000").className).toContain("sr-only");
     expect(screen.queryByText("USD")).toBeNull();
     expect(screen.getByText("56 reports, whole filing, all issues")).toBeTruthy();
     expect(screen.getByText("2 filings").tagName).toBe("SUMMARY");
@@ -134,5 +139,17 @@ describe("PeerComparison", () => {
     expect(screen.getByText("$320,000")).toBeTruthy();
     expect(screen.getByText("$210,000")).toBeTruthy();
     await expectNoAxeViolations(container);
+  });
+});
+
+describe("StatTile figures (T30a)", () => {
+  it("under a million is written out; a date in Everyone's words never wraps", () => {
+    const { container } = renderWith(<StatTile value={60000} unit="USD" label="Reported" />);
+    expect((container.querySelector("[data-figure]") as HTMLElement).textContent).toBe("$60,000");
+    cleanup();
+    const d = renderWith(<WordingProvider value={{ plain: true, bill: false }}><StatTile value="2026-10-20" unit="" label="Latest filing posted" /></WordingProvider>);
+    const fig = d.container.querySelector("[data-figure]") as HTMLElement;
+    expect(fig.textContent).toBe("Oct 20, 2026");
+    expect(fig.className).toContain("whitespace-nowrap");
   });
 });

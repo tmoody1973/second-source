@@ -6,13 +6,20 @@ const off = { bill: false };
 const bill = { bill: true };
 
 describe("plainText", () => {
+  // T30a: dates read as "Oct 5, 2026" in Everyone's words, never 2026-10-05; a string that is not a real date is left alone.
+  it("writes the record's dates the way people say them", () => {
+    expect(plainText("Posted 2026-07-20 to 2026-10-05", off)).toBe("Posted Jul 20, 2026 to Oct 5, 2026");
+    expect(plainFree("Latest action 2025-04-09", off)).toBe("Latest action Apr 9, 2025");
+    expect(plainText("2026-13-40", off)).toBe("2026-13-40");
+  });
+
   it("swaps the brief's terms", () => {
     expect(plainText("Firm: Continental Strategy", off)).toBe("Lobbying firm: Continental Strategy");
     expect(plainText("Client: Anthropic", off)).toBe("Who hired them: Anthropic");
     expect(plainText("$150,000 income, whole filing, all issues", off)).toBe("$150,000 paid to the firm, for all their lobbying that quarter");
     expect(plainText("expenses, whole filing, all issues", off)).toBe("spent on its own lobbying, for all their lobbying that quarter");
     expect(plainText("Q3 2026", off)).toBe("July–September 2026");
-    expect(plainText("Q2 2025, posted 2025-07-01", off)).toBe("April–June 2025, posted 2025-07-01");
+    expect(plainText("Q2 2025, posted 2025-07-01", off)).toBe("April–June 2025, posted Jul 1, 2025");
     expect(plainText("Organization", off)).toBe("Company or group");
   });
 
@@ -22,7 +29,7 @@ describe("plainText", () => {
   });
 
   it("leaves names and text with no official term alone", () => {
-    for (const s of ["Anthropic", "RADIUS ADVOCACY, LLC", "Who lobbied on it", "2026-10-20"]) expect(plainText(s, off)).toBe(s);
+    for (const s of ["Anthropic", "RADIUS ADVOCACY, LLC", "Who lobbied on it"]) expect(plainText(s, off)).toBe(s);
   });
 
   it("the server's figure wording reads in plain words", () => {

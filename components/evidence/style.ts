@@ -15,5 +15,13 @@ export const H3 = "font-sans text-[13px] font-semibold normal-case text-bone";
 
 export const formatUsd = (n: number): string => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
+/** A million or more, short: "$184.2M", "$1.3B" (T30a). Under a million it is written out. The caller keeps the exact figure. */
+export function formatUsdShort(n: number): string {
+  const a = Math.abs(n);
+  if (a < 1_000_000) return formatUsd(n);
+  const [d, unit] = a >= 1_000_000_000 ? [1_000_000_000, "B"] : [1_000_000, "M"];
+  return `${n < 0 ? "-" : ""}$${(a / d).toFixed(1).replace(/\.0$/, "")}${unit}`;
+}
+
 /** "USD" reads as dollars; any other unit is written after the number. */
 export const formatMeasure = (n: number, unit: string): string => (unit === "USD" ? formatUsd(n) : `${n.toLocaleString("en-US")} ${unit}`);

@@ -84,20 +84,26 @@ const BARE: readonly (readonly [RegExp, string])[] = [
   [/\bexpenses\b/g, "spent on its own lobbying"],
 ];
 
+const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ISO_DATE = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
+/** "2026-10-05" as people say it, "Oct 5, 2026" (T30a); a string that is not a real month and day stays as written. */
+const dates = (text: string): string =>
+  text.replace(ISO_DATE, (m, y: string, mo: string, d: string) => (Number(mo) >= 1 && Number(mo) <= 12 && Number(d) >= 1 && Number(d) <= 31 ? `${MONTH[Number(mo) - 1]} ${Number(d)}, ${y}` : m));
+
 const swap = (text: string, rules: readonly (readonly [RegExp, string])[]): string => rules.reduce((s, [re, to]) => s.replace(re, to), text);
 
 /** Text the model or a hunt writes: the exact labels, the multi-word phrases and the periods, never a lone word. */
 export function plainFree(text: string, o: WordingOptions): string {
   const exact = EXACT[text];
   if (exact !== undefined) return exact;
-  return swap(text, phrases(o)).replace(PERIOD, (m) => periodWords(m));
+  return dates(swap(text, phrases(o)).replace(PERIOD, (m) => periodWords(m)));
 }
 
 /** The text in Everyone's words; text with no official term comes back unchanged. */
 export function plainText(text: string, o: WordingOptions): string {
   const exact = EXACT[text];
   if (exact !== undefined) return exact;
-  return swap(swap(text, phrases(o)), BARE).replace(PERIOD, (m) => periodWords(m));
+  return dates(swap(swap(text, phrases(o)), BARE).replace(PERIOD, (m) => periodWords(m)));
 }
 
 /** What a filing's raw-ref chip says in Everyone, in place of "LDA · abc974e3". */
