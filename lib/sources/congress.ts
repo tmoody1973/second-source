@@ -6,6 +6,9 @@ import type { CouldNotCheck, SourceResult } from "./result";
 //   GET /bill/{congress}/{billType}/{billNumber}/actions      { actions[], pagination }
 //   GET /bill/{congress}/{billType}/{billNumber}/cosponsors   { cosponsors[], pagination }
 //   GET /bill/{congress}/{billType}/{billNumber}/committees   { committees[], pagination }
+//   GET /bill/{congress}/{billType}/{billNumber}/summaries    { summaries[], pagination }: CRS summaries, HTML text
+// Cosponsors carry sponsorshipDate, isOriginalCosponsor and, when one withdrew, sponsorshipWithdrawnDate; the detail's laws
+// list gives a law's number ("119-12").
 // The list endpoints take limit (max 250) and offset; the key goes in api_key.
 const BASE = "https://api.congress.gov/v3/";
 const PAGE = 250;
@@ -13,8 +16,10 @@ const MAX_PAGES = 10;
 
 export type CongressBillRef = { congress: number; type: string; number: number };
 export type BillAction = { actionDate: string; text: string; type?: string; actionCode?: string };
-export type BillMember = { bioguideId: string; fullName: string; party: string; state: string; district?: number };
-export type BillCosponsor = BillMember & { sponsorshipDate?: string; isOriginalCosponsor?: boolean };
+export type BillMember = { bioguideId: string; fullName: string; party: string; state: string; district?: number; firstName?: string; middleName?: string; lastName?: string };
+export type BillCosponsor = BillMember & { sponsorshipDate?: string; isOriginalCosponsor?: boolean; sponsorshipWithdrawnDate?: string };
+/** A Congressional Research Service summary: one per version of the bill, HTML as Congress.gov serves it. */
+export type BillSummary = { actionDate: string; actionDesc: string; text: string; updateDate?: string; versionCode?: string };
 export type BillCommittee = {
   name: string;
   systemCode: string;
@@ -35,6 +40,9 @@ export type CongressBill = {
   committees: readonly BillCommittee[];
   actions: readonly BillAction[];
   latestAction: { actionDate: string; text: string } | null;
+  /** Absent on a record cached before the bill card (it read no summaries): unknown, not "none published". */
+  summaries?: readonly BillSummary[];
+  laws?: readonly { number: string; type: string }[];
 };
 
 type HttpOpts = Pick<GetJsonOpts, "fetchImpl" | "sleepImpl" | "timeoutMs">;
@@ -84,14 +92,16 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
   const bill = (detail.rows[0] as { bill?: Record<string, unknown> }).bill;
   if (!bill) return { status: "could_not_check", source: "congress", reason: "server_error" };
 
-  const [actions, cosponsors, committees] = await Promise.all([
+  const [actions, cosponsors, committees, summaries] = await Promise.all([
     listAll<BillAction>(`${base}/actions`, "actions", key, opts),
     listAll<BillCosponsor>(`${base}/cosponsors`, "cosponsors", key, opts),
     listAll<BillCommittee>(`${base}/committees`, "committees", key, opts),
+    listAll<BillSummary>(`${base}/summaries`, "summaries", key, opts),
   ]);
   if ("status" in actions) return actions;
   if ("status" in cosponsors) return cosponsors;
   if ("status" in committees) return committees;
+  if ("status" in summaries) return summaries;
 
   const row: CongressBill = {
     congress: Number(bill.congress),
@@ -107,6 +117,8 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
     committees: committees.items,
     actions: actions.items,
     latestAction: (bill.latestAction as CongressBill["latestAction"]) ?? null,
+    summaries: summaries.items,
+    laws: (bill.laws as CongressBill["laws"]) ?? [],
   };
   const cut = actions.truncated || cosponsors.truncated || committees.truncated;
   const fetched = actions.items.length + cosponsors.items.length + committees.items.length;

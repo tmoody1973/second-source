@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBill } from "@/lib/sources/congress";
 
 const fx = (n: string) => JSON.parse(readFileSync(`tests/fixtures/congress/${n}`, "utf8"));
-/** Routes the four recorded parts of a bill by URL path. */
+/** Routes the recorded parts of a bill by URL path; a fixture recorded before summaries were read has none. */
 const route = (rec: Record<string, unknown>) => async (u: URL | RequestInfo) => {
   const p = new URL(String(u)).pathname;
-  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : rec.bill;
+  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : p.endsWith("/summaries") ? (rec.summaries ?? { summaries: [], pagination: { count: 0 } }) : rec.bill;
   return new Response(JSON.stringify(part));
 };
 
@@ -41,7 +41,29 @@ describe("getBill", () => {
     const f = async (u: URL | RequestInfo) => { seen.push(String(u)); return route(rec)(u); };
     await getBill({ congress: 119, type: "s", number: 4591 }, { fetchImpl: f as typeof fetch });
     const paths = seen.map((s) => new URL(s).pathname);
-    expect(paths).toEqual(expect.arrayContaining(["/v3/bill/119/s/4591", "/v3/bill/119/s/4591/actions", "/v3/bill/119/s/4591/cosponsors", "/v3/bill/119/s/4591/committees"]));
+    expect(paths).toEqual(expect.arrayContaining(["/v3/bill/119/s/4591", "/v3/bill/119/s/4591/actions", "/v3/bill/119/s/4591/cosponsors", "/v3/bill/119/s/4591/committees", "/v3/bill/119/s/4591/summaries"]));
+  });
+
+  // The bill card: Congress's own (CRS) summary, the law number, and cosponsor names and withdrawals as Congress.gov gives them.
+  it("reads the CRS summaries and the laws; a bill with no summary yet has an empty list", async () => {
+    const r = await getBill({ congress: 119, type: "s", number: 1367 }, { fetchImpl: route(fx("s1367-119.json")) as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows[0].summaries).toHaveLength(1);
+    expect(r.rows[0].summaries?.[0]).toMatchObject({ actionDate: "2025-04-09", actionDesc: "Introduced in Senate", versionCode: "00" });
+    expect(r.rows[0].summaries?.[0]?.text).toContain("This bill creates a federal intellectual property right");
+    expect(r.rows[0].laws).toEqual([]);
+    expect(r.rows[0].sponsors[0]).toMatchObject({ firstName: "Christopher", lastName: "Coons" });
+    const none = await getBill({ congress: 119, type: "s", number: 2455 }, { fetchImpl: route(fx("s2455-119.json")) as typeof fetch });
+    if (none.status !== "ok") throw new Error("expected ok");
+    expect(none.rows[0].summaries).toEqual([]);
+    expect(none.rows[0].title).toBe("TRAIN Act");
+  });
+
+  it("reads a law's number from the bill record", async () => {
+    const rec = fx("s146-119.json");
+    const r = await getBill({ congress: 119, type: "s", number: 146 }, { fetchImpl: route({ ...rec, cosponsors: { cosponsors: [] }, committees: { committees: [] } }) as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows[0].laws).toEqual([{ number: "119-12", type: "Public Law" }]);
   });
 
   it("a 404 is none", async () => {
@@ -69,6 +91,7 @@ describe("getBill", () => {
       if (url.pathname.endsWith("/actions")) return new Response(JSON.stringify({ actions: Array.from({ length: 250 }, (_, i) => item(i)), pagination: { count: 99999 } }));
       if (url.pathname.endsWith("/cosponsors")) return new Response(JSON.stringify({ cosponsors: [], pagination: { count: 0 } }));
       if (url.pathname.endsWith("/committees")) return new Response(JSON.stringify({ committees: [], pagination: { count: 0 } }));
+      if (url.pathname.endsWith("/summaries")) return new Response(JSON.stringify({ summaries: [], pagination: { count: 0 } }));
       return new Response(JSON.stringify({ bill: { congress: 119, type: "S", number: "1", title: "t" } }));
     };
     const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: f as typeof fetch });
