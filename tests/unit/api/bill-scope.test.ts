@@ -7,6 +7,16 @@ import { buildMessage } from "@/lib/ask/message";
 const NOW = new Date("2026-12-17T12:00:00Z");
 
 describe("billScope", () => {
+  it("a fiscal year is the Congress of the year before it, and the year in an Act's title is no year at all (review I3)", () => {
+    expect(billScope("Who lobbied on the NDAA for Fiscal Year 2025 (H.R. 8070)?", NOW)).toMatchObject({ congress: 118, named: true });
+    expect(billScope("Who lobbied on the FY2025 NDAA, H.R. 8070?", NOW)).toMatchObject({ congress: 118, named: true });
+    expect(billScope("Who lobbied on the FY 2026 NDAA, H.R. 8070?", NOW)).toMatchObject({ congress: 119, named: true });
+    expect(billScope("Who lobbied on the NO FAKES Act of 2024 (S. 4875)?", NOW)).toMatchObject({ congress: 119, named: false });
+    expect(billScope("Who lobbied on the Consolidated Appropriations Act, 2024 (H.R. 2882)?", NOW)).toMatchObject({ congress: 119, named: false });
+    expect(billScope("Who lobbied on H.R. 8070 in 2024?", NOW)).toMatchObject({ congress: 118, named: true });
+    expect(billScope("Who lobbied on the NDAA for Fiscal Year 2025 (H.R. 8070) in 2024?", NOW)).toMatchObject({ congress: 118, named: true });
+  });
+
   it("reads a simple or concurrent resolution as a bill of the current Congress (review I2)", () => {
     expect(billScope("Who lobbied on H.Res. 5?", NOW)).toMatchObject({ bills: [{ congress: 119, type: "hres", number: 5 }], labels: ["H.Res. 5"], ids: ["bill:hres5-119"] });
     expect(billScope("Who lobbied on S. Con. Res. 3?", NOW)?.ids).toEqual(["bill:sconres3-119"]);

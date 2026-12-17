@@ -23,8 +23,13 @@ export type BillScope = {
 function namedCongress(rest: string, year: number): number | null {
   const c = /\b(\d{2,3})(?:st|nd|rd|th)\s+Congress\b/i.exec(rest);
   if (c) return Number(c[1]);
-  const y = /\b(19\d{2}|20\d{2})\b/.exec(rest);
+  // A fiscal year ("Fiscal Year 2025", "FY2025") or the year in an Act's title ("Act of 2024", "Act, 2024") is not a year the
+  // bill was before Congress (review I3): the NDAA for Fiscal Year 2025 is the 118th Congress's H.R. 8070, not the 119th's.
+  const y = /(?<!\b(?:Fiscal\s+Year|FY|Act,?(?:\s+of)?)\s*)\b(19\d{2}|20\d{2})\b/i.exec(rest);
   if (y) return congressOf(Number(y[1]));
+  // A fiscal year begins on October 1 of the year before, and its NDAA and appropriations are written then.
+  const fy = /\b(?:Fiscal\s+Year|FY)\s*(19\d{2}|20\d{2})\b/i.exec(rest);
+  if (fy) return congressOf(Number(fy[1]) - 1);
   if (/\bthis year\b/i.test(rest)) return congressOf(year);
   if (/\blast year\b/i.test(rest)) return congressOf(year - 1);
   return null;
