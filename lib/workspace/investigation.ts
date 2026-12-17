@@ -54,6 +54,7 @@ export function channelOf(e: StreamEvent): Channel {
   switch (e.type) {
     case "link_dropped":
     case "node_capped":
+    case "bill_scope": // which Congress the map's bill is: stays with the map
       return "map";
     case "statement_dropped":
       return e.component === undefined || MAP_COMPONENTS.has(e.component) ? "map" : "panel";
@@ -101,6 +102,7 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "link_dropped":
     case "statement_dropped":
     case "node_capped":
+    case "bill_scope":
     case "could_not_check":
     case "no_records":
     case "limit":

@@ -33,18 +33,35 @@ function tally(notices: readonly Notice[]): MapTally {
   return t;
 }
 
+/** A bill question's Congress, in the server's words, and a link that puts the other Congress's question in the box. */
+function BillScopeLine({ notices }: { notices: readonly Notice[] }) {
+  const e = notices.findLast((n) => n.event.type === "bill_scope")?.event;
+  if (e?.type !== "bill_scope") return null;
+  return (
+    <p className="m-0 mt-1 max-w-[520px] text-[13px] text-bone">
+      {e.text}{" "}
+      <a href={`/?q=${encodeURIComponent(e.other.question)}`} className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+        {e.other.label}
+      </a>
+    </p>
+  );
+}
+
 /** `shown`: how many nodes the canvas draws (it folds some away); the line then says "N of M shown", never more than the screen. */
 export function MapStatus({ map, notices, shown = null }: { map: string; notices: readonly Notice[]; shown?: number | null }) {
   const { nodes, leads } = mapCounts(map);
   const t = tally(notices);
   const count = shown !== null && shown < nodes ? `${shown} of ${nodes} nodes shown` : plural(nodes, "node", "nodes");
   return (
-    <p role="status" className="m-0 flex flex-wrap gap-x-3 text-[13px] text-mute">
-      <span>Map · {count} · {plural(leads, "lead", "leads")}</span>
-      {t.lines > 0 ? <span>{plural(t.lines, "line", "lines")} not drawn: no matching filing</span> : null}
-      {t.boxes > 0 ? <span>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</span> : null}
-      {t.parts.size > 0 ? <span>{plural(t.parts.size, "part", "parts")} of the reply not shown</span> : null}
-    </p>
+    <>
+      <p role="status" className="m-0 flex flex-wrap gap-x-3 text-[13px] text-mute">
+        <span>Map · {count} · {plural(leads, "lead", "leads")}</span>
+        {t.lines > 0 ? <span>{plural(t.lines, "line", "lines")} not drawn: no matching filing</span> : null}
+        {t.boxes > 0 ? <span>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</span> : null}
+        {t.parts.size > 0 ? <span>{plural(t.parts.size, "part", "parts")} of the reply not shown</span> : null}
+      </p>
+      <BillScopeLine notices={notices} />
+    </>
   );
 }
 
@@ -86,6 +103,7 @@ function PanelNotice({ event: e, subject, newest }: { event: StreamEvent; subjec
     case "done":
     case "activity":
     case "panel_rows":
+    case "bill_scope": // on the map, under its status line
       return null;
     default: {
       const never: never = e;

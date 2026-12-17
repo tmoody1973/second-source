@@ -26,6 +26,28 @@ const renderPanel = (events: StreamEvent[], onRetry = vi.fn()) =>
     </RecordProvider>,
   );
 
+describe("a bill question says which Congress it shows (the owner's S. 1367 bug)", () => {
+  const SCOPE: StreamEvent = {
+    type: "bill_scope",
+    text: "Showing S. 1367 from the current Congress (2025-2026). Bill numbers start over every two years.",
+    other: { label: "Search S. 1367 from 2023-2024 instead", question: "Who lobbied on S. 1367 in the 118th Congress?" },
+  };
+  it("shows the words under the map line, with a link that puts the other Congress's question in the box", async () => {
+    const { container } = render(<MapStatus map={MAP} notices={[notice(SCOPE)]} />);
+    expect(screen.getByText(SCOPE.text)).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Search S. 1367 from 2023-2024 instead" });
+    expect(link.getAttribute("href")).toBe(`/?q=${encodeURIComponent("Who lobbied on S. 1367 in the 118th Congress?")}`);
+    expect(channelOf(SCOPE)).toBe("map");
+    await expectNoAxeViolations(container);
+  });
+  it("is not a panel notice and is not counted as a dropped part", () => {
+    const { container } = renderPanel([SCOPE]);
+    expect(container.textContent).toBe("");
+    render(<MapStatus map={MAP} notices={[notice(SCOPE)]} />);
+    expect(screen.queryByText(/not shown/)).toBeNull();
+  });
+});
+
 describe("the map line says how many nodes are on screen (task 24b)", () => {
   it("says 'N of M shown' when the canvas draws fewer nodes than the map holds", () => {
     render(<MapStatus map={MAP} notices={[]} shown={1} />);

@@ -17,6 +17,8 @@ export type CheckDeps = {
   lookup: (refs: readonly RecordRef[]) => Promise<ReadonlyMap<RecordRef, SourceRecord>>;
   maxNewNodes: number;
   existingNodeIds: ReadonlySet<string>;
+  /** For a bill question, the only bill boxes drawn (lib/ask/bill-scope.ts): the other bills its filings name are left off, with their lines. */
+  onlyBills?: ReadonlySet<string>;
 };
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
@@ -44,6 +46,7 @@ function filedArgs(f: LdaFiling, ref: RecordRef): string[] {
 export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {
   const known = new Set(deps.existingNodeIds);
   const capped = new Set<string>();
+  const offScope = new Set<string>(); // bill boxes outside a bill question's scope: left off, and their lines with them
   const refused = new Map<string, DropReason>(); // MapNodes the model wrote with a kind that is not an allowed literal; they and their links are dropped
   let added = 0;
   let waiting: ParsedStatement[] = []; // links whose boxes are not complete yet (data rule 10)
@@ -77,7 +80,7 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     const stillWaiting: ParsedStatement[] = [];
     for (const link of waiting) {
       const [from, to] = [stringArg(link.args[0]) ?? "", stringArg(link.args[1]) ?? ""];
-      if (capped.has(from) || capped.has(to)) continue;
+      if (capped.has(from) || capped.has(to) || offScope.has(from) || offScope.has(to)) continue;
       const why = refused.get(from) ?? refused.get(to);
       if (why) yield { type: "link_dropped", from, to, recordRef: stringArg(link.args[3]) ?? "", reason: why };
       else if (known.has(from) && known.has(to)) yield* judge(link);
@@ -115,6 +118,10 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
           const reason = whyRefused(kind);
           refused.set(id, reason);
           yield { type: "statement_dropped", name: p.name, reason };
+          continue;
+        }
+        if (kind === "bill" && deps.onlyBills && !deps.onlyBills.has(id)) {
+          offScope.add(id); // not an error: the screen's bill_scope line says which bill the answer shows
           continue;
         }
         if (added >= deps.maxNewNodes) {
