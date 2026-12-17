@@ -3,6 +3,20 @@ import type { SourceName } from "@/lib/sources/result";
 export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap" | "model_wrote_figure";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
 
+/** What a tool call or model step is doing, from the agent's own events (Task 29). No model text ever rides on one. */
+export type ActivityStep = "model" | "search_lobbying" | "hunts" | "get_filing" | "get_bill" | "get_links" | "run_hunts" | "get_member" | "get_committee_money" | "get_lead";
+export type ActivityState = "running" | "done" | "none" | "could_not_check" | "failed";
+export type Activity = {
+  id: string;
+  step: ActivityStep;
+  state: ActivityState;
+  source?: SourceName;
+  /** A real count from the tool's result: filings found, leads raised, links checked. */
+  count?: number;
+  /** A bill's number, as "S. 1367", taken from the tool's validated input. */
+  detail?: string;
+};
+
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
 export type StreamEvent =
   | { type: "statements"; target: "map" | "panel"; text: string }
@@ -22,7 +36,9 @@ export type StreamEvent =
   | { type: "repaired" }
   // timings: ms since the request began, for the first statements event and for the end. Readers may ignore them.
   | { type: "done"; timings?: { firstStatementsMs: number | null; totalMs: number } }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  // atMs: ms since the request began, when the server saw it.
+  | ({ type: "activity"; atMs: number } & Activity);
 
 export function encodeEvent(e: StreamEvent): string {
   return `${JSON.stringify(e)}\n`;

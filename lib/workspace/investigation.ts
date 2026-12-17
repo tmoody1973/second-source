@@ -54,6 +54,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "repaired":
     case "error":
     case "done":
+    case "activity": // drawn by the working view, never as a notice
       return "panel";
     default: {
       const never: never = e;
@@ -78,6 +79,7 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "repaired": // the server sends the panel again, repaired: what came before it is replaced
       return notice(withPanel(s, []), e);
     case "done":
+    case "activity": // the working view's (./activity.ts); not part of the map or the panel
       return s;
     case "link_dropped":
     case "statement_dropped":

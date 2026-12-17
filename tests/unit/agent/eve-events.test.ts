@@ -95,3 +95,25 @@ describe("replyText: hunts that came with a lobbying search", () => {
   });
 });
 
+describe("replyText: activity for the working view (Task 29)", () => {
+  it("hands each tool call and model step to onActivity, in order, and still yields only the text", async () => {
+    const seen: string[] = [];
+    const r = await collect(
+      replyText(
+        of(
+          { type: "model.started", data: {} },
+          { type: "call.requested", data: { callId: "c1", capability: { name: "search_lobbying" }, input: { client_name: "x" } } },
+          { type: "model.settled", data: { outcome: "completed", finishReason: "tool-calls" } },
+          { type: "call.settled", data: { callId: "c1", outcome: "completed", output: { status: "none", source: "lda" } } },
+          d("b", "root", "text"),
+          settled("completed"),
+        ),
+        undefined,
+        (a) => seen.push(`${a.step} ${a.state}`),
+      ),
+    );
+    expect(r.out).toEqual(["root"]);
+    expect(seen).toEqual(["model running", "search_lobbying running", "model done", "search_lobbying none"]);
+  });
+});
+

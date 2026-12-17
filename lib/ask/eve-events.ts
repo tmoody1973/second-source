@@ -2,6 +2,8 @@
 // first delta). Text the model wrote before a tool call (narration) cannot be told from the reply until it is complete, so it streams
 // too; the prompt tells the model to write no text before its last tool call. A stream that ends any other way than a completed turn
 // throws ReplyCutOff after every received chunk was yielded, so checked statements stay (ruling 2).
+import type { Activity } from "../stream/events";
+import { activityTracker } from "./activity";
 import { ReplyCutOff } from "./session";
 
 type Ev = { readonly type: string; readonly data?: unknown };
@@ -20,7 +22,9 @@ function searchHunted(output: unknown): string[] | null {
 }
 
 /** `onHunts` hears the filings of every run_hunts call that really ran, and of every search whose hunts ran, so the route knows which leads this request's agent raised. */
-export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener): AsyncGenerator<string> {
+/** `onActivity` hears each tool call and model step as it starts and ends (the working view, Task 29). */
+export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListener, onActivity?: (a: Activity) => void): AsyncGenerator<string> {
+  const track = activityTracker();
   const kinds = new Map<string, string>();
   const tools = new Map<string, string>(); // call id to tool name
   let last: string | null = null; // the text part that wrote last; a new one starts on its own line
@@ -28,6 +32,7 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
   let outcome: string | null = null;
   for await (const e of events) {
     const d = (e.data ?? {}) as Record<string, unknown>;
+    if (onActivity) for (const a of track(e)) onActivity(a);
     if (e.type === "content.delta") {
       const part = String(d.partId ?? "");
       if (typeof d.kind === "string") kinds.set(part, d.kind);

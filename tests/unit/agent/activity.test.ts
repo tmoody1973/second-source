@@ -1,0 +1,70 @@
+// Task 29: the working view is built only from the agent's real events: a tool call as it starts and ends, with its source and
+// a real count, and each model step. No model text, no invented step.
+import { describe, expect, it } from "vitest";
+import { activityTracker } from "@/lib/ask/activity";
+import type { Activity } from "@/lib/stream/events";
+
+const ev = (type: string, data: Record<string, unknown>) => ({ type, data });
+const run = (...es: { type: string; data: Record<string, unknown> }[]): Activity[] => {
+  const t = activityTracker();
+  return es.flatMap((e) => t(e));
+};
+const req = (callId: string, name: string, input: unknown = {}) => ev("call.requested", { callId, capability: { name }, input });
+const settled = (callId: string, output: unknown, outcome = "completed") => ev("call.settled", { callId, outcome, output });
+
+describe("activityTracker", () => {
+  it("a model step runs from model.started to model.settled", () => {
+    expect(run(ev("model.started", { modelId: "x", attempt: 1 }), ev("model.settled", { outcome: "completed" }))).toEqual([
+      { id: "model:1", step: "model", state: "running" },
+      { id: "model:1", step: "model", state: "done" },
+    ]);
+  });
+
+  it("a retried model attempt is the same step, not a new one", () => {
+    expect(run(ev("model.started", {}), ev("model.started", {}), ev("model.settled", { outcome: "failed" })).map((a) => `${a.id} ${a.state}`)).toEqual(["model:1 running", "model:1 running", "model:1 failed"]);
+  });
+
+  it("a lobbying search: running with its source, then done with the filings found and the hunts' leads", () => {
+    const out = run(
+      req("c1", "search_lobbying", { filing_specific_lobbying_issues: '"NO FAKES"' }),
+      settled("c1", { status: "ok", source: "lda", records: [{}, {}, {}], hunts: { status: "ok", leadCount: 7, hunted: 3, filingUuids: [] } }),
+    );
+    expect(out).toEqual([
+      { id: "c1", step: "search_lobbying", state: "running", source: "lda" },
+      { id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 3 },
+      { id: "c1:hunts", step: "hunts", state: "done", count: 7 },
+    ]);
+  });
+
+  it("'no records found' and 'could not check' stay two different states", () => {
+    expect(run(req("c1", "search_lobbying"), settled("c1", { status: "none", source: "lda" })).at(-1)).toEqual({ id: "c1", step: "search_lobbying", state: "none", source: "lda" });
+    expect(run(req("c2", "get_bill", { congress: 119, type: "s", number: 1367 }), settled("c2", { status: "could_not_check", source: "congress", reason: "timeout" })).at(-1)).toEqual({
+      id: "c2",
+      step: "get_bill",
+      state: "could_not_check",
+      source: "congress",
+      detail: "S. 1367",
+    });
+  });
+
+  it("hunts that did not run say failed; a call that failed says failed", () => {
+    expect(run(req("c1", "search_lobbying"), settled("c1", { status: "ok", source: "lda", records: [{}], hunts: { status: "failed" } })).at(-1)).toEqual({ id: "c1:hunts", step: "hunts", state: "failed" });
+    expect(run(req("c2", "get_filing"), settled("c2", undefined, "failed")).at(-1)).toEqual({ id: "c2", step: "get_filing", state: "failed", source: "lda" });
+  });
+
+  it("a bill lookup names the bill from the validated input only", () => {
+    expect(run(req("c1", "get_bill", { congress: 119, type: "hr", number: 2794 }))[0]).toMatchObject({ detail: "H.R. 2794", source: "congress" });
+    expect(run(req("c2", "get_bill", { congress: 119, type: "hr", number: "2794; drop" }))[0]).not.toHaveProperty("detail");
+    expect(run({ type: "call.requested", data: { callId: "c3", capability: { name: "get_bill" }, inputError: { message: "bad" } } })).toEqual([]);
+  });
+
+  it("counts links checked and leads from run_hunts; a tool it does not know is not shown", () => {
+    expect(run(req("c1", "get_links"), settled("c1", { status: "ok", links: [{}, {}] })).at(-1)).toEqual({ id: "c1", step: "get_links", state: "done", count: 2 });
+    expect(run(req("c2", "run_hunts"), settled("c2", { status: "ok", leadCount: 4 })).at(-1)).toEqual({ id: "c2", step: "run_hunts", state: "done", count: 4 });
+    expect(run(req("c3", "eve__task_wait"), settled("c3", {}))).toEqual([]);
+  });
+
+  it("ignores text and reasoning deltas: no model words reach the working view", () => {
+    expect(run(ev("content.delta", { partId: "a", kind: "reasoning", delta: "I think" }), ev("content.delta", { partId: "b", kind: "text", delta: "root" }))).toEqual([]);
+  });
+});

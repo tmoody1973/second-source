@@ -1,0 +1,78 @@
+// The working view's events (Task 29), read off the agent's own stream: each tool call as it starts and ends, with its source
+// and a real count from its result, and each model step. Text and reasoning never pass through here.
+import type { SourceName } from "../sources/result";
+import type { Activity, ActivityState, ActivityStep } from "../stream/events";
+
+type Ev = { readonly type: string; readonly data?: unknown };
+
+const SOURCE: Partial<Record<ActivityStep, SourceName>> = { search_lobbying: "lda", get_filing: "lda", get_bill: "congress", get_committee_money: "fec", get_member: "legislators" };
+const TOOLS = new Set<ActivityStep>(["search_lobbying", "get_filing", "get_bill", "get_links", "run_hunts", "get_member", "get_committee_money", "get_lead"]);
+const BILL_PREFIX: Record<string, string> = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." };
+const SOURCES = new Set<string>(["lda", "fec", "congress", "senate", "legislators"]);
+
+/** "S. 1367" from get_bill's input, only when every part has the shape the tool's schema allows. */
+function billDetail(input: unknown): string | undefined {
+  const i = (input ?? {}) as { type?: unknown; number?: unknown };
+  const prefix = typeof i.type === "string" ? BILL_PREFIX[i.type] : undefined;
+  return prefix && Number.isInteger(i.number) ? `${prefix} ${i.number as number}` : undefined;
+}
+
+type Output = { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; hunts?: { status?: unknown; leadCount?: unknown } };
+const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
+
+function settledState(outcome: unknown, status: unknown): ActivityState {
+  if (outcome !== "completed") return "failed";
+  if (status === "none") return "none";
+  if (status === "could_not_check") return "could_not_check";
+  return status === "ok" ? "done" : "failed";
+}
+
+function countOf(step: ActivityStep, o: Output): number | undefined {
+  if (step === "get_links") return Array.isArray(o.links) ? o.links.length : undefined;
+  if (step === "run_hunts") return isCount(o.leadCount) ? o.leadCount : undefined;
+  return Array.isArray(o.records) ? o.records.length : undefined;
+}
+
+const tidy = (a: Activity): Activity => Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) as Activity;
+
+/** One tracker per agent turn: give it each event, get back the activity that event means (often none). */
+export function activityTracker(): (e: Ev) => Activity[] {
+  const calls = new Map<string, { step: ActivityStep; detail?: string }>();
+  let models = 0;
+  let open: string | null = null; // the model step still running: a retried attempt belongs to it
+  return (e) => {
+    const d = (e.data ?? {}) as Record<string, unknown>;
+    if (e.type === "model.started") {
+      if (open === null) open = `model:${++models}`;
+      return [{ id: open, step: "model", state: "running" }];
+    }
+    if (e.type === "model.settled") {
+      const id = open ?? `model:${models}`;
+      open = null;
+      return [{ id, step: "model", state: d.outcome === "completed" ? "done" : "failed" }];
+    }
+    if (e.type === "call.requested") {
+      const name = (d.capability as { name?: unknown } | undefined)?.name;
+      if (typeof name !== "string" || !TOOLS.has(name as ActivityStep) || d.inputError !== undefined) return [];
+      const step = name as ActivityStep;
+      const detail = step === "get_bill" ? billDetail(d.input) : undefined;
+      calls.set(String(d.callId), { step, detail });
+      return [tidy({ id: String(d.callId), step, state: "running", source: SOURCE[step], detail })];
+    }
+    if (e.type === "call.settled") {
+      const id = String(d.callId);
+      const call = calls.get(id);
+      if (!call) return [];
+      const o = (d.output ?? {}) as Output;
+      const state = settledState(d.outcome, o.status);
+      const source = typeof o.source === "string" && SOURCES.has(o.source) ? (o.source as SourceName) : SOURCE[call.step];
+      const out: Activity[] = [tidy({ id, step: call.step, state, source, count: state === "done" ? countOf(call.step, o) : undefined, detail: call.detail })];
+      if (call.step === "search_lobbying" && state === "done" && o.hunts) {
+        const h = o.hunts;
+        out.push(tidy({ id: `${id}:hunts`, step: "hunts", state: settledState("completed", h.status), count: h.status === "ok" && isCount(h.leadCount) ? h.leadCount : undefined }));
+      }
+      return out;
+    }
+    return [];
+  };
+}

@@ -13,13 +13,14 @@ import type { ToolSources } from "@/lib/agent/tools";
 import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { StreamEvent } from "@/lib/stream/events";
+import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
 import { recordLeadHunts } from "../leads/hunts";
 import { vetPanelStatement } from "./leads";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
-import { cutOffReason, type CutOffReason, type SessionFn } from "./session";
+import { cutOffReason, type CutOffReason, type SessionFn, type SessionRequest } from "./session";
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
@@ -30,6 +31,7 @@ export type AskStart =
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
 
 type Clock = { t0: number; firstStatementsMs: number | null };
+const since = (c: Clock): number => Math.round(performance.now() - c.t0);
 type Tally = { figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
@@ -64,7 +66,7 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
   return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock, records) };
 }
 
-const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: Math.round(performance.now() - c.t0) } });
+const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: since(c) } });
 
 /** A panel's node and records, settled before the charge: a panel that cannot call the model costs nothing (as a tap, Task 18). */
 async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string[], clock: Clock): Promise<{ records: NodeRecords } | { start: AskStart }> {
@@ -87,12 +89,15 @@ async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string
 
 async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined): AsyncGenerator<StreamEvent> {
   const tally: Tally = { hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
+  // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
+  const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   try {
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
     const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
     const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures }), new Set(known), maxNew, clock);
+    const onActivity: SessionRequest["onActivity"] = (a) => side.push({ type: "activity", atMs: since(clock), ...a });
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures, onActivity }), new Set(known), maxNew, clock, side);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -149,7 +154,7 @@ const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.n
 type PassResult = { reply: string; cutOff: CutOffReason | null };
 
 /** Pipes one reply through checkStream and vets what comes out. Notes in `t` what was let through. */
-async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, existing: ReadonlySet<string>, maxNew: number, clock: Clock): AsyncGenerator<StreamEvent, PassResult> {
+async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, existing: ReadonlySet<string>, maxNew: number, clock: Clock, side: SideChannel<StreamEvent> = sideChannel()): AsyncGenerator<StreamEvent, PassResult> {
   let reply = "";
   let cutOff: CutOffReason | null = null;
   async function* tee(): AsyncGenerator<string> {
@@ -164,10 +169,15 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
     }
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
-  for await (const e of checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing })) {
+  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing }), side)) {
+    if ("side" in x) {
+      yield x.side;
+      continue;
+    }
+    const e = x.main;
     const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures) : e;
     note(t, out);
-    if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = Math.round(performance.now() - clock.t0);
+    if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = since(clock);
     yield out;
   }
   return { reply, cutOff };

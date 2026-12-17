@@ -69,6 +69,7 @@ function PanelNotice({ event: e, subject }: { event: StreamEvent; subject: strin
     case "link_dropped":
     case "node_capped":
     case "done":
+    case "activity":
       return null;
     default: {
       const never: never = e;

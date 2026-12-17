@@ -2,6 +2,7 @@
 // tests pass a fake. A reply that ends abnormally throws a cut-off error after every received chunk was yielded.
 import { GatewayCutOffError } from "@/lib/model/gateway";
 import type { NodeRecords } from "@/lib/map/tap-context";
+import type { Activity } from "@/lib/stream/events";
 import type { HuntsListener } from "./eve-events";
 import type { AgentRequest } from "./message";
 
@@ -27,6 +28,8 @@ export type SessionRequest = AgentRequest & {
   records?: NodeRecords;
   /** Called with a tap panel's server-written figure statements by name, before they are yielded (decision 021). */
   onFigures?: (byName: ReadonlyMap<string, string>) => void;
+  /** Called with each tool call and model step as it starts and ends: the working view's only source (Task 29). */
+  onActivity?: (a: Activity) => void;
 };
 export type SessionFn = (req: SessionRequest) => AsyncIterable<string>;
 
