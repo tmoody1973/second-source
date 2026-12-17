@@ -70,7 +70,7 @@ const MORE_H = 44;
 const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
 export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
-  const { selectedNodeId, streaming = false } = useMapContext();
+  const { selectedNodeId, streaming = false, onShown } = useMapContext();
   const pannedMidStreamRef = useRef(false);
   // React Flow passes the source event only for a person's pan or zoom; a fitView passes null.
   const onMoveStart = useCallback<OnMoveStart>((event) => {
@@ -92,6 +92,10 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
   );
   const now = useMemo(() => new Map(scene.boxes.map((b) => [b.id, { x: b.x, y: b.y }])), [scene]);
   if (signature(now) !== signature(placed)) setPlaced(now);
+
+  const shown = scene.boxes.reduce((n, b) => n + 1 + b.merged.length, 0);
+  useEffect(() => onShown?.(shown), [onShown, shown]);
+  useEffect(() => () => onShown?.(null), [onShown]);
 
   const ids = useMemo(() => scene.boxes.map((b) => b.id), [scene]);
   const lit = useMemo(() => {

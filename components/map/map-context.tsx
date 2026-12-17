@@ -7,6 +7,8 @@ export type MapContextValue = {
   onSelectNode: (nodeId: string) => void;
   selectedNodeId?: string | null;
   streaming?: boolean; // boxes are still arriving: the map refits once they stop (components/map/MapCanvas.tsx, Fit)
+  /** Hears how many nodes the canvas draws (boxes, and nodes merged into them), so the header matches the screen; null once gone. */
+  onShown?: (nodes: number | null) => void;
 };
 
 const MapContext = createContext<MapContextValue>({ onSelectNode: () => {} });

@@ -112,6 +112,24 @@ describe("map components", () => {
   });
 });
 
+describe("the canvas reports how many nodes it draws (task 24b)", () => {
+  it("counts the drawn boxes and the nodes merged into them, not folded or hidden ones", () => {
+    const onShown = vi.fn();
+    const orgs: NodeView[] = Array.from({ length: 8 }, (_, i) => ({ id: `client:${i + 1}`, kind: "organization", label: `ORG ${i + 1}`, tier: "tentative" }));
+    const lines: LinkView[] = orgs.map((o, i) => ({ ...solid, to: o.id, recordRef: `lda:00000000-0000-0000-0000-0000000001${String(i).padStart(2, "0")}`, filedUsd: (i + 1) * 1000, filedKind: "income", filedFirm: 76855, filedClient: i + 1 }));
+    render(
+      <RecordProvider value={{ recordFor: stored, onRetry: () => {} }}>
+        <MapProvider value={{ onSelectNode: () => {}, onShown }}>
+          <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={[nodes[0] as NodeView, ...orgs]} links={lines} /></div>
+        </MapProvider>
+      </RecordProvider>,
+    );
+    expect(onShown).toHaveBeenLastCalledWith(7); // the firm and the top 6 of 8 organizations
+    fireEvent.click(screen.getByRole("button", { name: "+ 2 more organizations" }));
+    expect(onShown).toHaveBeenLastCalledWith(9);
+  });
+});
+
 describe("the square's target (DESIGN.md: 44px touch targets)", () => {
   it("a lone line's square has a 44px target around its 10px square", () => {
     draw([solid]);

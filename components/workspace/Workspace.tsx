@@ -36,16 +36,16 @@ function useRenderFailures() {
   return { failed, onError };
 }
 
-type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string } | { kind: "finished"; boxes: number } | { kind: "failed" };
+type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" };
 
 /** What the side panel says when it holds no panel: it depends on the stream, never "on its way" for ever (Task 29). */
-function emptyPhase(inv: InvestigationState, subject: string): EmptyPhase {
+function emptyPhase(inv: InvestigationState, subject: string, shown: number | null): EmptyPhase {
   if (inv.work === null && inv.investigationId === null) return { kind: "intro" };
   if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
   if (inv.pending.panel > 0) return { kind: "panel", subject };
   // the error and its Try again, or the spending limit's notice, show below
   if (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.notices.some((n) => n.channel === "panel" && n.event.type === "error")) return { kind: "failed" };
-  return { kind: "finished", boxes: mapCounts(inv.map).nodes };
+  return { kind: "finished", boxes: mapCounts(inv.map).nodes, shown };
 }
 
 const EMPTY_TEXT = "m-0 text-sm text-bone";
@@ -58,7 +58,7 @@ function PanelEmpty({ phase }: { phase: EmptyPhase }) {
       {phase.kind === "intro" ? <p className={EMPTY_TEXT}>Ask a question above. The map draws what the filings show, and this panel explains the box you pick.</p> : null}
       {phase.kind === "panel" ? <p role="status" className={EMPTY_TEXT}>Building the panel for {phase.subject}.</p> : null}
       {phase.kind === "finished" ? (
-        <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>
+        <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.shown !== null && phase.shown < phase.boxes ? `${phase.shown} of ${phase.boxes} boxes` : phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>
       ) : null}
     </div>
   );
@@ -73,7 +73,8 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
   const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
   const mapStreaming = inv.pending.tap > 0;
-  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming }), [inv.tap, inv.selectedNodeId, mapStreaming]);
+  const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
+  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming, onShown: setShown }), [inv.tap, inv.selectedNodeId, mapStreaming]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
@@ -86,7 +87,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
         <TopBar onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} />
         <main className="flex min-h-0 flex-1">
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} className="relative min-w-0 flex-1 bg-ground">
-            <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} /></div>
+            <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div>
             {inv.map === "" ? (
               <div className="absolute bottom-5 left-6"><Legend /></div>
             ) : (
@@ -103,7 +104,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
               {inv.work ? <Working log={inv.work} /> : null}
               <ToolProvider tools={tools}>
                 {inv.panel === "" ? (
-                  <PanelEmpty phase={emptyPhase(inv, subject)} />
+                  <PanelEmpty phase={emptyPhase(inv, subject, shown)} />
                 ) : (
                   <>
                     {inv.panelPerson !== inv.person ? (

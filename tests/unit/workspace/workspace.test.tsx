@@ -26,6 +26,17 @@ const renderPanel = (events: StreamEvent[], onRetry = vi.fn()) =>
     </RecordProvider>,
   );
 
+describe("the map line says how many nodes are on screen (task 24b)", () => {
+  it("says 'N of M shown' when the canvas draws fewer nodes than the map holds", () => {
+    render(<MapStatus map={MAP} notices={[]} shown={1} />);
+    expect(screen.getByText("Map · 1 of 2 nodes shown · 0 leads")).toBeTruthy();
+  });
+  it("says only the total when every node is drawn", () => {
+    render(<MapStatus map={MAP} notices={[]} shown={2} />);
+    expect(screen.getByText("Map · 2 nodes · 0 leads")).toBeTruthy();
+  });
+});
+
 // Every StreamEvent but statements and done is shown or counted; the switches behind them are exhaustive (a `never` check).
 describe("every event the server can send is shown or counted (ruling 4)", () => {
   it("link_dropped adds to the 'lines not drawn' count", () => {
