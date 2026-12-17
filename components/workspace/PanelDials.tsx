@@ -9,7 +9,7 @@ import { applyDials, dialBounds, isOpen, OPEN_DIALS, type Dials, type LeftOut } 
 import { usePlain } from "@/lib/plain/wording-context";
 import type { PanelRows } from "@/lib/stream/events";
 
-const LABEL = "font-mono text-xs uppercase tracking-[0.06em] text-mute";
+const LABEL = "text-xs text-mute"; // mockup 01: small sentence-case labels in a 1px rule box
 const INPUT = "min-h-11 w-full border-2 border-bone bg-panel px-3 text-sm text-bone [color-scheme:dark] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
 
 const amountDial = (nodeId: string): boolean => {
@@ -42,9 +42,9 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
   const date = (key: "from" | "to") => (e: { target: { value: string } }) => onChange({ ...dials, [key]: e.target.value === "" ? null : e.target.value });
 
   return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-2 border-bone p-4">
-      <legend className="px-1 font-mono text-xs font-bold uppercase tracking-[0.08em] text-bone">{plain ? "Narrow down these forms" : "Filter these filings"}</legend>
-      <div className="grid grid-cols-2 gap-3">
+    <fieldset className="m-0 flex min-w-0 flex-col gap-2 border border-rule px-3 pt-1 pb-3">
+      <legend className="px-1 text-xs text-mute">{plain ? "Narrow down these forms" : "Filter these filings"}</legend>
+      <div className="grid grid-cols-2 gap-2">
         <label htmlFor={`${id}-from`} className="flex flex-col gap-1">
           <span className={LABEL}>Posted from</span>
           <input id={`${id}-from`} type="date" value={dials.from ?? bounds.from ?? ""} min={bounds.from ?? undefined} max={bounds.to ?? undefined} onChange={date("from")} className={INPUT} />
@@ -56,7 +56,7 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
       </div>
       {amountDial(data.nodeId) && bounds.amounts.length > 0 ? (
         <label htmlFor={`${id}-min`} className="flex flex-col gap-1">
-          <span className="text-[13px] text-bone">{amountText}</span>
+          <span className={LABEL}>{amountText}</span>
           <input
             id={`${id}-min`}
             type="range"
