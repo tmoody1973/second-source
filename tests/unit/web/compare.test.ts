@@ -145,6 +145,14 @@ describe("fix round 2: what a name beside a figure can vouch for", () => {
     expect(firmCheck("Continental Strategy took in $830,000 in all.").rows[0]!.refs).toContain(GAP);
   });
 
+  it("a one-word name that is a common word does not match ordinary prose", () => {
+    expect(firmCheck("The project faces a funding gap of $90,000 this year.").rows[0]?.state).toBe("unlinked");
+    // Capitalised only because it opens a sentence, in an article that also uses "gap" as a word: not counted.
+    expect(firmCheck("There is a gap in the record. Gap spent $90,000 on lobbying.").rows[0]?.state).toBe("unlinked");
+    expect(firmCheck("Lobbying by Gap rose. Gap spent $90,000 on it.").rows[0]).toMatchObject({ state: "matches", refs: [GAP] });
+    expect(firmCheck("GAP, INC. spent $90,000.").rows[0]).toMatchObject({ state: "matches", refs: [GAP] });
+  });
+
   it("a lobbyist's name only partly inside the window, or just outside it, does not vouch for a covered position", () => {
     const position = "former chief of staff to Marco Rubio";
     for (const gap of [70, 65]) {

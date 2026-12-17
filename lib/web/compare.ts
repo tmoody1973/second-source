@@ -98,11 +98,27 @@ export function coreName(filed: string): string {
 const namesOf = (rows: readonly FactRow[]): string[] =>
   [...new Set([...rows.flatMap((r) => (r.client ? [coreName(r.client.name)] : [])), ...rows.flatMap((r) => (r.firm ? [coreName(r.firm.name)] : []))])].filter((n) => n.length >= 3);
 
-/** Whether the name appears wholly inside the excerpt window around [start, end) (review I1). */
+const SUFFIX_AFTER = /^,?\s*(?:l\.?l\.?c|l\.?l\.?p|inc|corp|corporation|co|company|ltd|pbc|plc|lp|pllc|n\.?a)\b/i;
+const SENTENCE_START = /(?:^|[.!?]["'”)]?)\s*["'“(]?$/;
+
+/**
+ * Whether the name appears wholly inside the excerpt window around [start, end) (review I1). A one-word name can be an ordinary
+ * word ("GAP, INC." and "a funding gap"), so it counts only with its legal suffix, or capitalised; a capital that only opens a
+ * sentence does not count when the article also uses the word in lower case. Unsure means not named.
+ */
 function namedNear(text: string, start: number, end: number, name: string): boolean {
   if (name.length < 3) return false;
-  const window = text.slice(Math.max(0, start - RADIUS), Math.min(text.length, end + RADIUS));
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escape(name).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "iu").test(window);
+  const [lo, hi] = [Math.max(0, start - RADIUS), Math.min(text.length, end + RADIUS)];
+  const oneWord = !/\s/.test(name);
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${escape(name).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "giu");
+  const hits = [...text.matchAll(re)];
+  const usedAsWord = oneWord && hits.some((h) => h[0][0] !== h[0][0]!.toUpperCase());
+  return hits.some((h) => {
+    if (h.index < lo || h.index + h[0].length > hi) return false;
+    if (!oneWord || SUFFIX_AFTER.test(text.slice(h.index + h[0].length))) return true;
+    if (h[0][0] === h[0][0]!.toLowerCase()) return false;
+    return !(usedAsWord && SENTENCE_START.test(text.slice(Math.max(0, h.index - 4), h.index)));
+  });
 }
 
 const single = (f: Figure, rows: readonly FactRow[]): string => {
