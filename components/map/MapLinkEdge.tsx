@@ -4,7 +4,7 @@ import { useState } from "react";
 import { relationshipLabel, type Relationship } from "@/lib/domain";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { formatUsd } from "@/components/evidence/style";
-import { isSolid, type LinkView } from "@/lib/map/display";
+import { isSolid, lineWeight, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
 
@@ -54,7 +54,7 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
         path={pathOf(points)}
         data-tier={solid ? "solid" : "dashed"}
         strokeDasharray={solid ? undefined : "6 6"}
-        style={{ stroke, strokeWidth: data.lit ? 3 : 2, opacity }}
+        style={{ stroke, strokeWidth: solid ? lineWeight(data.link.filedUsd) : 2, opacity }} // width carries dollars; hover dims the rest
       />
       <EdgeLabelRenderer>
         <div

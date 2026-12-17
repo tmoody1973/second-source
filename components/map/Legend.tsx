@@ -6,6 +6,7 @@ export function Legend() {
       <span>Solid line: one filed record</span>
       <span>Dashed line: inferred, needs a check</span>
       <span>Square on a line: opens its filing</span>
+      <span>Thicker line: more dollars reported. Thin: smaller or no amount reported.</span>
       <span>Coral outline: selected</span>
       <span>In-house: the organization files for itself</span>
       <span>Dollars on a box: only the filings drawn, whole filings, all issues</span>

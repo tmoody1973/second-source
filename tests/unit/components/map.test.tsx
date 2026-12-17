@@ -112,6 +112,15 @@ describe("map components", () => {
   });
 });
 
+describe("money as line weight (task 24b)", () => {
+  it("a solid line is as thick as its own filing's dollars, in steps; no amount is the base width", () => {
+    const { container } = draw([{ ...solid, filedUsd: 300000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }, dashed]);
+    const byTier = Object.fromEntries([...container.querySelectorAll<SVGPathElement>("path[data-tier]")].map((p) => [p.dataset.tier, p.style.strokeWidth]));
+    expect(byTier).toEqual({ solid: "5", dashed: "2" });
+    expect(within(screen.getByRole("group", { name: "Legend" })).getByText("Thicker line: more dollars reported. Thin: smaller or no amount reported.")).toBeTruthy();
+  });
+});
+
 describe("the canvas reports how many nodes it draws (task 24b)", () => {
   it("counts the drawn boxes and the nodes merged into them, not folded or hidden ones", () => {
     const onShown = vi.fn();
@@ -241,8 +250,10 @@ describe("a map a person can read (task 24a)", () => {
     expect(screen.getByRole("button", { name: /^DLA PIPER/ }).className).not.toContain("opacity-25");
     expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).toContain("opacity-25");
     expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");
-    const widths = [...container.querySelectorAll<SVGPathElement>("path[data-tier]")].map((p) => p.style.strokeWidth);
-    expect(widths.sort()).toEqual(["2", "3"]);
+    // the lit line stays at full strength and the other fades; widths stay, since width carries dollars (task 24b)
+    const paths = [...container.querySelectorAll<SVGPathElement>("path[data-tier]")];
+    expect(paths.map((p) => p.style.opacity).sort()).toEqual(["0.15", "1"]);
+    expect(paths.map((p) => p.style.strokeWidth)).toEqual(["2", "2"]);
     fireEvent.mouseLeave(fanuc);
     expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).not.toContain("opacity-25");
     fireEvent.focus(fanuc); // keyboard focus does the same

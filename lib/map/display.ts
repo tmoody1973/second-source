@@ -25,6 +25,11 @@ export type LinkView = {
 /** A line is solid only when one filed record backs it (rule 1). Every other tier is dashed. */
 export const isSolid = (tier: Tier): boolean => tier === "ground_truth";
 
+/** A line's stroke width from the dollars its own filing reports (filedUsd, stamped by the server, never model text), in four
+ * steps. No amount, or under $50,000, is the base width. */
+export const lineWeight = (filedUsd: number | undefined): number =>
+  filedUsd === undefined || filedUsd < 50_000 ? 2 : filedUsd < 250_000 ? 3.5 : filedUsd < 1_000_000 ? 5 : 6.5;
+
 /**
  * The stream stamps every model-written node "tentative" (Task 11), so a node is drawn solid when it is
  * ground_truth itself or when a ground_truth link touches it.
