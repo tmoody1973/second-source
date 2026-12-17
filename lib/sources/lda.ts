@@ -156,9 +156,54 @@ const PREFIX: Record<BillRef["type"], string> = {
   hjres: "H\\.?\\s*J\\.?\\s*Res\\.?\\s*",
 };
 
+/** The Congress a year falls in: 2025 and 2026 are the 119th. Bill numbers start over with each one. */
+export const congressOf = (year: number): number => Math.floor((year - 1789) / 2) + 1;
+/** The two filing years of a Congress: the 119th is [2025, 2026]. */
+export const yearsOf = (congress: number): [number, number] => [2 * congress + 1787, 2 * congress + 1788];
+/** "119th", "121st", "112th" */
+export const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
+
+const LABEL: Record<BillRef["type"], string> = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." };
+/** "S. 1367" */
+export const billLabel = (b: Pick<BillRef, "type" | "number">): string => `${LABEL[b.type]} ${b.number}`;
+
+/** lda.gov's phrase search splits on punctuation, so one spelling misses filings (Phase 0 B8): search them all and join. */
+export function billSpellings(b: Pick<BillRef, "type" | "number">): string[] {
+  const n = b.number;
+  const forms: Record<BillRef["type"], string[]> = {
+    s: [`S. ${n}`, `S.${n}`, `S ${n}`],
+    hr: [`H.R. ${n}`, `H.R.${n}`, `HR ${n}`, `H. R. ${n}`],
+    sjres: [`S.J.Res. ${n}`, `S.J. Res. ${n}`, `S.J.Res.${n}`],
+    hjres: [`H.J.Res. ${n}`, `H.J. Res. ${n}`, `H.J.Res.${n}`],
+  };
+  return forms[b.type].map((f) => `"${f}"`);
+}
+
+const BILL_IN_TEXT = /(?<![A-Za-z])(S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?|H\.?\s?R\.?|S\.?)\s*(\d{1,5})(?!\d)/gi;
+const typeOf = (prefix: string): BillRef["type"] => {
+  const k = prefix.toLowerCase().replace(/[.\s]/g, "");
+  return k === "hr" ? "hr" : k === "sjres" ? "sjres" : k === "hjres" ? "hjres" : "s";
+};
+
+/** The bill numbers a piece of text names, in order, once each, with no Congress: "S. 1367 / H.R. 2794" gives two. */
+export function billsIn(text: string): Pick<BillRef, "type" | "number">[] {
+  const out = new Map<string, Pick<BillRef, "type" | "number">>();
+  for (const m of text.matchAll(BILL_IN_TEXT)) {
+    const b = { type: typeOf(m[1] ?? ""), number: Number(m[2]) };
+    out.set(`${b.type}${b.number}`, b);
+  }
+  return [...out.values()];
+}
+
+/** The text with its bill numbers taken out: what is left can be read for a year without reading "H.R. 2025" as one. */
+export const withoutBills = (text: string): string => text.replace(BILL_IN_TEXT, " ");
+
+/** True when the text is bill numbers and nothing else (quotes, slashes, commas, "and"). */
+export const onlyBills = (text: string): boolean => billsIn(text).length > 0 && /^[\s\p{P}]*$/u.test(withoutBills(text).replace(/\band\b/gi, ""));
+
 /** True when the activity text names this bill's own number and the filing year is in its Congress. */
 export function billMatches(filing: LdaFiling, bill: BillRef): boolean {
-  const start = 2 * bill.congress + 1787; // 119th: 2025 and 2026
+  const [start] = yearsOf(bill.congress);
   if (filing.filing_year !== start && filing.filing_year !== start + 1) return false;
   const re = new RegExp(`(?<![A-Za-z]\\.?)${PREFIX[bill.type]}${bill.number}(?!\\d|,\\s*\\d)`, "i");
   return (filing.lobbying_activities ?? []).some((a) => re.test(a.description ?? ""));

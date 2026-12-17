@@ -1,0 +1,111 @@
+// The owner's bug (2026-12-17): "Who lobbied on S. 1367?" made the agent call search_lobbying({filing_specific_lobbying_issues:
+// "S. 1367"}) with no year. lda.gov answered with filings from 2004 to 2008, oldest first, so the map showed S. 1367 of the 110th
+// Congress. Bill numbers start over every Congress: a bill-number search is the asked Congress's years, every spelling, joined.
+import { beforeEach, describe, expect, it } from "vitest";
+import { createTestDb, type Db } from "@/lib/db/client";
+import type { LdaFiling, LdaFilingQuery } from "@/lib/sources/lda";
+import type { ToolDeps } from "@/lib/agent/tools";
+import { searchLobbying } from "@/lib/agent/tools";
+
+let db: Db;
+beforeEach(async () => {
+  db = await createTestDb();
+}, 60_000);
+
+const filing = (uuid: string, year: number, text: string, posted = `${year}-04-20T10:00:00-04:00`): LdaFiling => ({
+  filing_uuid: uuid,
+  filing_type: "Q1",
+  filing_year: year,
+  filing_period: "first_quarter",
+  dt_posted: posted,
+  income: "10000.00",
+  registrant: { id: 1, name: "A FIRM" },
+  client: { id: Number(uuid.slice(-2)), name: `CLIENT ${uuid.slice(-2)}` },
+  lobbying_activities: [{ general_issue_code: "CPT", description: text }],
+  filing_document_url: `https://lda.gov/filings/public/filing/${uuid}/print/`,
+});
+
+const OLD = filing("00000000-0000-4000-8000-000000000007", 2007, "S. 1367, a bill about something else in 2007");
+const NOW_DOT = filing("00000000-0000-4000-8000-000000000025", 2025, "S.1367/H.R.2794 - NO FAKES Act of 2025");
+const NOW_SPACE = filing("00000000-0000-4000-8000-000000000026", 2026, "S. 1367 - NO FAKES Act");
+const HOUSE_ONLY = filing("00000000-0000-4000-8000-000000000027", 2026, "H.R. 2794, NO FAKES Act");
+const TITLE_ONLY = filing("00000000-0000-4000-8000-000000000028", 2026, "Digital replicas (NO FAKES), mentions 1367 nowhere as a bill");
+
+/** A fake lda.gov: phrase search by the spelling it is given, filtered by year when one is given, like the real one. */
+function fakeLda(all: readonly LdaFiling[]) {
+  const asked: LdaFilingQuery[] = [];
+  const deps: ToolDeps = {
+    db,
+    now: () => "2026-12-17T12:00:00.000Z",
+    sources: {
+      searchFilings: async (q) => {
+        asked.push(q);
+        const phrase = (q.filing_specific_lobbying_issues ?? "").replace(/"/g, "");
+        const rows = all.filter((f) => (q.filing_year === undefined || f.filing_year === q.filing_year) && (f.lobbying_activities ?? []).some((a) => (a.description ?? "").includes(phrase)));
+        return rows.length ? { status: "ok", rows, fetchedAt: "2026-12-17T12:00:00.000Z" } : { status: "none", fetchedAt: "2026-12-17T12:00:00.000Z" };
+      },
+      getFiling: async () => ({ status: "none", fetchedAt: "x" }),
+      getBill: async () => ({ status: "none", fetchedAt: "x" }),
+      getReceipts: async () => ({ status: "none", fetchedAt: "x" }),
+    },
+  };
+  return { asked, deps };
+}
+
+const uuids = (r: Awaited<ReturnType<typeof searchLobbying>>): string[] => (r.status === "ok" ? r.records.map((x) => String(x.ref).replace(/^lda:/, "")).sort() : []);
+
+describe("search_lobbying with a bill number", () => {
+  it("a bare number means the current Congress: 2025 and 2026 only, never the 2007 S. 1367", async () => {
+    const { asked, deps } = fakeLda([OLD, NOW_DOT, NOW_SPACE]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(uuids(r)).toEqual([NOW_DOT.filing_uuid, NOW_SPACE.filing_uuid].sort());
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((q) => q.filing_year === 2025 || q.filing_year === 2026)).toBe(true);
+  });
+
+  it("searches every spelling (S. 1367, S.1367, S 1367) and joins them by filing_uuid", async () => {
+    const { asked, deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    const phrases = new Set(asked.map((q) => q.filing_specific_lobbying_issues));
+    expect(phrases).toEqual(new Set(['"S. 1367"', '"S.1367"', '"S 1367"']));
+    expect(uuids(r)).toHaveLength(2); // NOW_SPACE answers two spellings; it comes back once
+  });
+
+  it("keeps the billMatches check: a filing the phrase search returns without the bill's own number is left out", async () => {
+    const { deps } = fakeLda([NOW_SPACE, { ...TITLE_ONLY, lobbying_activities: [{ description: "S 13670 and H.R. 1367, never the Senate bill" }] }]);
+    expect(uuids(await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps))).toEqual([NOW_SPACE.filing_uuid]);
+  });
+
+  it("a named year picks that year's Congress: 2007 means the 110th, 2007 and 2008", async () => {
+    const { asked, deps } = fakeLda([OLD, NOW_DOT]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367", filing_year: 2007 }, deps);
+    expect(uuids(r)).toEqual([OLD.filing_uuid]);
+    expect(new Set(asked.map((q) => q.filing_year))).toEqual(new Set([2007, 2008]));
+  });
+
+  it("a companion named in the same search is searched too, and its filings join the same list", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE, HOUSE_ONLY]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367 / H.R. 2794" }, deps);
+    expect(uuids(r)).toEqual([NOW_DOT.filing_uuid, NOW_SPACE.filing_uuid, HOUSE_ONLY.filing_uuid].sort());
+  });
+
+  it("says no records when the current Congress has none, and never falls back to an older one", async () => {
+    const { deps } = fakeLda([OLD]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(r.status).toBe("none");
+  });
+
+  it("says which bill and Congress it searched, newest filing first", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S.1367" }, deps);
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r).toMatchObject({ bill: { bills: ["S. 1367"], congress: 119, years: [2025, 2026], ids: ["bill:s1367-119"] } });
+    expect(r.records[0]?.year).toBe(2026);
+  });
+
+  it("leaves a topic search alone: one query, as asked", async () => {
+    const { asked, deps } = fakeLda([NOW_SPACE]);
+    await searchLobbying({ filing_specific_lobbying_issues: '"NO FAKES"', filing_year: 2026 }, deps);
+    expect(asked).toEqual([{ filing_specific_lobbying_issues: '"NO FAKES"', filing_year: 2026 }]);
+  });
+});

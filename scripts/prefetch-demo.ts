@@ -5,7 +5,7 @@ import { getDb, type Db } from "@/lib/db/client";
 import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
 import { getContributionsFrom, getReceipts, getCommittee, getForm1, type FecCommittee, type FecForm1, type FecReceipt } from "@/lib/sources/fec";
 import { getBill, type CongressBill } from "@/lib/sources/congress";
-import { applyAmendments, billMatches, searchFilings, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { applyAmendments, billMatches, billSpellings, searchFilings, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 import { getJson } from "@/lib/sources/http";
 import type { SourceResult } from "@/lib/sources/result";
 import { PAC_LINKS } from "./prefetch-pacs";
@@ -23,10 +23,6 @@ const BILLS: readonly BillRef[] = [
   { congress: 119, type: "hr", number: 2794 },
   { congress: 119, type: "hr", number: 8915 },
 ];
-const SPELLINGS = (b: BillRef): string[] =>
-  b.type === "s"
-    ? [`"S. ${b.number}"`, `"S.${b.number}"`, `"S ${b.number}"`]
-    : [`"H.R. ${b.number}"`, `"H.R.${b.number}"`, `"HR ${b.number}"`, `"H. R. ${b.number}"`];
 const YEARS = [2025, 2026] as const;
 
 const counts: Record<string, number> = {};
@@ -77,7 +73,7 @@ const filingRecord = (f: Filing): SourceRecord => ({
 
 async function fetchFilings(db: Db | null): Promise<readonly Filing[]> {
   const queries = [
-    ...BILLS.flatMap((b) => SPELLINGS(b)),
+    ...BILLS.flatMap(billSpellings),
     '"NO FAKES"',
   ].flatMap((phrase) => YEARS.map((filing_year) => ({ filing_specific_lobbying_issues: phrase, filing_year })));
   const all = new Map<string, Filing>();

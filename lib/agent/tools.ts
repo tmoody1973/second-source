@@ -8,7 +8,8 @@ import { ldaPrintUrl } from "@/lib/hunts/common";
 import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
 import type { CongressBill, CongressBillRef } from "@/lib/sources/congress";
 import type { FecReceipt } from "@/lib/sources/fec";
-import type { LdaFiling, LdaFilingQuery } from "@/lib/sources/lda";
+import { billNodeId } from "@/lib/map/bill-node";
+import { applyAmendments, billLabel, billMatches, billsIn, billSpellings, congressOf, onlyBills, ordinal, yearsOf, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
 import type { SourceName, SourceResult } from "@/lib/sources/result";
 
@@ -82,8 +83,50 @@ export function filingView(f: LdaFiling, ref: RecordRef) {
 export async function searchLobbying(q: LdaFilingQuery, d: ToolDeps) {
   // An unfiltered search would page through the whole register; ask for a name, year, id or topic instead.
   if (!Object.values(q).some((v) => v !== undefined && String(v).trim() !== "")) throw new Error("search_lobbying needs at least one filter (a name, year, id or topic)");
+  const issues = q.filing_specific_lobbying_issues;
+  if (issues !== undefined && onlyBills(issues)) return searchBills(billsIn(issues), q.filing_year, d);
   const record = filingRecord(d);
   return through(d, "lda", { source: "lda", query: JSON.stringify(q) }, () => d.sources.searchFilings(q), record, filingView);
+}
+
+/** At most this many filings reach the model, newest first; the cache keeps them all for the bill's own panel. */
+export const MAX_BILL_FILINGS = 40;
+const postedDesc = (a: LdaFiling, b: LdaFiling): number => String(b.dt_posted ?? "").localeCompare(String(a.dt_posted ?? "")) || a.filing_uuid.localeCompare(b.filing_uuid);
+
+/**
+ * A search for bill numbers (the owner's S. 1367 bug, 2026-12-17). Numbers start over every Congress, so the Congress is the
+ * filing year's, or the current one when no year was given: never every year, which lda.gov answers oldest first. Each bill is
+ * searched in every spelling in both of that Congress's years, joined by filing_uuid, and kept only when billMatches finds the
+ * bill's own number in an activity. Nothing found is "none": an older Congress is never searched in its place.
+ */
+async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], filingYear: number | undefined, d: ToolDeps) {
+  const congress = congressOf(filingYear ?? Number(nowIso(d).slice(0, 4)));
+  const bills: BillRef[] = asked.map((b) => ({ ...b, congress }));
+  const years = yearsOf(congress);
+  const queries: LdaFilingQuery[] = bills.flatMap(billSpellings).flatMap((p) => years.map((filing_year) => ({ filing_specific_lobbying_issues: p, filing_year })));
+  const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
+    const answers = await Promise.all(queries.map((x) => d.sources.searchFilings(x)));
+    const failed = answers.find((a) => a.status === "could_not_check");
+    if (failed) return failed; // one spelling unanswered means the list could be short: say we could not check
+    const joined = new Map<string, LdaFiling>();
+    for (const a of answers) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatches(f, b))) joined.set(f.filing_uuid, f);
+    const rows = [...applyAmendments([...joined.values()])].sort(postedDesc);
+    const fetchedAt = answers.map((a) => (a.status === "could_not_check" ? "" : a.fetchedAt)).sort().at(-1) ?? nowIso(d);
+    return rows.length === 0 ? { status: "none", fetchedAt } : { status: "ok", rows, fetchedAt };
+  };
+  const key = { source: "lda" as const, query: `bills/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}` };
+  const r = await through(d, "lda", key, fetcher, filingRecord(d), filingView);
+  const total = r.status === "ok" ? r.records.length : 0;
+  const bill = {
+    bills: bills.map(billLabel),
+    congress,
+    years,
+    ids: bills.map(billNodeId),
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${bills.map(billLabel).join(" or ")}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${total > MAX_BILL_FILINGS ? ` The list was cut: the ${MAX_BILL_FILINGS} newest of ${total} filings.` : ""}`,
+  };
+  if (r.status === "could_not_check") return r;
+  if (r.status === "none") return { ...r, bill };
+  return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}) };
 }
 
 export async function getFilingTool(uuid: string, d: ToolDeps) {
