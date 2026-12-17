@@ -71,7 +71,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         onMouseLeave={() => onHover?.(null)}
         onFocus={() => onHover?.(node.id)}
         onBlur={() => onHover?.(null)}
-        className={`nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
+        className={`map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
         <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}</span>
         {figure ? <span className="truncate font-body text-xs">{figure}</span> : null}

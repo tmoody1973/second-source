@@ -134,12 +134,16 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
 
   const flowEdges = useMemo<MapFlowEdge[]>(() => {
     const byId = new Map(nodes.map((n) => [n.id, n]));
+    const arrival = new Map(nodes.map((n, i) => [n.id, i]));
     return scene.routes.map((r) => {
+      const other = r.start === r.from ? r.to : r.from;
+      // the line draws in from the box that was there first toward the one that just arrived
+      const reverse = (arrival.get(r.start) ?? 0) > (arrival.get(other) ?? 0);
       const [from, to] = [byId.get(r.link.from) as NodeView, byId.get(r.link.to) as NodeView];
       const touches = hover != null && (r.from === hover || r.to === hover);
       const data = {
         link: r.link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped",
-        points: r.points, marker: r.marker, hit: r.hit, dim: hover != null && !touches, lit: touches,
+        points: reverse ? [...r.points].reverse() : r.points, marker: r.marker, hit: r.hit, dim: hover != null && !touches, lit: touches,
       };
       return { id: r.key, type: "maplink" as const, source: r.from, target: r.to, data };
     });

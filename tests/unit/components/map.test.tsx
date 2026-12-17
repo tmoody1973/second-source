@@ -112,6 +112,29 @@ describe("map components", () => {
   });
 });
 
+describe("draw-in (task 24b)", () => {
+  it("a box fades and scales in, a solid line draws along its path, a dashed one fades in", () => {
+    const { container } = draw([solid, dashed]);
+    expect(screen.getByRole("button", { name: /^FANUC/ }).classList.contains("map-box-in")).toBe(true);
+    const paths = Object.fromEntries([...container.querySelectorAll<SVGPathElement>("path[data-tier]")].map((p) => [p.dataset.tier, p]));
+    expect(paths.solid?.classList.contains("map-line-draw")).toBe(true);
+    expect(paths.solid?.getAttribute("pathLength")).toBe("1");
+    expect(paths.dashed?.classList.contains("map-line-fade")).toBe(true);
+    expect(paths.dashed?.getAttribute("pathLength")).toBeNull(); // its 6 6 dashes are in pixels
+  });
+
+  it("a line draws from the box already there toward the newer one", () => {
+    // the firm arrived first and sits right of the organization: its line is drawn starting from the firm's end
+    const firstFirm = draw([solid], { nodes: [nodes[0] as NodeView, nodes[1] as NodeView] });
+    const d1 = firstFirm.container.querySelector<SVGPathElement>("path[data-tier]")?.getAttribute("d") ?? "";
+    cleanup();
+    const firstOrg = draw([solid], { nodes: [nodes[1] as NodeView, nodes[0] as NodeView] });
+    const d2 = firstOrg.container.querySelector<SVGPathElement>("path[data-tier]")?.getAttribute("d") ?? "";
+    const start = (d: string) => d.split(" L ")[0];
+    expect(start(d1)).not.toBe(start(d2));
+  });
+});
+
 describe("a line's receipt (task 24b)", () => {
   const receipted: LinkView = { ...solid, filedUsd: 40000, filedKind: "income", filedPeriod: "Q2 2025", filedDate: "2025-07-20", filedFirm: 76855, filedClient: 70592, filedType: "Q2", filedFirmName: "DLA PIPER LLP (US)", filedClientName: "FANUC AMERICA CORPORATION" };
   const square = () => screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired/ });

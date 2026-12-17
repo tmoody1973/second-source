@@ -102,3 +102,25 @@
 .react-flow .react-flow__attribution a {
   color: var(--mute);
 }
+
+/* Map draw-in (Task 24b). A box fades and scales in once, when it mounts; a solid line draws along its path (pathLength 1)
+   from the box that was there first; a dashed line fades in. Fill mode backwards: once done, the element's own opacity (hover
+   dimming) applies again. Boxes already on the map keep their element, so nothing replays on a re-render or a tap. */
+@keyframes map-box-in {
+  from { opacity: 0; transform: scale(0.92); }
+}
+@keyframes map-line-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes map-line-fade {
+  from { opacity: 0; }
+}
+.map-box-in { animation: map-box-in 320ms ease-out backwards; }
+.map-line-draw { stroke-dasharray: 1; animation: map-line-draw 520ms ease-out backwards; }
+.map-line-fade { animation: map-line-fade 320ms ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .map-box-in,
+  .map-line-draw,
+  .map-line-fade { animation: none; }
+}

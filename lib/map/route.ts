@@ -9,7 +9,8 @@ export type Dims = { w: number; h: number; gap: number };
 export type DrawnLink = { key: string; link: LinkView; from: string; to: string };
 /** `points`: the right-angle path, from the box further left. `marker`: where the line's control sits, near its quieter end. */
 /** `hit`: the side of the square target around the marker, 44px (DESIGN.md) unless that would overlap another square's. */
-export type MapRoute = DrawnLink & { points: readonly Point[]; marker: Point; hit: number };
+/** `start`: the box the points begin at. */
+export type MapRoute = DrawnLink & { points: readonly Point[]; marker: Point; hit: number; start: string };
 
 type Job = { l: DrawnLink; a: Rect; b: Rect; same: boolean; sy: number; ty: number; nA: number; nB: number; lane: number; c1: number; c2: number };
 
@@ -105,7 +106,7 @@ export function routeLinks(rects: readonly Rect[], links: readonly DrawnLink[], 
     const stretch = j.nB <= j.nA ? { box: tx, turn: last.x, y: j.ty } : { box: sx, turn: first.x, y: j.sy };
     const dir = Math.sign(stretch.turn - stretch.box) || 1;
     const marker = { x: stretch.box + dir * Math.min(14, Math.abs(stretch.turn - stretch.box) / 2), y: stretch.y };
-    return { ...j.l, points, marker, hit: TARGET, stretch, dir };
+    return { ...j.l, points, marker, hit: TARGET, start: j.a.id, stretch, dir };
   });
   const placed = routed.map(({ stretch, dir, ...r }) => ({ ...r, marker: clearSpot(r, stretch, dir, routed) }));
   // Two targets of side t centred d apart (the larger of dx and dy) overlap when t > d, so each is at most its nearest neighbour's d.

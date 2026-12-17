@@ -11,6 +11,7 @@ import { LinkReceipt } from "./LinkReceipt";
 
 /**
  * `points`: the line's own route (lib/map/route.ts), so no two lines share a stretch. `marker`: where its control sits.
+ * `points` run from the box that was on the map first, so a new line draws in toward the box that just arrived.
  * `dim`: a box is hovered or focused and this line does not touch it; `lit`: it does.
  */
 export type MapEdgeData = { link: LinkView; fromLabel: string; toLabel: string; dropped: boolean; points?: readonly Point[]; marker?: Point; hit?: number; dim?: boolean; lit?: boolean; [key: string]: unknown };
@@ -64,6 +65,9 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
         path={pathOf(points)}
         data-tier={solid ? "solid" : "dashed"}
         strokeDasharray={solid ? undefined : "6 6"}
+        // Draw-in (app/globals.css): a solid line draws along its path, so its length is 1; a dashed one's dashes are pixels.
+        pathLength={solid ? 1 : undefined}
+        className={solid ? "map-line-draw" : "map-line-fade"}
         style={{ stroke, strokeWidth: solid ? lineWeight(data.link.filedUsd) : 2, opacity }} // width carries dollars; hover dims the rest
       />
       <EdgeLabelRenderer>
