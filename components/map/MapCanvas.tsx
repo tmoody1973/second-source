@@ -96,11 +96,16 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
   );
   const flowEdges = useMemo<MapFlowEdge[]>(() => {
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    return links.flatMap((link, i) => {
-      const [from, to] = [byId.get(link.from), byId.get(link.to)];
-      if (!from || !to) return [];
-      const data = { link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped" };
-      return [{ id: `link-${i}`, type: "maplink" as const, source: link.from, target: link.to, data }];
+    const drawn = links.flatMap((link, i) => (byId.has(link.from) && byId.has(link.to) ? [{ link, i }] : []));
+    const into = new Map<string, number>();
+    for (const { link } of drawn) into.set(link.to, (into.get(link.to) ?? 0) + 1);
+    const seen = new Map<string, number>();
+    return drawn.map(({ link, i }) => {
+      const [from, to] = [byId.get(link.from) as NodeView, byId.get(link.to) as NodeView];
+      const slot = seen.get(link.to) ?? 0;
+      seen.set(link.to, slot + 1);
+      const data = { link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped", slot, slots: into.get(link.to) ?? 1 };
+      return { id: `link-${i}`, type: "maplink" as const, source: link.from, target: link.to, data };
     });
   }, [nodes, links]);
 

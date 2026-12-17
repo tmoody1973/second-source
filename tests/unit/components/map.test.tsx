@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { MapCanvasView } from "@/components/map/MapCanvas";
+import { labelPoint } from "@/components/map/MapLinkEdge";
 import { MapProvider } from "@/components/map/map-context";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
@@ -109,5 +110,30 @@ describe("map components", () => {
     expect(within(legend).getByText(/one filed record/i)).toBeTruthy();
     expect(within(legend).getByText(/inferred, needs a check/i)).toBeTruthy();
     expect(within(legend).getByText(/selected/i)).toBeTruthy();
+  });
+});
+
+describe("link labels (task 22: labels on a shared trunk stacked on one spot)", () => {
+  it("a label sits at the end of its line, left of the box it points to, not at the line's midpoint", () => {
+    expect(labelPoint(500, 300)).toEqual({ x: 492, y: 300 });
+  });
+
+  it("labels into the same box stack a touch target apart, centred on the box", () => {
+    const ys = [0, 1].map((s) => labelPoint(500, 300, s, 2).y);
+    expect(ys).toEqual([278, 322]);
+  });
+
+  it("many labels into one box stay within its band, so they never reach the next box's labels", () => {
+    const ys = [0, 1, 2, 3, 4].map((s) => labelPoint(500, 300, s, 5).y);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(96 - 20);
+    expect(new Set(ys).size).toBe(5);
+  });
+
+  it("two links into one box get different label positions on the map", () => {
+    const both: LinkView[] = [solid, { ...solid, from: "client:74403", recordRef: "lda:dd1167c8-bdd9-4b20-970d-a5c0523e07fc", relationship: "lists_lobbyist" }];
+    const { container } = draw(both);
+    const spots = [...container.querySelectorAll<HTMLElement>(".react-flow__edgelabel-renderer [style*='translate']")].map((e) => e.style.transform);
+    expect(spots).toHaveLength(2);
+    expect(new Set(spots).size).toBe(2);
   });
 });
