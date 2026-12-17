@@ -43,7 +43,12 @@ function fakeLda(all: readonly LdaFiling[], cutOff: (q: LdaFilingQuery) => boole
         asked.push(q);
         pages.push(o?.maxPages);
         const phrase = (q.filing_specific_lobbying_issues ?? "").replace(/"/g, "");
-        const rows = all.filter((f) => (q.filing_year === undefined || f.filing_year === q.filing_year) && (f.lobbying_activities ?? []).some((a) => (a.description ?? "").includes(phrase)));
+        const same = (want: unknown, got: unknown) => want === undefined || want === got;
+        const rows = all.filter(
+          (f) =>
+            same(q.filing_year, f.filing_year) && same(q.registrant_id, f.registrant?.id) && same(q.client_id, f.client?.id) && same(q.filing_period, f.filing_period) &&
+            (f.lobbying_activities ?? []).some((a) => (a.description ?? "").includes(phrase)),
+        );
         if (rows.length && cutOff(q)) return { status: "ok", rows, fetchedAt: "2026-12-17T12:00:00.000Z", truncated: { fetched: rows.length, reason: "page_cap" } };
         return rows.length ? { status: "ok", rows, fetchedAt: "2026-12-17T12:00:00.000Z" } : { status: "none", fetchedAt: "2026-12-17T12:00:00.000Z" };
       },
@@ -72,7 +77,7 @@ describe("search_lobbying with a bill number", () => {
   it("searches every spelling (S. 1367, S.1367, S 1367) and joins them by filing_uuid", async () => {
     const { asked, deps } = fakeLda([NOW_DOT, NOW_SPACE]);
     const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
-    const phrases = new Set(asked.map((q) => q.filing_specific_lobbying_issues));
+    const phrases = new Set(asked.flatMap((q) => (q.filing_specific_lobbying_issues === undefined ? [] : [q.filing_specific_lobbying_issues])));
     expect(phrases).toEqual(new Set(['"S. 1367"', '"S.1367"', '"S 1367"']));
     expect(uuids(r)).toHaveLength(2); // NOW_SPACE answers two spellings; it comes back once
   });
@@ -116,10 +121,11 @@ describe("search_lobbying with a bill number", () => {
   });
 
   it("reads every page of each spelling, not the two pages a topic search reads (the S. 1367 bars, 2026-12-17)", async () => {
-    const { pages, deps } = fakeLda([NOW_SPACE]);
+    const { asked, pages, deps } = fakeLda([NOW_SPACE]);
     await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
-    expect(pages.length).toBeGreaterThan(0);
-    expect(pages.every((n) => n !== undefined && n >= 20)).toBe(true);
+    const phrase = pages.filter((_, i) => asked[i]?.filing_specific_lobbying_issues !== undefined);
+    expect(phrase.length).toBeGreaterThan(0);
+    expect(phrase.every((n) => n !== undefined && n >= 20)).toBe(true);
   });
 
   it("one spelling cut off by the page cap: the joined list is marked partial, never passed off as whole", async () => {
@@ -180,5 +186,38 @@ describe("search_lobbying with a bill number and other filters", () => {
     const { deps } = fakeLda([MS, OTHER]);
     const r = await searchLobbying({ client_name: "Nobody Inc", filing_specific_lobbying_issues: "S. 1367" }, deps);
     expect(r.status).toBe("none");
+  });
+});
+
+// Review I8: an amendment that took the bill off a report does not name the bill, so the bill search never returns it, and
+// the original it replaced still counted. Each report found is looked up by registrant, client, year and period.
+describe("a report replaced by an amendment that no longer names the bill", () => {
+  const amendment = (of: LdaFiling, text: string): LdaFiling => ({
+    ...of,
+    filing_uuid: "00000000-0000-4000-8000-0000000000a6",
+    filing_type: "1A",
+    dt_posted: "2026-06-01T10:00:00-04:00",
+    lobbying_activities: [{ general_issue_code: "CPT", description: text }],
+  });
+
+  it("leaves the bill's filings: neither the original nor the amendment is counted", async () => {
+    const { asked, deps } = fakeLda([NOW_SPACE, amendment(NOW_SPACE, "Test row: H.R. 9999, another bill"), NOW_DOT]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(uuids(r)).toEqual([NOW_DOT.filing_uuid]);
+    expect(asked).toContainEqual({ registrant_id: 1, client_id: 26, filing_year: 2026, filing_period: "first_quarter" });
+  });
+
+  it("an amendment that still names the bill takes the original's place", async () => {
+    const { deps } = fakeLda([NOW_SPACE, amendment(NOW_SPACE, "Test row: S. 1367 - NO FAKES Act, amended")]);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367", filing_year: 2026 }, deps);
+    expect(uuids(r)).toEqual(["00000000-0000-4000-8000-0000000000a6"]);
+  });
+
+  it("a lookup that fails means the count cannot be checked", async () => {
+    const { deps } = fakeLda([NOW_SPACE]);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => (q.registrant_id !== undefined ? { status: "could_not_check", source: "lda", reason: "timeout" } : real(q, o));
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(r.status).toBe("could_not_check");
   });
 });

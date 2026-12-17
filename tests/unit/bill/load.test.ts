@@ -115,7 +115,9 @@ describe("billLoader", () => {
     await new Promise((r) => setTimeout(r, 200));
     const again = await load("bill:s1371-119");
     expect(again?.lobbying).toMatchObject({ status: "ok", rows: [expect.anything()] });
-    expect(calls).toBe(8); // three spellings and the short title, in two years, once: the second open read the cache
+    // Three spellings and the short title in two years, and one look for the found report's amendments (review I8), once:
+    // the second open read the cache.
+    expect(calls).toBe(9);
   });
 
   // T30a: the card said 271 forms beside the panel's 281 on record. lda.gov's word search misses filings the app already holds

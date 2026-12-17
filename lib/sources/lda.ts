@@ -181,6 +181,26 @@ export function applyAmendments(filings: readonly LdaFiling[]): readonly LdaFili
   return filings.filter((f) => !replaced.has(f.filing_uuid)).map((f) => survivors.get(f.filing_uuid) ?? f);
 }
 
+/** fn over items, at most `n` at a time, results in the items' order: lda.gov is never sent a burst of requests at once. */
+export async function inBatches<T, R>(items: readonly T[], n: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+  return out;
+}
+
+/** The report group a filing belongs to, as an lda.gov query: its registrant, client, year and period. Null without them. */
+export function groupQuery(f: LdaFiling): LdaFilingQuery | null {
+  if (f.registrant?.id == null || f.client?.id == null || f.filing_year == null || !f.filing_period) return null;
+  return { registrant_id: f.registrant.id, client_id: f.client.id, filing_year: f.filing_year, filing_period: f.filing_period };
+}
+
 /** Congress.gov's bill types, lower case: bills, joint, simple and concurrent resolutions (review I2). */
 export const BILL_TYPES = ["s", "hr", "sjres", "hjres", "sres", "hres", "sconres", "hconres"] as const;
 export type BillRef = { congress: number; type: (typeof BILL_TYPES)[number]; number: number };

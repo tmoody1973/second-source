@@ -9,7 +9,7 @@ import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
 import type { CongressBill, CongressBillRef } from "@/lib/sources/congress";
 import type { FecReceipt } from "@/lib/sources/fec";
 import { billNodeId } from "@/lib/map/bill-node";
-import { applyAmendments, billLabel, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+import { applyAmendments, billLabel, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
 import type { SourceName, SourceResult } from "@/lib/sources/result";
 
@@ -101,6 +101,8 @@ const postedDesc = (a: LdaFiling, b: LdaFiling): number => String(b.dt_posted ??
 /** Pages a bill search reads per phrase and year: 25 rows a page, so 500 filings. lda.gov allows 120 requests a minute and the
  * shared limiter waits rather than fail. A query with more is marked partial, never passed off as whole. */
 export const BILL_MAX_PAGES = 20;
+/** lda.gov requests in flight at once for one bill (security review minor: a cold panel sent about 160 together). */
+export const LDA_CONCURRENCY = 6;
 
 /** A bill's Congress.gov record, read through the cache under get_bill's key; null when there is none. */
 async function factsOf(b: BillRef, d: ToolDeps): Promise<CongressBill | null> {
@@ -134,12 +136,16 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const years = yearsOf(congress);
   const queries: LdaFilingQuery[] = searched.flatMap((p) => years.map((filing_year) => ({ filing_specific_lobbying_issues: p, filing_year })));
   const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
-    const answers = await Promise.all(queries.map((x) => d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES })));
+    const answers = await inBatches(queries, LDA_CONCURRENCY, (x) => d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES }));
     const failed = answers.find((a) => a.status === "could_not_check");
     if (failed) return failed; // one phrase unanswered means the list could be short: say we could not check
     const joined = new Map<string, LdaFiling>();
     for (const a of answers) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
-    const rows = [...applyAmendments([...joined.values()])].sort(postedDesc);
+    const replacements = await amendmentsOf([...joined.values()], d);
+    if (!Array.isArray(replacements)) return replacements;
+    for (const f of replacements) joined.set(f.filing_uuid, f);
+    // An amendment replaces its report even when it no longer names the bill; then neither is the bill's (review I8).
+    const rows = applyAmendments([...joined.values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc);
     const fetchedAt = answers.map((a) => (a.status === "could_not_check" ? "" : a.fetchedAt)).sort().at(-1) ?? nowIso(d);
     const partial = answers.some((a) => a.status === "ok" && a.truncated);
     if (rows.length === 0) return partial ? { status: "ok", rows: [], fetchedAt, truncated: { fetched: 0, reason: "page_cap" } } : { status: "none", fetchedAt };
@@ -156,6 +162,20 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const near = verdicts.flatMap((v) => (!v.match && v.near ? [{ filing: v.f, why: v.near.why }] : []));
   if (rows.length === 0 && !r.truncated) return { searched, result: { status: "none", fetchedAt: r.fetchedAt }, near };
   return { searched, result: { ...r, rows, ...(r.truncated ? { truncated: { ...r.truncated, fetched: rows.length } } : {}) }, near };
+}
+
+/**
+ * The amendments of each report group the bill search found with no amendment in it, looked up by registrant, client, year
+ * and period (review I8): an amendment that took the bill off a report does not name the bill, so no bill search returns it.
+ * ponytail: one lda.gov request per such group; a group that already holds an amendment is taken as it stands.
+ */
+async function amendmentsOf(found: readonly LdaFiling[], d: ToolDeps): Promise<LdaFiling[] | Extract<SourceResult<LdaFiling>, { status: "could_not_check" }>> {
+  const amended = new Set(found.filter((f) => reportKind(f.filing_type)?.amendment).map((f) => JSON.stringify(groupQuery(f))));
+  const groups = [...new Set(found.map((f) => JSON.stringify(groupQuery(f))))].filter((k) => k !== "null" && !amended.has(k));
+  const answers = await inBatches(groups, LDA_CONCURRENCY, (k) => d.sources.searchFilings(JSON.parse(k) as LdaFilingQuery, { maxPages: 2 }));
+  const failed = answers.find((a) => a.status === "could_not_check");
+  if (failed && failed.status === "could_not_check") return failed;
+  return answers.flatMap((a) => (a.status === "ok" ? a.rows.filter((f) => reportKind(f.filing_type)?.amendment) : []));
 }
 
 /**
