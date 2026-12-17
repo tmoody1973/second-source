@@ -41,10 +41,10 @@ describe("dynamic model and instructions", () => {
 
 // Task 29: the search hunts what it returned, so the agent is no longer told to spend a step on run_hunts.
 describe("the first-answer message", () => {
-  it("says each search runs the hunts, and no longer asks for a run_hunts step", () => {
+  it("says each search runs the hunts, and that more than one search needs one run_hunts over them together (fix round 1)", () => {
     const m = buildMessage({ kind: "first_answer", person: "reporter", question: "q", existingNodeIds: [] });
     expect(m).toMatch(/each search_lobbying call also runs the lead hunts/i);
-    expect(m).not.toMatch(/run run_hunts/);
+    expect(m).toMatch(/more than one search_lobbying call, call run_hunts once over the filings of all of them together/i);
   });
   it("search_lobbying's description says its result carries the hunts", async () => {
     const tool = (await import("@/agent/tools/search_lobbying")).default as { description?: string };
