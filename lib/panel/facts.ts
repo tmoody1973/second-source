@@ -112,7 +112,7 @@ export function panelFacts(rows: readonly FactRow[], subject: SubjectKind, cut: 
   const repeats = repeatsOf(rows);
   const extra = new Set(repeats?.extra ?? []);
   const money = rows.filter((r) => counted(r, subject, extra));
-  const subs = countsSubcontracts(subject) ? [] : rows.filter((r) => r.amountUsd !== null && r.onBehalfOf);
+  const subs = countsSubcontracts(subject) ? [] : rows.filter((r) => r.amountUsd !== null && r.onBehalfOf && !extra.has(r.ref));
   const first = dated[0];
   const last = dated[dated.length - 1];
   return {

@@ -117,4 +117,11 @@ describe("repeated amounts (Task 22 fix 1)", () => {
     const [a, b] = pair();
     expect(panelFacts([a!, { ...b!, amountKind: "expenses" }], "client").dollars?.total).toBe(80_000);
   });
+
+  it("two identical 'on behalf of' filings are counted once in the subcontract line too", () => {
+    const [a, b] = pair().map((r) => ({ ...r, onBehalfOf: true }));
+    const f = panelFacts([a!, b!], "client");
+    expect(f.dollars).toBeNull();
+    expect(f.subcontracts).toMatchObject({ total: 40_000 });
+  });
 });
