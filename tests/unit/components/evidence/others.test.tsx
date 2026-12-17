@@ -49,6 +49,15 @@ describe("computed figures (decision 021)", () => {
     expect(renderWith(<Bars measure="m" unit="USD" bars={[]} />).container.textContent).toContain("No records found");
   });
 
+  it("a Ledger fits the side panel: two columns, the filing's parties stacked and named, the amount with its source (Task 22 fix 4)", () => {
+    renderWith(<Ledger rows={[row({ from: "RADIUS ADVOCACY, LLC", to: "HEALTHCARE DISTRIBUTION ALLIANCE", badges: ["Q2 2026", "Report"] })]} />);
+    expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Filing", "Amount"]);
+    const filing = screen.getAllByRole("cell")[0] as HTMLElement;
+    expect(within(filing).getByText("RADIUS ADVOCACY, LLC").closest("p")?.textContent).toBe("From RADIUS ADVOCACY, LLC");
+    expect(within(filing).getByText("HEALTHCARE DISTRIBUTION ALLIANCE").closest("p")?.textContent).toBe("To HEALTHCARE DISTRIBUTION ALLIANCE");
+    expect(within(screen.getAllByRole("cell")[1] as HTMLElement).getByRole("link")).toBeTruthy();
+  });
+
   it("a Ledger row shows what the filing says it is as badges", () => {
     renderWith(<Ledger rows={[row({ badges: ["Q1 2026", "Amendment"] })]} />);
     expect(screen.getByText("Q1 2026")).toBeTruthy();

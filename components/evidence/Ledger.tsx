@@ -7,16 +7,14 @@ import { BADGE, BLOCK, CELL, H3, HEAD, MONO, NOTE, TABLE, formatUsd } from "./st
 
 const FILED_BY_WORDS = { committee: "Filed by the committee", campaign: "Filed by the campaign" } as const;
 
+/** Two columns so a row reads in the 440px side panel: the filing (date, badges, who to whom) and the amount with its source. */
 function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
   return (
     <table className={TABLE}>
       <thead>
         <tr>
-          <th scope="col" className={HEAD}>Date</th>
-          <th scope="col" className={HEAD}>From</th>
-          <th scope="col" className={HEAD}>To</th>
-          <th scope="col" className={HEAD}>Amount</th>
-          <th scope="col" className={HEAD}>Source</th>
+          <th scope="col" className={HEAD}>Filing</th>
+          <th scope="col" className={`${HEAD} text-right`}>Amount</th>
         </tr>
       </thead>
       <tbody>
@@ -29,15 +27,15 @@ function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
                   {r.badges.map((b) => <span key={b} className={BADGE}>{b}</span>)}
                 </span>
               ) : null}
+              <p className="mt-1"><span className={NOTE}>From</span> {r.from}</p>
+              <p><span className={NOTE}>To</span> {r.to}</p>
             </td>
-            <td className={CELL}>{r.from}</td>
-            <td className={CELL}>{r.to}</td>
-            <td className={CELL}>
+            <td className={`${CELL} text-right`}>
               <span className={MONO}>{formatUsd(r.amountUsd)}</span>
               <span className={`block ${NOTE}`}>{r.amountLabel}</span>
               {r.filedBy ? <span className={`block ${NOTE}`}>{FILED_BY_WORDS[r.filedBy]}</span> : null}
+              <span className="mt-1 block"><SourceChip sourceRef={r.sourceRef} label={r.sourceLabel ?? r.sourceRef} tier={r.tier} /></span>
             </td>
-            <td className={CELL}><SourceChip sourceRef={r.sourceRef} label={r.sourceLabel ?? r.sourceRef} tier={r.tier} /></td>
           </tr>
         ))}
       </tbody>
