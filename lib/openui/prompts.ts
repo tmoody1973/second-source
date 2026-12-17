@@ -46,7 +46,7 @@ type KindDefault = { readonly kind: NodeKind; readonly tag: string; readonly scr
 export const NODE_KIND_DEFAULTS: readonly KindDefault[] = [
   { kind: "organization", tag: "Organization", screen: "sec_figures, sec_parties (reported dollars by firm), sec_reports, sec_quarters, sec_filings, then Sources" },
   { kind: "member", tag: "Member of Congress", screen: "a MemberCard, a Ledger of donors, a vote Timeline" },
-  { kind: "lobbyist", tag: "Lobbyist", screen: "sec_career, sec_figures, sec_parties (reported dollars by client), sec_reports, sec_filings, then Sources" },
+  { kind: "lobbyist", tag: "Lobbyist", screen: "sec_career, sec_figures, sec_who (the clients on those filings), sec_filings, then Sources; no dollar figure under a person's name" },
   { kind: "lobbying_firm", tag: "Lobbying firm", screen: "sec_figures, sec_parties (reported dollars by client), sec_quarters, sec_reports, sec_filings, then Sources" },
   { kind: "committee", tag: "Committee", screen: "the member list, the bills referred, a Timeline of actions" },
   { kind: "bill", tag: "Bill", screen: "sec_figures, sec_filings (the filings that name it), sec_who (who lobbied on it), then Sources" },

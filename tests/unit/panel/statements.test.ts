@@ -22,7 +22,8 @@ describe("panelFigures", () => {
     expect(fig.order).toEqual(["sec_figures", "sec_parties", "sec_quarters", "sec_reports", "sec_filings"]);
     expect(replyErrors("panel", "reporter", fig.text)).toEqual([]);
     expect(fig.text).toContain('root = Panel("RADIUS ADVOCACY, LLC", [sec_figures, sec_parties, sec_quarters, sec_reports, sec_filings], "Lobbying firm")');
-    expect(fig.byName.get("fig_dollars")).toMatch(/^fig_dollars = StatTile\(2220000, "USD", "Reported income and expenses"/);
+    expect(fig.byName.get("fig_dollars")).toMatch(/^fig_dollars = StatTile\(2130000, "USD", "Reported income and expenses"/);
+    expect(fig.byName.get("fig_dollars")).toContain("4 filings, in 2 sets, report the same amount for the same client and quarter; each counted once");
     expect(fig.byName.get("fig_clients")).toMatch(/^fig_clients = StatTile\(18, "clients"/);
     expect(fig.byName.has("root")).toBe(false); // the model's own root replaces the provisional one
     expect(fig.text.indexOf("fig_dollars =")).toBeLessThan(fig.text.indexOf("root ="));
@@ -54,10 +55,21 @@ describe("panelFigures", () => {
     expect(replyErrors("panel", "reporter", fig.text)).toEqual([]);
   });
 
-  it("a lobbyist opens with the career line from the filings that list them", () => {
+  it("one repeated pair says so in the ruling's words, and the later filing carries a badge in the table", () => {
+    const pair = RADIUS.filter((r) => r.client?.id === 193425);
+    const fig = panelFigures("client:193425", pair) as NonNullable<ReturnType<typeof panelFigures>>;
+    expect(fig.byName.get("fig_dollars")).toContain("2 filings report the same amount for the same client and quarter; counted once");
+    const ledger = fig.byName.get("ledger_reports") as string;
+    expect(ledger.match(/Same amount as another filing/g)).toHaveLength(1);
+    expect(ledger.indexOf("Same amount as another filing")).toBeGreaterThan(ledger.indexOf("lda:c38d254f")); // the row not counted
+  });
+
+  it("a lobbyist opens with the career line and lists clients, with no dollar figure under a person's name (Task 22 fix 2)", () => {
     const id = RADIUS.flatMap((r) => r.lobbyists)[0]?.id as number;
     const fig = panelFigures(`lobbyist:${id}`, RADIUS.filter((r) => r.lobbyists.some((l) => l.id === id))) as NonNullable<ReturnType<typeof panelFigures>>;
-    expect(fig.order[0]).toBe("sec_career");
+    expect(fig.order).toEqual(["sec_career", "sec_figures", "sec_who", "sec_filings"]);
+    expect(fig.text).not.toMatch(/USD|amountUsd/);
+    expect(fig.byName.get("sec_who")).toContain("Clients on these filings");
     expect(fig.byName.get("career")).toContain("RADIUS ADVOCACY, LLC");
     expect(replyErrors("panel", "reporter", fig.text)).toEqual([]);
   });

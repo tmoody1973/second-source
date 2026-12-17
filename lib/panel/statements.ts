@@ -60,7 +60,11 @@ function tiles(f: Facts, partyTile: readonly ("clients" | "firms")[], withDollar
   }
   if (withDollars && f.dollars) {
     const subs = f.subcontracts ? `; ${usd(f.subcontracts.total)} filed "on behalf of" another firm is not in this total` : "";
-    out.push(call("fig_dollars", "StatTile", [f.dollars.total, "USD", "Reported income and expenses", undefined, [...f.dollars.refs], `${plural(f.dollars.reports, "report")}, ${AMOUNT_NOTE}; an amendment replaces the report it corrects${subs}`]));
+    const rep = f.repeats;
+    const repeats = !rep ? "" : rep.groups === 1
+      ? `; ${rep.filings} filings report the same amount for the same client and quarter; counted once`
+      : `; ${rep.filings} filings, in ${rep.groups} sets, report the same amount for the same client and quarter; each counted once`;
+    out.push(call("fig_dollars", "StatTile", [f.dollars.total, "USD", "Reported income and expenses", undefined, [...f.dollars.refs], `${plural(f.dollars.reports, "report")}, ${AMOUNT_NOTE}; an amendment replaces the report it corrects${repeats}${subs}`]));
   }
   if (f.latest) out.push(call("fig_latest", "StatTile", [f.latest.date, "", "Latest filing posted", f.latest.ref]));
   return out;
@@ -74,10 +78,16 @@ function moneyBars(name: string, parties: readonly PartyTotal[]): { stmt: string
   return { stmt: call(name, "Bars", [`reported income or expenses, ${AMOUNT_NOTE}`, "USD", bars]), shown: top.length, of: paid.length };
 }
 
-const badgesOf = (r: FactRow, flagSubcontract: boolean): string[] =>
-  [r.period ?? String(r.year), r.typeWords, ...(r.noActivity ? ["No activity"] : []), ...(r.onBehalfOf && flagSubcontract ? ["On behalf of"] : [])];
+const badgesOf = (r: FactRow, flagSubcontract: boolean, repeat: boolean): string[] => [
+  r.period ?? String(r.year),
+  r.typeWords,
+  ...(r.noActivity ? ["No activity"] : []),
+  ...(r.onBehalfOf && flagSubcontract ? ["On behalf of"] : []),
+  ...(repeat ? ["Same amount as another filing"] : []),
+];
 
-function reportsLedger(rows: readonly FactRow[], subject: SubjectKind): { stmt: string; shown: number; of: number } | null {
+function reportsLedger(rows: readonly FactRow[], subject: SubjectKind, f: Facts): { stmt: string; shown: number; of: number } | null {
+  const extra = new Set(f.repeats?.extra ?? []);
   const money = rows.filter((r) => r.amountUsd !== null).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || a.ref.localeCompare(b.ref));
   if (money.length === 0) return null;
   const keepOut = !countsSubcontracts(subject);
@@ -89,7 +99,7 @@ function reportsLedger(rows: readonly FactRow[], subject: SubjectKind): { stmt: 
     amountLabel: `${r.amountKind ?? "amount"}, ${AMOUNT_NOTE}`,
     ...(keepOut && r.onBehalfOf ? { onBehalfOf: true } : {}),
     sourceRef: r.ref,
-    badges: badgesOf(r, true),
+    badges: badgesOf(r, true, extra.has(r.ref)),
   }));
   return { stmt: call("ledger_reports", "Ledger", [shown]), shown: shown.length, of: money.length };
 }
@@ -139,15 +149,25 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   }
 
   const partyTiles = subject === "client" ? (["firms"] as const) : subject === "registrant" ? (["clients"] as const) : (["clients", "firms"] as const);
-  const tileStmts = tiles(f, partyTiles, subject !== "bill");
+  // A lobbyist gets no dollar figure: a firm's whole-filing income must not read as a person's money (Task 22 fix 2).
+  const tileStmts = tiles(f, partyTiles, subject !== "bill" && subject !== "lobbyist");
   const tileNames = tileStmts.map((s) => s.slice(0, s.indexOf(" =")));
   add("sec_figures", [...tileStmts, section("sec_figures", "Figures", `Counted by the app from the filings, never by the model.${cutLine(f)}`, tileNames, 2)]);
 
-  if (subject === "bill") {
+  if (subject === "bill" || subject === "lobbyist") {
+    const bill = subject === "bill";
     const who = f.byClient.slice(0, MAX_BARS).map((c) => ({ label: c.name, value: c.filings, sourceRefs: [...c.refs] }));
-    add("sec_who", [call("bars_who", "Bars", ["filings that name this bill", "filings", who]), section("sec_who", "Who lobbied on it", `Clients whose filings name this bill, by number of filings.${f.byClient.length > MAX_BARS ? ` The first ${MAX_BARS} of ${f.byClient.length} clients.` : ""}`, ["bars_who"])]);
+    const more = f.byClient.length > MAX_BARS ? ` The first ${MAX_BARS} of ${f.byClient.length} clients.` : "";
+    add("sec_who", [
+      call("bars_who", "Bars", [bill ? "filings that name this bill" : "filings that list this lobbyist", "filings", who]),
+      bill
+        ? section("sec_who", "Who lobbied on it", `Clients whose filings name this bill, by filed client id and number of filings.${more}`, ["bars_who"])
+        : section("sec_who", "Clients on these filings", `By filed client id and number of filings that list this lobbyist.${more}`, ["bars_who"]),
+    ]);
     const tl = filingsTimeline(rows, true);
-    if (tl) add("sec_filings", [tl.stmt, section("sec_filings", "Filings that name it", `Newest first. Amounts on these filings cover all issues, not this bill alone. ${of(tl, "filings")}`.trim(), ["timeline_filings"])]);
+    if (tl) add("sec_filings", [tl.stmt, bill
+      ? section("sec_filings", "Filings that name it", `Newest first. Amounts on these filings cover all issues, not this bill alone. ${of(tl, "filings")}`.trim(), ["timeline_filings"])
+      : section("sec_filings", "Filings that list this lobbyist", `Newest first. ${of(tl, "filings")}`.trim(), ["timeline_filings"])]);
   } else {
     const parties = moneyBars("bars_parties", subject === "client" ? f.byFirm : f.byClient);
     const who = subject === "client" ? "firm" : "client";
@@ -156,7 +176,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
       const bars = f.byPeriod.map((q) => ({ label: q.label, value: q.total, sourceRefs: [...q.refs], note: plural(q.refs.length, "report") }));
       add("sec_quarters", [call("bars_quarters", "Bars", [`reported income or expenses, ${AMOUNT_NOTE}`, "USD", bars]), section("sec_quarters", "Reported dollars by quarter", "Each quarter's reports added up; an amendment replaces the report it corrects.", ["bars_quarters"])]);
     }
-    const ledger = reportsLedger(rows, subject);
+    const ledger = reportsLedger(rows, subject, f);
     if (ledger) add("sec_reports", [ledger.stmt, section("sec_reports", "Reports with an amount", `One row per filing, newest first. ${of(ledger, "reports")}`.trim(), ["ledger_reports"])]);
     const tl = filingsTimeline(rows, false);
     if (tl) add("sec_filings", [tl.stmt, section("sec_filings", "Filings with no amount", `Registrations and reports that give no figure, newest first. ${of(tl, "filings")}`.trim(), ["timeline_filings"])]);
