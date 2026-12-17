@@ -94,13 +94,14 @@ function Posts({ p, bill }: { p: SaidReply["posts"]; bill: string }) {
   );
 }
 
-function Site({ s, since }: { s: SaidReply["site"]; since: string }) {
+function Site({ s, since, bill }: { s: SaidReply["site"]; since: string; bill: string }) {
   if (s.status === "no_site") return <Group title="Their official website" ran={null}><Line>No official website is on record in congress-legislators.</Line></Group>;
   return (
     <Group title={`Their official website (${s.domain})`} ran={s.ran}>
       {s.status === "could_not_check" ? <Line>Could not check: the website search did not answer.</Line> : null}
-      {s.status === "none" ? <Line>{`No pages on ${s.domain} about this bill found${since}.`}</Line> : null}
+      {s.status === "none" ? <Line>{`No pages on ${s.domain} with ${bill} or its short title in the title found${since}.`}</Line> : null}
       {s.status === "ok" ? <Hits hits={s.hits} /> : null}
+      {s.status === "ok" ? <p className={NOTE}>{`Only pages whose title names ${bill} or its short title are shown.`}</p> : null}
     </Group>
   );
 }
@@ -108,6 +109,7 @@ function Site({ s, since }: { s: SaidReply["site"]; since: string }) {
 function News({ n, since }: { n: SaidReply["news"]; since: string }) {
   return (
     <Group title="News" ran={n.ran}>
+      <p className={NOTE}>News found for the member and the bill. An article may not quote the member.</p>
       {n.status === "could_not_check" ? <Line>Could not check: the news search did not answer.</Line> : null}
       {n.status === "none" ? <Line>{`No news results found${since}.`}</Line> : null}
       {n.status === "ok" ? <Hits hits={n.hits} /> : null}
@@ -123,7 +125,7 @@ function Done({ reply, retry }: { reply: SaidReply; retry: () => void }) {
     <section aria-label={`Web results: what ${reply.member} is saying`} className="flex flex-col gap-4 border-2 border-dashed border-bone p-3">
       <p className={`m-0 ${LABEL} font-bold`}>Web results · not filings</p>
       <Posts p={reply.posts} bill={reply.bill} />
-      <Site s={reply.site} since={since} />
+      <Site s={reply.site} since={since} bill={reply.bill} />
       <News n={reply.news} since={since} />
       {reply.savedAt ? <p className={NOTE}>{`Saved search from ${reply.savedAt.slice(11, 16)} UTC, no new call.`}</p> : null}
       {failed ? <button type="button" className={`${BTN} self-start`} onClick={retry}>Try again</button> : null}

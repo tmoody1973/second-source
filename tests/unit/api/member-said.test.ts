@@ -100,7 +100,9 @@ describe("member_said", () => {
     expect(body.posts).toMatchObject({ status: "none", handle: "ChrisCoons", items: [], read: { count: 4, from: "2026-12-17", to: "2026-12-17", partial: true }, ran: { tool: "Crawl4AI", viaMonid: true, costUsd: 0.00031 } });
     expect(body.site.status).toBe("ok");
     expect(body.site.domain).toBe("coons.senate.gov");
-    expect(body.site.hits.length).toBeGreaterThan(0);
+    // Of the five recorded pages on his site, only the 2025-04-09 reintroduction release names the bill in its title.
+    expect(body.site.hits.map((h: { date: string }) => h.date)).toEqual(["2025-04-09"]);
+    expect(body.site.hits[0].title).toContain("NO FAKES Act");
     expect(body.site.hits.every((h: { domain: string }) => h.domain === "coons.senate.gov")).toBe(true);
     expect(body.site.ran).toMatchObject({ tool: "Exa", viaMonid: true, costUsd: 0.004 });
     expect(body.news).toMatchObject({ status: "ok", ran: { tool: "Exa", costUsd: 0.004 } });
@@ -128,8 +130,8 @@ describe("member_said", () => {
     expect(body.posts.read.count).toBe(7);
   });
 
-  it("a website result from another domain is left out of the website group", async () => {
-    const foreign = { ...SITE, output: { ...SITE.output, results: [{ title: "Elsewhere", url: "https://example.org/coons", publishedDate: "2025-05-01T00:00:00.000Z" }] } };
+  it("a website result from another domain, or whose title does not name the bill, is left out of the website group", async () => {
+    const foreign = { ...SITE, output: { ...SITE.output, results: [{ title: "Test row: the NO FAKES Act", url: "https://example.org/coons", publishedDate: "2025-05-01T00:00:00.000Z" }, { title: "Test row: another bill", url: "https://www.coons.senate.gov/news/x", publishedDate: "2025-05-01T00:00:00.000Z" }] } };
     const body = await (await call({ investigationId, nodeId: NODE, bioguideId: COONS }, { f: monid({ site: foreign }) })).json();
     expect(body.site).toMatchObject({ status: "none", hits: [] });
   });

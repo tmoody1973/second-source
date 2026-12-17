@@ -3,7 +3,8 @@
 // - Their posts on X: Crawl4AI's /x/search (`from:<handle> since:<introduced>`), only from the handle congress-legislators
 //   lists for this bioguide id, never a repost or another account, kept only when the post names the bill's number or short
 //   title. A visitor's timeline reaches only an account's newest few hundred posts, so the window read is reported too.
-// - Their official website: Exa (lite) on the website's domain only, published since the bill was introduced.
+// - Their official website: Exa (lite) on the website's domain only, published since the bill was introduced, kept only when
+//   the page's title names the bill (the search is by meaning, so it also returns their releases on other bills).
 // - The news: Exa (lite, news), published since the bill was introduced.
 // Monid catalogue checked 2026-12-17: crawl4ai /x/search $0.00031 a call, healthy; exa /search lite $0.004 a call.
 import type { MemberProfileProps } from "@/lib/openui/member-schema";
@@ -98,7 +99,10 @@ export async function memberSaid(b: CongressBill, m: MemberProfileProps, env: We
     domain ? exa({ query: `Press release from ${m.name} about ${about}`, includeDomains: [domain], ...after }, key, http) : null,
     exa({ query: `News article about ${m.name} and ${about}`, category: "news", ...after }, key, http),
   ]);
-  const siteHits = site?.hits?.filter((h) => onDomain(h, domain!)) ?? [];
+  // Exa is asked for nothing older than `since`; a dated page from before it is still left out here (an earlier Congress's bill).
+  const recent = (h: WebHit) => since === null || h.date === null || h.date >= since;
+  const siteHits = site?.hits?.filter((h) => onDomain(h, domain!) && namesBill(h.title, b) && recent(h)) ?? [];
+  const newsHits = news.hits?.filter(recent) ?? null;
   return {
     member: m.name,
     bill: m.bill.label,
@@ -109,7 +113,7 @@ export async function memberSaid(b: CongressBill, m: MemberProfileProps, env: We
       : site.hits === null
         ? { status: "could_not_check", domain, hits: [], ran: site.ran }
         : { status: siteHits.length > 0 ? "ok" : "none", domain, hits: siteHits, ran: site.ran },
-    news: news.hits === null ? { status: "could_not_check", hits: [], ran: news.ran } : { status: news.hits.length > 0 ? "ok" : "none", hits: news.hits, ran: news.ran },
+    news: newsHits === null ? { status: "could_not_check", hits: [], ran: news.ran } : { status: newsHits.length > 0 ? "ok" : "none", hits: newsHits, ran: news.ran },
   };
 }
 
