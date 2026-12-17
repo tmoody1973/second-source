@@ -76,4 +76,12 @@ describe("bill words", () => {
     const two: TrackProps = { ...inCommittee, outcome: "vetoed", outcomeAction: { date: "2023-03-20", text: "Vetoed by President." }, overrides: [{ date: "2023-04-10", text: "Passed House over veto" }, { date: "2023-04-20", text: "Failed of passage in Senate over veto" }], steps: steps(["done", "done", "done", "done", "here", "ahead"]) };
     expect(stepSentence(two.steps[4]!, two, false)).toBe("Vetoed by President, 2023-03-20. Becomes law only by a two-thirds override vote in both chambers. Override passed House, 2023-04-10. Override failed in Senate, 2023-04-20.");
   });
+
+  it("after the second chamber changes the text, next is the first chamber agreeing, never the President (review I5)", () => {
+    const t: TrackProps = { ...inCommittee, steps: steps(["done", "done", "done", "here", "ahead", "ahead"], [{}, {}, {}, { amended: true }]) };
+    expect(stepSentence(t.steps[3]!, t, true)).toBe("The House passed it with changes. Next, the Senate has to agree to the changes before it can go to the President.");
+    expect(stepSentence(t.steps[3]!, t, false)).toBe("Passed the House with an amendment. Next: the Senate acts on the House amendment.");
+    const plain: TrackProps = { ...inCommittee, steps: steps(["done", "done", "done", "here", "ahead", "ahead"]) };
+    expect(stepSentence(plain.steps[3]!, plain, true)).toBe("The House passed the same text. Next, it goes to the President.");
+  });
 });

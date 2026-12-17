@@ -99,6 +99,7 @@ function chamberSentence(s: TrackStepProps, t: TrackProps, plain: boolean): stri
     if (t.kind === "simple") return `${did} A simple resolution ends here.`;
     if (!first && t.kind === "concurrent") return `${did} A concurrent resolution does not go to the President.`;
     if (!first && t.kind === "amendment") return `${did} Not presented to the President; goes to the states for ratification.`;
+    if (!first && s.amended) return `Passed the ${c} with an amendment.${showNext ? ` Next: the ${o} acts on the ${c} amendment.` : ""}`;
     return `${did}${showNext ? (first ? ` Next: the ${o} acts on the same text.` : " Next: presentment to the President.") : ""}`;
   }
   const verb = agrees(t.kind) ? (past ? "agreed to" : "agrees to") : past ? "passed" : "passes";
@@ -110,6 +111,8 @@ function chamberSentence(s: TrackStepProps, t: TrackProps, plain: boolean): stri
   }
   if (t.kind === "concurrent") return `The ${c} ${verb} it too. A concurrent resolution goes no further: it does not go to the President.`;
   if (t.kind === "amendment") return `The ${c} ${verb} it too. A constitutional amendment does not go to the President: three quarters of the states have to ratify it.`;
+  // The second chamber changed the text: the first has to agree before anything goes to the President (review I5).
+  if (s.amended) return `The ${c} ${verb} it with changes.${showNext ? ` Next, the ${o} has to agree to the changes before it can go to the President.` : ""}`;
   return `The ${c} ${verb} the same text.${showNext ? " Next, it goes to the President." : ""}`;
 }
 

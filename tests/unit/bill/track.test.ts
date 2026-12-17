@@ -150,3 +150,13 @@ describe("billTrack: minors", () => {
     expect(both.overrides?.map((o) => o.text)).toEqual(["Passed House over veto by Yea-Nay Vote. 300 - 120.", "Failed of passage in Senate over veto by Yea-Nay Vote. 40 - 55."]);
   });
 });
+
+describe("billTrack: the second chamber changed the text (review I5)", () => {
+  it("H.R. 2882 (118th) on the day the Senate passed it with an amendment: the second step is marked amended", () => {
+    const t = billTrack(upTo(fx("hr2882-118"), "2024-03-12"), TODAY);
+    expect(states(t).slice(2, 4)).toEqual(["first:done", "second:here"]);
+    expect(t.steps[3]?.amended).toBe(true);
+    expect(t.steps[2]?.amended).toBeUndefined();
+    expect(billTrack(fx("s146-119"), TODAY).steps[3]?.amended).toBeUndefined();
+  });
+});

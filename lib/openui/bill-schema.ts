@@ -32,6 +32,7 @@ export const trackStep = z.object({
   action: z.string().optional(),
   latest: dated.optional(),
   reported: z.boolean().optional(),
+  amended: z.boolean().optional(),
 });
 
 export const billTrackProps = z.object({

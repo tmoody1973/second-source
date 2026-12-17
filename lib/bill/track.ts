@@ -26,6 +26,8 @@ export type TrackStep = {
   readonly latest?: Dated;
   /** The committee step only: the committee reported it, or it was placed on a calendar. */
   readonly reported?: boolean;
+  /** The second chamber's step only: it passed the measure with an amendment, so the first chamber has to agree to it. */
+  readonly amended?: boolean;
 };
 
 export type BillTrack = {
@@ -72,6 +74,7 @@ const SIGNED = (a: BillAction) => /^Signed by President/.test(a.text);
 const VETOED = (a: BillAction) => is(a, ["31000"], /^(Pocket )?Vetoed by President/i);
 const BECAME = (a: BillAction) => /^Became (Public|Private) Law/.test(a.text);
 const OVERRIDE = (a: BillAction) => /over veto/i.test(a.text);
+const AMENDED = /\bwith (an )?amendments?\b|\bas amended\b/i;
 
 const dated = (a: BillAction | undefined): Dated | undefined => (a ? { date: a.actionDate, text: a.text } : undefined);
 
@@ -112,6 +115,7 @@ export function billTrack(b: CongressBill, today: string): BillTrack {
     const failAction = state === "failed" ? first(failedIn(chamber as Chamber)) : undefined;
     const date = failAction?.actionDate ?? a?.actionDate ?? (key === "introduced" ? (b.introducedDate ?? null) : null);
     const base = { key, ...(chamber ? { chamber } : {}), state, date, action: failAction?.text ?? a?.text ?? null };
+    if (key === "second" && a && AMENDED.test(a.text)) return { ...base, amended: true };
     if (key !== "committee") return base;
     const until = found.first?.actionDate ?? "9999";
     const latest = acts.filter((x) => x.actionDate < until || (x.actionDate === until && x !== found.first)).at(-1);
