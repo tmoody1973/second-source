@@ -15,7 +15,7 @@ export type BillResult =
 
 const MAX_EXCERPT = 320;
 const PATH: Readonly<Record<string, string>> = { s: "senate-bill", hr: "house-bill", sjres: "senate-joint-resolution", hjres: "house-joint-resolution" };
-const ordinal = (n: number): string => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+import { ordinal } from "./words";
 
 // ---- the CRS summary ----
 
