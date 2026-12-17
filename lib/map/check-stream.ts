@@ -1,9 +1,11 @@
 // Between the model and the browser: passes on only complete map statements, decides for itself whether each
 // MapLink is solid, and enforces the new-node cap (decisions 001, 015, 017).
 import { RELATIONSHIPS, type NodeId, type RecordRef, type Relationship } from "@/lib/domain";
+import { factRow } from "@/lib/panel/rows";
 import type { SourceRecord } from "@/lib/records/cache";
+import type { LdaFiling } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
-import { MODEL_NODE_KINDS } from "./schema";
+import { MODEL_LINK_ARGS, MODEL_NODE_KINDS } from "./schema";
 import { checkLink, isRecordRef } from "./check-link";
 import { createSegmenter, type Piece } from "./prose";
 import {
@@ -28,6 +30,13 @@ const asStatement = (p: ParsedStatement, args: readonly string[] = p.args): stri
 
 const isRelationship = (v: string | null): v is Relationship => v !== null && (RELATIONSHIPS as readonly string[]).includes(v);
 
+/** The filing's own facts, as MapLink's arguments after `date`, in mapLinkViewProps order (lib/map/schema.ts). */
+function filedArgs(f: LdaFiling, ref: RecordRef): string[] {
+  const r = factRow(f, ref); // the panel's reading of a filing (lib/panel/rows.ts): amount, period, parties
+  const self = (f.client as { client_self_select?: unknown } | undefined)?.client_self_select === true;
+  return [r.amountUsd, r.amountKind, r.period, r.firm?.id, r.client?.id, r.date, r.onBehalfOf, self].map((v) => JSON.stringify(v ?? null));
+}
+
 export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {
   const known = new Set(deps.existingNodeIds);
   const capped = new Set<string>();
@@ -49,8 +58,12 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
       yield { type: "link_dropped", from, to, recordRef, reason: v.reason };
       return;
     }
-    const args = [...p.args];
+    const args = p.args.slice(0, MODEL_LINK_ARGS); // anything the model wrote past `date` is not its to write
     args[TIER_ARG] = v.verdict === "solid" ? '"ground_truth"' : '"tentative"'; // the model's own claim is overwritten
+    if (v.verdict === "solid" && record?.source === "lda") {
+      while (args.length < MODEL_LINK_ARGS) args.push("null");
+      args.push(...filedArgs(record.payload as LdaFiling, ref));
+    }
     yield { type: "statements", target: "map", text: asStatement(p, args) };
   }
 

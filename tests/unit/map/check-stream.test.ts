@@ -94,7 +94,8 @@ describe("checkStream", () => {
     ].join("\n");
     const links = statementText(await run(text), "map").filter((s) => s.includes("MapLink("));
     expect(links).toEqual([
-      'l1 = MapLink("registrant:76855", "client:70592", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth", null, null, "2026-01-15")\n',
+      // then the filing's own facts (Task 24a): a registration with no amount, period Q1 2026, registrant 76855, client 70592
+      'l1 = MapLink("registrant:76855", "client:70592", "hired", "lda:0200656a-c22b-464c-a506-6fe1932e4dde", "ground_truth", null, null, "2026-01-15", null, null, "Q1 2026", 76855, 70592, "2026-01-15", false, false)\n',
     ]);
   });
 

@@ -33,6 +33,25 @@ export const mapLinkProps = z.object({
   date: z.string().optional(),
 });
 
+/** How many MapLink arguments the model may write (from .. date). The server replaces everything after them. */
+export const MODEL_LINK_ARGS = Object.keys(mapLinkProps.shape).length;
+
+/**
+ * What the renderer reads on a MapLink: the model's props, then facts the server copies from the link's own filing when the
+ * link is solid (lib/map/check-stream.ts, filedArgs). Never in the prompts: the model cannot write them. Key order is the
+ * argument order.
+ */
+export const mapLinkViewProps = mapLinkProps.extend({
+  filedUsd: z.number().optional(), // income or expenses as filed, whole filing, all issues
+  filedKind: z.enum(["income", "expenses"]).optional(),
+  filedPeriod: z.string().optional(), // "Q2 2025"
+  filedFirm: z.number().optional(), // the filing's registrant id
+  filedClient: z.number().optional(), // the filing's client id
+  filedDate: z.string().optional(), // dt_posted, YYYY-MM-DD
+  onBehalfOf: z.boolean().optional(),
+  selfFiled: z.boolean().optional(), // the filing's client_self_select: the registrant files for itself
+});
+
 // The renderer is the framework adapter's business (Task 12); lang-core stores this value and never calls it.
 const NO_RENDERER = null;
 

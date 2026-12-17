@@ -2,7 +2,25 @@
 import type { Tier } from "@/lib/domain";
 
 export type NodeView = { id: string; kind: string; label: string; sublabel?: string; tier: Tier; state?: "normal" | "selected" | "dropped" };
-export type LinkView = { from: string; to: string; relationship: string; recordRef: string; tier: Tier; amountUsd?: number; amountLabel?: string; date?: string };
+export type LinkView = {
+  from: string;
+  to: string;
+  relationship: string;
+  recordRef: string;
+  tier: Tier;
+  amountUsd?: number;
+  amountLabel?: string;
+  date?: string;
+  // Copied by the server from the solid link's own filing (lib/map/schema.ts, mapLinkViewProps); absent on any other link.
+  filedUsd?: number;
+  filedKind?: "income" | "expenses";
+  filedPeriod?: string;
+  filedFirm?: number;
+  filedClient?: number;
+  filedDate?: string;
+  onBehalfOf?: boolean;
+  selfFiled?: boolean;
+};
 
 /** A line is solid only when one filed record backs it (rule 1). Every other tier is dashed. */
 export const isSolid = (tier: Tier): boolean => tier === "ground_truth";
