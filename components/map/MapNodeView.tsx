@@ -6,6 +6,7 @@ import { TOP_ORGS, type MapBox } from "@/lib/map/layout";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { useRecordContext } from "@/lib/records/record-context";
 import { useMapContext } from "./map-context";
+import { useWords } from "@/lib/plain/wording-context";
 
 /** `dim`: another box is hovered or focused and this one is not connected to it. `onHover`: that box changes. */
 export type MapNodeData = { node: NodeView; border: "solid" | "dashed"; box?: MapBox; dim?: boolean; onHover?: (id: string | null) => void; [key: string]: unknown };
@@ -28,6 +29,7 @@ const hidden = { opacity: 0, pointerEvents: "none" as const };
 export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const { onSelectNode, selectedNodeId } = useMapContext();
   const { recordFor } = useRecordContext();
+  const w = useWords();
   const { node, border, box, dim, onHover } = data;
   const dropped = node.state === "dropped";
   const selected = node.state === "selected" || (selectedNodeId != null && selectedNodeId === node.id);
@@ -37,14 +39,14 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const tone = `${edge} ${dropped ? "text-mute" : lead ? "bg-coral text-on-light" : "bg-panel text-bone"}`;
   const ring = selected && lead ? "outline outline-2 outline-offset-2 outline-bone" : "";
   const inHouse = box?.inHouse === true;
-  const kind = `${inHouse ? "Organization" : (KIND_LABEL[node.kind] ?? node.kind)}${dropped ? ", dropped" : ""}`;
+  const kind = `${w(inHouse ? "Organization" : (KIND_LABEL[node.kind] ?? node.kind))}${dropped ? ", dropped" : ""}`;
   const folded = box && box.folded > 0 ? `${box.folded} ${box.folded === 1 ? "lobbyist" : "lobbyists"}` : null;
   // Dollars sit in the organization's box (rule 7), counted from its own filings. The model's sublabel never sits in that slot, and
   // an organization never shows one at all, so model words cannot pass for a figure the code computed (review I3).
   const isOrg = box ? box.column === 1 : node.kind === "organization";
   // The figure says what it adds up: its kind and how many of the drawn filings (review I4; the legend says "only the filings drawn").
   const figure = box?.amountUsd != null
-    ? `${formatUsd(box.amountUsd)}${box.amountKind ? ` ${box.amountKind}` : ""} · ${box.amountFilings} ${box.amountFilings === 1 ? "filing" : "filings"}`
+    ? `${w(`${formatUsd(box.amountUsd)}${box.amountKind ? ` ${box.amountKind}` : ""}`)} · ${box.amountFilings} ${w(box.amountFilings === 1 ? "filing" : "filings")}`
     : null;
   const sublabel = isOrg ? null : (node.sublabel ?? null);
   // The In-house tag opens the box's own filing. A link cannot sit inside a button, so it is the button's sibling, over its corner.
@@ -60,7 +62,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         data-kind={node.kind}
         data-node-id={node.id}
         data-in-house={inHouse || undefined}
-        title={[node.label, figure ? `${figure} on the map, whole filings, all issues` : null, sublabel].filter(Boolean).join(". ")}
+        title={[node.label, figure ? w(`${figure} on the map, whole filings, all issues`) : null, sublabel].filter(Boolean).join(". ")}
         onClick={() => onSelectNode(node.id)}
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;

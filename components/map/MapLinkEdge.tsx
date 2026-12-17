@@ -8,6 +8,7 @@ import { isSolid, linkWidth, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
 import { LinkReceipt } from "./LinkReceipt";
+import { useWords } from "@/lib/plain/wording-context";
 
 /**
  * `points`: the line's own route (lib/map/route.ts), so no two lines share a stretch. `marker`: where its control sits.
@@ -25,8 +26,11 @@ const filedAmount = (l: LinkView): string | null =>
   l.relationship === "hired" && l.filedUsd !== undefined ? `${formatUsd(l.filedUsd)}${l.filedKind ? ` ${l.filedKind}` : ""}, whole filing` : null;
 
 /** "From <from> to <to>, <relationship>[, <filed amount>]": the text equivalent of the line (DESIGN.md accessibility). */
-export const linkName = (d: MapEdgeData): string =>
-  ["From " + d.fromLabel + " to " + d.toLabel, relationshipLabel(d.link.relationship as Relationship), filedAmount(d.link)].filter(Boolean).join(", ");
+/** `words`: Everyone's plain words for the filed amount (Task 31); the names are never rewritten. */
+export const linkName = (d: MapEdgeData, words: (s: string) => string = (s) => s): string => {
+  const amount = filedAmount(d.link);
+  return ["From " + d.fromLabel + " to " + d.toLabel, relationshipLabel(d.link.relationship as Relationship), amount === null ? null : words(amount)].filter(Boolean).join(", ");
+};
 
 export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
 
@@ -43,12 +47,13 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const [open, setOpen] = useState(false);
   const pointer = useRef<string>("mouse"); // the kind of pointer that pressed the square last: a touch's first tap opens the receipt
   const receiptId = useId();
+  const words = useWords();
   if (!data) return null;
   const points = data.points ?? [{ x: sourceX, y: sourceY }, { x: targetX, y: targetY }];
   const at = data.marker ?? { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 };
   const solid = isSolid(data.link.tier);
   const url = solid ? openableUrl(recordFor(data.link.recordRef)?.url) : null; // the stored record's own url (ruling 5d)
-  const name = linkName(data);
+  const name = linkName(data, words);
   const stroke = data.dropped ? "var(--dim)" : "var(--bone)";
   const square = <span aria-hidden="true" className={`block h-2.5 w-2.5 border-2 ${solid ? "bg-bone" : "bg-ground"} ${data.dropped ? "border-dim" : "border-bone"}`} />;
   const opacity = data.dim ? 0.15 : 1;

@@ -4,6 +4,7 @@
 import { formatUsd } from "@/components/evidence/style";
 import { isSolid, type LinkView } from "@/lib/map/display";
 import { typeWords } from "@/lib/panel/rows";
+import { usePlain, useWords } from "@/lib/plain/wording-context";
 
 const when = (l: LinkView): string | null =>
   l.filedPeriod && l.filedDate ? `${l.filedPeriod}, posted ${l.filedDate}` : (l.filedPeriod ?? (l.filedDate ? `Posted ${l.filedDate}` : null));
@@ -21,7 +22,9 @@ export function receiptFacts(l: LinkView): string[] {
 
 /** `url`: the filing to open, for a solid line with a stored record. `status`: what a line without one says instead. */
 export function LinkReceipt({ id, link, url, status }: { id: string; link: LinkView; url: string | null; status: string | null }) {
-  const facts = isSolid(link.tier) ? receiptFacts(link) : []; // a dashed line has no filing behind it yet
+  const w = useWords();
+  const plain = usePlain();
+  const facts = isSolid(link.tier) ? receiptFacts(link).map(w) : []; // a dashed line has no filing behind it yet
   return (
     <div
       id={id}
@@ -33,7 +36,7 @@ export function LinkReceipt({ id, link, url, status }: { id: string; link: LinkV
       {status ? <p role="status" className="m-0">{status}</p> : null}
       {url ? (
         <a href={url} target="_blank" rel="noopener noreferrer" className="nodrag nopan font-bold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-coral">
-          Open the filing
+          {plain ? "Open the government form" : "Open the filing"}
         </a>
       ) : null}
     </div>

@@ -5,6 +5,7 @@ import { MapCanvasView } from "@/components/map/MapCanvas";
 import { MapProvider } from "@/components/map/map-context";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
+import { WordingProvider } from "@/lib/plain/wording-context";
 import { installReactFlowShims } from "./rf-shims";
 
 beforeAll(installReactFlowShims);
@@ -389,5 +390,25 @@ describe("a box's name comes from its filing where a solid line carries it (map 
     expect(screen.getByRole("button", { name: /^DLA PIPER LLP \(US\)/ }).getAttribute("title")).not.toContain("$9,000");
     expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" })).toBeTruthy();
     expect(document.body.textContent).not.toContain("$9,000");
+  });
+});
+
+describe("Everyone's words on the map (Task 31)", () => {
+  it("a box's figure, kind tag and title, and a line's accessible name, in plain words", () => {
+    const line: LinkView = { ...solid, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 };
+    render(
+      <RecordProvider value={{ recordFor: stored, onRetry: () => {} }}>
+        <WordingProvider value={{ plain: true, bill: false }}>
+          <MapProvider value={{ onSelectNode: () => {} }}>
+            <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={nodes} links={[line]} /></div>
+          </MapProvider>
+        </WordingProvider>
+      </RecordProvider>,
+    );
+    const box = screen.getByRole("button", { name: /^FANUC/ });
+    expect(box.textContent).toContain("$30,000 paid to the firm · 1 form");
+    expect(box.textContent).toContain("Company or group");
+    expect(box.getAttribute("title")).toContain("for all their lobbying in those quarters");
+    expect(screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired, \$30,000 paid to the firm, for all their lobbying that quarter$/ })).toBeTruthy();
   });
 });

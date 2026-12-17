@@ -1,0 +1,89 @@
+// @vitest-environment jsdom
+// Task 31: Everyone's plain words in the panel and on the map; with plain off (Reporter, or "Show official wording") the
+// components draw exactly the text they were given.
+import { cleanup, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { Bars } from "@/components/evidence/Bars";
+import { Ledger } from "@/components/evidence/Ledger";
+import { SourceChip } from "@/components/evidence/SourceChip";
+import { StatTile } from "@/components/evidence/StatTile";
+import { Timeline } from "@/components/evidence/Timeline";
+import { Legend } from "@/components/map/Legend";
+import { LinkReceipt } from "@/components/map/LinkReceipt";
+import { Panel, Section } from "@/components/workspace/Panel";
+import { WordingProvider } from "@/lib/plain/wording-context";
+import { LDA_REF, renderWith, row } from "./evidence/helpers";
+
+afterEach(cleanup);
+
+const plain = (ui: ReactElement, bill = false) => renderWith(<WordingProvider value={{ plain: true, bill }}>{ui}</WordingProvider>);
+
+describe("Everyone's wording in the panel", () => {
+  it("a stat tile, its sub-line and its source chip", () => {
+    plain(<StatTile value={150000} unit="USD" label="Reported income and expenses" sub="1 report, whole filing, all issues" sourceRef={LDA_REF} />);
+    expect(screen.getByText("Reported: paid to lobbying firms, or spent on its own lobbying")).toBeTruthy();
+    expect(screen.getByText("1 report, for all their lobbying that quarter")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /See the government form/ })).toBeTruthy();
+  });
+
+  it("the same tile with plain off is the official wording, unchanged", () => {
+    renderWith(<StatTile value={150000} unit="USD" label="Reported income and expenses" sub="1 report, whole filing, all issues" sourceRef={LDA_REF} />);
+    expect(screen.getByText("Reported income and expenses")).toBeTruthy();
+    expect(screen.getByText("LDA · 0200656a")).toBeTruthy();
+    expect(screen.queryByText(/See the government form/)).toBeNull();
+  });
+
+  it("the panel tag and a section, bars by quarter, a timeline, a ledger", () => {
+    plain(
+      <Panel title="ANTHROPIC" tag="Organization">
+        <Section title="Reported dollars by quarter" subtitle="Each quarter's reports added up; an amendment replaces the report it corrects.">
+          <Bars measure="reported income or expenses, whole filing, all issues" unit="USD" bars={[{ label: "Q3 2026", value: 150000, sourceRefs: [LDA_REF] }]} />
+          <Timeline events={[{ date: "2026-10-20", label: "Q3 2026 report: ANTHROPIC, filed by CONTINENTAL STRATEGY", kind: "filing", sourceRef: LDA_REF }]} />
+          <Ledger rows={[row({ amountLabel: "income, whole filing, all issues", badges: ["Q3 2026", "Amendment"] })]} />
+        </Section>
+      </Panel>,
+    );
+    expect(screen.getByText("Company or group")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Reported pay, three months at a time" })).toBeTruthy();
+    expect(screen.getByText(/a corrected form replaces the one it fixes/)).toBeTruthy();
+    expect(screen.getAllByText("July–September 2026")).toHaveLength(2); // the bar and the ledger badge
+    expect(screen.getByText("July–September 2026 report: ANTHROPIC, filed by CONTINENTAL STRATEGY")).toBeTruthy();
+    expect(screen.getByText("paid to the firm, for all their lobbying that quarter")).toBeTruthy();
+    expect(screen.getByText("Correction")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Q3 2026|whole filing|LDA · /);
+  });
+
+  it('on a bill the amount note says "not just this bill"', () => {
+    plain(<StatTile value={4} unit="filings" label="Filings in these records" sub="whole filing, all issues" />, true);
+    expect(screen.getByText("for all their lobbying that quarter, not just this bill")).toBeTruthy();
+    expect(screen.getByText("Government forms in these records")).toBeTruthy();
+    expect(screen.getByText("forms")).toBeTruthy();
+  });
+});
+
+describe("Everyone's wording on the map", () => {
+  it("the legend in plain words", () => {
+    plain(<Legend />);
+    const text = screen.getByRole("group", { name: "Legend" }).textContent ?? "";
+    expect(text).toContain("Solid line: one government form backs it");
+    expect(text).toContain("Dollars on a box: only the forms drawn, for all their lobbying in those quarters");
+    expect(text).not.toMatch(/whole filings|lobbies for|lobbied for/);
+  });
+
+  it("a line's receipt in plain words", () => {
+    const link = { id: "l1", from: "registrant:1", to: "client:2", relationship: "hired", tier: "ground_truth", recordRef: LDA_REF, filedClientName: "Anthropic", filedFirmName: "Continental Strategy", filedType: "Q3", filedPeriod: "Q3 2026", filedDate: "2026-10-20", filedUsd: 150000, filedKind: "income" } as never;
+    plain(<LinkReceipt id="r" link={link} url="https://lda.gov/x" status={null} />);
+    const card = screen.getByRole("group", { name: "Filing receipt" }).textContent ?? "";
+    expect(card).toContain("Who hired them: Anthropic");
+    expect(card).toContain("Lobbying firm: Continental Strategy");
+    expect(card).toContain("July–September 2026, posted 2026-10-20");
+    expect(card).toContain("$150,000 paid to the firm, for all their lobbying that quarter");
+    expect(screen.getByRole("link", { name: "Open the government form" })).toBeTruthy();
+  });
+
+  it("with plain off the legend and receipt are unchanged", () => {
+    renderWith(<Legend />);
+    expect(screen.getByText("Solid line: one filed record")).toBeTruthy();
+  });
+});

@@ -4,16 +4,18 @@
 import type { LedgerProps, LedgerRowData } from "@/lib/openui/evidence-schema";
 import { SourceChip } from "./SourceChip";
 import { BADGE, BLOCK, CELL, H3, HEAD, MONO, NOTE, TABLE, formatUsd } from "./style";
+import { useWords } from "@/lib/plain/wording-context";
 
 const FILED_BY_WORDS = { committee: "Filed by the committee", campaign: "Filed by the campaign" } as const;
 
 /** Two columns so a row reads in the 440px side panel: the filing (date, badges, who to whom) and the amount with its source. */
 function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
+  const w = useWords();
   return (
     <table className={TABLE}>
       <thead>
         <tr>
-          <th scope="col" className={HEAD}>Filing</th>
+          <th scope="col" className={HEAD}>{w("Filing")}</th>
           <th scope="col" className={`${HEAD} text-right`}>Amount</th>
         </tr>
       </thead>
@@ -24,15 +26,15 @@ function RowsTable({ rows }: { rows: readonly LedgerRowData[] }) {
               <span className={MONO}>{r.date}</span>
               {r.badges && r.badges.length > 0 ? (
                 <span className="mt-1 flex flex-wrap gap-1">
-                  {r.badges.map((b) => <span key={b} className={BADGE}>{b}</span>)}
+                  {r.badges.map((b) => <span key={b} className={BADGE}>{w(b)}</span>)}
                 </span>
               ) : null}
-              <p className="mt-1"><span className={NOTE}>From</span> {r.from}</p>
-              <p><span className={NOTE}>To</span> {r.to}</p>
+              <p className="mt-1"><span className={NOTE}>{w("From")}</span> {r.from}</p>
+              <p><span className={NOTE}>{w("To")}</span> {r.to}</p>
             </td>
             <td className={`${CELL} text-right`}>
               <span className={MONO}>{formatUsd(r.amountUsd)}</span>
-              <span className={`block ${NOTE}`}>{r.amountLabel}</span>
+              <span className={`block ${NOTE}`}>{w(r.amountLabel)}</span>
               {r.filedBy ? <span className={`block ${NOTE}`}>{FILED_BY_WORDS[r.filedBy]}</span> : null}
               <span className="mt-1 block"><SourceChip sourceRef={r.sourceRef} label={r.sourceLabel ?? r.sourceRef} tier={r.tier} /></span>
             </td>

@@ -1,6 +1,8 @@
 "use client";
 // The filing behind a figure. The link is the url the cached record carries (recordFor); nothing is built from the ref.
 import type { SourceChipProps } from "@/lib/openui/evidence-schema";
+import { usePlain } from "@/lib/plain/wording-context";
+import { PLAIN_SOURCE_LABEL } from "@/lib/plain/words";
 import { useRecordContext } from "@/lib/records/record-context";
 
 /** The LDA host that no longer resolves. Records cached before the move can still carry it, so links are rewritten here. */
@@ -35,7 +37,9 @@ const TIER_WORDS: Partial<Record<NonNullable<SourceChipProps["tier"]>, string>> 
 export function SourceChip({ sourceRef, label, date, tier }: SourceChipProps) {
   const { recordFor } = useRecordContext();
   const url = openableUrl(recordFor(sourceRef)?.url);
-  const shown = label === sourceRef ? shortRef(sourceRef) : label;
+  const plain = usePlain();
+  // Everyone sees "See the government form" in place of the raw ref; the full ref stays in the title and the accessible name.
+  const shown = label === sourceRef ? (plain ? PLAIN_SOURCE_LABEL : shortRef(sourceRef)) : label;
   const text = date ? `${shown}, ${date}` : shown;
   const tierWord = tier ? TIER_WORDS[tier] : undefined;
   return (
