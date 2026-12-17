@@ -1,0 +1,317 @@
+{
+  "bill": {
+    "bill": {
+      "actions": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/118/hr/7676/actions?format=json"
+      },
+      "committees": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/7676/committees?format=json"
+      },
+      "congress": 118,
+      "constitutionalAuthorityStatementText": "<pre>\n[Congressional Record Volume 170, Number 45 (Wednesday, March 13, 2024)]\n[House]\nFrom the Congressional Record Online through the Government Publishing Office [<a href=\"https://www.gpo.gov\">www.gpo.gov</a>]\nBy Mr. SCHIFF:\nH.R. 7676.\nCongress has the power to enact this legislation pursuant\nto the following:\nArticle I, Section 8 of the U.S. Constitution\nThe single subject of this legislation is:\nJudiciary\n[Page H1182]\n</pre>",
+      "cosponsors": {
+        "count": 12,
+        "countIncludingWithdrawnCosponsors": 12,
+        "url": "https://api.congress.gov/v3/bill/118/hr/7676/cosponsors?format=json"
+      },
+      "introducedDate": "2024-03-13",
+      "latestAction": {
+        "actionDate": "2024-03-13",
+        "text": "Referred to the House Committee on the Judiciary."
+      },
+      "legislationUrl": "https://www.congress.gov/bill/118th-congress/house-bill/7676",
+      "number": "7676",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "policyArea": {
+        "name": "Crime and Law Enforcement"
+      },
+      "sponsors": [
+        {
+          "bioguideId": "S001150",
+          "district": 28,
+          "firstName": "Adam",
+          "fullName": "Rep. Schiff, Adam B. [D-CA-28]",
+          "isByRequest": "N",
+          "lastName": "Schiff",
+          "middleName": "B.",
+          "party": "D",
+          "state": "CA",
+          "url": "https://api.congress.gov/v3/member/S001150?format=json"
+        }
+      ],
+      "subjects": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/7676/subjects?format=json"
+      },
+      "textVersions": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hr/7676/text?format=json"
+      },
+      "title": "Judicial Integrity Act",
+      "titles": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/118/hr/7676/titles?format=json"
+      },
+      "type": "HR",
+      "updateDate": "2024-12-16T20:36:27Z",
+      "updateDateIncludingText": "2024-12-16T20:36:27Z"
+    },
+    "request": {
+      "billNumber": "7676",
+      "billType": "hr",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "actionCode": "H11100",
+        "actionDate": "2024-03-13",
+        "committees": [
+          {
+            "name": "Judiciary Committee",
+            "systemCode": "hsju00",
+            "url": "https://api.congress.gov/v3/committee/house/hsju00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Referred to the House Committee on the Judiciary.",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "Intro-H",
+        "actionDate": "2024-03-13",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in House",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "1000",
+        "actionDate": "2024-03-13",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in House",
+        "type": "IntroReferral"
+      }
+    ],
+    "pagination": {
+      "count": 3
+    },
+    "request": {
+      "billNumber": "7676",
+      "billType": "hr",
+      "billUrl": "https://api.congress.gov/v3/bill/118/hr/7676?format=json",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  },
+  "cosponsors": {
+    "cosponsors": [
+      {
+        "bioguideId": "J000288",
+        "district": 4,
+        "firstName": "Henry",
+        "fullName": "Rep. Johnson, Henry C. \"Hank\" [D-GA-4]",
+        "isOriginalCosponsor": true,
+        "lastName": "Johnson",
+        "middleName": "C. \"Hank\"",
+        "party": "D",
+        "sponsorshipDate": "2024-03-13",
+        "state": "GA",
+        "url": "https://api.congress.gov/v3/member/J000288?format=json"
+      },
+      {
+        "bioguideId": "N000147",
+        "district": 0,
+        "firstName": "Eleanor",
+        "fullName": "Del. Norton, Eleanor Holmes [D-DC-At Large]",
+        "isOriginalCosponsor": true,
+        "lastName": "Norton",
+        "middleName": "Holmes",
+        "party": "D",
+        "sponsorshipDate": "2024-03-13",
+        "state": "DC",
+        "url": "https://api.congress.gov/v3/member/N000147?format=json"
+      },
+      {
+        "bioguideId": "L000551",
+        "district": 12,
+        "firstName": "Barbara",
+        "fullName": "Rep. Lee, Barbara [D-CA-12]",
+        "isOriginalCosponsor": true,
+        "lastName": "Lee",
+        "party": "D",
+        "sponsorshipDate": "2024-03-13",
+        "state": "CA",
+        "url": "https://api.congress.gov/v3/member/L000551?format=json"
+      },
+      {
+        "bioguideId": "G000599",
+        "district": 10,
+        "firstName": "Daniel",
+        "fullName": "Rep. Goldman, Daniel S. [D-NY-10]",
+        "isOriginalCosponsor": true,
+        "lastName": "Goldman",
+        "middleName": "S.",
+        "party": "D",
+        "sponsorshipDate": "2024-03-13",
+        "state": "NY",
+        "url": "https://api.congress.gov/v3/member/G000599?format=json"
+      },
+      {
+        "bioguideId": "J000309",
+        "district": 1,
+        "firstName": "Jonathan",
+        "fullName": "Rep. Jackson, Jonathan L. [D-IL-1]",
+        "isOriginalCosponsor": true,
+        "lastName": "Jackson",
+        "middleName": "L.",
+        "party": "D",
+        "sponsorshipDate": "2024-03-13",
+        "state": "IL",
+        "url": "https://api.congress.gov/v3/member/J000309?format=json"
+      },
+      {
+        "bioguideId": "R000617",
+        "district": 3,
+        "firstName": "Delia",
+        "fullName": "Rep. Ramirez, Delia C. [D-IL-3]",
+        "isOriginalCosponsor": true,
+        "lastName": "Ramirez",
+        "middleName": "C.",
+        "party": "D",
+        "sponsorshipDate": "2024-03-13",
+        "state": "IL",
+        "url": "https://api.congress.gov/v3/member/R000617?format=json"
+      },
+      {
+        "bioguideId": "G000586",
+        "district": 4,
+        "firstName": "Jesús",
+        "fullName": "Rep. García, Jesús G. \"Chuy\" [D-IL-4]",
+        "isOriginalCosponsor": false,
+        "lastName": "García",
+        "middleName": "G. \"Chuy\"",
+        "party": "D",
+        "sponsorshipDate": "2024-03-19",
+        "state": "IL",
+        "url": "https://api.congress.gov/v3/member/G000586?format=json"
+      },
+      {
+        "bioguideId": "C001068",
+        "district": 9,
+        "firstName": "Steve",
+        "fullName": "Rep. Cohen, Steve [D-TN-9]",
+        "isOriginalCosponsor": false,
+        "lastName": "Cohen",
+        "party": "D",
+        "sponsorshipDate": "2024-03-19",
+        "state": "TN",
+        "url": "https://api.congress.gov/v3/member/C001068?format=json"
+      },
+      {
+        "bioguideId": "R000606",
+        "district": 8,
+        "firstName": "Jamie",
+        "fullName": "Rep. Raskin, Jamie [D-MD-8]",
+        "isOriginalCosponsor": false,
+        "lastName": "Raskin",
+        "party": "D",
+        "sponsorshipDate": "2024-03-26",
+        "state": "MD",
+        "url": "https://api.congress.gov/v3/member/R000606?format=json"
+      },
+      {
+        "bioguideId": "L000602",
+        "district": 12,
+        "firstName": "Summer",
+        "fullName": "Rep. Lee, Summer L. [D-PA-12]",
+        "isOriginalCosponsor": false,
+        "lastName": "Lee",
+        "middleName": "L.",
+        "party": "D",
+        "sponsorshipDate": "2024-03-26",
+        "state": "PA",
+        "url": "https://api.congress.gov/v3/member/L000602?format=json"
+      },
+      {
+        "bioguideId": "M001223",
+        "district": 2,
+        "firstName": "Seth",
+        "fullName": "Rep. Magaziner, Seth [D-RI-2]",
+        "isOriginalCosponsor": false,
+        "lastName": "Magaziner",
+        "party": "D",
+        "sponsorshipDate": "2024-07-22",
+        "state": "RI",
+        "url": "https://api.congress.gov/v3/member/M001223?format=json"
+      },
+      {
+        "bioguideId": "L000273",
+        "district": 3,
+        "firstName": "Teresa",
+        "fullName": "Rep. Leger Fernandez, Teresa [D-NM-3]",
+        "isOriginalCosponsor": false,
+        "lastName": "Leger Fernandez",
+        "party": "D",
+        "sponsorshipDate": "2024-08-02",
+        "state": "NM",
+        "url": "https://api.congress.gov/v3/member/L000273?format=json"
+      }
+    ],
+    "pagination": {
+      "count": 12,
+      "countIncludingWithdrawnCosponsors": 12
+    },
+    "request": {
+      "billNumber": "7676",
+      "billType": "hr",
+      "billUrl": "https://api.congress.gov/v3/bill/118/hr/7676?format=json",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  },
+  "committees": {
+    "committees": [
+      {
+        "activities": [
+          {
+            "date": "2024-03-13T13:04:30Z",
+            "name": "Referred To"
+          }
+        ],
+        "chamber": "House",
+        "name": "Judiciary Committee",
+        "systemCode": "hsju00",
+        "type": "Standing",
+        "url": "https://api.congress.gov/v3/committee/house/hsju00?format=json"
+      }
+    ],
+    "pagination": {
+      "count": 1
+    },
+    "request": {
+      "billNumber": "7676",
+      "billType": "hr",
+      "billUrl": "https://api.congress.gov/v3/bill/118/hr/7676?format=json",
+      "congress": "118",
+      "contentType": "application/json",
+      "format": "json"
+    }
+  }
+}

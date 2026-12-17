@@ -71,4 +71,19 @@ describe("memberProfiles", () => {
     const p = memberProfiles(b, () => ({ chamber: "sen", social: { twitter: "bad handle/../x", bluesky: "ok.bsky.social" }, committees: [] }))[0]!;
     expect(p.roster!.accounts.map((a) => a.service)).toEqual(["bluesky"]);
   });
+
+  it("the chamber is the record's, as of the bill's Congress; the roster's chamber shows only as 'now' (review I6)", () => {
+    const r = JSON.parse(readFileSync("tests/fixtures/congress/hr7676-118.json", "utf8"));
+    const x = r.bill.bill;
+    const b = { congress: 118, type: "HR", number: "7676", title: x.title, introducedDate: x.introducedDate, sponsors: x.sponsors, cosponsors: [], committees: [], actions: [], latestAction: null } as unknown as CongressBill;
+    const p = memberProfiles(b, rosterEntry)[0]!;
+    expect(p).toMatchObject({ bioguideId: "S001150", name: "Rep. Adam B. Schiff", chamber: "House", chamberNow: "Senate", district: 28 });
+    expect(memberProfile.safeParse(p).success).toBe(true);
+  });
+
+  it("a member in the same chamber now carries no 'now'", async () => {
+    const ps = memberProfiles(await s1367(), rosterEntry);
+    expect(ps[0]).toMatchObject({ chamber: "Senate" });
+    expect(ps[0]!.chamberNow).toBeUndefined();
+  });
 });

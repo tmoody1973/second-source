@@ -121,7 +121,8 @@ function Links({ roster }: { roster: NonNullable<MemberProfileProps["roster"]> }
 
 export function MemberProfile(m: MemberProfileProps) {
   const plain = usePlain();
-  const where = [partyState(m, plain), m.chamber].filter(Boolean).join(" · ");
+  const now = m.chamberNow ? (plain ? `now in the ${m.chamberNow}` : `now ${m.chamberNow}`) : null;
+  const where = [partyState(m, plain), m.chamber, now].filter(Boolean).join(" · ");
   return (
     <section aria-label={`Member card: ${m.name}`} className="flex flex-col gap-4 border-2 border-bone bg-panel p-4 text-bone">
       <header className="flex gap-4">
@@ -145,7 +146,7 @@ export function MemberProfile(m: MemberProfileProps) {
         </>
       ) : (
         <p role="status" className="border-t border-rule pt-4 text-[13px]">
-          {`congress-legislators has no entry for bioguide id ${m.bioguideId}, so committees, website and accounts are not shown.`}
+          {`congress-legislators' list of current members has no entry for bioguide id ${m.bioguideId}, so committees, website and accounts are not shown. A former member is not on that list.`}
         </p>
       )}
       <MemberSaid m={m} />

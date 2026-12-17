@@ -17,11 +17,11 @@ function names(m: BillMember): { name: string; last?: string } {
   return { name, ...(m.lastName ? { last: m.lastName } : {}) };
 }
 
-const chamberOf = (m: BillMember, r: RosterEntry | null): MemberProfileProps["chamber"] => {
-  if (r?.chamber === "sen") return "Senate";
-  if (r?.chamber === "rep") return "House";
-  return /^Sen\./.test(m.fullName) ? "Senate" : /^(Rep|Del|Resident)\b/.test(m.fullName) ? "House" : undefined;
-};
+// The chamber as of the bill comes from the record's own title (review I6): a 118th Congress House bill's sponsor who
+// is a senator now is "Rep." on that record. The snapshot's chamber is today's, and shows only as "now" when it differs.
+const recordChamber = (m: BillMember): MemberProfileProps["chamber"] =>
+  /^Sen\./.test(m.fullName) ? "Senate" : /^(Rep|Del|Resident)\b/.test(m.fullName) ? "House" : undefined;
+const rosterChamber = (r: RosterEntry | null): MemberProfileProps["chamber"] => (r?.chamber === "sen" ? "Senate" : r?.chamber === "rep" ? "House" : undefined);
 
 // Each handle must fit its service's pattern before it becomes a link; anything else is left off, never repaired.
 const HANDLE: Readonly<Record<string, RegExp>> = {
@@ -96,7 +96,8 @@ function profile(m: BillMember, role: MemberProfileProps["role"], b: CongressBil
   if (!BIOGUIDE.test(m.bioguideId ?? "")) return null;
   const r = roster(m.bioguideId);
   const n = names(m);
-  const chamber = chamberOf(m, r);
+  const now = rosterChamber(r);
+  const chamber = recordChamber(m) ?? now;
   return {
     bioguideId: m.bioguideId,
     name: n.name,
@@ -105,6 +106,7 @@ function profile(m: BillMember, role: MemberProfileProps["role"], b: CongressBil
     state: m.state,
     ...(typeof m.district === "number" && m.district > 0 ? { district: m.district } : {}),
     ...(chamber ? { chamber } : {}),
+    ...(now && chamber && now !== chamber ? { chamberNow: now } : {}),
     role,
     bill: { label: billNumberLabel(b.type, String(b.number)), congress: b.congress, node: `bill:${b.type.toLowerCase()}${b.number}-${b.congress}` },
     ...(r ? { roster: { asOf: ROSTER_AS_OF, ...(r.website ? { website: r.website } : {}), accounts: accounts(r.social), committees: committees(r, referred) } } : {}),

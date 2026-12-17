@@ -6,9 +6,11 @@ import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { MemberProfile } from "@/components/evidence/MemberProfile";
 import { PanelChromeProvider } from "@/components/workspace/panel-chrome";
 import { billCard } from "@/lib/bill/card";
 import type { RecordRef } from "@/lib/domain";
+import { memberProfiles } from "@/lib/member/card";
 import type { Roster } from "@/lib/member/roster";
 import { rosterEntry } from "@/lib/member/roster";
 import { libraryFor } from "@/lib/openui/persons";
@@ -142,7 +144,8 @@ describe("clickable members on the bill card", () => {
     draw(program(() => null));
     fireEvent.click(screen.getByRole("button", { name: /^Sen\. Christopher A\. Coons, open/ }));
     const card = screen.getByRole("region", { name: /^Member card/ });
-    expect(card.textContent).toContain("congress-legislators has no entry for bioguide id C001088");
+    expect(card.textContent).toContain("congress-legislators' list of current members has no entry for bioguide id C001088");
+    expect(card.textContent).toContain("A former member is not on that list.");
     expect(within(card).queryAllByRole("link")).toHaveLength(0);
     expect(within(card).getByRole("region", { name: "In this search" }).textContent).toContain("Sponsor of S. 1367");
   });
@@ -150,5 +153,17 @@ describe("clickable members on the bill card", () => {
   it("a member card the model writes is never drawn: MemberProfile is not in the prompt", async () => {
     const { promptFor } = await import("@/lib/openui/prompts");
     for (const p of ["everyone", "reporter", "broadcast"] as const) expect(promptFor("panel", p)).not.toContain("MemberProfile");
+  });
+
+  it("a member who has changed chambers: the bill's chamber first, then where they sit now (review I6)", () => {
+    const x = JSON.parse(readFileSync("tests/fixtures/congress/hr7676-118.json", "utf8")).bill.bill;
+    const b = { congress: 118, type: "HR", number: "7676", title: x.title, introducedDate: x.introducedDate, sponsors: x.sponsors, cosponsors: [], committees: [], actions: [], latestAction: null } as unknown as CongressBill;
+    const m = memberProfiles(b, rosterEntry)[0]!;
+    for (const plain of [true, false]) {
+      render(<WordingProvider value={{ plain, bill: true }}><MemberProfile {...m} /></WordingProvider>);
+      const card = screen.getByRole("region", { name: /^Member card/ });
+      expect(card.textContent).toContain(plain ? "Democrat, California's 28th district · House · now in the Senate" : "D-CA-28 · House · now Senate");
+      cleanup();
+    }
   });
 });
