@@ -121,7 +121,7 @@ describe("billLoader", () => {
   // that name the bill (found by a client's or firm's search): the card counts those too, once, and says how many.
   it("counts the filings the app already holds that name the bill, which the bill search did not return", async () => {
     const held = { ...filing(60, 2026, 2, 1374), filing_uuid: "00000000-0000-4000-8000-000000000060" };
-    await putRecords(db, [{ ref: `lda:${held.filing_uuid}` as never, source: "lda", nativeId: held.filing_uuid, url: held.filing_document_url as string, fetchedAt: "2026-12-17T00:00:00.000Z", payload: held }]);
+    await putRecords(db, [{ ref: `lda:${held.filing_uuid}` as never, source: "lda", nativeId: held.filing_uuid, url: "https://lda.gov/filings/public/filing/60/print/", fetchedAt: "2026-12-17T00:00:00.000Z", payload: held }]);
     const found = filing(61, 2026, 3, 1374);
     const r = await billLoader({ db, sources: sources(bill("1374"), ok([found])) })("bill:s1374-119");
     expect(r?.lobbying).toMatchObject({ status: "ok", alsoHeld: 1 });
