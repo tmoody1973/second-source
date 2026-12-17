@@ -2,7 +2,7 @@
 // Task 31: whether the components draw Everyone's plain words. Off by default, so the reporter's screen and every component
 // outside a provider draw the text they were given, unchanged. `bill`: the panel is a bill's, so amount notes say "this bill".
 import { createContext, useCallback, useContext } from "react";
-import { plainText } from "./words";
+import { plainFree, plainText } from "./words";
 
 export type Wording = { readonly plain: boolean; readonly bill: boolean };
 
@@ -16,4 +16,10 @@ export const usePlain = (): boolean => useContext(WordingContext).plain;
 export function useWords(): (text: string) => string {
   const { plain, bill } = useContext(WordingContext);
   return useCallback((text: string) => (plain ? plainText(text, { bill }) : text), [plain, bill]);
+}
+
+/** The same for text the model or a hunt writes (section titles, lead headlines, bar captions): no lone-word swaps (review I5). */
+export function useFreeWords(): (text: string) => string {
+  const { plain, bill } = useContext(WordingContext);
+  return useCallback((text: string) => (plain ? plainFree(text, { bill }) : text), [plain, bill]);
 }

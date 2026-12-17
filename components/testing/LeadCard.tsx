@@ -7,13 +7,13 @@ import type { LeadCardProps, RunCheckResult } from "@/lib/openui/testing-schema"
 import { CoverageList } from "@/components/web/CoverageList";
 import { CheckSteps } from "./CheckSteps";
 import { VerdictChip } from "./VerdictChip";
-import { useWords } from "@/lib/plain/wording-context";
+import { useFreeWords } from "@/lib/plain/wording-context";
 
 export const LEAD_FOOTER = "This screen shows records and dates. It does not say why anyone acted, or that anything was improper.";
 
 export function LeadCard({ leadId, headline, patternName, evidenceRefs, status, steps, droppedBy }: LeadCardProps) {
   // The server's verdict after each check replaces the status the card arrived with.
-  const w = useWords();
+  const w = useFreeWords(); // a hunt's headline carries names from the records (review I5)
   const [live, setLive] = useState<Pick<NonNullable<RunCheckResult["lead"]>, "status" | "droppedBy"> | null>(null);
   const shownStatus = live?.status ?? status;
   const shownDropped = live ? live.droppedBy : droppedBy;

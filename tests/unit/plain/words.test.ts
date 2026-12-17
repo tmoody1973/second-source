@@ -1,6 +1,6 @@
 // Task 31: the label swaps Everyone sees. The official text stays the input, so the toggle can show it again.
 import { describe, expect, it } from "vitest";
-import { plainText } from "@/lib/plain/words";
+import { plainFree, plainText } from "@/lib/plain/words";
 
 const off = { bill: false };
 const bill = { bill: true };
@@ -48,5 +48,35 @@ describe("plainText", () => {
     );
     expect(plainText("The 2026 filing shows expenses.", off)).toBe("The 2026 form shows spending on its own lobbying.");
     expect(plainText("Clients on these filings", off)).toBe("Who hired them, on these forms");
+  });
+});
+
+describe("plainFree: text the model or a hunt writes, or a name (review I5)", () => {
+  it("never rewrites a single word inside a bill name, a title or a party name", () => {
+    for (const s of [
+      "Forms that name H.J.Res. 7, a proposed constitutional amendment",
+      "The income tax bill",
+      "Small business expenses relief",
+      "Clients for Fair income",
+      "filing season",
+    ]) expect(plainFree(s, off)).toBe(s);
+  });
+
+  it("still swaps the exact labels, the server's phrases, the hunts' headline shapes and the periods", () => {
+    expect(plainFree("filings", off)).toBe("forms");
+    expect(plainFree("Reported dollars by quarter", off)).toBe("Reported pay, three months at a time");
+    expect(plainFree("Career, as listed on filings", off)).toBe("Career, as listed on forms");
+    expect(plainFree("Each firm whose filings list this lobbyist, first to latest filing", off)).toBe("Each firm whose forms list this lobbyist, first to latest form");
+    expect(plainFree("Newest first. The 12 most recent of 40 filings.", off)).toBe("Newest first. The 12 most recent of 40 forms.");
+    expect(plainFree("One row per filing, newest first.", off)).toBe("One row per form, newest first.");
+    expect(plainFree("Counted by the app from the filings, never by the model.", off)).toBe("Counted by the app from the forms, never by the model.");
+    expect(plainFree("The third quarter 2026 filing shows income of $90,000, 4 times this filer's median of $20,000 across 8 filings.", off)).toBe(
+      "The third quarter 2026 form shows pay to the firm of $90,000, 4 times this filer's median of $20,000 across 8 forms.",
+    );
+    expect(plainFree("The same wording appears in 6 filings from 1 registrants and 1 clients.", off)).toBe(
+      "The same wording appears in 6 forms from 1 lobbying firms and 1 organizations that hired them.",
+    );
+    expect(plainFree("An amendment sits beside the report it amends (x).", off)).toBe("A correction sits beside the report it corrects (x).");
+    expect(plainFree("Q3 2026", off)).toBe("July–September 2026");
   });
 });

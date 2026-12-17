@@ -2,7 +2,7 @@
 // The side panel (mockups 01 to 04): 24px padding, 16px between blocks, a mono tag over the title. The workspace's
 // column draws the rule on its left edge, so it is there before any panel arrives.
 import type { ReactNode } from "react";
-import { useWords } from "@/lib/plain/wording-context";
+import { useFreeWords, useWords } from "@/lib/plain/wording-context";
 
 export function Panel({ title, tag, children }: { title: string; tag?: string; children: ReactNode }) {
   const w = useWords();
@@ -19,7 +19,7 @@ export function Panel({ title, tag, children }: { title: string; tag?: string; c
 
 /** A titled part of the panel: heading, one plain line on what it shows, then its blocks (a 2-column grid for stat tiles). */
 export function Section({ title, subtitle, columns = 1, children }: { title: string; subtitle?: string; columns?: 1 | 2; children: ReactNode }) {
-  const w = useWords();
+  const w = useFreeWords(); // the model may write a section's title (review I5)
   return (
     <section aria-label={w(title)} className="flex flex-col gap-3">
       <header className="flex flex-col gap-0.5">

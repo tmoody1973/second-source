@@ -53,6 +53,17 @@ describe("Everyone's wording in the panel", () => {
     expect(document.body.textContent).not.toMatch(/Q3 2026|whole filing|LDA · /);
   });
 
+  it("a model-written section title and a party name in a bar keep their words (review I5)", () => {
+    plain(
+      <Section title="Forms that name H.J.Res. 7, a proposed constitutional amendment">
+        <Bars measure="filings" unit="filings" bars={[{ label: "Clients for Fair income", value: 3, sourceRefs: [LDA_REF] }, { label: "Q3 2026", value: 1, sourceRefs: [LDA_REF] }]} />
+      </Section>,
+    );
+    expect(screen.getByRole("heading", { name: "Forms that name H.J.Res. 7, a proposed constitutional amendment" })).toBeTruthy();
+    expect(screen.getByText("Clients for Fair income")).toBeTruthy();
+    expect(screen.getByText("July–September 2026")).toBeTruthy();
+  });
+
   it("a figure's list of sources counts forms", () => {
     plain(<StatTile value={2} unit="filings" label="Filings in these records" sourceRefs={[LDA_REF, "lda:00378105-c9a7-4056-9518-092b71a301a1"]} />);
     expect(screen.getByText("2 forms")).toBeTruthy();
