@@ -44,14 +44,15 @@ const growthFits = () => calls().filter((o) => o.minZoom === undefined || o.minZ
 const boxes = (n: number) => Array.from({ length: n }, (_, i) => box(i + 1));
 
 describe("the map fits what it draws", () => {
-  it("refits the whole map, with padding that clears the status line, each time it gains boxes", () => {
+  // T30a: the status line moved above the canvas (Workspace), so the top padding no longer has to clear it.
+  it("refits the whole map, with padding on every side, each time it gains boxes", () => {
     const { rerender } = render(view([box(1), box(2)]));
     const before = wholeMapFits().length;
     rerender(view([box(1), box(2), box(3), box(4)]));
     const after = wholeMapFits();
     expect(after.length).toBe(before + 1);
     const opts = after.at(-1) as { padding: { top: string } };
-    expect(parseFloat(opts.padding.top)).toBeGreaterThanOrEqual(48);
+    expect(parseFloat(opts.padding.top)).toBeGreaterThanOrEqual(24);
     rerender(view([box(1), box(2), box(3), box(4)])); // same boxes: no refit
     expect(wholeMapFits().length).toBe(before + 1);
   });
@@ -109,5 +110,18 @@ describe("the map fits what it draws", () => {
     const legend = screen.getByRole("group", { name: "Legend" });
     expect(container.querySelector(".react-flow")?.contains(legend)).toBe(false);
     expect(legend.className).not.toMatch(/border/);
+  });
+});
+
+// T30a: after a pan or zoom, one button frames the whole map again, at no less than the reading zoom; it sits in the legend row,
+// outside the flow area, so it never covers a box.
+describe("Fit map", () => {
+  it("is a real button below the canvas that fits the whole map, never under the reading zoom", () => {
+    const { container } = render(view([box(1), box(2)]));
+    const button = screen.getByRole("button", { name: "Fit map" });
+    expect(container.querySelector(".react-flow")?.contains(button)).toBe(false);
+    fitView.mockClear();
+    fireEvent.click(button);
+    expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ minZoom: 1, duration: 300 }));
   });
 });

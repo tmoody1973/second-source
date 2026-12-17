@@ -1,6 +1,6 @@
 "use client";
 import "@xyflow/react/dist/style.css";
-import { Position, ReactFlow, useReactFlow, useViewportStore, type EdgeTypes, type NodeTypes, type OnMoveStart } from "@xyflow/react";
+import { Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, type EdgeTypes, type NodeTypes, type OnMoveStart } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
@@ -65,6 +65,20 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
     void setViewport(branchView(getNodesBounds(branch), tapped, width, height), { duration: 0 });
   }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef]);
   return null;
+}
+
+/** "Fit map" (T30a): the whole map back in view after a pan or zoom, never below the reading zoom. */
+function FitButton() {
+  const { fitView } = useReactFlow();
+  return (
+    <button
+      type="button"
+      onClick={() => void fitView({ padding: FIT_PADDING, minZoom: READABLE_ZOOM, duration: 300 })}
+      className="min-h-11 shrink-0 border-2 border-bone bg-panel px-3 font-mono text-xs uppercase tracking-wider text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+    >
+      Fit map
+    </button>
+  );
 }
 
 const handles = [
@@ -177,6 +191,7 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
   }, [nodes, scene, hover]);
 
   return (
+    <ReactFlowProvider>
     <div className={`flex h-full w-full flex-col bg-ground${settling ? " map-settling" : ""}`}>
       <div className="min-h-0 flex-1">
         <ReactFlow
@@ -197,8 +212,12 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
           <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} />
         </ReactFlow>
       </div>
-      {/* Outside the flow area, as in mockup 01, so it can never cover a box (finding 2). */}
-      <div className="shrink-0 px-6 pb-5 pt-2"><Legend /></div>
+      {/* Outside the flow area, as in mockup 01, so neither can cover a box (finding 2). */}
+      <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2">
+        <div className="min-w-0 flex-1"><Legend /></div>
+        <FitButton />
+      </div>
     </div>
+    </ReactFlowProvider>
   );
 }

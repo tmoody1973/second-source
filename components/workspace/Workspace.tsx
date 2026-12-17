@@ -150,8 +150,10 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
         </div>
         <main className="flex min-h-0 flex-1">
           <WordingProvider value={mapWords}>
-          <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={expanded} className="relative min-w-0 flex-1 bg-ground">
-            {inv.map !== "" || inv.work !== null ? <div className="absolute top-5 left-6 z-10"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div> : null}
+          <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={expanded} className="flex min-w-0 flex-1 flex-col bg-ground">
+            {/* Above the canvas, not over it (T30a): the first box can never sit under the "N of M nodes shown" line. */}
+            {inv.map !== "" || inv.work !== null ? <div className="shrink-0 px-6 pt-4 pb-1"><MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} /></div> : null}
+            <div className="relative min-h-0 flex-1">
             {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
             {inv.map === "" ? (
               <div className="absolute bottom-5 left-6"><Legend /></div>
@@ -163,6 +165,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
                 </MapProvider>
               </div>
             )}
+            </div>
           </section>
           </WordingProvider>
           {/* The 480px column stays in the row while the panel is expanded over the page, so the map does not move. */}

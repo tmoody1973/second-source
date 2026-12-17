@@ -8,8 +8,8 @@ import { getViewportForBounds, type Rect, type Viewport } from "@xyflow/react";
 export const READABLE_ZOOM = 1;
 export const MAX_ZOOM = 2;
 
-/** Room kept clear around a fit. The top clears the status line drawn over the canvas (Workspace's MapStatus). */
-export const FIT_PAD = { top: 56, right: 24, bottom: 24, left: 24 } as const;
+/** Room kept clear around a fit. The status line sits above the canvas (Workspace), so the top needs no more than the sides. */
+export const FIT_PAD = { top: 24, right: 24, bottom: 24, left: 24 } as const;
 export const FIT_PADDING = { top: `${FIT_PAD.top}px`, right: `${FIT_PAD.right}px`, bottom: `${FIT_PAD.bottom}px`, left: `${FIT_PAD.left}px` } as const;
 
 /** The zoom that fits these bounds in a width × height canvas, unclamped below (so a caller can see it is too small). */
