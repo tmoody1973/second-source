@@ -16,6 +16,7 @@ import { readArticle } from "./article";
 import { compareArticle, type CheckRow, type Comparison } from "./compare";
 import { resultId } from "./ids";
 import type { HttpDeps } from "./monid";
+import { clearSaidCache } from "./member";
 import { newsQuery, searchNews, webCaps, type Ran, type WebEnv, type WebHit } from "./search";
 
 export type WebDeps = { env: WebEnv; http?: HttpDeps; now?: () => number };
@@ -90,4 +91,7 @@ export async function checkArticle(db: Db, node: string, url: string, deps: WebD
 }
 
 /** Test seam: forget cached searches. */
-export const clearWebCache = (): void => searches.clear();
+export const clearWebCache = (): void => {
+  searches.clear();
+  clearSaidCache();
+};

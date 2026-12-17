@@ -21,6 +21,12 @@ import { isRecordRef } from "@/lib/map/check-link";
 import { resultUrl } from "@/lib/web/ids";
 import { webCaps } from "@/lib/web/search";
 import { checkArticle, webCoverage, webSubject, type WebDeps } from "@/lib/web/tools";
+import { readBill } from "@/lib/bill/load";
+import { memberProfiles } from "@/lib/member/card";
+import { rosterEntry } from "@/lib/member/roster";
+import type { MemberProfileProps } from "@/lib/openui/member-schema";
+import type { CongressBill } from "@/lib/sources/congress";
+import { memberSaidCached } from "@/lib/web/member";
 
 export type ToolDeps = {
   db: Db;
@@ -34,7 +40,8 @@ export type ToolDeps = {
 
 const serverWeb = (): WebDeps => ({ env: { monidKey: process.env.MONID_API_KEY, exaKey: process.env.EXA_API_KEY } });
 
-type Ctx = ToolDeps & { guest: string; cookie: HeadersInit; subject?: string; articleUrl?: string };
+type Said = { bill: CongressBill; member: MemberProfileProps };
+type Ctx = ToolDeps & { guest: string; cookie: HeadersInit; subject?: string; articleUrl?: string; said?: Said };
 const NOT_YOURS = "This lead was not raised in an investigation you own, so its checks cannot be run here.";
 const ok = (body: unknown, c: Ctx) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...c.cookie } });
 
@@ -54,6 +61,8 @@ const SCHEMAS = {
   // Exactly one box: a box on the map, or the lead whose subject it is. Results come back as ids the server signed (SSRF).
   web_coverage: z.object(webBox).refine(oneBox, { message: "exactly one of nodeId and leadId" }),
   check_article: z.object({ ...webBox, resultId: z.string().min(3).max(4000) }).refine(oneBox, { message: "exactly one of nodeId and leadId" }),
+  // A bill box on the map and one member of it, by bioguide id; the server finds them on the bill's own record.
+  member_said: z.object({ investigationId: z.uuid(), nodeId: nodeIdArg, bioguideId: z.string().regex(/^[A-Z]\d{6}$/) }),
 } as const;
 type Name = keyof typeof SCHEMAS;
 type Args<N extends Name> = z.infer<(typeof SCHEMAS)[N]>;
@@ -86,6 +95,16 @@ async function nearMatchCall(a: Args<"resolve_near_match">, c: Ctx): Promise<Res
   return ok({ status: "ok", decision: a.decision }, c);
 }
 
+/** The bill box's record and the member on it, joined on bioguide id; null when the box is not a bill or they are not on it. */
+async function saidSubject(d: ToolDeps, node: string, bioguideId: string): Promise<Said | "unread" | null> {
+  const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(node);
+  if (!m) return null;
+  const r = await readBill(d, { congress: Number(m[3]), type: m[1]!, number: Number(m[2]) }).catch(() => null);
+  if (r?.status !== "ok") return r?.status === "none" ? null : "unread";
+  const member = memberProfiles(r.bill, rosterEntry).find((p) => p.bioguideId === bioguideId);
+  return member ? { bill: r.bill, member } : null;
+}
+
 async function call(name: Name, args: unknown, c: Ctx): Promise<Response> {
   switch (name) {
     case "get_filing":
@@ -102,6 +121,10 @@ async function call(name: Name, args: unknown, c: Ctx): Promise<Response> {
       return ok(await webCoverage(c.db, c.subject!, c.web ?? serverWeb(), c.sources), c);
     case "check_article":
       return ok(await checkArticle(c.db, c.subject!, c.articleUrl!, c.web ?? serverWeb()), c);
+    case "member_said": {
+      const w = c.web ?? serverWeb();
+      return ok(await memberSaidCached(c.subject!, c.said!.bill, c.said!.member, w.env, w.http, w.now), c);
+    }
     default: {
       const never: never = name;
       return never;
@@ -132,18 +155,25 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
   }
   let subject: string | undefined;
   let articleUrl: string | undefined;
-  if (name === "web_coverage" || name === "check_article") {
+  let said: Said | undefined;
+  if (name === "web_coverage" || name === "check_article" || name === "member_said") {
     const env = (deps.web ?? serverWeb()).env;
     const caps = webCaps(env);
-    if (!(name === "web_coverage" ? caps.search : caps.check)) return json(404, "No such tool.", cookie);
+    if (!(name === "web_coverage" ? caps.search : name === "check_article" ? caps.check : caps.said)) return json(404, "No such tool.", cookie);
     subject = (await webSubject(deps.db, `guest:${guest.id}`, parsed.data as Args<"web_coverage">)) ?? undefined;
     if (subject === undefined) return json(404, "That box is not on a map you own.", cookie);
     if (name === "check_article") {
       articleUrl = resultUrl(env.monidKey!, subject, (parsed.data as Args<"check_article">).resultId) ?? undefined;
       if (articleUrl === undefined) return json(400, "Invalid request. resultId: not a result this server returned for this box.", cookie);
     }
+    if (name === "member_said") {
+      const found = await saidSubject(deps, subject, (parsed.data as Args<"member_said">).bioguideId);
+      if (found === "unread") return json(503, "The bill's Congress.gov record could not be read just now. Try again.", cookie);
+      said = found ?? undefined;
+      if (said === undefined) return json(404, "That member is not a sponsor or co-sponsor of this bill.", cookie);
+    }
   }
   const paid = await charge(deps.db, { kind: "guest", id: guest.id, network: networkOf(req.headers, easternDay()) }, subject === undefined ? "tool" : "web");
   if (!paid.ok) return json(429, paid.message, cookie);
-  return call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl });
+  return call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl, said });
 }

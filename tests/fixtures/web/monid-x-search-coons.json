@@ -1,0 +1,108 @@
+{
+ "note": "Recorded 2026-12-17: crawl4ai /x/search from:ChrisCoons since:2025-04-01 limit 100 through Monid; first 4 of 53 rows kept, media dropped.",
+ "body": {
+  "status": "COMPLETED",
+  "provider": "crawl4ai",
+  "endpoint": "/x/search",
+  "providerResponse": {
+   "httpStatus": 200
+  },
+  "billing": {
+   "reportedCost": {
+    "currency": "USD",
+    "value": 310,
+    "unit": "MICRO_DOLLAR"
+   }
+  },
+  "output": {
+   "rows": [
+    {
+     "author": "ChrisCoons",
+     "author_name": "Senator Chris Coons",
+     "created": "2026-12-17T15:42:17Z",
+     "id": "2133588599979352394",
+     "is_quote": false,
+     "is_reply": false,
+     "is_repost": false,
+     "language": "en",
+     "likes": 248,
+     "quotes": 24,
+     "replies": 638,
+     "reposts": 84,
+     "text": "Sudan is the world's worst humanitarian crisis, with hundreds of thousands of civilian casualties over three years of conflict. Trump’s decision to end Temporary Protected Status for Sudan and send people back to face untold horrors is outrageous and cruel.",
+     "url": "https://x.com/ChrisCoons/status/2133588599979352394",
+     "views": 21752
+    },
+    {
+     "author": "ChrisCoons",
+     "author_name": "Senator Chris Coons",
+     "created": "2026-12-17T15:19:08Z",
+     "id": "2133582777467687360",
+     "is_quote": true,
+     "is_reply": false,
+     "is_repost": false,
+     "language": "en",
+     "likes": 152,
+     "quotes": 0,
+     "replies": 53,
+     "reposts": 31,
+     "text": "Trump’s veto is a heartbreaking betrayal of survivors who have fought to be heard. This overwhelming bipartisan vote underscores the need for transparency. Yet Trump would rather protect himself and his friends at the expense of survivors who deserve justice.",
+     "url": "https://x.com/ChrisCoons/status/2133582777467687360",
+     "views": 3916
+    },
+    {
+     "author": "ChrisCoons",
+     "author_name": "Senator Chris Coons",
+     "created": "2026-12-17T02:49:49Z",
+     "id": "2133394204277543369",
+     "is_quote": false,
+     "is_reply": true,
+     "is_repost": false,
+     "language": "en",
+     "likes": 22,
+     "quotes": 0,
+     "replies": 2,
+     "reposts": 3,
+     "text": "Americans rejected this path. I look forward to working with my colleagues to deliver the change they demanded.",
+     "url": "https://x.com/ChrisCoons/status/2133394204277543369",
+     "views": 1606
+    },
+    {
+     "author": "ChrisCoons",
+     "author_name": "Senator Chris Coons",
+     "created": "2026-12-17T02:49:49Z",
+     "id": "2133394202297815257",
+     "is_quote": false,
+     "is_reply": false,
+     "is_repost": false,
+     "language": "en",
+     "likes": 233,
+     "quotes": 4,
+     "replies": 39,
+     "reposts": 35,
+     "text": "I'm grateful to my colleagues for entrusting me to lead the Senate Foreign Relations Committee in the next Congress. Over the last two years, the Trump administration and Republicans have weakened our national security, hurt our prosperity, and damaged our standing in the world, leaving Americans with higher costs and less security.",
+     "url": "https://x.com/ChrisCoons/status/2133394202297815257",
+     "views": 11267
+    }
+   ],
+   "data": {
+    "meta": {
+     "blocked": [],
+     "elapsed_ms": 2022,
+     "llm_calls": 0,
+     "pages_fetched": 7,
+     "partial": true,
+     "warnings": [
+      "module: x-search: a visitor's timeline reaches only the account's newest few hundred posts; older posts may match too",
+      "module: x-search: @ChrisCoons · 53 posts as a visitor sees them"
+     ]
+    }
+   }
+  }
+ },
+ "read": {
+  "count": 53,
+  "from": "2026-12-02T00:11:32Z",
+  "to": "2026-12-17T15:42:17Z"
+ }
+}

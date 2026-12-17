@@ -35,5 +35,10 @@ describe("toolsFor", () => {
     expect(url).toBe("/api/tools/check_article");
     expect(JSON.parse(String(init.body))).toEqual({ nodeId: "client:1", resultId: "x.y", investigationId: INV });
     await expect(toolsFor(null, { search: true, check: true }).web_coverage!({ nodeId: "client:1" })).rejects.toThrow();
+    expect(Object.keys(searchOnly)).not.toContain("member_said");
+    await toolsFor(INV, { search: true, check: true, said: true }).member_said!({ nodeId: "bill:s1367-119", bioguideId: "C001088" });
+    const [saidUrl, saidInit] = fetchMock.mock.calls[1]!;
+    expect(saidUrl).toBe("/api/tools/member_said");
+    expect(JSON.parse(String(saidInit.body))).toEqual({ nodeId: "bill:s1367-119", bioguideId: "C001088", investigationId: INV });
   });
 });

@@ -30,10 +30,10 @@ const header = (s: Seen, name: string) => new Headers(s.init.headers).get(name);
 
 describe("webCaps", () => {
   it("search needs Monid or Exa; checking an article needs Monid", () => {
-    expect(webCaps({})).toEqual({ search: false, check: false });
-    expect(webCaps({ exaKey: "x" })).toEqual({ search: true, check: false });
-    expect(webCaps({ monidKey: "m" })).toEqual({ search: true, check: true });
-    expect(webCaps({ monidKey: " " })).toEqual({ search: false, check: false });
+    expect(webCaps({})).toEqual({ search: false, check: false, said: false });
+    expect(webCaps({ exaKey: "x" })).toEqual({ search: true, check: false, said: false });
+    expect(webCaps({ monidKey: "m" })).toEqual({ search: true, check: true, said: true });
+    expect(webCaps({ monidKey: " " })).toEqual({ search: false, check: false, said: false });
   });
 });
 

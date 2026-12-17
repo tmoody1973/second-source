@@ -37,7 +37,8 @@ async function within<T>(work: Promise<T>, ms: number, late: T, failed: T, label
   }
 }
 
-async function readBill(d: ToolDeps, b: { congress: number; type: string; number: number }): Promise<BillResult> {
+/** The bill's Congress.gov record through the record cache (a day), read again when it predates summaries. */
+export async function readBill(d: ToolDeps, b: { congress: number; type: string; number: number }): Promise<BillResult> {
   const read = (age: number) => cached<CongressBill>(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), age);
   let r = await read(MAX_AGE_HOURS);
   if (r.status === "ok" && r.rows[0]?.summaries === undefined) r = await read(0);

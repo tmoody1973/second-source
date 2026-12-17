@@ -4,7 +4,7 @@
 import type { ToolMap } from "@/components/testing/tool-context";
 
 /** Which web tools the server can run: news search (Monid or Exa) and reading an article (Monid). Set in app/page.tsx. */
-export type WebCaps = { search: boolean; check: boolean };
+export type WebCaps = { search: boolean; check: boolean; /** member_said: what a sponsor or co-sponsor is saying (Monid). */ said?: boolean };
 const NO_WEB: WebCaps = { search: false, check: false };
 
 const NAMES = ["get_filing", "get_lead", "get_links", "run_check", "resolve_near_match"] as const;
@@ -32,5 +32,6 @@ export function toolsFor(investigationId: string | null, web: WebCaps = NO_WEB):
     run_check: inInvestigation("run_check"),
     ...(web.search ? { web_coverage: inInvestigation("web_coverage") } : {}),
     ...(web.check ? { check_article: inInvestigation("check_article") } : {}),
+    ...(web.said ? { member_said: inInvestigation("member_said") } : {}),
   };
 }

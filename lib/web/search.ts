@@ -4,7 +4,7 @@
 import { monidRun, type HttpDeps } from "./monid";
 
 export type WebEnv = { monidKey?: string; exaKey?: string };
-export type ToolName = "Exa" | "TinyFish" | "Firecrawl";
+export type ToolName = "Exa" | "TinyFish" | "Firecrawl" | "Crawl4AI";
 /** What actually ran, for the footer: the tool, whether Monid served it, wall time, and the cost the service returned. */
 export type Ran = { tool: ToolName; viaMonid: boolean; ms: number; costUsd: number | null; ok: boolean };
 export type WebHit = { title: string; url: string; domain: string; date: string | null };
@@ -14,7 +14,8 @@ const TIMEOUT_MS = 20_000;
 const NUM_RESULTS = 5;
 const set = (v: string | undefined): v is string => typeof v === "string" && v.trim() !== "";
 
-export const webCaps = (env: WebEnv) => ({ search: set(env.monidKey) || set(env.exaKey), check: set(env.monidKey) });
+/** `said`: "What is <member> saying about this bill?" (lib/web/member.ts) runs through Monid only. */
+export const webCaps = (env: WebEnv) => ({ search: set(env.monidKey) || set(env.exaKey), check: set(env.monidKey), said: set(env.monidKey) });
 
 /** The query, from the name the records give the node (a bill: its number and title). Exa asks for a description of the page wanted. */
 export const newsQuery = (name: string, bill = false): string => `News article reporting on lobbying ${bill ? "on" : "by"} ${name}`;
@@ -32,7 +33,7 @@ export function httpUrl(raw: unknown): URL | null {
 const dayOf = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
 
 /** null when the answer has no results array: that is a broken answer, not zero results (rule 5). */
-function hitsOf(output: unknown): WebHit[] | null {
+export function hitsOf(output: unknown): WebHit[] | null {
   const results = (output as { results?: unknown } | null)?.results;
   if (!Array.isArray(results)) return null;
   return results.flatMap((r: { title?: unknown; url?: unknown; publishedDate?: unknown }) => {
