@@ -85,6 +85,7 @@ function PanelNotice({ event: e, subject, newest }: { event: StreamEvent; subjec
     case "node_capped":
     case "done":
     case "activity":
+    case "panel_rows":
       return null;
     default: {
       const never: never = e;

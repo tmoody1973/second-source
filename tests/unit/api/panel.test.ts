@@ -134,6 +134,18 @@ describe("POST /api/ask kind panel", { timeout: 60_000 }, () => { // each panel 
     expect(await spentRow(db, `guest:${g}`)).toMatchObject({ replies: 1, cents: COST_CENTS.panel });
   });
 
+  it("sends the node's fact rows once, as panel_rows, so the dials can count again in the browser (Task 23)", async () => {
+    const es = await events(await askPanel(guest(), NODE, panelSession(db, fakeChat(PANEL))));
+    const rows = es.filter((e) => e.type === "panel_rows");
+    expect(rows).toHaveLength(1);
+    const r = rows[0] as Extract<StreamEvent, { type: "panel_rows" }>;
+    expect(r.nodeId).toBe(NODE);
+    expect(r.plain).toBe(false);
+    expect(r.cut).toBeNull();
+    expect(r.rows.map((x) => x.ref).sort()).toEqual((await uuidsOf(NODE)).map((u) => `lda:${u}`).sort());
+    expect(es.findIndex((e) => e.type === "panel_rows")).toBeLessThan(es.findIndex((e) => e.type === "done"));
+  });
+
   it("a node with no filings: one no_records event, then done; no model call, no charge", async () => {
     const g = guest();
     const calls: Calls = [];

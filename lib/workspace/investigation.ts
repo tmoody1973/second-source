@@ -3,7 +3,7 @@
 import { mergeMap, type MapProgram } from "@/lib/map/merge";
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
-import type { StreamEvent } from "@/lib/stream/events";
+import type { PanelRows, StreamEvent } from "@/lib/stream/events";
 import { hasPanelHead, panelProgram } from "@/lib/stream/panel-program";
 import type { WorkLog } from "./work-log";
 
@@ -19,6 +19,8 @@ export type InvestigationState = {
   map: MapProgram;
   panelStatements: readonly string[];
   panel: string;
+  /** The rows behind a tap panel's figures (Task 23), for the dials; null when the panel has none. */
+  panelRows: PanelRows | null;
   selectedNodeId: string | null;
   pending: { tap: number; panel: number };
   notices: readonly Notice[];
@@ -37,6 +39,7 @@ export const initialState = (person: Person = DEFAULT_PERSON): InvestigationStat
   map: "",
   panelStatements: [],
   panel: "",
+  panelRows: null,
   selectedNodeId: null,
   pending: { tap: 0, panel: 0 },
   notices: [],
@@ -64,6 +67,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "error":
     case "done":
     case "activity": // drawn by the working view, never as a notice
+    case "panel_rows": // kept with the panel for the dials, never a notice
       return "panel";
     default: {
       const never: never = e;
@@ -89,6 +93,8 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     }
     case "repaired": // the server sends the panel again, repaired: what came before it is replaced
       return notice(withPanel(s, []), e);
+    case "panel_rows":
+      return { ...s, panelRows: { nodeId: e.nodeId, rows: e.rows, cut: e.cut, plain: e.plain } };
     case "done":
     case "activity": // the working view's (./activity.ts); not part of the map or the panel
       return s;
@@ -111,6 +117,7 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
 /** A new panel is on its way, asked for `person`: the old panel and its notices go. */
 export const startPanel = (s: InvestigationState, person: Person): InvestigationState => ({
   ...withPanel(s, []),
+  panelRows: null,
   panelPerson: person,
   notices: s.notices.filter((n) => n.channel !== "panel"),
 });

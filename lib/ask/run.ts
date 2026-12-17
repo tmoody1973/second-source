@@ -100,10 +100,11 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
     const onHunts = (id: string, uuids: readonly string[] | null) => { if (uuids === null) tally.hunted.delete(id); else tally.hunted.set(id, uuids); };
     const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
+    const onRows: SessionRequest["onRows"] = (r) => side.push({ type: "panel_rows", ...r });
     const onActivity: SessionRequest["onActivity"] = (a) => side.push({ type: "activity", atMs: since(clock), ...a });
     const bills: BillRef[] = [];
     const onBill = (b: BillRef) => void bills.push(b);
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures, onActivity, onBill }), new Set(known), maxNew, clock, side);
+    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill }), new Set(known), maxNew, clock, side);
     if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, bills, known, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair

@@ -37,15 +37,18 @@ export function panelSession(db: Db, chat: PanelChat): SessionFn {
     // The figures go out first, before the hunts and the model (decision 021): counted in code, so they arrive at once.
     const cut = found.total !== undefined ? { shown: found.records.length, total: found.total } : null;
     let figures: ReturnType<typeof panelFigures> = null;
+    let rows: ReturnType<typeof factRows> = [];
     try {
       const plain = plainFor(req.person) ? { plain: true, bill: await cachedBill(db, req.nodeId) } : undefined;
-      figures = req.nodeId ? panelFigures(req.nodeId, factRows(found.records), cut, plain) : null;
+      rows = factRows(found.records);
+      figures = req.nodeId ? panelFigures(req.nodeId, rows, cut, plain) : null;
     } catch (e) {
       // A filing the counting cannot read: no figures rather than wrong ones, and the panel is still written.
       console.error(`panel: the figures failed (${e instanceof Error ? e.constructor.name : typeof e})`);
     }
     if (figures) {
       req.onFigures?.(figures.byName);
+      if (req.nodeId) req.onRows?.({ nodeId: req.nodeId, rows, cut: figures.facts.cut, plain: plainFor(req.person) });
       yield figures.text;
     }
     const written = figures

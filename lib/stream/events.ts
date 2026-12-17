@@ -1,3 +1,4 @@
+import type { FactRow, Facts } from "@/lib/panel/facts";
 import type { SourceName } from "@/lib/sources/result";
 
 export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap" | "model_wrote_figure";
@@ -22,6 +23,9 @@ export type Activity = {
   of?: number;
 };
 
+/** The rows behind a tap panel's figures, and how the server wrote them (plain: Everyone's summary sentence). */
+export type PanelRows = { nodeId: string; rows: readonly FactRow[]; cut: Facts["cut"]; plain: boolean };
+
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
 export type StreamEvent =
   | { type: "statements"; target: "map" | "panel"; text: string }
@@ -42,6 +46,8 @@ export type StreamEvent =
   // timings: ms since the request began, for the first statements event and for the end. Readers may ignore them.
   | { type: "done"; timings?: { firstStatementsMs: number | null; totalMs: number } }
   | { type: "error"; message: string }
+  // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
+  | ({ type: "panel_rows" } & PanelRows)
   // atMs: ms since the request began, when the server saw it.
   | ({ type: "activity"; atMs: number } & Activity);
 
