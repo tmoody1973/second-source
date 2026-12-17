@@ -7,11 +7,13 @@ import type { LeadCardProps, RunCheckResult } from "@/lib/openui/testing-schema"
 import { CoverageList } from "@/components/web/CoverageList";
 import { CheckSteps } from "./CheckSteps";
 import { VerdictChip } from "./VerdictChip";
+import { useWords } from "@/lib/plain/wording-context";
 
 export const LEAD_FOOTER = "This screen shows records and dates. It does not say why anyone acted, or that anything was improper.";
 
 export function LeadCard({ leadId, headline, patternName, evidenceRefs, status, steps, droppedBy }: LeadCardProps) {
   // The server's verdict after each check replaces the status the card arrived with.
+  const w = useWords();
   const [live, setLive] = useState<Pick<NonNullable<RunCheckResult["lead"]>, "status" | "droppedBy"> | null>(null);
   const shownStatus = live?.status ?? status;
   const shownDropped = live ? live.droppedBy : droppedBy;
@@ -23,7 +25,7 @@ export function LeadCard({ leadId, headline, patternName, evidenceRefs, status, 
       <header className="flex items-start justify-between gap-3">
         <div>
           <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Lead · {patternName}</p>
-          <h3 className={`mt-1 font-sans text-[17px] font-semibold normal-case leading-snug ${dropped ? "text-mute" : "text-bone"}`}>{headline}</h3>
+          <h3 className={`mt-1 font-sans text-[17px] font-semibold normal-case leading-snug ${dropped ? "text-mute" : "text-bone"}`}>{w(headline)}</h3>
         </div>
         <VerdictChip status={shownStatus} reason={dropper?.question} />
       </header>

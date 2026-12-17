@@ -32,4 +32,17 @@ describe("plainText", () => {
       "3 reports, for all their lobbying that quarter; a corrected form replaces the one it fixes",
     );
   });
+
+  it("sentence text the server writes: filings, amendments, registrants and clients (screenshot review)", () => {
+    expect(plainText("The 12 most recent of 40 filings.", off)).toBe("The 12 most recent of 40 forms.");
+    expect(plainText("These are the 40 most recent of 279 filings on record; every figure covers those 40 only.", off)).toBe(
+      "These are the 40 most recent of 279 forms on record; every figure covers those 40 only.",
+    );
+    expect(plainText("Q3 2026 amendment: X, filed by Y", off)).toBe("July–September 2026 correction: X, filed by Y");
+    expect(plainText("The same wording appears in 6 filings from 1 registrants and 1 clients.", off)).toBe(
+      "The same wording appears in 6 forms from 1 lobbying firms and 1 organizations that hired them.",
+    );
+    expect(plainText("Filings that name it", off)).toBe("Forms that name it");
+    expect(plainText("Clients on these filings", off)).toBe("Who hired them, on these forms");
+  });
 });

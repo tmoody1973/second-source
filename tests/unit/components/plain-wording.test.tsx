@@ -53,6 +53,11 @@ describe("Everyone's wording in the panel", () => {
     expect(document.body.textContent).not.toMatch(/Q3 2026|whole filing|LDA · /);
   });
 
+  it("a figure's list of sources counts forms", () => {
+    plain(<StatTile value={2} unit="filings" label="Filings in these records" sourceRefs={[LDA_REF, "lda:00378105-c9a7-4056-9518-092b71a301a1"]} />);
+    expect(screen.getByText("2 forms")).toBeTruthy();
+  });
+
   it('on a bill the amount note says "not just this bill"', () => {
     plain(<StatTile value={4} unit="filings" label="Filings in these records" sub="whole filing, all issues" />, true);
     expect(screen.getByText("for all their lobbying that quarter, not just this bill")).toBeTruthy();

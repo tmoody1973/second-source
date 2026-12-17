@@ -2,6 +2,7 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LeadCard } from "@/components/testing/LeadCard";
+import { WordingProvider } from "@/lib/plain/wording-context";
 import { codeStep, expectNoAxeViolations, LDA_REF, personStep, renderTesting } from "./helpers";
 
 afterEach(cleanup);
@@ -47,4 +48,14 @@ describe("LeadCard", () => {
     const { container } = renderTesting(<LeadCard {...base} status="open" steps={[codeStep(), personStep()]} />);
     await expectNoAxeViolations(container);
   });
+
+  it("Everyone reads the app-written headline in plain words (Task 31)", () => {
+    renderTesting(
+      <WordingProvider value={{ plain: true, bill: false }}>
+        <LeadCard {...base} headline="The same wording appears in 6 filings from 1 registrants and 1 clients." status="open" steps={[codeStep()]} />
+      </WordingProvider>,
+    );
+    expect(screen.getByRole("heading", { name: "The same wording appears in 6 forms from 1 lobbying firms and 1 organizations that hired them." })).toBeTruthy();
+  });
 });
+
