@@ -15,7 +15,7 @@ import type { NodeId, RecordRef } from "@/lib/domain";
 import { getLead, runCheck } from "@/lib/leads/store";
 import { firstHuntContext, ownsLeadHunt } from "@/lib/leads/hunts";
 import { NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
-import { guestId, networkOf, type CookieReader } from "@/lib/limits/guest";
+import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
 import { charge, easternDay } from "@/lib/limits/spend";
 import { isRecordRef } from "@/lib/map/check-link";
 import { resultUrl } from "@/lib/web/ids";
@@ -173,7 +173,7 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
       if (said === undefined) return json(404, "That member is not a sponsor or co-sponsor of this bill.", cookie);
     }
   }
-  const paid = await charge(deps.db, { kind: "guest", id: guest.id, network: networkOf(req.headers, easternDay()) }, subject === undefined ? "tool" : "web");
+  const paid = await charge(deps.db, { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, subject === undefined ? "tool" : "web");
   if (!paid.ok) return json(429, paid.message, cookie);
   return call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl, said });
 }

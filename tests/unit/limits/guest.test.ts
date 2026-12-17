@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { guestId, networkOf } from "@/lib/limits/guest";
+import { guestId, networkFor, networkOf, presenterCookie } from "@/lib/limits/guest";
 
 const UUID = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11";
 const jar = (value?: string) => ({ get: (name: string) => (name === "ss_guest" && value !== undefined ? { value } : undefined) });
@@ -61,5 +61,34 @@ describe("networkOf", () => {
   it("no address header: one shared 'unknown' network, so a missing header never escapes the cap", () => {
     expect(networkOf(h({}), "2026-12-17")).toBe(networkOf(h({}), "2026-12-17"));
     expect(networkOf(h({}), "2026-12-17")).toMatch(/^net:/);
+  });
+});
+
+// T30a: on venue wifi every guest shares one network's cap, so a demo could be locked out. A presenter key (env PRESENTER_KEY,
+// unguessable) set once through /presenter gives this browser a cookie that lifts only the network cap; the person cap and the
+// overall guest ceiling still apply.
+describe("presenter", () => {
+  const KEY = "k".repeat(40);
+  const jarOf = (v?: string) => ({ get: (n: string) => (n === "ss_presenter" && v !== undefined ? { value: v } : undefined) });
+  const headers = new Headers({ "x-forwarded-for": "203.0.113.7" });
+
+  it("a browser with the presenter cookie has no network key; any other browser keeps it", () => {
+    const cookie = presenterCookie(KEY, KEY);
+    expect(cookie).not.toBeNull();
+    const value = /ss_presenter=([^;]+)/.exec(cookie as string)?.[1];
+    expect(value).toBeDefined();
+    expect(value).not.toContain(KEY); // the key itself never sits in the cookie
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(networkFor(jarOf(value), headers, "2026-12-17", KEY)).toBeUndefined();
+    expect(networkFor(jarOf(), headers, "2026-12-17", KEY)).toBe(networkOf(headers, "2026-12-17"));
+    expect(networkFor(jarOf("forged"), headers, "2026-12-17", KEY)).toBe(networkOf(headers, "2026-12-17"));
+  });
+
+  it("a wrong key, a short key or no key set gives no cookie, and then no cookie counts", () => {
+    expect(presenterCookie("wrong".repeat(8), KEY)).toBeNull();
+    expect(presenterCookie("short", "short")).toBeNull();
+    expect(presenterCookie(KEY, undefined)).toBeNull();
+    const value = /ss_presenter=([^;]+)/.exec(presenterCookie(KEY, KEY) as string)?.[1];
+    expect(networkFor(jarOf(value), headers, "2026-12-17", undefined)).toBe(networkOf(headers, "2026-12-17"));
   });
 });

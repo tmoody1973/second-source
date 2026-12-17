@@ -2,7 +2,7 @@
 import type { ToolSources } from "@/lib/agent/tools";
 import { json, ndjson, NOT_SAVED } from "@/lib/ask/handler";
 import type { Db } from "@/lib/db/client";
-import { guestId, networkOf, type CookieReader } from "@/lib/limits/guest";
+import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
 import { easternDay } from "@/lib/limits/spend";
 import { parseTapBody } from "./body";
 import { tap, type TapChat } from "./run";
@@ -21,7 +21,7 @@ export async function handleTap(req: Request, deps: TapDeps): Promise<Response> 
   const guest = guestId(deps.cookies);
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
   const abort = new AbortController();
-  const started = await tap(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkOf(req.headers, easternDay()) }, chat: deps.chat, sources: deps.sources, signal: abort.signal });
+  const started = await tap(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, chat: deps.chat, sources: deps.sources, signal: abort.signal });
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
   if (started.status === "bad_node") return json(400, NOT_SAVED, cookie);
   return new Response(ndjson(started.events, abort), {

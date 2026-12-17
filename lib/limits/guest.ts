@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 const COOKIE = "ss_guest";
 const ONE_YEAR_SECONDS = 31_536_000;
@@ -24,4 +24,34 @@ export function guestId(cookies: CookieReader): { id: string; setCookie?: string
 export function networkOf(headers: Headers, day: string): string {
   const ip = (headers.get("x-vercel-forwarded-for") ?? headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
   return `net:${createHash("sha256").update(`${day}|${ip}`).digest("hex").slice(0, 16)}`;
+}
+
+// ---- The presenter (T30a) ----
+// On venue wifi every guest shares one network's daily cap, so a demo could be locked out by the room. The owner sets
+// PRESENTER_KEY (at least 32 random characters) and opens /presenter?key=<it> once in the demo browser: that browser gets a
+// cookie which lifts the network cap only. Its person cap and the overall guest ceiling still apply.
+
+const PRESENTER = "ss_presenter";
+const MIN_KEY = 32;
+const PRESENTER_DAYS = 7;
+
+const digest = (key: string): string => createHash("sha256").update(`second-source-presenter|${key}`).digest("hex");
+function same(a: string, b: string): boolean {
+  const [x, y] = [Buffer.from(a), Buffer.from(b)];
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+const usable = (key: string | undefined): key is string => key !== undefined && key.length >= MIN_KEY;
+
+/** The Set-Cookie for a presenter whose key is right; null otherwise (no key set, a short one, or a wrong one). */
+export function presenterCookie(given: string, key: string | undefined = process.env.PRESENTER_KEY): string | null {
+  if (!usable(key) || !same(digest(given), digest(key))) return null;
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `${PRESENTER}=${digest(key)}; Path=/; Max-Age=${PRESENTER_DAYS * 86_400}; HttpOnly; SameSite=Lax${secure}`;
+}
+
+/** The network key a guest is charged under (networkOf), or none for the presenter's browser. */
+export function networkFor(cookies: CookieReader, headers: Headers, day: string, key: string | undefined = process.env.PRESENTER_KEY): string | undefined {
+  const given = cookies.get(PRESENTER)?.value;
+  if (usable(key) && given !== undefined && same(given, digest(key))) return undefined;
+  return networkOf(headers, day);
 }

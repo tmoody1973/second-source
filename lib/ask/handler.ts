@@ -1,6 +1,6 @@
 // POST /api/ask as a plain function of a Request and its dependencies, so tests run it with a fake agent and an in-memory database.
 import type { Db } from "@/lib/db/client";
-import { guestId, networkOf, type CookieReader } from "@/lib/limits/guest";
+import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
 import { easternDay } from "@/lib/limits/spend";
 import type { RepairRequest } from "@/lib/model/autofix";
 import { encodeEvent, type StreamEvent } from "@/lib/stream/events";
@@ -45,7 +45,7 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   if (!parsed.ok) return json(400, parsed.message);
   const guest = guestId(deps.cookies);
   const abort = new AbortController();
-  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkOf(req.headers, easternDay()) }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal, loadBill: deps.loadBill });
+  const started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal, loadBill: deps.loadBill });
   const cookie: HeadersInit = guest.setCookie ? { "set-cookie": guest.setCookie } : {};
   if (started.status === "not_found") return json(404, "No such investigation.", cookie);
   if (started.status === "bad_node") return json(400, NOT_SAVED, cookie);
