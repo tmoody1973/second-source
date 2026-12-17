@@ -108,6 +108,19 @@ describe("tapContext", () => {
   });
 });
 
+describe("nodeRecords: amendments before the count (T30a: 281 on record beside the card's 271)", () => {
+  it("leaves out a report its amendment replaced, so the total counts each report once, and the amendment keeps what it replaced", async () => {
+    const fresh = await createTestDb();
+    const original = { ...CHAMBER, filing_uuid: "11111111-1111-4111-8111-111111111111", filing_type: "Q3", dt_posted: "2026-10-20T11:56:11-04:00" };
+    const amendment = { ...CHAMBER, filing_uuid: "22222222-2222-4222-8222-222222222222", filing_type: "3A", dt_posted: "2026-11-02T09:00:00-04:00" };
+    await putRecords(fresh, [asRecord(original), asRecord(amendment)]);
+    const r = await nodeRecords(fresh, "client:146969");
+    expect(r.total).toBe(1);
+    expect(r.records.map((x) => x.nativeId)).toEqual(["22222222-2222-4222-8222-222222222222"]);
+    expect((r.records[0]?.payload as LdaFiling).amends).toEqual(["11111111-1111-4111-8111-111111111111"]);
+  }, 60_000);
+});
+
 describe("savedMap", () => {
   it("writes the saved nodes as MapNode statements and is null for another owner", async () => {
     const id = await createInvestigation(db, "guest:a", { title: "t", startQuestion: "q", personSetting: "reporter" });

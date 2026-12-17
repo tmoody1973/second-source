@@ -117,6 +117,17 @@ describe("billLoader", () => {
     expect(calls).toBe(8); // three spellings and the short title, in two years, once: the second open read the cache
   });
 
+  // T30a: the card said 271 forms beside the panel's 281 on record. lda.gov's word search misses filings the app already holds
+  // that name the bill (found by a client's or firm's search): the card counts those too, once, and says how many.
+  it("counts the filings the app already holds that name the bill, which the bill search did not return", async () => {
+    const held = { ...filing(60, 2026, 2, 1374), filing_uuid: "00000000-0000-4000-8000-000000000060" };
+    await putRecords(db, [{ ref: `lda:${held.filing_uuid}` as never, source: "lda", nativeId: held.filing_uuid, url: held.filing_document_url as string, fetchedAt: "2026-12-17T00:00:00.000Z", payload: held }]);
+    const found = filing(61, 2026, 3, 1374);
+    const r = await billLoader({ db, sources: sources(bill("1374"), ok([found])) })("bill:s1374-119");
+    expect(r?.lobbying).toMatchObject({ status: "ok", alsoHeld: 1 });
+    if (r?.lobbying.status === "ok") expect(r.lobbying.rows.map((x) => x.ref).sort()).toEqual([`lda:${found.filing_uuid}`, `lda:${held.filing_uuid}`].sort());
+  });
+
   it("no filing names the bill: counted, zero", async () => {
     const r = await billLoader({ db, sources: sources(bill("1372")) })("bill:s1372-119");
     expect(r?.lobbying).toEqual({ status: "ok", rows: [], searched: ['"S. 1372"', '"S.1372"', '"S 1372"', '"TRAIN Act"'] });

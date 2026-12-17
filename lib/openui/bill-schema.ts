@@ -80,6 +80,8 @@ export const billTimelineProps = z.object({
         counted: z.number().int().min(0),
         /** The phrases lda.gov was searched for: its search is by words, so the card says how the forms were found. */
         searched: z.array(z.string()),
+        /** Of those, the forms the app already held from other searches, which the bill search did not return. */
+        alsoHeld: z.number().int().min(1).optional(),
       }),
       z.object({
         /** lda.gov did not answer, asked us to wait, had more than one search reads, or the count ran past the card's wait. */

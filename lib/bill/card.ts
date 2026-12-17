@@ -17,7 +17,7 @@ export type BillResult =
 
 /** Every filing on record that names the bill in its Congress, as rows; or why they were not counted. Never a cut list. */
 export type BillLobbying =
-  | { readonly status: "ok"; readonly rows: readonly FactRow[]; /** The phrases lda.gov was searched for. */ readonly searched: readonly string[] }
+  | { readonly status: "ok"; readonly rows: readonly FactRow[]; /** The phrases lda.gov was searched for. */ readonly searched: readonly string[]; /** Filings the app already held that name the bill, which that search did not return. */ readonly alsoHeld?: number }
   | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late"; readonly retryAfterSec?: number };
 
 const MAX_EXCERPT = 320;
@@ -98,7 +98,7 @@ function quarters(l: BillLobbying): NonNullable<BillTimelineProps["lobbying"]> {
     by.set(r.periodKey, { label: r.period, count: (by.get(r.periodKey)?.count ?? 0) + 1 });
   }
   const counted = [...by.entries()].sort(([a], [b]) => a - b).map(([, q]) => q);
-  return { quarters: counted, noQuarter: l.rows.filter((r) => r.periodKey === null || r.period === null).length, counted: l.rows.length, searched: [...l.searched] };
+  return { quarters: counted, noQuarter: l.rows.filter((r) => r.periodKey === null || r.period === null).length, counted: l.rows.length, searched: [...l.searched], ...(l.alsoHeld ? { alsoHeld: l.alsoHeld } : {}) };
 }
 
 export type BillCardInput = {

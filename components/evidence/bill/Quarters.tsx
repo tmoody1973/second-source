@@ -55,7 +55,8 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
     );
   }
   const max = Math.max(1, ...lobbying.quarters.map((q) => q.count));
-  const terms = lobbying.searched.join(", ");
+  const held = lobbying.alsoHeld ? (plain ? `, and ${forms(lobbying.alsoHeld)} the app already had from other searches` : `, plus ${lobbying.alsoHeld} already held from other searches`) : "";
+  const terms = `${lobbying.searched.join(", ")}${held}`;
   const coverage = plain
     ? `Counted from all ${forms(lobbying.counted)} on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}), found by searching lda.gov for ${terms}.`
     : `Counted from all ${lobbying.counted} filings on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}), found by searching lda.gov for ${terms}; an amendment replaces the report it corrects.`;

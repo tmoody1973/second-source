@@ -9,7 +9,9 @@ import { billCacheKey, billFilings, billRecord, filingRecord, type ToolDeps } fr
 import { factRows } from "@/lib/panel/rows";
 import { cached } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
-import { shortTitle, type BillRef } from "@/lib/sources/lda";
+import { applyAmendments, shortTitle, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { cachedFor } from "@/lib/map/tap-context";
+import type { FactRow } from "@/lib/panel/facts";
 import type { BillLobbying, BillResult } from "./card";
 
 const MAX_AGE_HOURS = 24;
@@ -47,17 +49,33 @@ export async function readBill(d: ToolDeps, b: { congress: number; type: string;
   return { status: "ok", bill: r.rows[0], fetchedAt: r.fetchedAt };
 }
 
+/**
+ * The search's filings and the ones the app already holds that name the bill (lda.gov's word search misses some a client's or
+ * firm's search found), once each, amendments applied. `alsoHeld`: how many the search itself did not return.
+ */
+async function withHeld(d: ToolDeps, nodeId: string, found: readonly LdaFiling[]): Promise<{ rows: FactRow[]; alsoHeld: number }> {
+  const seen = new Set(found.map((f) => f.filing_uuid));
+  const held = (await cachedFor(d.db, nodeId)).filter((r) => !seen.has((r.payload as LdaFiling).filing_uuid));
+  const all = applyAmendments([...found, ...held.map((r) => r.payload as LdaFiling)]);
+  return { rows: factRows(all.map(filingRecord(d))), alsoHeld: held.length };
+}
+
 async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>): Promise<BillLobbying> {
   const got = await bill;
+  const nodeId = `bill:${b.type}${b.number}-${b.congress}`;
   const { searched, result: r } = await billFilings([b], d, [got.status === "ok" ? shortTitle(got.bill.title) : null]);
-  if (r.status === "none") return { status: "ok", rows: [], searched };
+  if (r.status === "none") {
+    const { rows, alsoHeld } = await withHeld(d, nodeId, []);
+    return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}) };
+  }
   if (r.status === "could_not_check") {
     return r.reason === "rate_limited"
       ? { status: "not_counted", reason: "rate_limited", ...(r.retryAfterSec !== undefined ? { retryAfterSec: r.retryAfterSec } : {}) }
       : { status: "not_counted", reason: "could_not_check" };
   }
   if (r.truncated) return { status: "not_counted", reason: "partial" };
-  return { status: "ok", rows: factRows(r.rows.map(filingRecord(d))), searched };
+  const { rows, alsoHeld } = await withHeld(d, nodeId, r.rows);
+  return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}) };
 }
 
 /** null for a node that is not a bill. */

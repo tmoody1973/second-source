@@ -9,7 +9,7 @@ import { filingView, searchLobbying, type ToolSources } from "@/lib/agent/tools"
 import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import type { ChatMessage } from "@/lib/model/gateway";
 import type { SourceRecord } from "@/lib/records/cache";
-import { billMatches, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+import { applyAmendments, billMatches, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 
 /** The MapNode statements of what is already on the map, as lang-core text. */
 export type MapProgram = string;
@@ -80,6 +80,15 @@ const postedOf = (r: SourceRecord): string => String((r.payload as LdaFiling).dt
 /** Newest filing first, then by uuid: the same node always sends the same records in the same order. */
 const byDateThenUuid = (a: SourceRecord, b: SourceRecord): number => postedOf(b).localeCompare(postedOf(a)) || a.nativeId.localeCompare(b.nativeId);
 
+/** Data rule 2: a report an amendment replaced is left out before any count; the amendment carries what it replaced (`amends`). */
+function cleaned(records: readonly SourceRecord[]): SourceRecord[] {
+  const kept = new Map(applyAmendments(records.map((r) => r.payload as LdaFiling)).map((f) => [f.filing_uuid, f]));
+  return records.flatMap((r) => {
+    const f = kept.get((r.payload as LdaFiling).filing_uuid);
+    return f ? [{ ...r, payload: f }] : [];
+  });
+}
+
 export type TapDeps = { sources?: ToolSources };
 /** A node's filings as the model is sent them. ok: records found; none: the source answered with nothing; could_not_check: we did not look, or it did not answer. */
 export type NodeRecords = {
@@ -115,7 +124,7 @@ export async function nodeRecords(db: Db, node: string, deps: TapDeps = {}): Pro
       }
     }
   }
-  const ordered = [...records].sort(byDateThenUuid);
+  const ordered = cleaned(records).sort(byDateThenUuid);
   const sent = ordered.slice(0, MAX_RECORDS_SENT);
   const views = sent.map((r) => filingView(r.payload as LdaFiling, r.ref));
   const cut = ordered.length > sent.length ? `\nThe list was cut: showing the ${sent.length} most recent of ${ordered.length} records. Say nothing about the rest.` : "";
