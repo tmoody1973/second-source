@@ -58,6 +58,21 @@ describe("networkOf", () => {
     expect(k).not.toContain("203");
     expect(networkOf(h({ "x-forwarded-for": "203.0.113.7" }), "2026-12-18")).not.toBe(k);
   });
+  // Security review I1: one VM holds a whole IPv6 /64 (2^64 addresses), so a cap per exact address is no cap.
+  it("an IPv6 address is keyed by its /64, however it is written; another /64 is another network", () => {
+    const at = (ip: string) => networkOf(h({ "x-vercel-forwarded-for": ip }), "2026-12-17");
+    const net = at("2001:db8:85a3:8d3:1319:8a2e:370:7348");
+    expect(at("2001:db8:85a3:8d3::1")).toBe(net);
+    expect(at("2001:0DB8:85A3:08D3:ffff:ffff:ffff:ffff")).toBe(net);
+    expect(at("[2001:db8:85a3:8d3::2]")).toBe(net);
+    expect(at("2001:db8:85a3:8d4::1")).not.toBe(net);
+    expect(at("2001:db8::1")).toBe(at("2001:db8:0:0:ffff::9"));
+  });
+  it("an IPv4 address is keyed exactly, written plain or IPv4-mapped", () => {
+    const at = (ip: string) => networkOf(h({ "x-forwarded-for": ip }), "2026-12-17");
+    expect(at("203.0.113.7")).toBe(at("::ffff:203.0.113.7"));
+    expect(at("203.0.113.7")).not.toBe(at("203.0.113.8"));
+  });
   it("no address header: one shared 'unknown' network, so a missing header never escapes the cap", () => {
     expect(networkOf(h({}), "2026-12-17")).toBe(networkOf(h({}), "2026-12-17"));
     expect(networkOf(h({}), "2026-12-17")).toMatch(/^net:/);

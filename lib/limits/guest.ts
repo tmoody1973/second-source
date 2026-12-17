@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 
 const COOKIE = "ss_guest";
 const ONE_YEAR_SECONDS = 31_536_000;
@@ -23,7 +24,25 @@ export function guestId(cookies: CookieReader): { id: string; setCookie?: string
  */
 export function networkOf(headers: Headers, day: string): string {
   const ip = (headers.get("x-vercel-forwarded-for") ?? headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
-  return `net:${createHash("sha256").update(`${day}|${ip}`).digest("hex").slice(0, 16)}`;
+  return `net:${createHash("sha256").update(`${day}|${networkPart(ip)}`).digest("hex").slice(0, 16)}`;
+}
+
+/**
+ * The part of an address one client holds (security review I1): an IPv4 address exactly, an IPv6 address by its /64, since
+ * one cloud VM is handed a whole /64. "::ffff:1.2.3.4" is the IPv4 address. Anything else is kept as given.
+ */
+export function networkPart(raw: string): string {
+  const ip = raw.replace(/^\[|\]$/g, "").split("%")[0]!.toLowerCase();
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(ip);
+  if (mapped && isIP(mapped[1]!) === 4) return mapped[1]!;
+  if (isIP(ip) !== 6) return ip;
+  const [head = "", tail] = ip.split("::");
+  const left = head === "" ? [] : head.split(":");
+  const right = tail === undefined || tail === "" ? [] : tail.split(":");
+  // A trailing dotted IPv4 part fills two groups.
+  const groups = (xs: string[]) => xs.reduce((n, x) => n + (x.includes(".") ? 2 : 1), 0);
+  const full = [...left, ...Array<string>(tail === undefined ? 0 : 8 - groups(left) - groups(right)).fill("0"), ...right];
+  return `${full.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
 }
 
 // ---- The presenter (T30a) ----
