@@ -131,6 +131,36 @@ describe("POST /api/ask: a bare bill number (the owner's S. 1367 bug)", () => {
     expect(map).toContain('MapNode("bill:s1367-119", "bill", "S. 1367 NO FAKES Act of 2025"');
   }, 60_000);
 
+  // T30a: the first answer's panel opened without the bill card; only a tapped bill got it.
+  const panelText = (es: Awaited<ReturnType<typeof events>>) => es.flatMap((e) => (e.type === "statements" && e.target === "panel" ? [e.text] : []));
+  const loader = (seen: string[] = []) => async (nodeId: string) => (seen.push(nodeId), { bill: { status: "ok", bill: BILL_RECORD.payload, fetchedAt: "2026-12-17T00:00:00.000Z" }, lobbying: { status: "not_counted", reason: "late" } }) as never;
+
+  it("a bill question's first answer opens its panel with the bill card, pinned first in the model's Panel", async () => {
+    const seen: string[] = [];
+    const session: SessionFn = async function* () {
+      yield WITH_OTHER_BILLS;
+    };
+    const es = await events(await post(db, session, ASKED, { loadBill: loader(seen) }));
+    const panel = panelText(es);
+    expect(es.filter((e) => e.type === "statement_dropped")).toEqual([]);
+    expect(seen).toEqual(["bill:s1367-119"]);
+    expect(panel[0]?.startsWith('bill_card = BillTimeline({label: "S. 1367", congress: 119')).toBe(true);
+    expect(panel).toContain('panel = Panel("S. 1367", [bill_card, t])\n');
+  });
+
+  it("a question with no bill gets no card, and a loader that fails leaves the panel as the model wrote it", async () => {
+    const session: SessionFn = async function* () {
+      yield REPLY;
+    };
+    expect(panelText(await events(await post(db, session, FIRST, { loadBill: loader() }))).join("")).not.toContain("BillTimeline");
+    const failing = async () => {
+      throw new Error("boom");
+    };
+    const panel = panelText(await events(await post(db, async function* () { yield WITH_OTHER_BILLS; }, ASKED, { loadBill: failing })));
+    expect(panel.join("")).not.toContain("BillTimeline");
+    expect(panel.join("")).toContain('panel = Panel("S. 1367", [t])');
+  });
+
   it("a question with no bill number gets no bill_scope and keeps every bill box", async () => {
     const session: SessionFn = async function* () {
       yield WITH_OTHER_BILLS;

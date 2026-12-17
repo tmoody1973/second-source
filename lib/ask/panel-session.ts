@@ -34,7 +34,7 @@ async function cachedBill(db: Db, nodeId: string | undefined): Promise<BillFacts
 
 /** The bill card's props for a bill node (null for any other node, or when the loader itself fails). Its bars count every
  * filing that names the bill (the loader's own read), never this panel's cut rows. */
-async function cardFor(load: BillLoader | undefined, nodeId: string | undefined) {
+export async function cardFor(load: BillLoader | undefined, nodeId: string | undefined) {
   if (!load || !nodeId) return null;
   try {
     const got = await load(nodeId);

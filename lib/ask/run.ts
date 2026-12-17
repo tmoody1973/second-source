@@ -28,9 +28,13 @@ import { cutOffReason, type CutOffReason, type SessionFn, type SessionRequest } 
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
 import { billScope, scopeEvent, type BillScope } from "./bill-scope";
 import { getBillTool } from "../agent/tools";
+import type { BillLoader } from "@/lib/bill/load";
+import { billCardStatement } from "@/lib/panel/statements";
+import { cardFor } from "./panel-session";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
-export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal };
+/** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
+export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader };
 export type AskStart =
   | { status: "not_found" }
   | { status: "bad_node" }
@@ -38,7 +42,7 @@ export type AskStart =
 
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
-type Tally = { investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: Promise<string | null>; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -108,7 +112,15 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const onRows: SessionRequest["onRows"] = (r) => side.push({ type: "panel_rows", ...r });
     const onActivity: SessionRequest["onActivity"] = (a) => side.push({ type: "activity", atMs: since(clock), ...a });
     const bills: BillRef[] = [];
-    const onBill = (b: BillRef) => void bills.push(b);
+    // A bill question's card is read while the agent works (the question's bill, else the first it looks up), and opens the panel.
+    const startCard = (b: BillRef) => {
+      if (body.kind === "first_answer" && deps.loadBill && tally.card === undefined) tally.card = billCardText(deps.loadBill, b);
+    };
+    if (scope?.bills[0]) startCard(scope.bills[0]);
+    const onBill = (b: BillRef) => {
+      bills.push(b);
+      startCard(b);
+    };
     const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill }), new Set(known), maxNew, clock, side);
     if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
     if (first.cutOff) {
@@ -162,6 +174,12 @@ async function suppliedLeads(db: Db, t: Tally): Promise<ReadonlySet<string>> {
   return out;
 }
 
+/** The bill card's statement for a first answer, or null when its reads fail (the panel is then the model's alone). */
+async function billCardText(load: BillLoader, b: BillRef): Promise<string | null> {
+  const card = await cardFor(load, `bill:${b.type}${b.number}-${b.congress}`);
+  return card ? `${billCardStatement(card)}\n` : null;
+}
+
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
 
 type PassResult = { reply: string; cutOff: CutOffReason | null };
@@ -188,7 +206,17 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
       continue;
     }
     const e = x.main;
-    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId) : e;
+    if (e.type === "statements" && e.target === "panel" && t.card !== undefined) {
+      const card = await t.card; // before the panel's first statement, so the card is drawn first
+      t.card = undefined;
+      if (card !== null) {
+        t.pins = new Map([["bill_card", card]]);
+        const ev: StreamEvent = { type: "statements", target: "panel", text: card };
+        note(t, ev);
+        yield ev;
+      }
+    }
+    const out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId, t.pins) : e;
     note(t, out);
     if (out.type === "statements" && clock.firstStatementsMs === null) clock.firstStatementsMs = since(clock);
     yield out;

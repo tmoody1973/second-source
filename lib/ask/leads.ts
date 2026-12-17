@@ -66,10 +66,10 @@ function langOf(n: ASTNode): string | null {
   }
 }
 
-/** The model's `root = Panel(title, [children], …)` with the pinned server statements moved to the top of its list. */
+/** The model's `root = Panel(title, [children], …)` (a first answer names it `panel`) with the pinned server statements moved to the top of its list. */
 function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | null {
   const pinned = PINNED_FIRST.filter((n) => figures.has(n));
-  if (s.name !== "root" || pinned.length === 0 || s.root.k !== "Comp" || s.root.name !== "Panel") return null;
+  if (pinned.length === 0 || s.root.k !== "Comp" || s.root.name !== "Panel") return null;
   const [title, list, ...rest] = s.root.args;
   const children = list?.k === "Arr" ? list.els : [];
   const isPinned = (c: ASTNode) => c.k === "Ref" && (pinned as readonly string[]).includes(c.n);
@@ -77,7 +77,7 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
   if (head.length === pinned.length && head.every((c, i) => c.k === "Ref" && c.n === pinned[i])) return null;
   const others = children.filter((c) => !isPinned(c));
   const args = [title ? langOf(title) : '""', `[${[...pinned, ...others.map(langOf)].join(", ")}]`, ...rest.map(langOf)];
-  return args.every((a) => a !== null) && !others.some((c) => langOf(c) === null) ? `root = Panel(${args.join(", ")})\n` : null;
+  return args.every((a) => a !== null) && !others.some((c) => langOf(c) === null) ? `${s.name} = Panel(${args.join(", ")})\n` : null;
 }
 
 /** One panel statement from the checked stream, vetted: passed on, replaced by the server's lead statement, or dropped. */
@@ -85,10 +85,15 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
 /** `figures`: a tap panel's server-written figure statements by name (lib/panel/statements.ts). When given, a statement under
  * one of those names is replaced by the server's, and any other StatTile or Bars is dropped, so no other number is shown. */
 /** `investigationId`: the lead is shown as this investigation sees it (its own person answers, no one else's). */
-export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string): Promise<StreamEvent> {
+/** `pins`: server statements a first answer's panel opens with (a bill question's card): kept first, never written by the model. */
+export async function vetPanelStatement(db: Db, text: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string, pins?: ReadonlyMap<string, string>): Promise<StreamEvent> {
   const s = shapeOf(text);
   if (!s) return { type: "statements", target: "panel", text };
+  const pinned = pins?.get(s.name);
+  if (pinned !== undefined) return { type: "statements", target: "panel", text: pinned };
   const out = await vetShape(db, s, text, supplied, figures, investigationId);
+  const root = out.type === "statements" && out.text === text && pins && !figures ? pinnedRoot(s, pins) : null;
+  if (root) return { type: "statements", target: "panel", text: root };
   // What the model wrote and the server let through as written: every record it leans on must be on file and show it (Important 4).
   if (out.type !== "statements" || out.text !== text || figures?.get(s.name) === text) return out;
   const problem = await recordProblem(db, s.root);

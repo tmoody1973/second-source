@@ -5,6 +5,7 @@ import { handleAsk } from "@/lib/ask/handler";
 import type { SessionFn } from "@/lib/ask/session";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import type { ToolSources } from "@/lib/agent/tools";
+import type { BillLoader } from "@/lib/bill/load";
 import { easternDay } from "@/lib/limits/spend";
 import { putRecords } from "@/lib/records/cache";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
@@ -28,10 +29,10 @@ export const fakeRepair = (text = VALID_REPAIR): Repairs => {
 };
 
 /** `session` answers both kinds unless `panelSession` is given (the route's real panel session is lib/ask/panel-session.ts). */
-export const post = (db: Db, session: SessionFn, body: unknown, o: { repair?: Repairs; cookie?: string | undefined; panelSession?: SessionFn; sources?: ToolSources } = {}): Promise<Response> =>
+export const post = (db: Db, session: SessionFn, body: unknown, o: { repair?: Repairs; cookie?: string | undefined; panelSession?: SessionFn; sources?: ToolSources; loadBill?: BillLoader } = {}): Promise<Response> =>
   handleAsk(
     new Request("http://localhost/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "content-type": "application/json" } }),
-    { db, cookies: jar("cookie" in o ? o.cookie : GUEST), session, panelSession: o.panelSession ?? session, sources: o.sources, repair: (o.repair ?? fakeRepair()).fn },
+    { db, cookies: jar("cookie" in o ? o.cookie : GUEST), session, panelSession: o.panelSession ?? session, sources: o.sources, repair: (o.repair ?? fakeRepair()).fn, loadBill: o.loadBill },
   );
 
 /** An investigation owned by `guest` whose saved map holds `ids`, for panel requests. */

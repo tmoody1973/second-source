@@ -11,11 +11,13 @@ export const maxDuration = 300;
 
 export async function POST(req: Request): Promise<Response> {
   const { db, sources } = toolDeps();
+  const loadBill = billLoader({ db, sources });
   return handleAsk(req, {
     db,
     cookies: await cookies(),
     session: eveSession(agentOrigin(req.url)),
-    panelSession: panelSession(db, (r) => streamChat(r), billLoader({ db, sources })),
+    panelSession: panelSession(db, (r) => streamChat(r), loadBill),
+    loadBill,
     sources,
     repair: (r) => repair(r),
   });

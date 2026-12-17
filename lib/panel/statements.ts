@@ -163,6 +163,10 @@ const CARD_KEYS = Object.keys(billTimelineProps.shape) as (keyof BillTimelinePro
 const MEMBER_KEYS = Object.keys(memberProfile.shape) as (keyof MemberProfileProps)[];
 const memberCalls = (ms: readonly unknown[]): Lang => new Lang(`[${ms.map((m) => `MemberProfile(${argsOf(MEMBER_KEYS.map((k) => (m as MemberProfileProps)[k]))})`).join(", ")}]`);
 
+/** `bill_card = BillTimeline(...)`, with a MemberProfile per sponsor and co-sponsor (the tap panel and a bill question's first answer). */
+export const billCardStatement = (card: BillTimelineProps): string =>
+  call("bill_card", "BillTimeline", CARD_KEYS.map((k) => (k === "members" && card.members ? memberCalls(card.members) : card[k])));
+
 /**
  * The figure statements for a client, registrant, lobbyist or bill node; null for any other kind (no recipe).
  * `card`: a bill's card (lib/bill/card.ts), written first as `bill_card = BillTimeline(...)`; it takes the bill line's place.
@@ -180,7 +184,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   };
 
   const withCard = subject === "bill" && card ? card : null;
-  if (withCard) add("bill_card", [call("bill_card", "BillTimeline", CARD_KEYS.map((k) => (k === "members" && withCard.members ? memberCalls(withCard.members) : withCard[k])))]);
+  if (withCard) add("bill_card", [billCardStatement(withCard)]);
   if (plain?.plain) {
     const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
     add("summary", [call("summary", "TextBlock", [summarySentence(subject, name, rows, f)])]);
