@@ -46,7 +46,7 @@ export function groupTabs(children: readonly PanelChild[], o: { outside?: boolea
     items.set(k, [...(items.get(k) ?? []), i]);
   });
   if (o.outside) items.set("outside", []);
-  return ORDER.flatMap((key) => {
+  return ORDER.flatMap((key): PanelTab[] => {
     const its = items.get(key);
     if (!its) return [];
     if (key !== "leads") return [{ key, items: its }];

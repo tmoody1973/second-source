@@ -1,18 +1,37 @@
 "use client";
 // The side panel (mockups 01 to 04): 24px padding, 16px between blocks, a mono tag over the title. The workspace's
 // column draws the rule on its left edge, so it is there before any panel arrives.
+// Task 23: given its children as `items`, the Panel sorts them into tabs (lib/panel/tabs.ts) under the dials the workspace hands
+// it (./panel-chrome.tsx). It is a size container: in the Expand view a Section's stat grid goes four across.
 import type { ReactNode } from "react";
-import { useFreeWords, useWords } from "@/lib/plain/wording-context";
+import { groupTabs, tabLabel, type PanelChild } from "@/lib/panel/tabs";
+import { useFreeWords, usePlain, useWords } from "@/lib/plain/wording-context";
+import { usePanelChrome } from "./panel-chrome";
+import { PanelTabs } from "./PanelTabs";
 
-export function Panel({ title, tag, children }: { title: string; tag?: string; children: ReactNode }) {
+/** One child of the Panel: its element node (for its tab) and how it draws. */
+export type PanelItem = { readonly node: PanelChild; readonly view: ReactNode };
+
+function TabbedItems({ items, tag }: { items: readonly PanelItem[]; tag?: string }) {
+  const plain = usePlain();
+  const { outside } = usePanelChrome();
+  const tabs = groupTabs(items.map((i) => i.node), { outside: outside !== null });
+  if (tabs.length <= 1) return <>{items.map((i) => i.view)}{outside}</>;
+  const views = tabs.map((t) => ({ key: t.key, label: tabLabel(t.key, { plain, tag, count: t.count }), body: t.key === "outside" ? outside : t.items.map((n) => items[n]?.view) }));
+  return <PanelTabs tabs={views} label={plain ? "Parts of this panel" : "Panel sections"} />;
+}
+
+export function Panel({ title, tag, children, items }: { title: string; tag?: string; children?: ReactNode; items?: readonly PanelItem[] }) {
   const w = useWords();
+  const { dials } = usePanelChrome();
   return (
-    <section aria-label={title} className="flex flex-col gap-4 bg-panel p-6 text-bone">
+    <section aria-label={title} className="@container flex flex-col gap-4 bg-panel p-6 text-bone">
       <header>
         {tag ? <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">{w(tag)}</p> : null}
         <h2 className="mt-0.5 text-2xl font-semibold uppercase">{title}</h2>
       </header>
-      {children}
+      {dials}
+      {items ? <TabbedItems items={items} tag={tag} /> : children}
     </section>
   );
 }
@@ -26,7 +45,7 @@ export function Section({ title, subtitle, columns = 1, children }: { title: str
         <h3 className="font-sans text-[15px] font-semibold normal-case text-bone">{w(title)}</h3>
         {subtitle ? <p className="text-xs text-mute">{w(subtitle)}</p> : null}
       </header>
-      <div className={columns === 2 ? "grid grid-cols-2 gap-2" : "flex flex-col gap-3"}>{children}</div>
+      <div className={columns === 2 ? "grid grid-cols-2 gap-2 @3xl:grid-cols-4" : "flex flex-col gap-3"}>{children}</div>
     </section>
   );
 }

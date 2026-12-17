@@ -7,6 +7,7 @@ import { PersonSwitch } from "@/components/controls/PersonSwitch";
 import { CallSheet } from "@/components/outputs/CallSheet";
 import { LargeFrame } from "@/components/evidence/size";
 import { Panel, Section, Stack, TextBlock } from "@/components/workspace/Panel";
+import type { PanelChild } from "@/lib/panel/tabs";
 import * as d from "./definitions";
 import { evidence } from "./library";
 import { PERSONS } from "./persons-core";
@@ -27,7 +28,9 @@ export function panelSpec(children: readonly Part[], size: "normal" | "large" = 
     description: d.PANEL_DESCRIPTION,
     props: d.panelProps(children),
     component: ({ props, renderNode }: ComponentRenderProps<{ title: string; children: unknown[]; tag?: string }>) => {
-      const panel = <Panel title={props.title} tag={props.tag ?? undefined}>{(props.children ?? []).map((c, i) => <div key={i}>{renderNode(c)}</div>)}</Panel>;
+      // Each child keeps its element node, so the Panel can put it in its tab (Task 23).
+      const items = (props.children ?? []).map((c, i) => ({ node: c as PanelChild, view: <div key={i}>{renderNode(c)}</div> }));
+      const panel = <Panel title={props.title} tag={props.tag ?? undefined} items={items} />;
       return size === "large" ? <LargeFrame>{panel}</LargeFrame> : panel;
     },
   });
