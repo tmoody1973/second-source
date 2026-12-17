@@ -3,7 +3,7 @@ import "@xyflow/react/dist/style.css";
 import { Position, ReactFlow, useReactFlow, useViewportStore, type EdgeTypes, type NodeTypes, type OnMoveStart } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, type LinkView, type NodeView } from "@/lib/map/display";
-import { branchView, FIT_PADDING, READABLE_ZOOM, zoomToFit } from "@/lib/map/fit";
+import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
 import { BOX_H, BOX_W, mapScene, type Point } from "@/lib/map/layout";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
@@ -40,6 +40,13 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
   useEffect(() => {
     if (streaming) pannedMidStreamRef.current = false; // a batch starts
   }, [streaming, pannedMidStreamRef]);
+  // A first answer streaming onto a fresh canvas is held at reading zoom from the layout's corner, so boxes appear in place.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!streaming || started.current || fitted.current.size > 0 || ids.length === 0) return;
+    started.current = true;
+    void setViewport(streamStartView(), { duration: 0 });
+  }, [streaming, ids.length, setViewport]);
   useEffect(() => {
     if (streaming || width === 0 || height === 0) return; // wait for the batch to end and the canvas to have a size
     const fresh = ids.filter((id) => !fitted.current.has(id));
@@ -157,7 +164,7 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
           edges={flowEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
-          fitView
+          fitView={!streaming} // a saved map fits once it loads; a streaming one is held by Fit (streamStartView)
           fitViewOptions={{ padding: FIT_PADDING, minZoom: READABLE_ZOOM }}
           onMoveStart={onMoveStart}
           nodesDraggable={false}

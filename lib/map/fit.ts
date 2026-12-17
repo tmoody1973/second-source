@@ -16,6 +16,13 @@ export const FIT_PADDING = { top: `${FIT_PAD.top}px`, right: `${FIT_PAD.right}px
 export const zoomToFit = (bounds: Rect, width: number, height: number): number =>
   getViewportForBounds(bounds, width, height, 0, MAX_ZOOM, FIT_PADDING).zoom;
 
+/**
+ * Where a first answer is held while it streams onto a fresh canvas (Task 24b): reading zoom, the layout's top-left corner (the
+ * first column starts at x 0, the first row at y 0) in the padded corner. Boxes then appear where, and at the size, they will
+ * stay; without it the canvas framed its first two boxes at twice the size and the rest arrived off screen.
+ */
+export const streamStartView = (): Viewport => ({ x: FIT_PAD.left, y: FIT_PAD.top, zoom: READABLE_ZOOM });
+
 // Shift a centred offset just enough that [start, start + size] sits inside [lo, hi] on screen.
 function keep(offset: number, start: number, size: number, zoom: number, lo: number, hi: number): number {
   const first = start * zoom + offset;

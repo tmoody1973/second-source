@@ -1,6 +1,6 @@
 // I1 (Task 19 fix round 2): past the readable zoom the map shows the tapped box and its new branch, and keeps the tapped box in view.
 import { describe, expect, it } from "vitest";
-import { branchView, FIT_PAD, READABLE_ZOOM } from "@/lib/map/fit";
+import { branchView, FIT_PAD, READABLE_ZOOM, streamStartView } from "@/lib/map/fit";
 
 const W = 960;
 const H = 789;
@@ -30,5 +30,11 @@ describe("branchView", () => {
     const tapped = box(0, 816);
     const v = branchView({ x: 0, y: 0, width: 496, height: 888 }, tapped, W, H);
     expect(screenTop(888, v)).toBeLessThanOrEqual(H - FIT_PAD.bottom + 0.5);
+  });
+});
+
+describe("streamStartView (task 24b)", () => {
+  it("holds a first answer at reading zoom with the layout's top-left in the padded corner, where its columns start", () => {
+    expect(streamStartView()).toEqual({ x: FIT_PAD.left, y: FIT_PAD.top, zoom: READABLE_ZOOM });
   });
 });
