@@ -8,7 +8,7 @@ import { isSolid, type LinkView, type NodeView } from "./display";
 import { routeLinks, type DrawnLink, type MapRoute, type Point } from "./route";
 
 export const BOX_W = 232;
-export const BOX_H = 88;
+export const BOX_H = 104; // a two-line name and a two-line figure, "$20,000 paid to the firm, on the 1 form shown here", fit uncut (Task 32)
 export const ROW_GAP = 32;
 /** The space between two columns, where the lines turn. */
 export const GAP_X = 104; // three columns fit the 960px map at zoom 1 (1440 wide, less the 480 panel)

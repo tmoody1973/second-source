@@ -287,13 +287,19 @@ describe("a map a person can read (task 24a)", () => {
 
   it("the organization's box carries the dollars its own filing reports, with their kind and how many filings (review I4)", () => {
     draw([{ ...solid, ...filed, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }]);
-    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$30,000 income · 1 filing");
+    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$30,000 income, on the 1 filing shown here");
+  });
+
+  it("a box's figure is never cut short: it wraps, so its scope is always readable (Task 32 first commit)", () => {
+    draw([{ ...solid, ...filed, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }]);
+    const fig = [...screen.getByRole("button", { name: /^FANUC/ }).querySelectorAll("span")].find((e) => e.textContent?.startsWith("$30,000"))!;
+    expect(fig.className).not.toMatch(/truncate|line-clamp/);
   });
 
   it("a box whose filings mix income and expenses says so", () => {
     const other: LinkView = { ...solid, ...filed, recordRef: "lda:00000000-0000-0000-0000-000000000099", filedUsd: 10000, filedKind: "expenses", filedFirm: 76855, filedClient: 70592, filedPeriod: "Q3 2025" };
     draw([{ ...solid, ...filed, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }, other]);
-    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$40,000 income and expenses · 2 filings");
+    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$40,000 income and expenses, on the 2 filings shown here");
   });
 
   it("an organization that files for itself is one box tagged in-house, only on the filing's own flag", () => {
@@ -406,7 +412,7 @@ describe("Everyone's words on the map (Task 31)", () => {
       </RecordProvider>,
     );
     const box = screen.getByRole("button", { name: /^FANUC/ });
-    expect(box.textContent).toContain("$30,000 paid to the firm · 1 form");
+    expect(box.textContent).toContain("$30,000 paid to the firm, on the 1 form shown here");
     expect(box.textContent).toContain("Company or group");
     expect(box.getAttribute("title")).toContain("for all their lobbying in those quarters");
     expect(screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired, \$30,000 paid to the firm, for all their lobbying that quarter$/ })).toBeTruthy();

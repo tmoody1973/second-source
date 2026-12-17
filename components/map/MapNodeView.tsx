@@ -45,9 +45,9 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   // an organization never shows one at all, so model words cannot pass for a figure the code computed (review I3).
   const isOrg = box ? box.column === 1 : node.kind === "organization";
   // The figure says what it adds up: its kind and how many of the drawn filings (review I4; the legend says "only the filings drawn").
-  const figure = box?.amountUsd != null
-    ? `${w(`${formatUsd(box.amountUsd)}${box.amountKind ? ` ${box.amountKind}` : ""}`)} · ${box.amountFilings} ${w(box.amountFilings === 1 ? "filing" : "filings")}`
-    : null;
+  // Its scope is said in words, "on the 1 filing shown here", so it never reads as the panel's total for every filing (Task 32).
+  const scope = `on the ${box?.amountFilings} ${box?.amountFilings === 1 ? "filing" : "filings"} shown here`;
+  const figure = box?.amountUsd != null ? w(`${formatUsd(box.amountUsd)}${box.amountKind ? ` ${box.amountKind}` : ""}, ${scope}`) : null;
   const sublabel = isOrg ? null : (node.sublabel ?? null);
   // The In-house tag opens the box's own filing. A link cannot sit inside a button, so it is the button's sibling, over its corner.
   const ownUrl = inHouse && box?.inHouseRef ? openableUrl(recordFor(box.inHouseRef)?.url) : null;
@@ -62,7 +62,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         data-kind={node.kind}
         data-node-id={node.id}
         data-in-house={inHouse || undefined}
-        title={[node.label, figure ? w(`${figure} on the map, whole filings, all issues`) : null, sublabel].filter(Boolean).join(". ")}
+        title={[node.label, figure ? w(`${figure}, whole filings, all issues`) : null, sublabel].filter(Boolean).join(". ")}
         onClick={() => onSelectNode(node.id)}
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;
@@ -76,7 +76,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         className={`map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col justify-center gap-1 rounded-none border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
         <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}</span>
-        {figure ? <span className="truncate font-body text-xs">{figure}</span> : null}
+        {figure ? <span className="font-body text-xs leading-tight">{figure}</span> : null}
         {sublabel ? <span className="truncate font-body text-xs italic text-mute">{sublabel}</span> : null}
         <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
           <span>{kind}</span>
