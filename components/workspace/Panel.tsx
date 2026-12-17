@@ -21,17 +21,24 @@ function TabbedItems({ items, tag }: { items: readonly PanelItem[]; tag?: string
   return <PanelTabs tabs={views} label={plain ? "Parts of this panel" : "Panel sections"} />;
 }
 
+/** Components drawn above the dials and the tabs: the bill card heads a bill's panel whatever tab is open. */
+const ON_TOP = new Set(["BillTimeline"]);
+const onTop = (i: PanelItem): boolean => typeof i.node === "object" && i.node !== null && ON_TOP.has(i.node.typeName);
+
 export function Panel({ title, tag, children, items }: { title: string; tag?: string; children?: ReactNode; items?: readonly PanelItem[] }) {
   const w = useWords();
   const { dials } = usePanelChrome();
+  const top = items?.filter(onTop) ?? [];
+  const rest = items?.filter((i) => !onTop(i));
   return (
     <section aria-label={title} className="@container flex flex-col gap-4 bg-panel p-6 text-bone">
       <header>
         {tag ? <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">{w(tag)}</p> : null}
         <h2 className="mt-0.5 text-2xl font-semibold uppercase">{title}</h2>
       </header>
+      {top.map((i) => i.view)}
       {dials}
-      {items ? <TabbedItems items={items} tag={tag} /> : children}
+      {rest ? <TabbedItems items={rest} tag={tag} /> : children}
     </section>
   );
 }

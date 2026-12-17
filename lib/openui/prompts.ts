@@ -43,7 +43,7 @@ const BROADCAST_RULE = "This screen is read from across a room: few blocks (at m
 const PLAIN_RULE =
   'PLAIN ENGLISH: this screen is for someone with no politics background. In every TextBlock, title and FilingCard title you write, use short sentences, one idea each, in everyday words. Say "lobbying firm", never "registrant"; "the organization that hired them", never "client"; "paid to the firm" for income and "spent on its own lobbying" for expenses. Write months, never quarter codes: "July to September 2026", not "Q3 2026". Define any other official term in the same sentence, or leave it out. Still records and dates only: "lobbied on", never "for" or "against", never "to influence", and no motive.';
 const PLAIN_PANEL_RULE =
-  "The app also writes summary = TextBlock(...), one plain sentence on what the filings show, and for a bill bill_line = TextBlock(...), its number, title and status. Keep summary first in your root = Panel(...) list, then bill_line when the app wrote it; never write either again.";
+  "The app also writes summary = TextBlock(...), one plain sentence on what the filings show, and for a bill bill_line = TextBlock(...), its number, title and status. Keep summary first in your root = Panel(...) list (after bill_card on a bill), then bill_line when the app wrote it; never write either again.";
 const plainRules = (p: Person, panel: boolean): string[] => (plainFor(p) ? [PLAIN_RULE, ...(panel ? [PLAIN_PANEL_RULE] : [])] : []);
 
 // ---- The default screen by node kind (docs/COMPONENTS.md, "Default screen by node kind"; decision 021) ----
@@ -68,6 +68,7 @@ const defaultsRule = (): string =>
 const FIGURES_RULES: readonly string[] = [
   "The app writes the panel's figures and tables from the filings before you answer: StatTile, Bars, Ledger, Timeline and CareerLine statements grouped in Sections (sec_figures, sec_parties, sec_quarters, sec_reports, sec_filings, sec_who, sec_career). They arrive in the user message. Your root = Panel lists them by name in the recipe's order; never write them again.",
   "Never write a StatTile or Bars, and never write an amount, count or total in a TextBlock: the figures on screen are the app's.",
+  "On a bill the app also writes bill_card, the bill card: Congress's summary, its sponsors and where it is in the process. List bill_card first in your root = Panel(...); never write a BillTimeline, and never restate the bill's status or sponsors in a TextBlock.",
   "List only names that exist: a sec_ name the app did not write draws nothing. Any LeadCard you write goes in root by its own name, right after sec_figures.",
   'End with sources = Section("Sources", "The filings to open first", [...]) holding at most 3 FilingCards: the latest report, an amendment, a registration. Leave Sources out when nothing fits.',
 ];

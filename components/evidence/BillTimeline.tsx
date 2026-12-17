@@ -48,7 +48,7 @@ export function BillTimeline(p: BillTimelineProps) {
           {chamber ? <><span aria-hidden="true">·</span><span>{plain ? `Started in the ${chamber}` : `${chamber} origin`}</span></> : null}
         </p>
         <p className="font-mono text-[15px] font-bold text-coral">{bill.label}</p>
-        <h2 className="m-0 text-[22px] leading-[1.1]">{bill.title ?? bill.label}</h2>
+        <h3 className="m-0 text-[22px] leading-[1.1]">{bill.title ?? bill.label}</h3>
       </header>
       {p.status === "could_not_check" ? (
         <p role="status" className="border-2 border-coral p-3 text-[14px]">

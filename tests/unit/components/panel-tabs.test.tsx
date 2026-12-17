@@ -24,11 +24,11 @@ const FIRM = [
   't4 = TextBlock("Sources go here.")',
 ].join("\n");
 
-const wrap = (program: string, o: { plain?: boolean; outside?: boolean } = {}) => {
+const wrap = (program: string, o: { plain?: boolean; outside?: boolean; dials?: boolean } = {}) => {
   const ui = (p: string) => (
     <RecordProvider value={{ recordFor: () => null, onRetry: () => {} }}>
       <WordingProvider value={{ plain: o.plain ?? false, bill: false }}>
-        <PanelChromeProvider value={{ dials: null, outside: o.outside ? <p>Web results go here.</p> : null }}>
+        <PanelChromeProvider value={{ dials: o.dials ? <p>Dials go here.</p> : null, outside: o.outside ? <p>Web results go here.</p> : null }}>
           <Renderer response={p} library={libraryFor("reporter")} />
         </PanelChromeProvider>
       </WordingProvider>
@@ -118,6 +118,28 @@ describe("the panel's tabs", () => {
 
   it("has no axe violations", async () => {
     const { container } = wrap(FIRM);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe("the bill card in the panel", () => {
+  const BILL = [
+    'root = Panel("S. 1367 (119th Congress)", [bill_card, sec_figures, sources], "Bill")',
+    'bill_card = BillTimeline({label: "S. 1367", congress: 119, url: "https://www.congress.gov/bill/119th-congress/senate-bill/1367"}, "could_not_check", null, null, null, null, null, {quarters: [{label: "Q2 2026", count: 2}], noQuarter: 0, counted: 2})',
+    'sec_figures = Section("Figures", "Counted by the app.", [t1])',
+    't1 = TextBlock("Figures go here.")',
+    'sources = Section("Sources", "The filings.", [t4])',
+    't4 = TextBlock("Sources go here.")',
+  ].join("\n");
+
+  it("draws through the Renderer at the top, above the dials and outside every tab", async () => {
+    const { container } = wrap(BILL, { dials: true });
+    const card = screen.getByRole("region", { name: /^Bill card: S\. 1367/ });
+    const dials = screen.getByText("Dials go here.");
+    expect(card.compareDocumentPosition(dials) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.closest('[role="tabpanel"]')).toBeNull();
+    expect(tabNames()).toEqual(["Overview", "Sources"]);
+    expect(within(card).getByRole("status").textContent).toMatch(/Congress\.gov did not answer/);
     await expectNoAxeViolations(container);
   });
 });

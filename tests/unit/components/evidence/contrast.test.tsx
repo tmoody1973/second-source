@@ -36,6 +36,8 @@ export const contrast = (a: string, b: string): number => {
 
 const SIZE_OR_ALIGN = /^text-(xs|sm|base|lg|xl|[2-9]xl|left|right|center|\[\d+px\])$/;
 const TEXT_COLOURS = ["bone", "mute", "coral"]; // the only colour tokens the evidence components may use for text on panel
+// Text on a bone ground (an active control inverted to bone, DESIGN.md): on-light, and only next to bg-bone.
+const ON_BONE = "on-light";
 
 const samples: ReactElement[] = [
   <SourceChip key="1" sourceRef={LDA_REF} label="LDA filing" date="2025-03-04" tier="tentative" />,
@@ -73,8 +75,15 @@ describe("evidence component text colours", () => {
   it("every text-* class in the component source files is a size, an alignment or an allowed colour (conditional branches included)", () => {
     const dir = "components/evidence";
     const found = new Set<string>();
-    for (const f of readdirSync(dir)) for (const m of readFileSync(`${dir}/${f}`, "utf8").matchAll(/(?<![\w-])text-(\[[^\]\s]+\]|[a-z][a-z0-9-]*)/g)) found.add(`text-${m[1]}`);
-    expect([...found].filter((c) => !SIZE_OR_ALIGN.test(c) && !TEXT_COLOURS.includes(c.slice(5)))).toEqual([]);
+    const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f));
+    for (const f of files) {
+      const src = readFileSync(`${dir}/${f}`, "utf8");
+      for (const m of src.matchAll(/(?<![\w-])text-(\[[^\]\s]+\]|[a-z][a-z0-9-]*)/g)) found.add(`text-${m[1]}`);
+      // on-light only ever sits on bone, in the same class string
+      for (const m of src.matchAll(/"[^"]*text-on-light[^"]*"/g)) expect(m[0], f).toContain("bg-bone");
+    }
+    expect(contrast(token(ON_BONE), token("bone"))).toBeGreaterThanOrEqual(4.5);
+    expect([...found].filter((c) => !SIZE_OR_ALIGN.test(c) && !TEXT_COLOURS.includes(c.slice(5)) && c !== `text-${ON_BONE}`)).toEqual([]);
     expect(found.size).toBeGreaterThan(0);
   });
 

@@ -50,7 +50,7 @@ const draw = (p: BillTimelineProps, plain = false) =>
 describe("BillTimeline", () => {
   it("heads with the number and title, Congress's own summary with its version, and links the bill on Congress.gov", async () => {
     const { container } = draw(NOFAKES);
-    expect(screen.getByRole("heading", { level: 2, name: /NO FAKES Act of 2025/i })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: /NO FAKES Act of 2025/i })).toBeTruthy();
     expect(screen.getByText(/S\. 1367/, { selector: "p" })).toBeTruthy();
     expect(screen.getByText(/This bill creates a federal intellectual property right/)).toBeTruthy();
     expect(screen.getByText(/Congressional Research Service/).textContent).toMatch(/Introduced in Senate/);

@@ -8,6 +8,7 @@ export type PanelTab = { readonly key: TabKey; /** Indexes into the Panel's chil
 
 const ORDER: readonly TabKey[] = ["overview", "parties", "timeline", "leads", "outside", "sources"];
 const BY_STATEMENT: Readonly<Record<string, TabKey>> = {
+  bill_card: "overview",
   summary: "overview",
   bill_line: "overview",
   sec_career: "overview",
