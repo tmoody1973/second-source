@@ -59,7 +59,13 @@ export function subjectTitle(nodeId: string, rows: readonly FactRow[]): string |
   return subject === "bill" || t !== p.identifier ? t : null;
 }
 
-const cutLine = (f: Facts): string => (f.cut ? ` These are the ${f.cut.shown} most recent of ${f.cut.total} filings on record; every figure covers those ${f.cut.shown} only.` : "");
+const cutLine = (f: Facts): string => {
+  if (!f.cut) return "";
+  const { shown, total, kept } = f.cut;
+  return kept === undefined
+    ? ` These are the ${shown} most recent of ${total} filings on record; every figure covers those ${shown} only.`
+    : ` Counted from ${kept} of the ${shown} most recent filings; ${total} are on record.`;
+};
 
 function tiles(f: Facts, partyTile: readonly ("clients" | "firms")[], withDollars: boolean): string[] {
   const out: string[] = [];

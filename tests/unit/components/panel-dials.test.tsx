@@ -93,4 +93,18 @@ describe("PanelDials", () => {
     const { container } = draw({ ...OPEN_DIALS, from: "2026-07-01" });
     await expectNoAxeViolations(container);
   });
+
+  // Review I1: when the server sent only the most recent filings, every line says so, the empty one included.
+  it("a cut panel: all three lines name the most recent sent and the total on record", () => {
+    const cut = { ...ROWS, cut: { shown: 57, total: 120 } };
+    draw(OPEN_DIALS, { rows: cut });
+    expect(screen.getByText("Showing all 57 filings, the most recent of 120 on record.")).toBeTruthy();
+    cleanup();
+    draw({ ...OPEN_DIALS, from: "2026-07-01" }, { rows: cut });
+    expect(screen.getByText("Showing 38 of the 57 most recent of 120 filings on record. Left out: 19 posted before 2026-07-01.")).toBeTruthy();
+    cleanup();
+    draw({ ...OPEN_DIALS, from: "2027-01-01" }, { rows: cut });
+    expect(screen.getByText("No records found for these dates and amounts in the 57 most recent of 120 filings on record.")).toBeTruthy();
+  });
 });
+

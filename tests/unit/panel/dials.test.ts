@@ -98,4 +98,14 @@ describe("dialOverrides", () => {
     const text = dialOverrides(NODE, RADIUS, null, true, { ...OPEN_DIALS, from: "2026-07-01" }) as string;
     expect(text).toMatch(/^summary = TextBlock\("RADIUS ADVOCACY, LLC, a lobbying firm, reported being paid \$1,450,000 /m);
   });
+
+  // Review I1: a cut panel (40 of 120 sent) under a filter covers what is kept, of those 40, and says so.
+  it("a filtered, cut panel says the figures count the kept filings of the most recent sent, with the total on record", () => {
+    const cut = { shown: 57, total: 120 };
+    const text = dialOverrides(NODE, RADIUS, cut, false, { ...OPEN_DIALS, from: "2026-07-01" }) as string;
+    expect(text).toContain("Counted from 38 of the 57 most recent filings; 120 are on record.");
+    expect(text).not.toContain("every figure covers those 57 only");
+    const plain = dialOverrides(NODE, RADIUS, cut, true, { ...OPEN_DIALS, from: "2026-07-01" }) as string;
+    expect(plain).toMatch(/^summary = TextBlock\(".* This counts only 38 of the 57 most recent of 120 lobbying forms\."\)$/m);
+  });
 });

@@ -35,6 +35,11 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
   const { rows, out } = applyDials(data.rows, dials);
   const what = plain ? "forms" : "filings";
   const total = data.rows.length;
+  // Review I1: when the server sent only the most recent filings, every line names them and the total on record.
+  const cut = data.cut && data.cut.total > data.cut.shown ? data.cut : null;
+  const onRecord = cut ? `the ${total} most recent of ${cut.total} ${what} on record` : null;
+  const allText = cut ? `Showing all ${total} ${what}, the most recent of ${cut.total} on record.` : `Showing all ${total} ${what}.`;
+  const someText = (n: number): string => (onRecord ? `Showing ${n} of ${onRecord}.` : `Showing ${n} of ${total} ${what}.`);
   const stops = [0, ...bounds.amounts];
   const at = Math.max(0, stops.findIndex((s) => s >= dials.minAmount));
   const amount = dials.minAmount > 0 ? formatUsd(dials.minAmount) : null;
@@ -72,7 +77,7 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
       ) : null}
       <div className="flex items-start justify-between gap-3">
         <p role="status" className="m-0 text-[13px] text-bone">
-          {isOpen(dials) ? `Showing all ${total} ${what}.` : `Showing ${rows.length} of ${total} ${what}.${leftOutText(out, dials, plain)}`}
+          {isOpen(dials) ? allText : `${someText(rows.length)}${leftOutText(out, dials, plain)}`}
         </p>
         <button
           type="button"
@@ -83,7 +88,7 @@ export function PanelDials({ data, dials, onChange }: { data: PanelRows; dials: 
           {plain ? "Show everything" : "Reset"}
         </button>
       </div>
-      {rows.length === 0 ? <p className="m-0 border border-rule p-3 text-sm font-semibold text-bone">{plain ? "No forms found for these dates and amounts." : "No records found for these dates and amounts."}</p> : null}
+      {rows.length === 0 ? <p className="m-0 border border-rule p-3 text-sm font-semibold text-bone">{`${plain ? "No forms found" : "No records found"} for these dates and amounts${onRecord ? ` in ${onRecord}` : ""}.`}</p> : null}
     </fieldset>
   );
 }

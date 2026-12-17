@@ -53,6 +53,7 @@ export function dialOverrides(nodeId: string, rows: readonly FactRow[], cut: Fac
   const base = panelFigures(nodeId, rows, cut, opts);
   if (!base) return null;
   const kept = applyDials(rows, d).rows;
-  const next = kept.length > 0 ? panelFigures(nodeId, kept, cut, opts) : null;
+  // Review I1: a cut panel's figures now cover what the dials kept of the `shown` most recent, and say so.
+  const next = kept.length > 0 ? panelFigures(nodeId, kept, cut ? { ...cut, kept: kept.length } : null, opts) : null;
   return [...base.byName.keys()].map((name) => next?.byName.get(name)?.trimEnd() ?? `${name} = null`).join("\n");
 }

@@ -136,7 +136,9 @@ export function summarySentence(subject: SubjectKind, name: string, rows: readon
   } else {
     s = moneySentences(subject, name, rows, f);
   }
-  return f.cut ? `${s} This counts only the ${f.cut.shown} most recent of ${forms(f.cut.total)}.` : s;
+  if (!f.cut) return s;
+  const { shown, total, kept } = f.cut;
+  return kept === undefined ? `${s} This counts only the ${shown} most recent of ${forms(total)}.` : `${s} This counts only ${kept} of the ${shown} most recent of ${forms(total)}.`;
 }
 
 /** The parts of a Congress.gov bill record the bill line reads (lib/sources/congress.ts CongressBill). */

@@ -58,8 +58,11 @@ export type Facts = {
    * amount is counted once (the earliest-posted), and `extra` lists the rest. They stay in every list of filings. Null if none.
    */
   readonly repeats: { readonly groups: number; readonly filings: number; readonly extra: readonly RecordRef[] } | null;
-  /** The rows were cut (nodeRecords sends at most 40): every figure covers `shown` of `total`. */
-  readonly cut: { readonly shown: number; readonly total: number } | null;
+  /**
+   * The rows were cut (nodeRecords sends at most 40): every figure covers `shown` of `total`. `kept` is set when the dials
+   * filtered those `shown` rows: the figures then cover `kept` of the `shown` most recent (review I1).
+   */
+  readonly cut: { readonly shown: number; readonly total: number; readonly kept?: number } | null;
 };
 
 /** A subcontract's amount counts on the firm's own screen (it is that firm's income); everywhere else it stays out (decision 012). */
