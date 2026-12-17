@@ -137,7 +137,13 @@
   from { opacity: 0; transform: translateY(12px); }
 }
 .panel-expand-in { animation: panel-expand 200ms ease-out; }
+/* The bill card: a step's detail fades up when the step opens. */
+@keyframes bill-step {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.bill-step-in { animation: bill-step 180ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
+  .bill-step-in,
   .panel-expand-in,
   .learn-step-in,
   .map-box-in,

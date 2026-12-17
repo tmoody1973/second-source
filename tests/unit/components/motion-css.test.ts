@@ -24,4 +24,10 @@ describe("draw-in CSS", () => {
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toMatch(/\.panel-expand-in[\s\S]*animation: none/);
   });
+
+  it("the bill card's step detail fades in when a step opens, and reduced motion turns it off", () => {
+    expect(css).toMatch(/\.bill-step-in\s*{[^}]*animation: bill-step/);
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reduced).toMatch(/\.bill-step-in[\s\S]*animation: none/);
+  });
 });
