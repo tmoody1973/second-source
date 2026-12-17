@@ -140,8 +140,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const overrides = useMemo(() => (rows ? dialOverrides(rows.nodeId, rows.rows, rows.cut, rows.plain, dials) : null), [rows, dials]);
   const response = overrides ? `${inv.panel}\n${overrides}\n` : inv.panel;
   const chrome = useMemo(() => ({ dials: rows ? <PanelDials data={rows} dials={dials} onChange={setDials} /> : null, outside: outsideInPanel ? outsideView : null }), [rows, dials, setDials, outsideInPanel, outsideView]);
-  const { expanded: wantsExpanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand();
-  const expanded = wantsExpanded && inv.panel !== "";
+  const { expanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand(inv.panel !== "");
 
   return (
     <RecordProvider value={records}>

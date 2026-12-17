@@ -8,7 +8,8 @@ const FOCUSABLE = "button:not([disabled]), input:not([disabled]), select:not([di
 
 const focusables = (root: HTMLElement): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((e) => !e.closest("[hidden],[inert]"));
 
-export function useExpand(): {
+/** `enabled`: there is a panel to expand. When it goes false (Go deeper, Try again, a repair) the dialog closes for good (review I3). */
+export function useExpand(enabled = true): {
   expanded: boolean;
   toggle: () => void;
   dialogRef: RefObject<HTMLElement | null>;
@@ -16,6 +17,8 @@ export function useExpand(): {
   scrollRef: RefObject<HTMLDivElement | null>;
 } {
   const [expanded, setExpanded] = useState(false);
+  // Adjusted while rendering, not in an effect: the emptied panel never draws as a dialog, and its key trap is never kept.
+  if (!enabled && expanded) setExpanded(false);
   const dialogRef = useRef<HTMLElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
