@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { checks, edges, leadHunts, leads, nearMatchDecisions, nodes, spendDaily } from "@/lib/db/schema";
 import { easternDay } from "@/lib/limits/spend";
-import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
+import { GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_REPLIES, NETWORK_CAP_MESSAGE, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import { getLead, saveLeads } from "@/lib/leads/store";
@@ -46,10 +46,22 @@ async function huntedBy(guest: string) {
   return { investigationId, leads: hunted.leads };
 }
 const codeStep = (l: { steps: readonly { id: string; settledBy: string }[] }) => l.steps.find((s) => s.settledBy === "code") ?? l.steps[0]!;
-const call = (name: string, args: unknown, o: { guest?: string; deps?: Partial<ToolDeps> } = {}) =>
-  handleTool(name, new Request(`http://localhost/api/tools/${name}`, { method: "POST", body: typeof args === "string" ? args : JSON.stringify(args) }), {
+const call = (name: string, args: unknown, o: { guest?: string; deps?: Partial<ToolDeps>; headers?: HeadersInit } = {}) =>
+  handleTool(name, new Request(`http://localhost/api/tools/${name}`, { method: "POST", body: typeof args === "string" ? args : JSON.stringify(args), headers: o.headers }), {
     db, cookies: jar(o.guest ?? OWNER), sources: noSources, ...o.deps,
   });
+
+describe("POST /api/tools/[name]: one network's guests (final review, Important 1)", () => {
+  it("a script that drops its cookie gets a new guest each call, and is stopped by its network's cap; another network is not", async () => {
+    const from = (ip: string) => ({ guest: "not-a-cookie", headers: { "x-forwarded-for": ip } });
+    const args = { uuid: UUIDS[0] };
+    for (let i = 0; i < GUEST_NETWORK_DAILY_REPLIES; i++) expect((await call("get_filing", args, from("203.0.113.7"))).status).toBe(200);
+    const refused = await call("get_filing", args, from("203.0.113.7"));
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ error: NETWORK_CAP_MESSAGE });
+    expect((await call("get_filing", args, from("198.51.100.4"))).status).toBe(200);
+  }, 120_000);
+});
 
 describe("POST /api/tools/[name]: names and arguments", () => {
   it("an unknown tool name is 404", async () => {

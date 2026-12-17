@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { guestId } from "@/lib/limits/guest";
+import { guestId, networkOf } from "@/lib/limits/guest";
 
 const UUID = "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11";
 const jar = (value?: string) => ({ get: (name: string) => (name === "ss_guest" && value !== undefined ? { value } : undefined) });
@@ -44,5 +44,22 @@ describe("guestId", () => {
 
   it("two new guests get two different ids", () => {
     expect(guestId(jar()).id).not.toBe(guestId(jar()).id);
+  });
+});
+
+describe("networkOf", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  it("reads Vercel's own client IP header first, then the first x-forwarded-for entry", () => {
+    expect(networkOf(h({ "x-vercel-forwarded-for": "203.0.113.7", "x-forwarded-for": "198.51.100.1" }), "2026-12-17")).toBe(networkOf(h({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }), "2026-12-17"));
+  });
+  it("is a hashed key, never the address itself, and changes with the day", () => {
+    const k = networkOf(h({ "x-forwarded-for": "203.0.113.7" }), "2026-12-17");
+    expect(k).toMatch(/^net:[0-9a-f]{16}$/);
+    expect(k).not.toContain("203");
+    expect(networkOf(h({ "x-forwarded-for": "203.0.113.7" }), "2026-12-18")).not.toBe(k);
+  });
+  it("no address header: one shared 'unknown' network, so a missing header never escapes the cap", () => {
+    expect(networkOf(h({}), "2026-12-17")).toBe(networkOf(h({}), "2026-12-17"));
+    expect(networkOf(h({}), "2026-12-17")).toMatch(/^net:/);
   });
 });

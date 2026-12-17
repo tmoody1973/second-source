@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
-import { COST_CENTS, GUEST_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, USER_DAILY_REPLIES } from "@/lib/limits/config";
+import { COST_CENTS, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, USER_DAILY_REPLIES } from "@/lib/limits/config";
 import { charge, easternDay } from "@/lib/limits/spend";
 
 const PERSON_CAP = "You've used today's free answers. They reset at midnight Eastern.";
@@ -143,5 +143,30 @@ describe("charge: overall guest ceiling", () => {
   it("a new day resets the ceiling", async () => {
     await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
     expect(await charge(db, G2, "tap_map", NEXT)).toEqual({ ok: true });
+  });
+});
+
+// Final review, Important 1: a request with no cookie gets a fresh guest id, so the 30-reply cap was per request for a script.
+// One network (the client's IP, hashed) now has its own daily row beside the cookie's.
+describe("charge: one network's guests", () => {
+  const NET = "net:0123456789abcdef";
+  const fresh = (i: number) => ({ kind: "guest", id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, network: NET }) as const;
+
+  it("fresh cookies from one network stop at the network's cents cap; the next network is untouched", async () => {
+    const most = Math.floor(GUEST_NETWORK_DAILY_CENTS / COST_CENTS.first_answer);
+    for (let i = 0; i < most; i++) expect(await charge(db, fresh(i), "first_answer", DAY)).toEqual({ ok: true });
+    expect(await charge(db, fresh(999), "first_answer", DAY)).toEqual({ ok: false, reason: "network_cap", message: NETWORK_CAP_MESSAGE });
+    expect((await row("guest:*"))?.cents).toBe(most * COST_CENTS.first_answer); // the refused one charged nothing anywhere
+    expect(await row(`guest:${fresh(999).id}`)).toBeUndefined();
+    expect(await charge(db, { ...fresh(1000), network: "net:fedcba9876543210" }, "first_answer", DAY)).toEqual({ ok: true });
+  });
+
+  it("free tool calls from one network stop at the network's reply cap", async () => {
+    for (let i = 0; i < GUEST_NETWORK_DAILY_REPLIES; i++) expect((await charge(db, fresh(i), "tool", DAY)).ok).toBe(true);
+    expect(await charge(db, fresh(5000), "tool", DAY)).toMatchObject({ ok: false, reason: "network_cap" });
+  });
+
+  it("the network cap is a fifth of the day's guest ceiling at most, so one network cannot end the day for everyone", () => {
+    expect(GUEST_NETWORK_DAILY_CENTS * 5).toBeLessThanOrEqual(GUEST_OVERALL_DAILY_CENTS);
   });
 });

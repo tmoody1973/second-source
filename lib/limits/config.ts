@@ -2,6 +2,13 @@
 export const GUEST_DAILY_REPLIES = 30;
 export const USER_DAILY_REPLIES = 150;
 export const GUEST_OVERALL_DAILY_CENTS = 2500;
+/**
+ * One network's guests together (the client IP, hashed), beside each cookie's own cap: a script that drops its cookie gets a
+ * new guest every request, and without this could spend the whole guest ceiling (final review, Important 1). A fifth of the
+ * ceiling, and three guests' replies, so a shared office or school network still works.
+ */
+export const GUEST_NETWORK_DAILY_CENTS = 500;
+export const GUEST_NETWORK_DAILY_REPLIES = 90;
 
 /**
  * What one call costs against the ceiling, in cents. A repair is the same reply fixed, so it adds no reply (see spend.ts).
@@ -14,5 +21,6 @@ export const COST_CENTS = { first_answer: 25, panel: 4, tap_map: 1, repair: 2, t
 export type ChargeKind = keyof typeof COST_CENTS;
 
 export const PERSON_CAP_MESSAGE = "You've used today's free answers. They reset at midnight Eastern.";
+export const NETWORK_CAP_MESSAGE = "Your network has used today's free answers. They reset at midnight Eastern.";
 export const OVERALL_CEILING_MESSAGE =
   "Second Source has reached today's limit for guests. Signing in will lift it once sign-in is built; it resets at midnight Eastern.";
