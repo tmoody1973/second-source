@@ -8,7 +8,7 @@ export function Legend() {
       <span>Square on a line: opens its filing</span>
       <span>Coral outline: selected</span>
       <span>In-house: the organization files for itself</span>
-      <span>Dollars are whole filings, all issues</span>
+      <span>Dollars on a box: only the filings drawn, whole filings, all issues</span>
     </div>
   );
 }

@@ -156,12 +156,18 @@ describe("a map a person can read (task 24a)", () => {
     const spots = [...labels.querySelectorAll<HTMLElement>("[style*='translate']")].map((e) => e.style.transform);
     expect(spots).toHaveLength(2);
     expect(new Set(spots).size).toBe(2);
-    expect(within(screen.getByRole("group", { name: "Legend" })).getByText("Dollars are whole filings, all issues")).toBeTruthy();
+    expect(within(screen.getByRole("group", { name: "Legend" })).getByText("Dollars on a box: only the filings drawn, whole filings, all issues")).toBeTruthy();
   });
 
-  it("the organization's box carries the dollars its own filing reports", () => {
+  it("the organization's box carries the dollars its own filing reports, with their kind and how many filings (review I4)", () => {
     draw([{ ...solid, ...filed, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }]);
-    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$30,000 reported");
+    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$30,000 income · 1 filing");
+  });
+
+  it("a box whose filings mix income and expenses says so", () => {
+    const other: LinkView = { ...solid, ...filed, recordRef: "lda:00000000-0000-0000-0000-000000000099", filedUsd: 10000, filedKind: "expenses", filedFirm: 76855, filedClient: 70592, filedPeriod: "Q3 2025" };
+    draw([{ ...solid, ...filed, filedUsd: 30000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }, other]);
+    expect(screen.getByRole("button", { name: /^FANUC/ }).textContent).toContain("$40,000 income and expenses · 2 filings");
   });
 
   it("an organization that files for itself is one box tagged in-house, only on the filing's own flag", () => {

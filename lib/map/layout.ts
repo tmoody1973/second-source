@@ -37,6 +37,9 @@ export type MapBox = {
   inHouse: boolean;
   /** A filing it files for itself: the In-house tag opens it, since a merged box's own hired line is not drawn (review I2b). */
   inHouseRef: string | null;
+  /** How many filings the figure adds up, and their kind: "income", "expenses", or "income and expenses" (review I4). */
+  amountFilings: number;
+  amountKind: string | null;
   /** Dollars its own filings report, counted with the panel's rules (lib/panel/facts.ts); null when none gives an amount. */
   amountUsd: number | null;
   /** Lobbyists listed under this box and folded away until it is opened. */
@@ -120,7 +123,7 @@ function inHouseMerges(ids: ReadonlySet<string>, solid: readonly LinkView[]): Ma
   return alias;
 }
 
-type Draft = { id: string; node: NodeView; arrival: number; column: number; inHouse: boolean; inHouseRef: string | null; amountUsd: number | null; merged: string[] };
+type Draft = { id: string; node: NodeView; arrival: number; column: number; inHouse: boolean; inHouseRef: string | null; amountUsd: number | null; amountFilings: number; amountKind: string | null; merged: string[] };
 
 /** Whether a filing behind a line is this box's own: it names the box as its client, or the box's registrant files for itself. */
 function ownFiling(id: string, l: LinkView): boolean {
@@ -130,6 +133,11 @@ function ownFiling(id: string, l: LinkView): boolean {
   if (kind === "registrant") return l.selfFiled === true && l.filedFirm === num;
   return false;
 }
+
+const kindOf = (rows: readonly CountedRow[]): string | null => {
+  const kinds = new Set(rows.flatMap((r) => (r.amountKind ? [r.amountKind] : [])));
+  return kinds.size === 2 ? "income and expenses" : ([...kinds][0] ?? null);
+};
 
 function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: ReadonlyMap<string, string>): Draft[] {
   const boxOf = (id: string) => alias.get(id) ?? id;
@@ -147,7 +155,7 @@ function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: R
     const money = column === 1 ? countedRows(rowsOf(mine.filter((l) => ownFiling(node.id, l))), "client") : [];
     const merged = [...alias].flatMap(([r, c]) => (c === node.id ? [r] : []));
     const inHouseRef = inHouse.has(node.id) ? (mine.find((l) => l.selfFiled === true && ownFiling(node.id, l))?.recordRef ?? null) : null;
-    return [{ id: node.id, node, arrival, column, inHouse: inHouse.has(node.id), inHouseRef, amountUsd: money.length > 0 ? sum(money).total : null, merged }];
+    return [{ id: node.id, node, arrival, column, inHouse: inHouse.has(node.id), inHouseRef, amountUsd: money.length > 0 ? sum(money).total : null, amountFilings: money.length, amountKind: kindOf(money), merged }];
   });
 }
 
@@ -256,7 +264,7 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
     for (const [c, list] of cols) cols.set(c, [...list].sort((a, b) => y(a) - y(b) || a.arrival - b.arrival));
   }
   const at = positions(cols, vis.near, o.placed);
-  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, inHouseRef: d.inHouseRef, amountUsd: d.amountUsd, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
+  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, inHouseRef: d.inHouseRef, amountUsd: d.amountUsd, amountFilings: d.amountFilings, amountKind: d.amountKind, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
   const drawn = drawnAll.filter((l) => vis.shown.has(l.from) && vis.shown.has(l.to));
   const orgBottom = Math.max(-ROW_GAP, ...boxes.filter((b) => b.column === 1).map((b) => b.y + BOX_H));
   const more = vis.orgCount > TOP_ORGS ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;
