@@ -102,6 +102,19 @@ describe("the filing type is stamped, so the map can apply amendments (review I1
     const r = records.get(FANUC_REF as RecordRef)?.payload as LdaFiling;
     expect(view(l as string).filedType).toBe(r.filing_type);
   });
+
+  it("stamps the firm's and the client's names as filed, for the line's receipt (task 24b)", async () => {
+    const [l] = await links(
+      [
+        'a = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER", null, "tentative")',
+        'b = MapNode("client:70592", "organization", "FANUC", null, "tentative")',
+        `l1 = MapLink("registrant:76855", "client:70592", "hired", "${FANUC_REF}", "tentative", null, null, "2026-01-15")`,
+      ].join("\n") + "\n",
+    );
+    const r = records.get(FANUC_REF as RecordRef)?.payload as LdaFiling;
+    const v = view(l as string);
+    expect([v.filedFirmName, v.filedClientName]).toEqual([r.registrant?.name, r.client?.name]);
+  });
 });
 
 describe("dollars the model typed never reach the map (review I3)", () => {

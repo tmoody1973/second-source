@@ -35,7 +35,7 @@ const isRelationship = (v: string | null): v is Relationship => v !== null && (R
 function filedArgs(f: LdaFiling, ref: RecordRef): string[] {
   const r = factRow(f, ref); // the panel's reading of a filing (lib/panel/rows.ts): amount, period, parties
   const self = (f.client as { client_self_select?: unknown } | undefined)?.client_self_select === true;
-  return [r.amountUsd, r.amountKind, r.period, r.firm?.id, r.client?.id, r.date, r.onBehalfOf, self, f.filing_type].map((v) => JSON.stringify(v ?? null));
+  return [r.amountUsd, r.amountKind, r.period, r.firm?.id, r.client?.id, r.date, r.onBehalfOf, self, f.filing_type, f.registrant?.name, f.client?.name].map((v) => JSON.stringify(v ?? null));
 }
 
 export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {

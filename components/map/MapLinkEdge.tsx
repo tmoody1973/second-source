@@ -1,12 +1,13 @@
 "use client";
 import { BaseEdge, EdgeLabelRenderer, type Edge, type EdgeProps } from "@xyflow/react";
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { relationshipLabel, type Relationship } from "@/lib/domain";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { formatUsd } from "@/components/evidence/style";
 import { isSolid, lineWeight, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
+import { LinkReceipt } from "./LinkReceipt";
 
 /**
  * `points`: the line's own route (lib/map/route.ts), so no two lines share a stretch. `marker`: where its control sits.
@@ -36,7 +37,9 @@ const control = "nodrag nopan pointer-events-auto flex items-center justify-cent
 export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const { id, sourceX, sourceY, targetX, targetY, data } = props;
   const { recordFor } = useRecordContext();
-  const [note, setNote] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const pointer = useRef<string>("mouse"); // the kind of pointer that pressed the square last: a touch's first tap opens the receipt
+  const receiptId = useId();
   if (!data) return null;
   const points = data.points ?? [{ x: sourceX, y: sourceY }, { x: targetX, y: targetY }];
   const at = data.marker ?? { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 };
@@ -47,6 +50,13 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const square = <span aria-hidden="true" className={`block h-2.5 w-2.5 border-2 ${solid ? "bg-bone" : "bg-ground"} ${data.dropped ? "border-dim" : "border-bone"}`} />;
   const opacity = data.dim ? 0.15 : 1;
   const size = { width: data.hit ?? 44, height: data.hit ?? 44 };
+  const status = url ? null : solid ? NO_RECORD_TEXT : INFERRED_TEXT;
+  const press = {
+    "aria-describedby": open ? receiptId : undefined,
+    onPointerDown: (e: React.PointerEvent) => void (pointer.current = e.pointerType),
+    className: control,
+    style: size,
+  };
   return (
     <>
       <BaseEdge
@@ -57,16 +67,39 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
         style={{ stroke, strokeWidth: solid ? lineWeight(data.link.filedUsd) : 2, opacity }} // width carries dollars; hover dims the rest
       />
       <EdgeLabelRenderer>
+        {/* The receipt opens on hover or focus and stays while the pointer is over it (WCAG 1.4.13); Escape closes it. */}
         <div
           style={{ position: "absolute", transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none", opacity }}
-          className="flex flex-col items-center"
+          onMouseEnter={() => setOpen(true)}
+          onMouseLeave={() => setOpen(false)}
+          onFocus={() => setOpen(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
+          }}
         >
           {url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={`${name}. Opens the filing.`} className={control} style={size}>{square}</a>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={name}
+              title={`${name}. Opens the filing.`}
+              onClick={(e) => {
+                if (pointer.current !== "touch" || open) return;
+                e.preventDefault(); // a touch has no hover: its first tap shows the receipt, whose own link opens the filing
+                setOpen(true);
+              }}
+              {...press}
+            >
+              {square}
+            </a>
           ) : (
-            <button type="button" aria-label={name} title={name} onClick={() => setNote(solid ? NO_RECORD_TEXT : INFERRED_TEXT)} className={control} style={size}>{square}</button>
+            <button type="button" aria-label={name} title={name} onClick={() => setOpen(true)} {...press}>{square}</button>
           )}
-          {note ? <span role="status" className="border border-rule bg-panel px-2 py-0.5 font-body text-xs text-bone">{note}</span> : null}
+          {open ? <LinkReceipt id={receiptId} link={data.link} url={url} status={status} /> : null}
         </div>
       </EdgeLabelRenderer>
     </>

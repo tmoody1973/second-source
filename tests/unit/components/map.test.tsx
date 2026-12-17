@@ -112,6 +112,53 @@ describe("map components", () => {
   });
 });
 
+describe("a line's receipt (task 24b)", () => {
+  const receipted: LinkView = { ...solid, filedUsd: 40000, filedKind: "income", filedPeriod: "Q2 2025", filedDate: "2025-07-20", filedFirm: 76855, filedClient: 70592, filedType: "Q2", filedFirmName: "DLA PIPER LLP (US)", filedClientName: "FANUC AMERICA CORPORATION" };
+  const square = () => screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired/ });
+  const card = () => screen.queryByRole("group", { name: "Filing receipt" });
+
+  it("hovering a solid line's square shows the stored record's facts and a link to the filing", () => {
+    draw([receipted]);
+    expect(card()).toBeNull();
+    fireEvent.mouseEnter(square());
+    const c = card() as HTMLElement;
+    for (const t of ["Client: FANUC AMERICA CORPORATION", "Firm: DLA PIPER LLP (US)", "Report", "Q2 2025, posted 2025-07-20", "$40,000 income, whole filing, all issues"]) expect(within(c).getByText(t)).toBeTruthy();
+    expect(within(c).getByRole("link", { name: "Open the filing" }).getAttribute("href")).toBe(STORED_URL);
+    fireEvent.mouseLeave(square());
+    expect(card()).toBeNull();
+  });
+
+  it("leaves out a fact the record does not give", () => {
+    draw([{ ...receipted, filedUsd: undefined, filedKind: undefined }]);
+    fireEvent.mouseEnter(square());
+    expect(within(card() as HTMLElement).queryByText(/whole filing/)).toBeNull();
+  });
+
+  it("keyboard focus opens it and Escape closes it", () => {
+    draw([receipted]);
+    fireEvent.focus(square());
+    expect(card()).not.toBeNull();
+    fireEvent.keyDown(square(), { key: "Escape" });
+    expect(card()).toBeNull();
+  });
+
+  it("on touch the first tap opens the receipt instead of the filing; the receipt's link opens the filing", () => {
+    draw([receipted]);
+    fireEvent.pointerDown(square(), { pointerType: "touch" });
+    expect(fireEvent.click(square())).toBe(false); // fireEvent.click is false when the default (following the link) was prevented
+    expect(card()).not.toBeNull();
+    fireEvent.mouseLeave(square());
+    fireEvent.pointerDown(square(), { pointerType: "mouse" });
+    expect(fireEvent.click(square())).toBe(true); // a mouse click on the square still opens the filing
+  });
+
+  it("a dashed line's receipt says it is inferred and needs a check", () => {
+    draw([dashed]);
+    fireEvent.mouseEnter(screen.getByRole("button", { name: /^From DLA PIPER LLP \(US\) to PATH ROBOTICS/ }));
+    expect(within(card() as HTMLElement).getByText("Inferred. Needs a check.")).toBeTruthy();
+  });
+});
+
 describe("money as line weight (task 24b)", () => {
   it("a solid line is as thick as its own filing's dollars, in steps; no amount is the base width", () => {
     const { container } = draw([{ ...solid, filedUsd: 300000, filedKind: "income", filedFirm: 76855, filedClient: 70592 }, dashed]);
