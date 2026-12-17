@@ -48,7 +48,7 @@ describe("CheckSteps", () => {
     expect(await screen.findByText(/Could not check/)).toBeTruthy();
     expect(screen.queryByText("Done.")).toBeNull();
     fail = false;
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Done.")).toBeTruthy();
     expect(calls).toHaveBeenCalledTimes(2);
   });

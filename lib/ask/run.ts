@@ -126,7 +126,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
-      yield { type: "error", message: "The model returned no reply." };
+      yield { type: "error", message: "The answer came back empty. Try again." };
     } else {
       const reply = stripProse(first.reply); // narration never reaches lang-core, so it cannot hide a real error
       const errors = replyErrors(body.kind, body.person, reply);

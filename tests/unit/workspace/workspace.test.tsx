@@ -94,8 +94,8 @@ describe("every event the server can send is shown or counted (ruling 4)", () =>
   it("could_not_check renders CouldNotCheck with a working Retry", () => {
     const onRetry = vi.fn();
     renderPanel([{ type: "could_not_check", source: "lda", retryAfterSec: 30 }], onRetry);
-    expect(screen.getByText("Could not check lda")).toBeTruthy();
-    screen.getByRole("button", { name: "Retry" }).click();
+    expect(screen.getByText("The Senate's lobbying database (lda.gov) didn't answer.")).toBeTruthy();
+    screen.getByRole("button", { name: "Try again" }).click();
     expect(onRetry).toHaveBeenCalledWith("lda");
   });
 
