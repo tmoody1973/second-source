@@ -13,7 +13,7 @@ beforeAll(async () => {
   db = await createTestDb();
   await putRecords(db, [{
     ref: FILING, source: "lda", nativeId: FILING.slice(4), url: "https://lda.gov/x", fetchedAt: "2026-12-17T00:00:00.000Z",
-    payload: { income: "40000.00", registrant: { name: "R LLC", contact_telephone: "(202) 555-0143" } },
+    payload: { income: "40000.00", filing_year: 2026, client: { id: 9000000 }, registrant: { name: "R LLC", contact_telephone: "(202) 555-0143" } },
   }]);
 }, 60_000);
 
@@ -43,5 +43,27 @@ describe("a model-written panel statement's records", () => {
     expect(await vet(made)).toMatchObject({ type: "statement_dropped", name: "calls", reason: "record_does_not_show_value" });
     const bare = ok.replace(`, phoneSourceRef: "${FILING}"`, "");
     expect(await vet(bare)).toMatchObject({ type: "statement_dropped", name: "calls", reason: "record_does_not_show_value" });
+  });
+
+  // Security review I3.
+  it("an amount is matched only against the record's amount fields, never its year or an id", async () => {
+    for (const n of [2026, 9000000]) {
+      const t = `led = Ledger([{date: "2026-04-20", from: "A", to: "R LLC", amountUsd: ${n}, amountLabel: "whole filing", sourceRef: "${FILING}"}])\n`;
+      expect(await vet(t)).toMatchObject({ type: "statement_dropped", name: "led", reason: "record_does_not_show_value" });
+    }
+  });
+
+  it("a StatTile, Bars or PeerComparison the model writes is dropped in a first answer too, even beside a real ref", async () => {
+    const tile = `t = StatTile(9000000, "USD", "Income", "${FILING}")\n`;
+    expect(await vet(tile)).toMatchObject({ type: "statement_dropped", name: "t", reason: "model_wrote_figure", component: "StatTile" });
+    const peers = `p = PeerComparison({name: "R LLC", value: 9000000, sourceRef: "${FILING}"}, [], "income", "USD")\n`;
+    expect(await vet(peers)).toMatchObject({ type: "statement_dropped", name: "p", reason: "model_wrote_figure", component: "PeerComparison" });
+    const bars = `b = Bars("income", "USD", [{label: "Q1", value: 9000000, sourceRef: "${FILING}"}])\n`;
+    expect(await vet(bars)).toMatchObject({ type: "statement_dropped", name: "b", reason: "model_wrote_figure", component: "Bars" });
+  });
+
+  it("a statement the check cannot read is dropped, never passed on unvetted", async () => {
+    // lang-core's parser is lenient; a line it finds no statement in is what shapeOf cannot read.
+    expect(await vet(`= Ledger([{date: "2026-04-20", amountUsd: 90000, sourceRef: "${FILING}"}])\n`)).toMatchObject({ type: "statement_dropped", name: "", reason: "malformed" });
   });
 });

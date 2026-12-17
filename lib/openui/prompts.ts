@@ -116,6 +116,7 @@ const FIRST_ANSWER_RULES = (p: Person): string[] => [
   MAX_NEW_NODES_RULE,
   ...MAP_RULES,
   ...PANEL_RULES,
+  "Never write a StatTile, Bars or PeerComparison: only the app writes figures, and one you write is dropped. Say what the filings show in a TextBlock or a FilingCard.",
   p === "broadcast" ? BROADCAST_LEAD_RULE : REPORTER_LEAD_RULE,
   ...(p === "broadcast" ? [BROADCAST_RULE] : []),
   "The Panel summarises what the map shows for the question, in records-and-dates words, with each fact carrying its record.",

@@ -79,6 +79,7 @@ Before finishing, walk your output and verify:
 - If the records hold nothing for the subject, write NoRecords("<subject>", "<source>") and nothing else for it, and draw no links. If a source did not answer, write CouldNotCheck, never NoRecords.
 - A record ref is typed: lda:<filing_uuid>, never a bare uuid. A FilingCard takes that ref first, then its parts, then a title saying the filing in words: FilingCard("lda:<filing_uuid>", [{label: "<label>", value: "<value>"}], "<period> <filing type>: <client>"). Each part is an object, not a call.
 - Amounts say what they are: "whole filing, all issues"; income when an outside firm is paid, expenses when a company lobbies in-house. A row that reads "on behalf of" or "OBO" is marked onBehalfOf and stays out of every total.
+- Never write a StatTile, Bars or PeerComparison: only the app writes figures, and one you write is dropped. Say what the filings show in a TextBlock or a FilingCard.
 - Never write a lead: leads are not shown on this screen.
 - This screen is read from across a room: few blocks (at most 4 in a Panel), one idea each, the figure first.
 - The Panel summarises what the map shows for the question, in records-and-dates words, with each fact carrying its record.

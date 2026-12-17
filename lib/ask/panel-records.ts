@@ -13,6 +13,20 @@ type Found = { reason: Extract<StatementDropReason, "record_not_on_file" | "reco
 const REF = /^(lda|fec|congress|senate):\S+$/;
 const digits = (s: string) => s.replace(/\D/g, "");
 
+/**
+ * The amounts a record files, from its own amount fields only (security review I3): an lda.gov filing's income and expenses,
+ * an FEC receipt's amount. Never a year, an id or any other number in the record.
+ */
+const AMOUNT_FIELDS = ["income", "expenses", "amount", "contribution_receipt_amount"] as const;
+function amountsOf(v: unknown): number[] {
+  if (v === null || typeof v !== "object") return [];
+  return AMOUNT_FIELDS.flatMap((k) => {
+    const x = (v as Record<string, unknown>)[k];
+    const n = typeof x === "number" ? x : typeof x === "string" && x.trim() !== "" ? Number(x.replace(/[$,]/g, "")) : NaN;
+    return Number.isFinite(n) ? [n] : [];
+  });
+}
+
 /** Every string and number in a record's payload. */
 function leaves(v: unknown, out: { strings: string[]; numbers: number[] } = { strings: [], numbers: [] }) {
   if (typeof v === "string") {
@@ -69,7 +83,7 @@ export async function recordProblem(db: Db, root: ASTNode): Promise<Found | null
   const missing = refs.find((r) => !isRecordRef(r.ref) || !have.has(r.ref as RecordRef));
   if (missing) return { reason: "record_not_on_file", component: missing.component };
   const payload = (ref: string) => leaves(have.get(ref as RecordRef)?.payload);
-  const badAmount = amounts.find((a) => !payload(a.ref).numbers.some((n) => Math.abs(n - a.value) < 0.005));
+  const badAmount = amounts.find((a) => !amountsOf(have.get(a.ref as RecordRef)?.payload).some((n) => Math.abs(n - a.value) < 0.005));
   if (badAmount) return { reason: "record_does_not_show_value", component: badAmount.component };
   const badPhone = phones.find((p) => {
     const want = digits(p.phone).slice(-10);

@@ -218,7 +218,7 @@ describe("POST /api/ask: a reply cut off (ruling 2)", () => {
 });
 
 describe("POST /api/ask: repair (ruling 3)", () => {
-  const BROKEN = 'root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = StatTile(5)';
+  const BROKEN = 'root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = TextBlock(5)';
 
   it("repairs once when lang-core reports an error, sending the question and no records", async () => {
     const repairs = fakeRepair();
@@ -259,7 +259,7 @@ describe("POST /api/ask: repair (ruling 3)", () => {
 
   it("when Autofix itself fails, the original errors are reported and the stream still ends with done", async () => {
     const es = await events(await post(db, fakeSession(BROKEN), FIRST, { repair: { calls: [], fn: async () => { throw new Error("Autofix returned 500"); } } }));
-    expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "StatTile" });
+    expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "TextBlock" });
     expect(es.at(-1)?.type).toBe("done");
   });
 
@@ -272,9 +272,9 @@ describe("POST /api/ask: repair (ruling 3)", () => {
 
 describe("POST /api/ask: invalid props and leads (rulings 4 and 5)", () => {
   it("a panel item whose props fail the schema is reported with its component's name", async () => {
-    const text = 'root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = StatTile(5)';
+    const text = 'root = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = TextBlock(5)';
     const es = await events(await post(db, fakeSession(text), FIRST, { repair: { calls: [], fn: async () => text } }));
-    expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "StatTile" });
+    expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "TextBlock" });
   });
 
   it("a LeadCard whose id the app's hunts never saved is dropped, with its component named", async () => {
@@ -350,7 +350,7 @@ describe("POST /api/ask: fix round 1", () => {
     const es = await events(await post(db, fakeSession(`I'll search the lobbying filings first.\n${reply(REPORTER)}`), FIRST));
     expect(statements(es, "map").filter((s) => s.includes("MapNode(")).length).toBe(12);
     const repairs = fakeRepair();
-    const broken = `Here's the map.\nroot = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = StatTile(5)`;
+    const broken = `Here's the map.\nroot = Stack([map, panel])\nmap = MapCanvas([], [])\npanel = Panel("P", [t])\nt = TextBlock(5)`;
     await events(await post(db, fakeSession(broken), FIRST, { repair: repairs }));
     expect(repairs.calls).toHaveLength(1);
   });

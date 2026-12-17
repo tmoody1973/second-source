@@ -11,8 +11,8 @@ import { recordProblem } from "./panel-records";
 export { literal };
 
 const LEAD_COMPONENTS = new Set(["LeadCard", "CheckSteps"]);
-/** Figures the server computes for a tap's panel (decision 021): the model never writes one of its own there. */
-const FIGURE_COMPONENTS = new Set(["StatTile", "Bars"]);
+/** Figures the server computes (decision 021): the model never writes one of its own, in a panel or a first answer (security I3). */
+const FIGURE_COMPONENTS = new Set(["StatTile", "Bars", "PeerComparison"]);
 /** Components only the server writes (the bill card): one the model writes is dropped wherever it appears. */
 const SERVER_ONLY = new Set(["BillTimeline", "MemberProfile"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -90,7 +90,8 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
 export async function vetPanelStatement(db: Db, written: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string, pins?: ReadonlyMap<string, string>): Promise<StreamEvent> {
   const text = recordsOnly(written); // rule 4: "lobbied for themselves" is written "in-house"
   const s = shapeOf(text);
-  if (!s) return { type: "statements", target: "panel", text };
+  // A statement the check cannot read is never passed on unvetted (security review I3).
+  if (!s) return { type: "statement_dropped", name: /^\s*([A-Za-z_]\w*)\s*=/.exec(text)?.[1] ?? "", reason: "malformed" };
   const pinned = pins?.get(s.name);
   if (pinned !== undefined) return { type: "statements", target: "panel", text: pinned };
   const out = await vetShape(db, s, text, supplied, figures, investigationId);
@@ -107,8 +108,8 @@ async function vetShape(db: Db, s: Shape, text: string, supplied: ReadonlySet<st
   const server = figures?.get(s.name);
   if (server !== undefined) return { type: "statements", target: "panel", text: server };
   if (s.serverOnly.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.serverOnly[0] };
+  if (s.figures.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.figures[0] };
   if (figures) {
-    if (s.figures.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.figures[0] };
     const root = pinnedRoot(s, figures);
     if (root) return { type: "statements", target: "panel", text: root };
   }
