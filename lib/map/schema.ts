@@ -50,6 +50,7 @@ export const mapLinkViewProps = mapLinkProps.extend({
   filedDate: z.string().optional(), // dt_posted, YYYY-MM-DD
   onBehalfOf: z.boolean().optional(),
   selfFiled: z.boolean().optional(), // the filing's client_self_select: the registrant files for itself
+  filedType: z.string().optional(), // the filing's type code ("Q2", "2A", "RR"): which report an amendment replaces
 });
 
 // The renderer is the framework adapter's business (Task 12); lang-core stores this value and never calls it.

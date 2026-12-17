@@ -19,7 +19,7 @@ export type LinkView = {
   filedClient?: number;
   filedDate?: string;
   onBehalfOf?: boolean;
-  selfFiled?: boolean;
+  selfFiled?: boolean; filedType?: string;
 };
 
 /** A line is solid only when one filed record backs it (rule 1). Every other tier is dashed. */

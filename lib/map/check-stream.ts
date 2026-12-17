@@ -19,8 +19,8 @@ export type CheckDeps = {
 };
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
-const NODE_TIER_ARG = 4;
-const MODEL_AMOUNT_ARGS = [5, 6]; // MapLink(..., tier, amountUsd, amountLabel, date) // MapNode(id, kind, label, sublabel, tier, ...)
+const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
+const MODEL_AMOUNT_ARGS = [5, 6]; // MapLink(..., tier, amountUsd, amountLabel, date)
 
 type DropReason = "model_wrote_lead" | "malformed";
 const isModelKind = (k: string | null): boolean => k !== null && (MODEL_NODE_KINDS as readonly string[]).includes(k);
@@ -35,7 +35,7 @@ const isRelationship = (v: string | null): v is Relationship => v !== null && (R
 function filedArgs(f: LdaFiling, ref: RecordRef): string[] {
   const r = factRow(f, ref); // the panel's reading of a filing (lib/panel/rows.ts): amount, period, parties
   const self = (f.client as { client_self_select?: unknown } | undefined)?.client_self_select === true;
-  return [r.amountUsd, r.amountKind, r.period, r.firm?.id, r.client?.id, r.date, r.onBehalfOf, self].map((v) => JSON.stringify(v ?? null));
+  return [r.amountUsd, r.amountKind, r.period, r.firm?.id, r.client?.id, r.date, r.onBehalfOf, self, f.filing_type].map((v) => JSON.stringify(v ?? null));
 }
 
 export async function* checkStream(source: AsyncIterable<string>, deps: CheckDeps): AsyncIterable<StreamEvent> {

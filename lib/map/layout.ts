@@ -2,6 +2,7 @@
 // firm, lobbyist), organizations ranked by the dollars their own filings report, an in-house filer drawn once, lobbyists
 // folded under the box that lists them, and lines routed so no two share a stretch (lib/map/route.ts).
 import { countedRows, sum, type CountedRow } from "@/lib/panel/facts";
+import { reportKind } from "@/lib/sources/lda";
 import type { RecordRef } from "@/lib/domain";
 import { isSolid, type LinkView, type NodeView } from "./display";
 import { routeLinks, type DrawnLink, type MapRoute, type Point } from "./route";
@@ -60,10 +61,33 @@ export type SceneOptions = {
 
 const party = (id: number | undefined) => (id === undefined ? null : { id, name: "" });
 
-/** The rows a box's dollars are counted from: one per distinct filing behind its solid lines. */
+/**
+ * The panel's amendment rule (lib/sources/lda.ts applyAmendments), on stamped lines: within one registrant, client and report
+ * period, the latest-posted amendment replaces the report and earlier amendments (review I1).
+ */
+function amendmentsApplied(links: readonly LinkView[]): LinkView[] {
+  const one = [...new Map(links.map((l) => [l.recordRef, l])).values()];
+  const keyOf = (l: LinkView) => {
+    const kind = l.filedType ? reportKind(l.filedType) : null;
+    return kind && l.filedPeriod ? { key: [l.filedFirm, l.filedClient, l.filedPeriod, kind.period].join("|"), amendment: kind.amendment } : null;
+  };
+  const latest = new Map<string, LinkView>();
+  for (const l of one) {
+    const k = keyOf(l);
+    if (!k?.amendment) continue;
+    const prev = latest.get(k.key);
+    if (!prev || (l.filedDate ?? "") > (prev.filedDate ?? "")) latest.set(k.key, l);
+  }
+  return one.filter((l) => {
+    const k = keyOf(l);
+    return !k || !latest.has(k.key) || latest.get(k.key) === l;
+  });
+}
+
+/** The rows a box's dollars are counted from: one per distinct filing behind its solid lines, amendments applied. */
 function rowsOf(links: readonly LinkView[]): CountedRow[] {
   const byRef = new Map<string, CountedRow>();
-  for (const l of links) {
+  for (const l of amendmentsApplied(links)) {
     if (byRef.has(l.recordRef)) continue;
     byRef.set(l.recordRef, {
       ref: l.recordRef as RecordRef,

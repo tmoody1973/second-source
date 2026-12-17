@@ -105,7 +105,7 @@ const TERMINATION = /^([1-4MY])TY?$/;
 const TERMINATION_AMENDMENT = /^([1-4MY])@Y?$/;
 
 /** Reporting-period code ("1".."4", "M", "Y"; "T1".."TY" for terminations) and whether it amends; null if none. */
-function reportKind(type: string): { period: string; amendment: boolean } | null {
+export function reportKind(type: string): { period: string; amendment: boolean } | null {
   const r = REPORT.exec(type);
   if (r) return { period: r[1] ?? (r[2] ? "M" : "Y"), amendment: false };
   const a = AMENDMENT.exec(type);

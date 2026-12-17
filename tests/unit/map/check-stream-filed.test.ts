@@ -90,6 +90,20 @@ describe("solid links carry their filing's own facts", () => {
   });
 });
 
+describe("the filing type is stamped, so the map can apply amendments (review I1)", () => {
+  it("stamps the filing's own type code", async () => {
+    const [l] = await links(
+      [
+        'a = MapNode("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)", null, "tentative")',
+        'b = MapNode("client:70592", "organization", "FANUC AMERICA CORPORATION", null, "tentative")',
+        `l1 = MapLink("registrant:76855", "client:70592", "hired", "${FANUC_REF}", "tentative", null, null, "2026-01-15")`,
+      ].join("\n") + "\n",
+    );
+    const r = records.get(FANUC_REF as RecordRef)?.payload as LdaFiling;
+    expect(view(l as string).filedType).toBe(r.filing_type);
+  });
+});
+
 describe("dollars the model typed never reach the map (review I3)", () => {
   it("drops the model's amount and amount label on every line, solid or not", async () => {
     const [l] = await links(

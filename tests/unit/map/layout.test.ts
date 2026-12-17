@@ -124,6 +124,22 @@ describe("a box counts only filings that name it as the client (review C1)", () 
   });
 });
 
+describe("an amendment replaces the report it amends, as in the panel (review I1)", () => {
+  const firm = node("registrant:76855", "lobbying_firm", "DLA PIPER LLP (US)");
+  const org = node("client:70592", "organization", "FANUC AMERICA CORPORATION");
+  const q2 = { filedFirm: 76855, filedClient: 70592, filedKind: "income" as const };
+  it("counts only the latest amendment of a quarter's report", () => {
+    const report = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 40000, filedType: "Q2", filedDate: "2025-07-20" });
+    const amended = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 45000, filedType: "2A", filedDate: "2025-09-01" });
+    expect(box(mapScene([firm, org], [report, amended]), org.id).amountUsd).toBe(45000);
+  });
+  it("keeps two quarters' reports apart", () => {
+    const a = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 40000, filedType: "Q2" });
+    const b = filed(firm.id, org.id, "hired", { ...q2, filedUsd: 30000, filedType: "Q3", filedPeriod: "Q3 2025" });
+    expect(box(mapScene([firm, org], [a, b]), org.id).amountUsd).toBe(70000);
+  });
+});
+
 describe("organizations ranked by reported dollars", () => {
   it("orders the column by the dollars on their own filings, each filing counted once", () => {
     const { nodes, links } = noFakes();
