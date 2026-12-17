@@ -153,6 +153,8 @@ export type BillFacts = {
 
 const BILL_PREFIX: Readonly<Record<string, string>> = { S: "S.", HR: "H.R.", SJRES: "S.J.Res.", HJRES: "H.J.Res.", SRES: "S.Res.", HRES: "H.Res.", SCONRES: "S.Con.Res.", HCONRES: "H.Con.Res." };
 /** Latest actions that leave a bill before any vote: introduced, referred, reported by a committee, placed on a calendar. */
+/** "S. 1367", "H.R. 2794": a bill's number as Congress.gov writes it, from its type ("s", "HR", ...) and number. */
+export const billNumberLabel = (type: string, number: string): string => `${BILL_PREFIX[type.toUpperCase()] ?? type.toUpperCase()} ${number}`;
 const NOT_PASSED = /^(Introduced in|Read twice and referred|Referred to|Committee on .*(Reported|Ordered to be reported)|Reported by|Placed on .*Calendar)/i;
 const PASSED_OR_LAW = /\b(passed|agreed to|became public law|signed by|enacted|vetoed|presented to (the )?president)\b/i;
 const ordinal = (n: number): string => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
@@ -165,8 +167,7 @@ export const congressEnds = (congress: number): string => `${1789 + 2 * congress
  * settles it, and "yet" only while that Congress is in session (review I4): `today` is YYYY-MM-DD, the day the record was read.
  */
 export function billLine(b: BillFacts, today: string): string {
-  const prefix = BILL_PREFIX[b.type.toUpperCase()] ?? b.type.toUpperCase();
-  const head = `${prefix} ${b.number} is a bill in the ${ordinal(b.congress)} Congress titled "${b.title}".`;
+  const head = `${billNumberLabel(b.type, b.number)} is a bill in the ${ordinal(b.congress)} Congress titled "${b.title}".`;
   const latest = b.latestAction?.text ?? "";
   const notPassed = NOT_PASSED.test(latest) && !PASSED_OR_LAW.test(latest) && !b.actions.some((a) => PASSED_OR_LAW.test(a.text));
   if (!notPassed) return head;
