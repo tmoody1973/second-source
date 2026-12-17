@@ -61,6 +61,7 @@ const defaultsRule = (): string =>
 const FIGURES_RULES: readonly string[] = [
   "The app writes the panel's figures and tables from the filings before you answer: StatTile, Bars, Ledger, Timeline and CareerLine statements grouped in Sections (sec_figures, sec_parties, sec_quarters, sec_reports, sec_filings, sec_who, sec_career). They arrive in the user message. Your root = Panel lists them by name in the recipe's order; never write them again.",
   "Never write a StatTile or Bars, and never write an amount, count or total in a TextBlock: the figures on screen are the app's.",
+  "List only names that exist: a sec_ name the app did not write draws nothing. Any LeadCard you write goes in root by its own name, right after sec_figures.",
   'End with sources = Section("Sources", "The filings to open first", [...]) holding at most 3 FilingCards: the latest report, an amendment, a registration. Leave Sources out when nothing fits.',
 ];
 

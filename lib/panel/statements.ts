@@ -151,7 +151,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   } else {
     const parties = moneyBars("bars_parties", subject === "client" ? f.byFirm : f.byClient);
     const who = subject === "client" ? "firm" : "client";
-    if (parties) add("sec_parties", [parties.stmt, section("sec_parties", `Reported dollars by ${who}`, `Income or expenses as filed, ${AMOUNT_NOTE}.${parties.shown < parties.of ? ` The top ${parties.shown} of ${parties.of} ${who}s with an amount.` : ""}`, ["bars_parties"])]);
+    if (parties) add("sec_parties", [parties.stmt, section("sec_parties", `Reported dollars by ${who}`, `Each bar adds up that ${who}'s reports and opens them.${parties.shown < parties.of ? ` The top ${parties.shown} of ${parties.of} ${who}s with an amount.` : ""}`, ["bars_parties"])]);
     if (f.byPeriod.length > 0) {
       const bars = f.byPeriod.map((q) => ({ label: q.label, value: q.total, sourceRefs: [...q.refs], note: plural(q.refs.length, "report") }));
       add("sec_quarters", [call("bars_quarters", "Bars", [`reported income or expenses, ${AMOUNT_NOTE}`, "USD", bars]), section("sec_quarters", "Reported dollars by quarter", "Each quarter's reports added up; an amendment replaces the report it corrects.", ["bars_quarters"])]);
