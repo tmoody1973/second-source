@@ -97,16 +97,21 @@ export async function getFiling(uuid: string, opts: LdaOpts = {}): Promise<Sourc
 // Filing-type codes from GET /constants/filing/filingtypes/ (tests/fixtures/lda/filing-types.json).
 // Reports: Q1-Q4, MM (mid-year), YY (year-end). Amendments: 1A-4A, MA, YA.
 // Terminations: 1T-4T, MT, YT; termination amendments: 1@-4@, M@, Y@. Registrations: RR, RA.
-// Each may carry a trailing Y ("no activity"). Only reports and their amendments are grouped.
+// Each may carry a trailing Y ("no activity"). Reports group with their amendments, terminations with theirs; the two
+// groups never mix, so a termination is never folded into a quarterly report.
 const REPORT = /^(?:Q([1-4])|(MM)|(YY))Y?$/;
 const AMENDMENT = /^(?:([1-4])A|(M)A|(Y)A)Y?$/;
+const TERMINATION = /^([1-4MY])TY?$/;
+const TERMINATION_AMENDMENT = /^([1-4MY])@Y?$/;
 
-/** Reporting-period code ("1".."4", "M", "Y") and whether the filing is an amendment; null if neither. */
+/** Reporting-period code ("1".."4", "M", "Y"; "T1".."TY" for terminations) and whether it amends; null if none. */
 function reportKind(type: string): { period: string; amendment: boolean } | null {
   const r = REPORT.exec(type);
   if (r) return { period: r[1] ?? (r[2] ? "M" : "Y"), amendment: false };
   const a = AMENDMENT.exec(type);
   if (a) return { period: a[1] ?? a[2] ?? a[3], amendment: true };
+  const t = TERMINATION.exec(type) ?? TERMINATION_AMENDMENT.exec(type);
+  if (t) return { period: `T${t[1]}`, amendment: type.includes("@") };
   return null;
 }
 
@@ -120,8 +125,8 @@ function groupKey(f: LdaFiling): string | null {
 /**
  * An amendment replaces the report and earlier amendments it amends: same registrant, client,
  * year and period. The latest-posted AMENDMENT survives, even if an original was posted later,
- * and keeps the replaced uuids in `amends`. Registrations, terminations and filings missing
- * an identity field are separate records and pass through unchanged.
+ * and keeps the replaced uuids in `amends`. A termination amendment replaces its termination the same way.
+ * Registrations and filings missing an identity field are separate records and pass through unchanged.
  */
 export function applyAmendments(filings: readonly LdaFiling[]): readonly LdaFiling[] {
   const groups = new Map<string, LdaFiling[]>();

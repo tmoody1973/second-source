@@ -122,12 +122,24 @@ describe("applyAmendments", () => {
     expect(out[0].amends).toEqual(["q1"]);
   });
 
-  it("never folds a termination into a quarterly report", () => {
+  it("never folds a termination into a quarterly report, but a termination amendment replaces its termination (Task 22 fix 3)", () => {
     const q1 = mk({ filing_uuid: "q1" });
     const am = mk({ filing_uuid: "am", filing_type: "1A", dt_posted: "2026-05-01T00:00:00-04:00" });
     const t = mk({ filing_uuid: "t", filing_type: "1T", dt_posted: "2026-06-01T00:00:00-04:00" });
     const ta = mk({ filing_uuid: "ta", filing_type: "1@", dt_posted: "2026-07-01T00:00:00-04:00" });
-    expect(applyAmendments([q1, am, t, ta]).map((f) => f.filing_uuid).sort()).toEqual(["am", "t", "ta"]);
+    expect(applyAmendments([q1, am, t, ta]).map((f) => f.filing_uuid).sort()).toEqual(["am", "ta"]);
+  });
+
+  it("a 4@ replaces its 4T, no-activity and mid-year and year-end codes included (codes from tests/fixtures/lda/filing-types.json)", () => {
+    const q4 = { filing_period: "fourth_quarter" };
+    const t = mk({ ...q4, filing_uuid: "4t", filing_type: "4T", income: "20000.00" });
+    const ta = mk({ ...q4, filing_uuid: "4@", filing_type: "4@", income: "25000.00", dt_posted: "2027-02-01T00:00:00-05:00" });
+    const out = applyAmendments([t, ta]);
+    expect(out.map((f) => f.filing_uuid)).toEqual(["4@"]);
+    expect(out[0]?.amends).toEqual(["4t"]);
+    const yt = mk({ filing_period: "year_end", filing_uuid: "yt", filing_type: "YTY" });
+    const ya = mk({ filing_period: "year_end", filing_uuid: "ya", filing_type: "Y@Y", dt_posted: "2027-02-01T00:00:00-05:00" });
+    expect(applyAmendments([yt, ya]).map((f) => f.filing_uuid)).toEqual(["ya"]);
   });
 
   it("passes filings missing an identity field through unchanged", () => {
