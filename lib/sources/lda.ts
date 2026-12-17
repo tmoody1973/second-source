@@ -54,6 +54,8 @@ function headers(): HeadersInit | null {
 
 type Page = { count?: number; next?: string | null; results?: readonly LdaFiling[] };
 const PAGE_SIZE = 25;
+/** Pages of one search read at once (security review minor 2): with the bill search's 6 queries at once, at most 24 requests. */
+const PAGE_CONCURRENCY = 4;
 
 export async function searchFilings(
   q: LdaFilingQuery,
@@ -87,7 +89,7 @@ export async function searchFilings(
       u.searchParams.set("page", String(i + 2));
       return u;
     });
-    for (const x of await Promise.all(rest.map(get))) {
+    for (const x of await inBatches(rest, PAGE_CONCURRENCY, get)) {
       if (x.status === "could_not_check") return x;
       if (x.status === "ok") {
         keep(x.rows[0] as Page);

@@ -84,6 +84,25 @@ describe("searchFilings", () => {
     expect(cut).toMatchObject({ status: "ok", truncated: { reason: "page_cap" } });
   });
 
+  it("reads at most 4 pages at once, so a bill's 20-page searches do not flood lda.gov (security review minor 2)", async () => {
+    let open = 0;
+    let most = 0;
+    const asked: string[] = [];
+    const f = async (u: URL | RequestInfo) => {
+      const url = new URL(String(u));
+      asked.push(url.searchParams.get("page") ?? "1");
+      most = Math.max(most, ++open);
+      await new Promise((r) => setTimeout(r, 5));
+      open--;
+      const n = Number(url.searchParams.get("page") ?? "1");
+      return new Response(JSON.stringify({ count: 500, next: n < 20 ? `https://lda.gov/api/v1/filings/?page=${n + 1}` : null, results: [mk({ filing_uuid: `u${n}` })] }));
+    };
+    const r = await searchFilings({ client_name: "x" }, { maxPages: 20, fetchImpl: f });
+    expect(asked).toHaveLength(20);
+    expect(most).toBe(4);
+    expect(r.status === "ok" && r.rows).toHaveLength(20);
+  });
+
   it("a page cap that leaves pages unread says the list is partial; the last page read is not", async () => {
     const page = (next: string | null) => async () => new Response(JSON.stringify({ next, results: [filing(RIAA)] }));
     const cut = await searchFilings({ client_name: "x" }, { maxPages: 2, fetchImpl: page("https://lda.gov/api/v1/filings/?page=9") });
