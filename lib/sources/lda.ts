@@ -181,13 +181,26 @@ export function applyAmendments(filings: readonly LdaFiling[]): readonly LdaFili
   return filings.filter((f) => !replaced.has(f.filing_uuid)).map((f) => survivors.get(f.filing_uuid) ?? f);
 }
 
-export type BillRef = { congress: number; type: "s" | "hr" | "sjres" | "hjres"; number: number };
+/** Congress.gov's bill types, lower case: bills, joint, simple and concurrent resolutions (review I2). */
+export const BILL_TYPES = ["s", "hr", "sjres", "hjres", "sres", "hres", "sconres", "hconres"] as const;
+export type BillRef = { congress: number; type: (typeof BILL_TYPES)[number]; number: number };
+
+/** A bill box's identifier ("s1367-119", "hconres14-119") as a BillRef; null for anything else. */
+const BILL_ID = new RegExp(`^(${BILL_TYPES.join("|")})(\\d+)-(\\d+)$`);
+export function parseBillId(identifier: string): BillRef | null {
+  const m = BILL_ID.exec(identifier);
+  return m ? { type: m[1] as BillRef["type"], number: Number(m[2]), congress: Number(m[3]) } : null;
+}
 
 const PREFIX: Record<BillRef["type"], string> = {
   s: "S\\.?\\s*",
   hr: "H\\.?\\s*R\\.?\\s*",
   sjres: "S\\.?\\s*J\\.?\\s*Res\\.?\\s*",
   hjres: "H\\.?\\s*J\\.?\\s*Res\\.?\\s*",
+  sres: "S\\.?\\s*Res\\.?\\s*",
+  hres: "H\\.?\\s*Res\\.?\\s*",
+  sconres: "S\\.?\\s*Con\\.?\\s*Res\\.?\\s*",
+  hconres: "H\\.?\\s*Con\\.?\\s*Res\\.?\\s*",
 };
 
 /** The Congress a year falls in: 2025 and 2026 are the 119th. Bill numbers start over with each one. */
@@ -197,7 +210,9 @@ export const yearsOf = (congress: number): [number, number] => [2 * congress + 1
 /** "119th", "121st", "112th" */
 export const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 
-const LABEL: Record<BillRef["type"], string> = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." };
+const LABEL: Record<BillRef["type"], string> = {
+  s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res.", sres: "S.Res.", hres: "H.Res.", sconres: "S.Con.Res.", hconres: "H.Con.Res.",
+};
 /** "S. 1367" */
 export const billLabel = (b: Pick<BillRef, "type" | "number">): string => `${LABEL[b.type]} ${b.number}`;
 
@@ -209,6 +224,10 @@ export function billSpellings(b: Pick<BillRef, "type" | "number">): string[] {
     hr: [`H.R. ${n}`, `H.R.${n}`, `HR ${n}`, `H. R. ${n}`],
     sjres: [`S.J.Res. ${n}`, `S.J. Res. ${n}`, `S.J.Res.${n}`],
     hjres: [`H.J.Res. ${n}`, `H.J. Res. ${n}`, `H.J.Res.${n}`],
+    sres: [`S.Res. ${n}`, `S. Res. ${n}`, `S.Res.${n}`],
+    hres: [`H.Res. ${n}`, `H. Res. ${n}`, `H.Res.${n}`],
+    sconres: [`S.Con.Res. ${n}`, `S. Con. Res. ${n}`, `S.Con.Res.${n}`],
+    hconres: [`H.Con.Res. ${n}`, `H. Con. Res. ${n}`, `H.Con.Res.${n}`],
   };
   return forms[b.type].map((f) => `"${f}"`);
 }
@@ -223,10 +242,12 @@ export function shortTitle(title: string | undefined): string | null {
   return t.length > 4 && t.length <= 60 && /\bAct$/.test(t) && !/^(A|An|To)\s/.test(t) ? t : null;
 }
 
-const BILL_IN_TEXT = /(?<![A-Za-z])(S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?|H\.?\s?R\.?|S\.?)\s*(\d{1,5})(?!\d)/gi;
+// Longest prefix first, so "S.Con.Res." is not read as "S." and "H.Res." not as "H.R.".
+const BILL_IN_TEXT =
+  /(?<![A-Za-z])(S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?|S\.?\s?Con\.?\s?Res\.?|H\.?\s?Con\.?\s?Res\.?|S\.?\s?Res\.?|H\.?\s?Res\.?|H\.?\s?R\.?|S\.?)\s*(\d{1,5})(?!\d)/gi;
 const typeOf = (prefix: string): BillRef["type"] => {
   const k = prefix.toLowerCase().replace(/[.\s]/g, "");
-  return k === "hr" ? "hr" : k === "sjres" ? "sjres" : k === "hjres" ? "hjres" : "s";
+  return (BILL_TYPES as readonly string[]).includes(k) ? (k as BillRef["type"]) : "s";
 };
 
 /** The bill numbers a piece of text names, in order, once each, with no Congress: "S. 1367 / H.R. 2794" gives two. */

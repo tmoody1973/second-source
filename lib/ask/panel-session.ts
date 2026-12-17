@@ -13,6 +13,7 @@ import { promptFor } from "@/lib/openui/prompts";
 import type { BillFacts } from "@/lib/plain/summary";
 import { getRecords } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
+import { parseBillId } from "@/lib/sources/lda";
 import { factRows } from "@/lib/panel/rows";
 import { panelFigures } from "@/lib/panel/statements";
 import { MODEL_FOR } from "./models";
@@ -25,9 +26,9 @@ export const PANEL_HUNTS_CALL = "panel:run_hunts";
 
 /** A bill node's Congress.gov record, when the app already holds it (Task 31's bill line); null otherwise. No fetch here. */
 async function cachedBill(db: Db, nodeId: string | undefined): Promise<BillFacts | null> {
-  const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId ?? "");
-  if (!m) return null;
-  const ref = billRecordRef({ congress: Number(m[3]), type: m[1] as "s", number: Number(m[2]) });
+  const b = nodeId?.startsWith("bill:") ? parseBillId(nodeId.slice(5)) : null;
+  if (!b) return null;
+  const ref = billRecordRef(b);
   const r = (await getRecords(db, [ref])).get(ref);
   return r?.source === "congress" ? (r.payload as CongressBill) : null;
 }

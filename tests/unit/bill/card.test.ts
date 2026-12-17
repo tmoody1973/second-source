@@ -30,6 +30,20 @@ const TODAY = "2026-12-17";
 beforeEach(() => vi.stubEnv("CONGRESS_API_KEY", "test-key-not-real"));
 afterEach(() => vi.unstubAllEnvs());
 
+describe("billCard for a resolution (review I2)", () => {
+  it("builds the card of S.Res. 1 with a simple resolution's steps and its own Congress.gov page", async () => {
+    const r = JSON.parse(readFileSync("tests/fixtures/congress/sres1-119.json", "utf8"));
+    const x = r.bill.bill;
+    const b: CongressBill = {
+      congress: 119, type: "SRES", number: "1", title: x.title, introducedDate: x.introducedDate, originChamber: "Senate", legislationUrl: x.legislationUrl,
+      sponsors: [], cosponsors: [], committees: [], actions: r.actions.actions, latestAction: x.latestAction, summaries: [], laws: [],
+    };
+    const c = billCard({ nodeId: "bill:sres1-119", result: { status: "ok", bill: b, fetchedAt: "2026-12-17T00:00:00.000Z" }, lobbying: { status: "ok", rows: [], searched: [] }, today: TODAY });
+    expect(c.bill.label).toBe("S.Res. 1");
+    expect(c.bill.url).toContain("/senate-resolution/1");
+  });
+});
+
 describe("crsExcerpt", () => {
   it("skips the title line, decodes entities and keeps whole sentences, an abbreviation never ending one", () => {
     const html = "<p><strong>Short Title Act</strong></p><p>This bill creates a right (e.g., for a voice) of the U.S. person.&nbsp;It sets penalties. It also does a third thing.</p>";

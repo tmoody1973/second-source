@@ -3,6 +3,7 @@
 // server writes every value; the model never writes a MemberProfile (lib/ask/leads.ts drops one). A value the snapshot does
 // not hold is absent, never guessed; `roster` is absent when the snapshot has no member with that id.
 import { z } from "zod";
+import { BILL_TYPES } from "@/lib/sources/lda";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -31,7 +32,7 @@ export const memberProfile = z.object({
   /** What this member did on the bill, from its Congress.gov record. */
   role: z.object({ kind: z.enum(["sponsor", "cosponsor"]), date: day.optional(), original: z.boolean().optional(), withdrawn: day.optional() }),
   /** The bill this card was opened from; `node` is its box on the map (bill:s1367-119), what the web search is asked about. */
-  bill: z.object({ label: z.string(), congress: z.number().int(), node: z.string().regex(/^bill:(s|hr|sjres|hjres)\d+-\d+$/) }),
+  bill: z.object({ label: z.string(), congress: z.number().int(), node: z.string().regex(new RegExp(`^bill:(${BILL_TYPES.join("|")})\\d+-\\d+$`)) }),
   roster: z
     .object({
       /** The day the snapshot was taken. */

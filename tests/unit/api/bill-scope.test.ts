@@ -7,6 +7,11 @@ import { buildMessage } from "@/lib/ask/message";
 const NOW = new Date("2026-12-17T12:00:00Z");
 
 describe("billScope", () => {
+  it("reads a simple or concurrent resolution as a bill of the current Congress (review I2)", () => {
+    expect(billScope("Who lobbied on H.Res. 5?", NOW)).toMatchObject({ bills: [{ congress: 119, type: "hres", number: 5 }], labels: ["H.Res. 5"], ids: ["bill:hres5-119"] });
+    expect(billScope("Who lobbied on S. Con. Res. 3?", NOW)?.ids).toEqual(["bill:sconres3-119"]);
+  });
+
   it("a bare number means the current Congress, the 119th (2025-2026)", () => {
     expect(billScope("Who lobbied on S. 1367?", NOW)).toEqual({
       bills: [{ congress: 119, type: "s", number: 1367 }], labels: ["S. 1367"], ids: ["bill:s1367-119"], congress: 119, years: [2025, 2026], current: 119, named: false,

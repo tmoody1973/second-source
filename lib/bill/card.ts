@@ -21,8 +21,12 @@ export type BillLobbying =
   | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late"; readonly retryAfterSec?: number };
 
 const MAX_EXCERPT = 320;
-const PATH: Readonly<Record<string, string>> = { s: "senate-bill", hr: "house-bill", sjres: "senate-joint-resolution", hjres: "house-joint-resolution" };
+const PATH: Readonly<Record<BillRef["type"], string>> = {
+  s: "senate-bill", hr: "house-bill", sjres: "senate-joint-resolution", hjres: "house-joint-resolution",
+  sres: "senate-resolution", hres: "house-resolution", sconres: "senate-concurrent-resolution", hconres: "house-concurrent-resolution",
+};
 import { ordinal } from "./words";
+import { parseBillId, type BillRef } from "@/lib/sources/lda";
 
 // ---- the CRS summary ----
 
@@ -111,9 +115,9 @@ export type BillCardInput = {
 };
 
 export function billCard({ nodeId, result, lobbying: counted, today, roster }: BillCardInput): BillTimelineProps {
-  const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId);
-  if (!m) throw new Error(`not a bill node: ${nodeId}`);
-  const [type, number, congress] = [m[1] as string, m[2] as string, Number(m[3])];
+  const ref = nodeId.startsWith("bill:") ? parseBillId(nodeId.slice(5)) : null;
+  if (!ref) throw new Error(`not a bill node: ${nodeId}`);
+  const [type, number, congress] = [ref.type, String(ref.number), ref.congress];
   const lobbying = quarters(counted);
   const built = `https://www.congress.gov/bill/${ordinal(congress)}-congress/${PATH[type]}/${number}`;
   const head = { label: billNumberLabel(type, number), congress };

@@ -5,7 +5,7 @@
 import type { Activity } from "../stream/events";
 import { activityTracker } from "./activity";
 import { ReplyCutOff } from "./session";
-import type { BillRef } from "../sources/lda";
+import { BILL_TYPES, type BillRef } from "../sources/lda";
 
 type Ev = { readonly type: string; readonly data?: unknown };
 
@@ -16,12 +16,12 @@ const MAX_FILINGS = 40; // run_hunts' own input limit (agent/tools/run_hunts.ts)
 const huntable = (uuids: unknown): uuids is string[] =>
   Array.isArray(uuids) && uuids.length > 0 && uuids.length <= MAX_FILINGS && uuids.every((u) => typeof u === "string" && UUID.test(u));
 
-const BILL_TYPES = new Set(["s", "hr", "sjres", "hjres"]);
+const BILL_TYPE_SET: ReadonlySet<string> = new Set(BILL_TYPES);
 /** get_bill's input as a BillRef, or null when any part has a shape the tool's schema does not allow. */
 function billInput(input: unknown): BillRef | null {
   const i = (input ?? {}) as { congress?: unknown; type?: unknown; number?: unknown };
   const type = typeof i.type === "string" ? i.type.toLowerCase() : "";
-  return Number.isInteger(i.congress) && Number.isInteger(i.number) && BILL_TYPES.has(type) ? { congress: i.congress as number, type: type as BillRef["type"], number: i.number as number } : null;
+  return Number.isInteger(i.congress) && Number.isInteger(i.number) && BILL_TYPE_SET.has(type) ? { congress: i.congress as number, type: type as BillRef["type"], number: i.number as number } : null;
 }
 
 /** The filings a search_lobbying call hunted over (lib/agent/lead-tools.ts searchAndHunt), or null when its hunts did not run. */

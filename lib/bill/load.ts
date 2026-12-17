@@ -9,7 +9,7 @@ import { billCacheKey, billFilings, billRecord, filingRecord, type ToolDeps } fr
 import { factRows } from "@/lib/panel/rows";
 import { cached } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
-import { applyAmendments, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { applyAmendments, parseBillId, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 import { cachedFor } from "@/lib/map/tap-context";
 import type { FactRow } from "@/lib/panel/facts";
 import type { BillLobbying, BillResult } from "./card";
@@ -84,9 +84,8 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
 export function billLoader(d: ToolDeps, o: { timeoutMs?: number } = {}): BillLoader {
   const ms = o.timeoutMs ?? TIMEOUT_MS;
   return async (nodeId) => {
-    const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(nodeId);
-    if (!m) return null;
-    const b: BillRef = { congress: Number(m[3]), type: m[1] as BillRef["type"], number: Number(m[2]) };
+    const b: BillRef | null = nodeId.startsWith("bill:") ? parseBillId(nodeId.slice(5)) : null;
+    if (!b) return null;
     // The count waits on the record only for the bill's short title; each has its own wait, timed from the same start.
     const record = within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read");
     const [bill, lobbying] = await Promise.all([

@@ -27,6 +27,7 @@ import { rosterEntry } from "@/lib/member/roster";
 import type { MemberProfileProps } from "@/lib/openui/member-schema";
 import type { CongressBill } from "@/lib/sources/congress";
 import { memberSaidCached } from "@/lib/web/member";
+import { parseBillId } from "@/lib/sources/lda";
 
 export type ToolDeps = {
   db: Db;
@@ -97,9 +98,9 @@ async function nearMatchCall(a: Args<"resolve_near_match">, c: Ctx): Promise<Res
 
 /** The bill box's record and the member on it, joined on bioguide id; null when the box is not a bill or they are not on it. */
 async function saidSubject(d: ToolDeps, node: string, bioguideId: string): Promise<Said | "unread" | null> {
-  const m = /^bill:(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(node);
-  if (!m) return null;
-  const r = await readBill(d, { congress: Number(m[3]), type: m[1]!, number: Number(m[2]) }).catch(() => null);
+  const b = node.startsWith("bill:") ? parseBillId(node.slice(5)) : null;
+  if (!b) return null;
+  const r = await readBill(d, b).catch(() => null);
   if (r?.status !== "ok") return r?.status === "none" ? null : "unread";
   const member = memberProfiles(r.bill, rosterEntry).find((p) => p.bioguideId === bioguideId);
   return member ? { bill: r.bill, member } : null;

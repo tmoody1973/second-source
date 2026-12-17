@@ -2,19 +2,19 @@
 // and a real count from its result, and each model step. Text and reasoning never pass through here.
 import type { SourceName } from "../sources/result";
 import type { Activity, ActivityState, ActivityStep } from "../stream/events";
+import { BILL_TYPES, billLabel, type BillRef } from "@/lib/sources/lda";
 
 type Ev = { readonly type: string; readonly data?: unknown };
 
 const SOURCE: Partial<Record<ActivityStep, SourceName>> = { search_lobbying: "lda", get_filing: "lda", get_bill: "congress", get_committee_money: "fec", get_member: "legislators" };
 const TOOLS = new Set<ActivityStep>(["search_lobbying", "get_filing", "get_bill", "get_links", "run_hunts", "get_member", "get_committee_money", "get_lead"]);
-const BILL_PREFIX: Record<string, string> = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." };
 const SOURCES = new Set<string>(["lda", "fec", "congress", "senate", "legislators"]);
 
 /** "S. 1367" from get_bill's input, only when every part has the shape the tool's schema allows. */
 function billDetail(input: unknown): string | undefined {
   const i = (input ?? {}) as { type?: unknown; number?: unknown };
-  const prefix = typeof i.type === "string" ? BILL_PREFIX[i.type] : undefined;
-  return prefix && Number.isInteger(i.number) ? `${prefix} ${i.number as number}` : undefined;
+  const type = typeof i.type === "string" ? (BILL_TYPES as readonly string[]).find((t) => t === i.type) : undefined;
+  return type && Number.isInteger(i.number) ? billLabel({ type: type as BillRef["type"], number: i.number as number }) : undefined;
 }
 
 type Hunted = { hunted?: unknown; notInCache?: unknown };

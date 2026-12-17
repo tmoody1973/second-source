@@ -80,3 +80,34 @@ describe("billMatch: the text next to the number", () => {
     expect(billMatch({ ...mk("S. 1367"), filing_year: 2024 }, s1367, NO_FAKES).tier).toBe("no");
   });
 });
+
+// Review I2: resolutions fell back into the oldest-first bug: "H.Res. 5" was not read as a bill number, so no scope line was set
+// and lda.gov was searched across every year. Simple and concurrent resolutions are bills of their Congress like any other.
+describe("resolutions", () => {
+  const mk = (description: string): LdaFiling => ({
+    filing_uuid: "u", filing_type: "Q3", filing_year: 2025, filing_period: "third_quarter", registrant: { id: 1 }, client: { id: 2 }, lobbying_activities: [{ description }],
+  });
+  it("reads every resolution's number out of text, apart from the bill of the same number", async () => {
+    const { billsIn, billLabel, billSpellings, onlyBills } = await import("@/lib/sources/lda");
+    expect(billsIn("H.Res. 5; S. Res. 12, S.Con.Res. 3 and H. Con. Res. 14, H.R. 5")).toEqual([
+      { type: "hres", number: 5 }, { type: "sres", number: 12 }, { type: "sconres", number: 3 }, { type: "hconres", number: 14 }, { type: "hr", number: 5 },
+    ]);
+    expect(onlyBills("H.Res. 5")).toBe(true);
+    expect(billLabel({ type: "sconres", number: 3 })).toBe("S.Con.Res. 3");
+    expect(billSpellings({ type: "hres", number: 5 })).toContain('"H.Res. 5"');
+  });
+  it("matches a resolution's own number and not the bill or joint resolution of that number", () => {
+    const hres5: BillRef = { congress: 119, type: "hres", number: 5 };
+    expect(billMatch(mk("H. Res. 5, a resolution"), hres5).tier).toBe("match");
+    expect(billMatch(mk("H.R. 5"), hres5).tier).toBe("no");
+    expect(billMatch(mk("H.Res. 5"), { congress: 119, type: "hr", number: 5 }).tier).toBe("no");
+    expect(billMatch(mk("S.Con.Res. 3"), { congress: 119, type: "sconres", number: 3 }).tier).toBe("match");
+    expect(billMatch(mk("S.Con.Res. 3"), { congress: 119, type: "sres", number: 3 }).tier).toBe("no");
+  });
+  it("parses every resolution's node id", async () => {
+    const { parseBillId } = await import("@/lib/sources/lda");
+    expect(parseBillId("hconres14-119")).toEqual({ type: "hconres", number: 14, congress: 119 });
+    expect(parseBillId("sres1-119")).toEqual({ type: "sres", number: 1, congress: 119 });
+    expect(parseBillId("xres1-119")).toBeNull();
+  });
+});

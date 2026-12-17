@@ -2,7 +2,7 @@
 // The model's own `solid` or `tier` value never reaches this function.
 import { parseNodeId, type NodeId, type Relationship } from "@/lib/domain";
 import type { SourceRecord } from "@/lib/records/cache";
-import { billMatch, type BillFacts, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { billMatch, parseBillId, type BillFacts, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 
 export type LinkToCheck = { from: NodeId; to: NodeId; recordRef: string; relationship: Relationship };
 export type LinkVerdict =
@@ -15,11 +15,7 @@ export type LinkVerdict =
 /** The prefixes of a RecordRef. Anything else (an Exa web result, a bare uuid) is not a filed record (rule 2). */
 export const isRecordRef = (ref: string): boolean => /^(lda|fec|congress|senate):\S+$/.test(ref);
 
-const BILL = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/;
-export const billRef = (identifier: string): BillRef | null => {
-  const m = BILL.exec(identifier);
-  return m ? { type: m[1] as BillRef["type"], number: Number(m[2]), congress: Number(m[3]) } : null;
-};
+export const billRef = (identifier: string): BillRef | null => parseBillId(identifier);
 
 const lobbyistIds = (f: LdaFiling): Set<string> =>
   new Set(

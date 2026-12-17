@@ -3,6 +3,7 @@
 // text; one search per click, cached by query. Web results are never written as records, never drawn, never counted, and
 // never reach a model prompt (rule 2).
 import { getBillTool, type ToolSources } from "@/lib/agent/tools";
+import { parseBillId } from "@/lib/sources/lda";
 import type { Db } from "@/lib/db/client";
 import { parseNodeId } from "@/lib/domain";
 import { getLead } from "@/lib/leads/store";
@@ -54,8 +55,8 @@ async function nameOf(db: Db, node: string, sources: ToolSources): Promise<{ nam
   const p = parseNodeId(node);
   const title = subjectTitle(node, factRows(await cachedFor(db, node)));
   if (p?.kind !== "bill") return { name: title, bill: false };
-  const m = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(p.identifier);
-  const r = m ? await getBillTool({ congress: Number(m[3]), type: m[1]!, number: Number(m[2]) }, { db, sources }).catch(() => null) : null;
+  const b = parseBillId(p.identifier);
+  const r = b ? await getBillTool(b, { db, sources }).catch(() => null) : null;
   const words = r?.status === "ok" ? r.records[0]?.title : undefined;
   return { name: words ? `${title}: ${words}` : title, bill: true };
 }

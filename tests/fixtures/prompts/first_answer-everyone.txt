@@ -76,7 +76,7 @@ Before finishing, walk your output and verify:
 
 - Write the map, then the side panel, in one reply: root = Stack([map, panel]), then the MapCanvas, its MapNodes and MapLinks, then the Panel and what is in it.
 - At most 12 new nodes per reply
-- Every MapNode id is a filed identifier with a type prefix, copied from the records in the user message: client:<lda client id>, registrant:<lda registrant id>, lobbyist:<lda lobbyist id>, bill:<s, hr, sjres or hjres, then the number>-<congress> in lower case (for example bill:s1367-119). Use no other prefix. Never a nickname, never an id you made up.
+- Every MapNode id is a filed identifier with a type prefix, copied from the records in the user message: client:<lda client id>, registrant:<lda registrant id>, lobbyist:<lda lobbyist id>, bill:<s, hr, sjres, hjres, sres, hres, sconres or hconres, then the number>-<congress> in lower case (for example bill:s1367-119). Use no other prefix. Never a nickname, never an id you made up.
 - Write kind "organization" for a client, "lobbying_firm" for a registrant, "lobbyist" for a lobbyist and "bill" for a bill. Never write a MapNode with kind "lead": leads come from the app's hunts, with their checks.
 - A MapLink recordRef is lda:<filing_uuid>, the filing_uuid of a filing in the records in the user message. Write tier "tentative" on every MapNode and MapLink: the server checks that the filing shows both ends, sets the real tier, and a line is solid only when it does.
 - On a lobbying filing the only relationships are: hired (the lobbying firm, then its client), lobbied_on (the firm or the client, then the bill), lists_lobbyist (the firm or the client, then the lobbyist). Write no other relationship. The app words them "hired", "lobbied on" and "lists as lobbyist".

@@ -9,6 +9,7 @@ import { memberProfile, type MemberProfileProps } from "@/lib/openui/member-sche
 import { NODE_KIND_DEFAULTS } from "@/lib/openui/prompts";
 import { billLine, summarySentence, type BillFacts } from "@/lib/plain/summary";
 import { countsSubcontracts, panelFacts, type FactRow, type Facts, type PartyTotal, type SubjectKind } from "./facts";
+import { billLabel, ordinal, parseBillId } from "@/lib/sources/lda";
 
 export type PanelFigures = {
   /** Statements in stream order, the provisional root last. */
@@ -45,10 +46,9 @@ const section = (name: string, title: string, subtitle: string, children: readon
 const SUBJECT: Readonly<Record<string, SubjectKind>> = { registrant: "registrant", client: "client", lobbyist: "lobbyist", bill: "bill" };
 
 function billTitle(identifier: string, withCongress = true): string {
-  const m = /^(s|hr|sjres|hjres)(\d+)-(\d+)$/.exec(identifier);
-  if (!m) return identifier.toUpperCase();
-  const words = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." }[m[1] as "s"];
-  return withCongress ? `${words} ${m[2]} (${m[3]}th Congress)` : `${words} ${m[2]}`;
+  const b = parseBillId(identifier);
+  if (!b) return identifier.toUpperCase();
+  return withCongress ? `${billLabel(b)} (${ordinal(b.congress)} Congress)` : billLabel(b);
 }
 
 function titleOf(subject: SubjectKind, identifier: string, rows: readonly FactRow[]): string {

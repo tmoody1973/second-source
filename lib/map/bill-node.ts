@@ -4,9 +4,8 @@
 import type { RecordRef } from "@/lib/domain";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
-import { billMatches, type BillRef, type LdaFiling } from "@/lib/sources/lda";
+import { billLabel, billMatches, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 
-const PREFIX: Record<BillRef["type"], string> = { s: "S.", hr: "H.R.", sjres: "S.J.Res.", hjres: "H.J.Res." };
 
 export const billNodeId = (b: BillRef): string => `bill:${b.type}${b.number}-${b.congress}`;
 export const billRecordRef = (b: BillRef): RecordRef => `congress:${b.congress}-${b.type}-${b.number}`;
@@ -27,7 +26,7 @@ export function missingBillStatements(bill: BillRef, record: CongressBill | null
   });
   if (links.length === 0) return "";
   const s = JSON.stringify;
-  const node = `asked_bill = MapNode(${s(id)}, "bill", ${s(`${PREFIX[bill.type]} ${bill.number} ${record.title}`.trim())}, null, "tentative")`;
+  const node = `asked_bill = MapNode(${s(id)}, "bill", ${s(`${billLabel(bill)} ${record.title}`.trim())}, null, "tentative")`;
   const lines = links.map((l, i) => `asked_bill_l${i + 1} = MapLink(${s(l.end)}, ${s(id)}, "lobbied_on", ${s(l.ref)}, "tentative", null, null, ${s(l.date)})`);
   return [node, ...lines].map((x) => `${x}\n`).join("");
 }
