@@ -8,7 +8,8 @@ import { factRows } from "@/lib/panel/rows";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 
-export type CheckState = "matches" | "in_filing" | "not_in_records";
+/** unlinked: the filings hold the same figure, but the article does not name their client or firm beside it. */
+export type CheckState = "matches" | "in_filing" | "not_in_records" | "unlinked";
 export type CheckRow = {
   readonly kind: "figure" | "person" | "position";
   /** A short verbatim excerpt around the figure or name. */
@@ -85,27 +86,52 @@ function sums(counted: readonly FactRow[]): Group[] {
     .map((g) => ({ cents: g.reduce((n, r) => n + centsOf(r.amountUsd ?? 0), 0), rows: g }));
 }
 
-function figureRow(text: string, f: Figure, counted: readonly FactRow[], groups: readonly Group[]): CheckRow {
-  const article = excerpt(text, f.start, f.end);
+const LEGAL_SUFFIX = /\b(?:l\.?l\.?c|l\.?l\.?p|inc|corp|corporation|co|company|ltd|pbc|plc|lp|pllc|n\.?a)\.?$/i;
+/** The name an article would use: "ANTHROPIC, PBC" → "ANTHROPIC", "DLA PIPER LLP (US)" → "DLA PIPER". */
+export function coreName(filed: string): string {
+  let n = filed.split(",")[0]!.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  while (LEGAL_SUFFIX.test(n) && n.replace(LEGAL_SUFFIX, "").trim().length >= 3) n = n.replace(LEGAL_SUFFIX, "").trim();
+  return n;
+}
+
+/** The client and firm names of the reports behind a figure, as an article would write them. */
+const namesOf = (rows: readonly FactRow[]): string[] =>
+  [...new Set([...rows.flatMap((r) => (r.client ? [coreName(r.client.name)] : [])), ...rows.flatMap((r) => (r.firm ? [coreName(r.firm.name)] : []))])].filter((n) => n.length >= 3);
+
+/** Whether one of the names appears within the excerpt window around [start, end). */
+function namedNear(text: string, start: number, end: number, names: readonly string[]): boolean {
+  const window = text.slice(Math.max(0, start - RADIUS), Math.min(text.length, end + RADIUS));
+  return names.some((n) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(n).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "iu").test(window));
+}
+
+type Candidate = { rows: readonly FactRow[]; filings: string };
+
+function candidateFor(f: Figure, counted: readonly FactRow[], groups: readonly Group[]): Candidate | null {
   const single = counted.filter((r) => centsOf(r.amountUsd ?? 0) === f.cents);
   if (single.length === 1) {
     const r = single[0]!;
-    return { kind: "figure", article, state: "matches", refs: [r.ref], filings: `${usd(f.cents)}: one report, ${r.period ?? r.date}, ${who([r])} (${r.amountKind}, whole filing, all issues).` };
+    return { rows: single, filings: `${usd(f.cents)}: one report, ${r.period ?? r.date}, ${who([r])} (${r.amountKind}, whole filing, all issues).` };
   }
-  if (single.length > 1) {
-    return { kind: "figure", article, state: "matches", refs: single.map((r) => r.ref), filings: `${single.length} reports each show ${usd(f.cents)}: ${single.map((r) => r.period ?? r.date).join(", ")}, ${who(single)}.` };
-  }
+  if (single.length > 1) return { rows: single, filings: `${single.length} reports each show ${usd(f.cents)}: ${single.map((r) => r.period ?? r.date).join(", ")}, ${who(single)}.` };
   const g = groups.find((x) => x.cents === f.cents);
-  if (g) {
-    return {
-      kind: "figure",
-      article,
-      state: "matches",
-      refs: g.rows.map((r) => r.ref),
-      filings: `${usd(f.cents)}: a sum computed here of ${g.rows.length} reports, ${span(g.rows)}, ${who(g.rows)}. An amendment replaces the report it corrects, so each amount is counted once.`,
-    };
-  }
-  return { kind: "figure", article, state: "not_in_records", refs: [], filings: `No report held here, and no sum of them, shows ${usd(f.cents)}.` };
+  if (!g) return null;
+  return { rows: g.rows, filings: `${usd(f.cents)}: a sum computed here of ${g.rows.length} reports, ${span(g.rows)}, ${who(g.rows)}. An amendment replaces the report it corrects, so each amount is counted once.` };
+}
+
+/** A figure MATCHES only when it equals filed amounts and the article names their client or firm beside it (review I2). */
+function figureRow(text: string, f: Figure, counted: readonly FactRow[], groups: readonly Group[]): CheckRow {
+  const article = excerpt(text, f.start, f.end);
+  const c = candidateFor(f, counted, groups);
+  if (!c) return { kind: "figure", article, state: "not_in_records", refs: [], filings: `No report held here, and no sum of them, shows ${usd(f.cents)}.` };
+  const names = namesOf(c.rows);
+  if (namedNear(text, f.start, f.end, names)) return { kind: "figure", article, state: "matches", refs: c.rows.map((r) => r.ref), filings: c.filings };
+  return {
+    kind: "figure",
+    article,
+    state: "unlinked",
+    refs: [],
+    filings: `Reports held here show ${usd(f.cents)}, but this part of the article does not name ${names.join(" or ")}, so it is not counted as a match.`,
+  };
 }
 
 type Person = { name: string; first: string; last: string; positions: Set<string>; refs: RecordRef[] };
@@ -131,7 +157,8 @@ function lobbyistsOn(rows: readonly FactRow[], payloadOf: ReadonlyMap<RecordRef,
 function personRows(text: string, people: readonly Person[]): (CheckRow & { at: number })[] {
   return people.flatMap((p) => {
     const out: (CheckRow & { at: number })[] = [];
-    const hit = new RegExp(`(?<![\\p{L}])${escape(p.first)}\\s+(?:\\p{L}\\.?\\s+)?${escape(p.last)}(?![\\p{L}])`, "iu").exec(text);
+    const hits = [...text.matchAll(new RegExp(`(?<![\\p{L}])${escape(p.first)}\\s+(?:\\p{L}\\.?\\s+)?${escape(p.last)}(?![\\p{L}])`, "giu"))];
+    const hit = hits[0];
     if (hit) {
       const positions = [...p.positions].map((x) => `"${x}"`).join("; ");
       out.push({
@@ -143,9 +170,12 @@ function personRows(text: string, people: readonly Person[]): (CheckRow & { at: 
         filings: `${p.name} is listed as a lobbyist on ${p.refs.length} of these filings${positions ? `; covered position as filed: ${positions}` : ""}.`,
       });
     }
+    // A covered position counts only beside this person's full name, inside the same excerpt window (review I1): titles such as
+    // "chief of staff to Marco Rubio" or "Legislative Director" fit many people.
     for (const pos of p.positions) {
       const at = pos.length >= 8 ? text.toLowerCase().indexOf(pos.toLowerCase()) : -1;
-      if (at >= 0) out.push({ at, kind: "position", article: excerpt(text, at, at + pos.length), state: "matches", refs: p.refs, filings: `Covered position for ${p.name} as filed: "${pos}".` });
+      const named = at >= 0 && hits.some((h) => h.index + h[0].length >= at - RADIUS && h.index <= at + pos.length + RADIUS);
+      if (named) out.push({ at, kind: "position", article: excerpt(text, at, at + pos.length), state: "matches", refs: p.refs, filings: `Covered position for ${p.name} as filed: "${pos}".` });
     }
     return out;
   });

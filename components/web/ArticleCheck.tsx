@@ -12,11 +12,12 @@ import { readFooter } from "./footer";
 
 export type WebBox = { nodeId?: string; leadId?: string };
 
-const STATE_WORDS: Record<CheckState, string> = { matches: "Matches", in_filing: "In filing", not_in_records: "Not in these records" };
+const STATE_WORDS: Record<CheckState, string> = { matches: "Matches", in_filing: "In filing", not_in_records: "Not in these records", unlinked: "Not tied to this subject" };
 const STATE_CLASS: Record<CheckState, string> = {
   matches: "border-bone text-bone",
   in_filing: "border-bone text-bone",
   not_in_records: "border-dashed border-rule text-mute",
+  unlinked: "border-dashed border-rule text-mute",
 };
 
 function Rows({ reply }: { reply: CheckReply }) {

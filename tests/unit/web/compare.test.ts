@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { RecordRef } from "@/lib/domain";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
-import { compareArticle, excerpt, figuresIn } from "@/lib/web/compare";
+import { compareArticle, coreName, excerpt, figuresIn } from "@/lib/web/compare";
 
 const read = <T,>(p: string) => JSON.parse(readFileSync(new URL(`../../fixtures/web/${p}`, import.meta.url), "utf8")) as T;
 const rec = (f: LdaFiling): SourceRecord => ({ ref: `lda:${f.filing_uuid}` as RecordRef, source: "lda", nativeId: f.filing_uuid, url: String(f.filing_document_url ?? ""), fetchedAt: "2026-12-14T00:00:00.000Z", payload: f });
@@ -24,6 +24,12 @@ const figureRow = (c: ReturnType<typeof check>, needle: string) => c.rows.find((
 describe("figuresIn: dollar figures exactly as written", () => {
   it("reads commas, decimals and the word after the number", () => {
     expect(figuresIn("paid $740,000, then $1.63 million and $740 million, or $90K and $2 billion").map((f) => f.cents)).toEqual([74_000_000, 163_000_000, 74_000_000_000, 9_000_000, 200_000_000_000]);
+  });
+});
+
+describe("coreName", () => {
+  it("drops the legal form an article leaves out", () => {
+    expect(["ANTHROPIC, PBC", "CONTINENTAL STRATEGY, LLC", "DLA PIPER LLP (US)", "FIVETRAN, INC.", "AKIN GUMP STRAUSS HAUER & FELD LLP"].map(coreName)).toEqual(["ANTHROPIC", "CONTINENTAL STRATEGY", "DLA PIPER", "FIVETRAN", "AKIN GUMP STRAUSS HAUER & FELD"]);
   });
 });
 
@@ -55,11 +61,11 @@ describe("compareArticle", () => {
 
   it("a figure that matches only by rounding is not a match", () => {
     expect(check("Anthropic paid about $750,000, or $0.7 million.").rows.every((r) => r.state === "not_in_records")).toBe(true);
-    expect(check("It paid $0.74 million.").rows[0]?.state).toBe("matches"); // written differently, the same figure exactly
+    expect(check("Continental Strategy took in $0.74 million.").rows[0]?.state).toBe("matches"); // written differently, the same figure exactly
   });
 
   it("one report's amount matches that report; two reports with the same amount are both cited", () => {
-    const row = check("The firm billed $90,000 that quarter.").rows[0];
+    const row = check("Continental Strategy billed $90,000 that quarter.").rows[0];
     expect(row).toMatchObject({ state: "matches" });
     expect(row!.refs).toEqual(expect.arrayContaining(["lda:5fff5235-f4d1-4296-bca8-1d1c78567a8d", "lda:9030b970-d3ec-45ce-b494-ab27bdc93532"]));
     expect(row!.filings).toMatch(/2 reports each show \$90,000/);
@@ -83,10 +89,24 @@ describe("compareArticle", () => {
     expect(check("Martinez declined to comment. Calkins did too.").rows).toEqual([]);
   });
 
-  it("covered-position text found in the article MATCHES the filing's own words", () => {
-    const row = check("He is the former chief of staff to Marco Rubio, the filings say.").rows.find((r) => r.kind === "position");
+  it("covered-position text MATCHES the filing's own words only beside the lobbyist's full name", () => {
+    const row = check("Alberto Martinez, former chief of staff to Marco Rubio, joined the firm.").rows.find((r) => r.kind === "position");
     expect(row).toMatchObject({ state: "matches" });
     expect(row!.filings).toContain("ALBERTO MARTINEZ");
+  });
+
+  it("covered-position text with no name beside it, or another person's name, is not a match (review I1)", () => {
+    expect(check("He is the former chief of staff to Marco Rubio, the filings say.").rows).toEqual([]);
+    expect(check("Jane Doe, former chief of staff to Marco Rubio, spoke first.").rows).toEqual([]);
+    const far = `Alberto Martinez spoke. ${"Then the hearing went on for a long while about other matters entirely. ".repeat(3)}A former chief of staff to Marco Rubio also spoke.`;
+    expect(check(far).rows.filter((r) => r.kind === "position")).toEqual([]);
+  });
+
+  it("a figure that equals filed amounts but names neither the subject nor the firm nearby is not a match (review I2)", () => {
+    const row = check("Google spent $90,000 on lobbying last quarter.").rows[0];
+    expect(row).toMatchObject({ kind: "figure", state: "unlinked", refs: [] });
+    expect(row!.filings).toMatch(/does not name ANTHROPIC or CONTINENTAL STRATEGY/);
+    expect(check("Anthropic paid $90,000 that quarter.").rows[0]?.state).toBe("matches");
   });
 
   it("nothing comparable: no rows, and the records checked are still named", () => {

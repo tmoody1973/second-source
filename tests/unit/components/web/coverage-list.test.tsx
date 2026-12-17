@@ -28,6 +28,7 @@ const check = (over: Partial<CheckReply> = {}): CheckReply => ({
     { kind: "figure", article: "…show it paid $740,000 to Continental Strategy…", filings: "$740,000: a sum computed here of 6 reports, Q2 2025 to Q3 2026.", refs: LDA, state: "matches" },
     { kind: "figure", article: "…paid two firms $1.63 million…", filings: "No report held here, and no sum of them, shows $1,630,000.", refs: [], state: "not_in_records" },
     { kind: "person", article: "…lobbyist Alberto Martinez, Rubio's…", filings: "ALBERTO MARTINEZ is listed as a lobbyist on 7 of these filings.", refs: LDA, state: "in_filing" },
+    { kind: "figure", article: "…Google spent $90,000 last quarter…", filings: "Reports held here show $90,000, but this part of the article does not name ANTHROPIC or CONTINENTAL STRATEGY, so it is not counted as a match.", refs: [], state: "unlinked" },
   ],
   checked: { subject: "ANTHROPIC, PBC", filings: 7, reports: 6 },
   ran: [{ tool: "TinyFish", viaMonid: true, ms: 9115, costUsd: 0, ok: true }],
@@ -110,6 +111,7 @@ describe("CoverageList", () => {
     expect(screen.getByText("Matches")).toBeTruthy();
     expect(screen.getByText("In filing")).toBeTruthy();
     expect(screen.getByText("Not in these records")).toBeTruthy();
+    expect(screen.getByText("Not tied to this subject")).toBeTruthy();
     expect(screen.getByText(/Compared with the 7 filings held here for ANTHROPIC, PBC/)).toBeTruthy();
     expect(screen.getByText("Read with TinyFish via Monid · 9.3 s · $0 · compared in code, no model")).toBeTruthy();
     expect(screen.getAllByRole("link", { name: /opens the filing/ }).length).toBeGreaterThan(0);
