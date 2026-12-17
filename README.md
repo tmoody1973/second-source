@@ -37,3 +37,5 @@ This folder is everything Claude Code needs to plan and build it. Nothing here i
 ## Credit
 
 The investigation method and the lobbying screens come from the [Latent Trace toolkit](https://github.com/latentrace/toolkit). Its code is Apache-2.0 and its documentation is CC BY 4.0. Ported files keep the upstream licence notice; see `NOTICE`. Second Source does not use the Latent Trace mark.
+
+News search runs on [Exa](https://exa.ai), reached through [Monid](https://monid.ai), which also reads articles with TinyFish and Firecrawl for "Check against the filings".

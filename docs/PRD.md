@@ -226,6 +226,7 @@ Collect access for four record sources and six platform services before the firs
 | OpenUI Autofix | Repair of a broken reply, on failure only | Thesys key; variable name confirmed in Phase 0 check A11 |
 | GitHub | Public repo for the submission | Repository with the toolkit's license notice kept |
 | Exa | Web search, page reading and news monitors | EXA\_API\_KEY (free tier: $10 of credit a month) |
+| Monid | "Has this been reported?" news search (Exa through Monid) and reading an article for "Check against the filings" (TinyFish, then Firecrawl, through Monid); decision 023 | MONID\_API\_KEY, server only. Without it, news search falls back to EXA\_API\_KEY and articles cannot be checked |
 
 **Two cautions**
 
