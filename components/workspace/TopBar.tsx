@@ -1,5 +1,6 @@
 "use client";
 // The 64px bar over the workspace (mockup 01): wordmark, the one ask box, and who the screen is built for.
+import Link from "next/link";
 import { AskBox } from "@/components/controls/AskBox";
 import { PersonSwitch } from "@/components/controls/PersonSwitch";
 import type { Person } from "@/lib/openui/persons-core";
@@ -25,6 +26,7 @@ export function TopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen
           </button>
         ) : null}
         <PersonSwitch variant="select" selected={person} onSelect={onPerson} />
+        <Link href="/about" className="text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">About</Link>
       </div>
     </header>
   );
