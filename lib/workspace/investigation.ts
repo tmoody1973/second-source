@@ -166,3 +166,11 @@ export function nodeLabel(map: MapProgram, id: string | null): string | null {
   const node = components(map).find((p) => p.component === "MapNode" && stringArg(p.args[0]) === id);
   return node ? stringArg(node.args[2]) : null;
 }
+
+/**
+ * Whether the map is still drawing, so boxes keep the place they arrived in (MapCanvas). A first answer streams its map, then
+ * its panel, on one request: the map is drawn once the panel starts, as the Working-on-it list says, and ranks then, not when
+ * the whole request ends seconds later (Task 24b). A tap's stream draws until it ends.
+ */
+export const mapStreaming = (s: InvestigationState): boolean =>
+  s.pending.tap > 0 && !(s.work?.phase === "running" && s.work.panelStartMs !== null);

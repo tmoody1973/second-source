@@ -13,7 +13,7 @@ import { libraryFor, PERSON_LABELS } from "@/lib/openui/persons";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
-import { mapCounts, nodeLabel, type InvestigationState } from "@/lib/workspace/investigation";
+import { mapCounts, mapStreaming, nodeLabel, type InvestigationState } from "@/lib/workspace/investigation";
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
@@ -73,10 +73,10 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
   const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
-  const mapStreaming = inv.pending.tap > 0;
+  const drawing = mapStreaming(inv);
   const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): over the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
-  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: mapStreaming, onShown: setShown }), [inv.tap, inv.selectedNodeId, mapStreaming]);
+  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown }), [inv.tap, inv.selectedNodeId, drawing]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
