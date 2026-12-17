@@ -112,6 +112,14 @@ describe("map components", () => {
   });
 });
 
+describe("the square's target (DESIGN.md: 44px touch targets)", () => {
+  it("a lone line's square has a 44px target around its 10px square", () => {
+    draw([solid]);
+    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" });
+    expect([a.style.width, a.style.height]).toEqual(["44px", "44px"]);
+  });
+});
+
 describe("an in-house box opens its own filing (review I2b)", () => {
   it("the In-house tag is a link to the self-filed filing, beside the box's button, not inside it", () => {
     const R: NodeView = { id: "registrant:76855", kind: "lobbying_firm", label: "DLA PIPER LLP (US)", tier: "tentative" };

@@ -8,7 +8,8 @@ export type Rect = { id: string; column: number; x: number; y: number };
 export type Dims = { w: number; h: number; gap: number };
 export type DrawnLink = { key: string; link: LinkView; from: string; to: string };
 /** `points`: the right-angle path, from the box further left. `marker`: where the line's control sits, near its quieter end. */
-export type MapRoute = DrawnLink & { points: readonly Point[]; marker: Point };
+/** `hit`: the side of the square target around the marker, 44px (DESIGN.md) unless that would overlap another square's. */
+export type MapRoute = DrawnLink & { points: readonly Point[]; marker: Point; hit: number };
 
 type Job = { l: DrawnLink; a: Rect; b: Rect; same: boolean; sy: number; ty: number; nA: number; nB: number; lane: number; c1: number; c2: number };
 
@@ -104,16 +105,22 @@ export function routeLinks(rects: readonly Rect[], links: readonly DrawnLink[], 
     const stretch = j.nB <= j.nA ? { box: tx, turn: last.x, y: j.ty } : { box: sx, turn: first.x, y: j.sy };
     const dir = Math.sign(stretch.turn - stretch.box) || 1;
     const marker = { x: stretch.box + dir * Math.min(14, Math.abs(stretch.turn - stretch.box) / 2), y: stretch.y };
-    return { ...j.l, points, marker, stretch, dir };
+    return { ...j.l, points, marker, hit: TARGET, stretch, dir };
   });
-  return routed.map(({ stretch, dir, ...r }) => ({ ...r, marker: clearSpot(r, stretch, dir, routed) }));
+  const placed = routed.map(({ stretch, dir, ...r }) => ({ ...r, marker: clearSpot(r, stretch, dir, routed) }));
+  // Two targets of side t centred d apart (the larger of dx and dy) overlap when t > d, so each is at most its nearest neighbour's d.
+  const apart = (p: Point, q: Point) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
+  return placed.map((r) => ({ ...r, hit: Math.max(SQUARE, Math.min(TARGET, ...placed.filter((o) => o.key !== r.key).map((o) => apart(r.marker, o.marker)))) }));
 }
+
+const TARGET = 44; // DESIGN.md: touch targets are at least 44px in the app
+const SQUARE = 10; // the drawn square: a target is never smaller
 
 const SQUARE_CLEAR = 12; // the least distance from a square to another line's vertical stretch (review I5)
 const EDGE = 6; // a square keeps this far from the box and from its own turn
 
 /** The square's spot on its stretch nearest the usual one, at least SQUARE_CLEAR from every other line running across it. */
-function clearSpot(r: MapRoute, s: { box: number; turn: number; y: number }, dir: number, all: readonly MapRoute[]): Point {
+function clearSpot(r: Omit<MapRoute, "hit">, s: { box: number; turn: number; y: number }, dir: number, all: readonly Omit<MapRoute, "hit">[]): Point {
   const verticals = all.filter((o) => o.key !== r.key).flatMap((o) =>
     o.points.slice(1).flatMap((q, i) => {
       const p = o.points[i] as Point;

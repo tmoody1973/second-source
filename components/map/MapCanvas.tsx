@@ -135,7 +135,7 @@ export function MapCanvasView({ nodes, links, focusNodeId }: MapCanvasProps) {
       const touches = hover != null && (r.from === hover || r.to === hover);
       const data = {
         link: r.link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped",
-        points: r.points, marker: r.marker, dim: hover != null && !touches, lit: touches,
+        points: r.points, marker: r.marker, hit: r.hit, dim: hover != null && !touches, lit: touches,
       };
       return { id: r.key, type: "maplink" as const, source: r.from, target: r.to, data };
     });

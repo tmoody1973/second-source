@@ -128,3 +128,17 @@ describe("a line between two boxes level with each other", () => {
     expect(new Set(r!.points.map((p) => p.y)).size).toBe(1);
   });
 });
+
+describe("the target around each square (DESIGN.md: 44px touch targets)", () => {
+  it("is 44px where the square stands alone, and never overlaps another square's target", () => {
+    const s = busy();
+    expect(s.routes.some((r) => r.hit === 44)).toBe(true);
+    for (const r of s.routes) {
+      expect(r.hit).toBeLessThanOrEqual(44);
+      for (const o of s.routes.filter((x) => x.key !== r.key)) {
+        const apart = Math.max(Math.abs(r.marker.x - o.marker.x), Math.abs(r.marker.y - o.marker.y));
+        expect(apart, `${r.key} and ${o.key}`).toBeGreaterThanOrEqual(r.hit / 2 + o.hit / 2);
+      }
+    }
+  });
+});
