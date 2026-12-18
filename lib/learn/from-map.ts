@@ -8,7 +8,7 @@ import type { RecordRef } from "@/lib/domain";
 import type { LinkView, NodeView } from "@/lib/map/display";
 import { isSolid } from "@/lib/map/display";
 import { amendmentsApplied } from "@/lib/map/layout";
-import { mapLinkViewProps, mapNodeProps } from "@/lib/map/schema";
+import { mapLinkViewProps, mapNodeViewProps } from "@/lib/map/schema";
 import { parseStatement } from "@/lib/map/statements";
 import { billTimelineProps, type BillTimelineProps } from "@/lib/openui/bill-schema";
 import type { FactRow, Party } from "@/lib/panel/facts";
@@ -18,7 +18,7 @@ import { parseBillId } from "@/lib/sources/lda";
 import type { InvestigationState } from "@/lib/workspace/investigation";
 import type { WalkBill, WalkInput } from "./walk";
 
-const NODE_KEYS = Object.keys(mapNodeProps.shape);
+const NODE_KEYS = Object.keys(mapNodeViewProps.shape);
 const LINK_KEYS = Object.keys(mapLinkViewProps.shape);
 const CARD_KEYS = Object.keys(billTimelineProps.shape);
 

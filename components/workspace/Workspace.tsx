@@ -176,10 +176,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const drawing = mapStreaming(inv);
   const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): above the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
-  // A bill question's ranked records, in rank order, from its ranked notice (ruling 5): the map's organization column follows it.
-  const rankedNotice = inv.notices.findLast((n) => n.event.type === "ranked")?.event;
-  const rank = rankedNotice?.type === "ranked" ? rankedNotice.order : undefined;
-  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, ...(rank ? { rank } : {}) }), [inv.tap, inv.selectedNodeId, drawing, rank]);
+  // A bill question's rank order travels in its client boxes' own statements (decision 039), so the map reads it from them.
+  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown }), [inv.tap, inv.selectedNodeId, drawing]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = !saved && inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);

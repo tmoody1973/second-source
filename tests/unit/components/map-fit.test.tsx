@@ -32,8 +32,8 @@ afterEach(() => {
 const box = (n: number): NodeView => ({ id: `client:${n}`, kind: "organization", label: `CLIENT ${n}`, tier: "tentative" });
 const links: LinkView[] = [];
 const view = (nodes: NodeView[], selectedNodeId: string | null = null, streaming = false, rank?: readonly string[]) => (
-  <MapProvider value={{ onSelectNode: () => {}, selectedNodeId, streaming, ...(rank ? { rank } : {}) }}>
-    <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={nodes} links={links} /></div>
+  <MapProvider value={{ onSelectNode: () => {}, selectedNodeId, streaming }}>
+    <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={rank ? nodes.map((n) => (rank.includes(n.id) ? { ...n, rank: rank.indexOf(n.id) + 1 } : n)) : nodes} links={links} /></div>
   </MapProvider>
 );
 type FitOpts = { nodes?: { id: string }[]; minZoom?: number; maxZoom?: number; padding?: { top: string } };

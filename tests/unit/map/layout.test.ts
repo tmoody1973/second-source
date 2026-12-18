@@ -183,18 +183,20 @@ describe("an amendment replaces the report it amends, as in the panel (review I1
   });
 });
 
-// Ruling 5 (2026-12-18, decision 038): a bill question's organization column follows the ranking, top to bottom, unfolded.
+// Ruling 5 (2026-12-18, decisions 038 and 039): a bill question's organization column follows the rank the server wrote on each
+// client box's own statement, top to bottom, unfolded.
 describe("organizations in a bill question's rank order", () => {
-  it("orders the column by the ranked ids, not dollars, shows every organization, and keeps others after them by dollars", () => {
+  it("orders the column by the boxes' rank, not dollars, shows every organization, and keeps others after them by dollars", () => {
     const { nodes, links } = noFakes();
-    const s = mapScene(nodes, links, { rank: [AAIM.id, GETTY.id] });
+    const ranks = new Map([[AAIM.id, 1], [GETTY.id, 2]]);
+    const s = mapScene(nodes.map((n) => (ranks.has(n.id) ? { ...n, rank: ranks.get(n.id) } : n)), links);
     const orgs = s.boxes.filter((b) => b.column === 1).sort((a, b) => a.y - b.y);
     expect(orgs.map((b) => b.id)).toEqual([AAIM.id, GETTY.id, PIN.id]);
     expect(s.more).toBeNull();
   });
   it("more than TOP_ORGS ranked organizations are all shown, with no fold", () => {
     const orgs = Array.from({ length: TOP_ORGS + 3 }, (_, i) => node(`client:${i + 1}`, "organization", `ORG ${i + 1}`));
-    const s = mapScene(orgs, [], { rank: orgs.map((o) => o.id).reverse() });
+    const s = mapScene(orgs.map((o, i) => ({ ...o, rank: orgs.length - i })), []);
     expect(s.boxes.filter((b) => b.column === 1)).toHaveLength(TOP_ORGS + 3);
     expect(s.boxes.filter((b) => b.column === 1).sort((a, b) => a.y - b.y)[0]?.id).toBe(`client:${TOP_ORGS + 3}`);
     expect(s.more).toBeNull();

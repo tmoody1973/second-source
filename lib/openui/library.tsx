@@ -29,14 +29,14 @@ import * as d from "@/lib/openui/definitions";
 import { MAX_NEW_NODES_RULE } from "@/lib/openui/caps";
 import * as tt from "@/lib/openui/testing-schema";
 import type { LinkView, NodeView } from "@/lib/map/display";
-import { MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapCanvasProps, mapLinkViewProps, mapNodeProps } from "@/lib/map/schema";
+import { MapCanvas as CanvasSpec, MapLink as LinkSpec, MapNode as NodeSpec, mapCanvasProps, mapLinkViewProps, mapNodeViewProps } from "@/lib/map/schema";
 import { Component, useMemo, type ReactElement, type ReactNode } from "react";
 
 export { MAX_NEW_NODES_RULE };
 
 const NullRender = () => null; // MapCanvas draws its own nodes and links; these two are never rendered alone.
 
-export const MapNode = defineComponent({ name: "MapNode", description: NodeSpec.description, props: mapNodeProps, component: NullRender });
+export const MapNode = defineComponent({ name: "MapNode", description: NodeSpec.description, props: mapNodeViewProps, component: NullRender });
 export const MapLink = defineComponent({ name: "MapLink", description: LinkSpec.description, props: mapLinkViewProps, component: NullRender });
 
 // The model writes `null` for a prop it leaves out; the schemas say "absent".
@@ -53,7 +53,7 @@ function read<T>(values: unknown, schema: z.ZodType<T>, typeName: string): T[] {
 }
 
 function MapCanvasRenderer({ props }: ComponentRenderProps<{ nodes: unknown; links: unknown; focusNodeId?: string; layout?: "free" | "path" }>) {
-  const nodes = useMemo<NodeView[]>(() => read(props.nodes, mapNodeProps, "MapNode"), [props.nodes]);
+  const nodes = useMemo<NodeView[]>(() => read(props.nodes, mapNodeViewProps, "MapNode"), [props.nodes]);
   const links = useMemo<LinkView[]>(() => read(props.links, mapLinkViewProps, "MapLink"), [props.links]);
   return <MapCanvasView nodes={nodes} links={links} focusNodeId={props.focusNodeId ?? undefined} layout={props.layout ?? undefined} />;
 }
@@ -61,7 +61,7 @@ function MapCanvasRenderer({ props }: ComponentRenderProps<{ nodes: unknown; lin
 export const MapCanvas = defineComponent({
   name: "MapCanvas",
   description: CanvasSpec.description,
-  props: mapCanvasProps(NodeSpec, MapLink), // the view MapLink: a solid link also carries its filing's facts
+  props: mapCanvasProps(MapNode, MapLink), // the view MapNode and MapLink: what the server writes past the model's arguments
   component: MapCanvasRenderer,
 });
 

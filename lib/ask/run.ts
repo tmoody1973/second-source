@@ -288,7 +288,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
     }
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
-  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}), onlyClients: () => t.ranked?.ids ?? null }), side)) {
+  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}), onlyClients: () => t.ranked?.ids ?? null, nodeFacts: (id) => t.ranked?.records?.find((r) => `client:${r.id}` === id) ?? null }), side)) {
     if ("side" in x) {
       yield x.side;
       continue;

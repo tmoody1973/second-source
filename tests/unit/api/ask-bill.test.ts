@@ -271,6 +271,9 @@ describe("POST /api/ask: the server completes the ranked set", () => {
     const es = await events(await post(db, session, ASKED));
     const text = mapText(es);
     expect(text).toContain('MapNode("client:155666", "organization", "Recording Industry Association of America"');
+    // Decision 039: each ranked box carries its rank and family counts in its own statement, the model's box and the server's.
+    expect(text).toMatch(/MapNode\("client:155665", "organization", "RIAA", null, "tentative", null, 1, 2, 2, 0\)/);
+    expect(text).toMatch(/MapNode\("client:155666", "organization", "Recording Industry Association of America", null, "tentative", null, 2, 2, 2, 0\)/);
     expect(text).toContain('MapNode("registrant:48827", "lobbying_firm", "OGR"');
     expect(text).toMatch(new RegExp(`MapLink\\("registrant:48827", "client:155666", "hired", "${TWIN.ref}", "ground_truth"`));
     expect(text).toMatch(new RegExp(`MapLink\\("registrant:48827", "client:155665", "hired", "${RIAA.ref}", "ground_truth"`));

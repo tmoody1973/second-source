@@ -4,7 +4,7 @@ import { Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore,
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
-import { BOX_H, BOX_W, mapScene, type Point } from "@/lib/map/layout";
+import { BOX_H, BOX_W, isRankedMap, mapScene, type Point } from "@/lib/map/layout";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
 import { MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
@@ -97,8 +97,8 @@ const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${
 export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasProps) {
   // A box is named as its filing names it where a solid line carries the name: the model's label is only the fallback.
   const nodes = useMemo(() => withFiledNames(typed, links), [typed, links]);
-  const { selectedNodeId, streaming = false, onShown, rank } = useMapContext();
-  const whole = (rank?.length ?? 0) > 0;
+  const { selectedNodeId, streaming = false, onShown } = useMapContext();
+  const whole = isRankedMap(typed);
   const pannedMidStreamRef = useRef(false);
   // Fit frames every map, a saved one included (T30a). React Flow's own fitView centred a map too big for the screen, so its
   // subject, the top-left box, sat above the canvas; it also ran again whenever `streaming` turned false.
@@ -117,8 +117,8 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
   // While boxes stream in, the ones already drawn keep their place; once the stream ends the map is ranked again.
   const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map());
   const scene = useMemo(
-    () => mapScene(nodes, links, { opened, allOrgs, placed: streaming ? placed : undefined, ...(rank ? { rank } : {}) }),
-    [nodes, links, opened, allOrgs, streaming, placed, rank],
+    () => mapScene(nodes, links, { opened, allOrgs, placed: streaming ? placed : undefined }),
+    [nodes, links, opened, allOrgs, streaming, placed],
   );
   const now = useMemo(() => new Map(scene.boxes.map((b) => [b.id, { x: b.x, y: b.y }])), [scene]);
   // A box already drawn moving (the re-rank when a stream ends, "+ N more") settles the map: globals.css glides the boxes and

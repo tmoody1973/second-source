@@ -5,7 +5,7 @@ import { factRow } from "@/lib/panel/rows";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
-import { MODEL_LINK_ARGS, MODEL_NODE_KINDS } from "./schema";
+import { MODEL_LINK_ARGS, MODEL_NODE_ARGS, MODEL_NODE_KINDS } from "./schema";
 import { billRef, checkLink, isRecordRef } from "./check-link";
 import { billRecordRef } from "./bill-node";
 import type { CongressBill } from "@/lib/sources/congress";
@@ -24,7 +24,11 @@ export type CheckDeps = {
   /** For a bill question, once its bill search has ranked them, the only client boxes drawn (ruling 2, lib/bill/rank.ts). Read on
    *  each box, since the search answers while the reply streams; null means no ranked set yet and nothing is limited. */
   onlyClients?: () => ReadonlySet<string> | null;
+  /** A bill map's facts for a ranked client record's box (decision 039): written after the model's arguments, in
+   *  mapNodeViewProps order, so the rank travels in the statement itself and a saved copy keeps it. */
+  nodeFacts?: (id: string) => NodeFacts | null;
 };
+export type NodeFacts = { readonly rank: number; readonly familyForms: number; readonly familyRecords: number; readonly notDrawn: number };
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
 const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
@@ -143,7 +147,7 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         }
         added++;
         known.add(id);
-        const args = [...p.args];
+        const args = p.args.slice(0, MODEL_NODE_ARGS); // anything past `state` is the server's to write
         while (args.length <= NODE_TIER_ARG) args.push("null");
         args[NODE_TIER_ARG] = '"tentative"'; // the model's tier is ignored; a ground_truth link makes a node solid
         // Dollars on a box come only from its filings: the model's label loses any dollar text, a sublabel with some goes.
@@ -151,6 +155,11 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         if (label !== null && hasDollars(label)) args[NODE_LABEL_ARG] = JSON.stringify(withoutDollars(label) || id);
         const sub = stringArg(args[NODE_LABEL_ARG + 1]);
         if (sub !== null && hasDollars(sub)) args[NODE_LABEL_ARG + 1] = "null";
+        const facts = deps.nodeFacts?.(id) ?? null;
+        if (facts) {
+          while (args.length < MODEL_NODE_ARGS) args.push("null");
+          args.push(...[facts.rank, facts.familyForms, facts.familyRecords, facts.notDrawn].map((n) => String(n)));
+        }
         yield { type: "statements", target: "map", text: asStatement(p, args) };
       } else if (p.component === "MapLink") {
         waiting.push(p);

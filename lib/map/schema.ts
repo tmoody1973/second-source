@@ -19,6 +19,21 @@ export const mapNodeProps = z.object({
   state: z.enum(NODE_STATES).optional(),
 });
 
+/** How many MapNode arguments the model may write (id .. state). The server writes the rest. */
+export const MODEL_NODE_ARGS = Object.keys(mapNodeProps.shape).length;
+
+/**
+ * What the renderer reads on a MapNode: the model's props, then a bill map's facts the server writes on a ranked client record's
+ * box (lib/map/check-stream.ts, nodeFacts; decision 039), so a saved or shared copy keeps them. Never in the prompts. Counts of
+ * records only: its place in the ranking, its name family's distinct forms and records, and how many of those records are not drawn.
+ */
+export const mapNodeViewProps = mapNodeProps.extend({
+  rank: z.number().optional(),
+  familyForms: z.number().optional(),
+  familyRecords: z.number().optional(),
+  notDrawn: z.number().optional(),
+});
+
 /** The MapNode props the prompts show: the same, with no "lead" kind. The renderer keeps "lead" for nodes the hunts inject. */
 export const modelMapNodeProps = mapNodeProps.extend({ kind: z.enum(MODEL_NODE_KINDS) });
 

@@ -1,7 +1,11 @@
 // What the map draws, decided in plain functions so the solid/dashed rule has one home.
 import type { Tier } from "@/lib/domain";
 
-export type NodeView = { id: string; kind: string; label: string; sublabel?: string; tier: Tier; state?: "normal" | "selected" | "dropped" };
+export type NodeView = {
+  id: string; kind: string; label: string; sublabel?: string; tier: Tier; state?: "normal" | "selected" | "dropped";
+  /** A bill map's ranked client record (lib/map/schema.ts mapNodeViewProps): written by the server, never the model. */
+  rank?: number; familyForms?: number; familyRecords?: number; notDrawn?: number;
+};
 export type LinkView = {
   from: string;
   to: string;
