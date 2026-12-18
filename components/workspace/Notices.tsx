@@ -9,6 +9,7 @@ import { mapCounts, type Notice } from "@/lib/workspace/investigation";
 import { useId } from "react";
 import { SavedExamples } from "./SavedExamples";
 import { usePlain } from "@/lib/plain/wording-context";
+import { readMap } from "@/lib/learn/from-map";
 
 const NOTE = "m-0 text-[13px] text-bone";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -51,6 +52,21 @@ export function BillScopeLine({ notices }: { notices: readonly Notice[] }) {
       </a>
     </p>
   );
+}
+
+/**
+ * Ruling 7 (decision 039): when a box of a name family is opened, the panel says what the family's records add up to, and the sum
+ * is never shown without this label: distinct forms across the records whose names match once case, punctuation and endings
+ * such as Inc are set aside. Each record stays its own box (rule 3). Nothing for a record with no similar names.
+ */
+export function FamilyLine({ map, nodeId }: { map: string; nodeId: string | null }) {
+  const plain = usePlain();
+  const node = nodeId ? readMap(map).nodes.find((n) => n.id === nodeId) : undefined;
+  if (!node || node.familyForms === undefined || node.familyRecords === undefined || node.familyRecords < 2) return null;
+  const text = plain
+    ? `${plural(node.familyForms, "form", "forms")} across ${node.familyRecords} records with similar names. Each record is its own box; the forms do not show they are one company.`
+    : `${plural(node.familyForms, "filing", "filings")} across ${node.familyRecords} client records with similar names. Each client record is its own box; no shared ID shows they are one organization.`;
+  return <p data-testid="family-line" className="m-0 border-b border-rule px-6 py-3 text-[13px] leading-relaxed text-bone">{text}</p>;
 }
 
 /** `shown`: how many nodes the canvas draws (it folds some away); the line then says "N of M shown", never more than the screen. */

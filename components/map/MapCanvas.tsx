@@ -5,9 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
 import { BOX_H, BOX_W, isRankedMap, mapScene, type Point } from "@/lib/map/layout";
+import { boxAliases, lineSuffixes, namedLabel } from "@/lib/map/names";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
-import { MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
+import { linkName, MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
 import { MapMoreView, MapNodeView, type MapFlowNode, type MapMoreNode } from "./MapNodeView";
 
 const nodeTypes: NodeTypes = { mapnode: MapNodeView, mapmore: MapMoreView };
@@ -150,6 +151,9 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
     return on;
   }, [hover, scene]);
 
+  // Concern 6: where a name repeats (one company's client records), each box's and each line's accessible name is still its own.
+  const aliases = useMemo(() => boxAliases(scene.boxes.map((b) => ({ id: b.id, label: b.node.label }))), [scene]);
+
   const flowNodes = useMemo<(MapFlowNode | MapMoreNode)[]>(() => {
     const boxes: MapFlowNode[] = scene.boxes.map((box) => ({
       id: box.id,
@@ -161,7 +165,7 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
       // measured from the node it is given), so a tap's refit framed only the new branch.
       measured: { width: BOX_W, height: BOX_H },
       handles,
-      data: { node: box.node, box, border: displayTier(box.node, links) === "ground_truth" ? "solid" : "dashed", dim: lit != null && !lit.has(box.id), onHover: setHover },
+      data: { node: box.node, box, alias: aliases.get(box.id), border: displayTier(box.node, links) === "ground_truth" ? "solid" : "dashed", dim: lit != null && !lit.has(box.id), onHover: setHover },
     }));
     const m = scene.more;
     if (!m) return boxes;
@@ -175,24 +179,27 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
       data: { hidden: m.hidden, expanded: m.expanded, onToggle: () => setAllOrgs((v) => !v) },
     };
     return [...boxes, more];
-  }, [scene, links, lit]);
+  }, [scene, links, lit, aliases]);
 
   const flowEdges = useMemo<MapFlowEdge[]>(() => {
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const arrival = new Map(nodes.map((n, i) => [n.id, i]));
-    return scene.routes.map((r) => {
+    const label = (id: string) => namedLabel((byId.get(id) as NodeView).label, aliases.get(id));
+    const base = scene.routes.map((r) => ({ link: r.link, fromLabel: label(r.link.from), toLabel: label(r.link.to), dropped: false }));
+    const suffixes = lineSuffixes(base.map((d) => ({ ...d.link, name: linkName(d) })));
+    return scene.routes.map((r, i) => {
       const other = r.start === r.from ? r.to : r.from;
       // the line draws in from the box that was there first toward the one that just arrived
       const reverse = (arrival.get(r.start) ?? 0) > (arrival.get(other) ?? 0);
       const [from, to] = [byId.get(r.link.from) as NodeView, byId.get(r.link.to) as NodeView];
       const touches = hover != null && (r.from === hover || r.to === hover);
       const data = {
-        link: r.link, fromLabel: from.label, toLabel: to.label, dropped: from.state === "dropped" || to.state === "dropped",
+        link: r.link, fromLabel: label(r.link.from), toLabel: label(r.link.to), suffix: suffixes[i] || undefined, dropped: from.state === "dropped" || to.state === "dropped",
         points: reverse ? [...r.points].reverse() : r.points, marker: r.marker, hit: r.hit, dim: hover != null && !touches, lit: touches,
       };
       return { id: r.key, type: "maplink" as const, source: r.from, target: r.to, data };
     });
-  }, [nodes, scene, hover]);
+  }, [nodes, scene, hover, aliases]);
 
   return (
     <ReactFlowProvider>

@@ -15,7 +15,8 @@ import { usePlain, useWords } from "@/lib/plain/wording-context";
  * `points` run from the box that was on the map first, so a new line draws in toward the box that just arrived.
  * `dim`: a box is hovered or focused and this line does not touch it; `lit`: it does.
  */
-export type MapEdgeData = { link: LinkView; fromLabel: string; toLabel: string; dropped: boolean; points?: readonly Point[]; marker?: Point; hit?: number; dim?: boolean; lit?: boolean; [key: string]: unknown };
+/** `suffix`: what the name adds when another line on the map would have the same name (lib/map/names.ts, concern 6). */
+export type MapEdgeData = { link: LinkView; fromLabel: string; toLabel: string; suffix?: string; dropped: boolean; points?: readonly Point[]; marker?: Point; hit?: number; dim?: boolean; lit?: boolean; [key: string]: unknown };
 export type MapFlowEdge = Edge<MapEdgeData, "maplink">;
 
 export const INFERRED_TEXT = "Inferred. Needs a check.";
@@ -36,7 +37,7 @@ const filedAmount = (l: LinkView): string | null =>
 export const linkName = (d: MapEdgeData, words: (s: string) => string = (s) => s): string => {
   const amount = filedAmount(d.link);
   const relation = similarName(d.link) ? SIMILAR_NAME : relationshipLabel(d.link.relationship as Relationship);
-  return ["From " + d.fromLabel + " to " + d.toLabel, relation, amount === null ? null : words(amount)].filter(Boolean).join(", ");
+  return ["From " + d.fromLabel + " to " + d.toLabel, relation, amount === null ? null : words(amount)].filter(Boolean).join(", ") + (d.suffix ?? "");
 };
 
 export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");

@@ -455,3 +455,50 @@ describe("Everyone's words on the map (Task 31)", () => {
     expect(screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired, \$30,000 paid to the firm, for all their lobbying that quarter$/ })).toBeTruthy();
   });
 });
+
+// Concern 6 (decision 039): one company's client records repeat a name, so every box and line gets a name of its own.
+describe("unique accessible names on a map of same-name records", () => {
+  // Test records only (never shown in the app): ids and filings stand in for one company's client records.
+  const ref = (i: number) => `lda:00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+  const BILL = "bill:hr4346-117";
+  const same: NodeView[] = [
+    { id: BILL, kind: "bill", label: "H.R. 4346 CHIPS and Science Act", tier: "tentative" },
+    { id: "client:1", kind: "organization", label: "ACME CORPORATION", tier: "tentative", rank: 1, familyForms: 7, familyRecords: 4, notDrawn: 0 },
+    { id: "client:2", kind: "organization", label: "ACME CORPORATION", tier: "tentative", rank: 2, familyForms: 7, familyRecords: 4, notDrawn: 0 },
+    { id: "client:3", kind: "organization", label: "ACME CORPORATION", tier: "tentative", rank: 3, familyForms: 7, familyRecords: 4, notDrawn: 1 },
+    { id: "registrant:8", kind: "lobbying_firm", label: "FIRM EIGHT", tier: "tentative" },
+    { id: "registrant:9", kind: "lobbying_firm", label: "FIRM NINE", tier: "tentative" },
+  ];
+  const line = (from: string, to: string, relationship: string, i: number, extra: Partial<LinkView> = {}): LinkView =>
+    ({ from, to, relationship, recordRef: ref(i), tier: "ground_truth", filedPeriod: "Q4 2022", filedDate: "2023-01-20", ...extra }) as LinkView;
+  const links: LinkView[] = [
+    line("client:1", BILL, "lobbied_on", 1, { filedClient: 1 }),
+    line("client:2", BILL, "lobbied_on", 2, { filedClient: 2 }),
+    line("client:3", BILL, "lobbied_on", 3, { filedClient: 3 }),
+    line("client:3", BILL, "lobbied_on", 4, { filedClient: 3 }),
+    line("registrant:8", "client:2", "hired", 2, { filedClient: 2, filedFirm: 8 }),
+    line("registrant:9", "client:3", "hired", 3, { filedClient: 3, filedFirm: 9 }),
+    { from: "client:1", to: "client:2", relationship: "same_as", recordRef: ref(2), tier: "tentative" },
+    { from: "client:2", to: "client:3", relationship: "same_as", recordRef: ref(3), tier: "tentative" },
+  ];
+
+  it("no two boxes and no two lines share an accessible name; a repeated name adds the record id", () => {
+    draw(links, { nodes: same, recordFor: () => ({ url: "https://lda.gov/x" }) });
+    const map = document.querySelector(".react-flow") as HTMLElement;
+    const names = [...within(map).queryAllByRole("button"), ...within(map).queryAllByRole("link")].map((el) => el.getAttribute("aria-label") ?? el.textContent ?? "");
+    expect(names.length).toBeGreaterThan(10);
+    expect(new Set(names).size).toBe(names.length);
+    expect(screen.getByRole("button", { name: /^ACME CORPORATION, client record 2/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "From ACME CORPORATION (client record 1) to ACME CORPORATION (client record 2), similar name, not confirmed to be one organization" })).toBeTruthy();
+    // Two lines from one record to the bill differ by their filing.
+    expect(screen.getByRole("link", { name: `From ACME CORPORATION (client record 3) to H.R. 4346 CHIPS and Science Act, lobbied on, Q4 2022, form ending ${ref(4).slice(-8)}` })).toBeTruthy();
+  });
+
+  it("the family's last drawn box says how many of its records are not drawn, and its name points to that note", () => {
+    draw(links, { nodes: same });
+    const note = screen.getByText("1 more record with similar names not drawn");
+    const box = screen.getByRole("button", { name: /^ACME CORPORATION, client record 3/ });
+    expect(box.getAttribute("aria-describedby")).toBe(note.id);
+    expect(document.querySelectorAll("[data-family-note]")).toHaveLength(1);
+  });
+});

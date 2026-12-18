@@ -31,7 +31,7 @@ import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
 import { HeldProvider, heldPieces } from "@/lib/workspace/held";
 import { liveStatus } from "@/lib/workspace/live-status";
-import { BillScopeLine, MapStatus, PanelNotices } from "./Notices";
+import { BillScopeLine, FamilyLine, MapStatus, PanelNotices } from "./Notices";
 import { PanelChromeProvider } from "./panel-chrome";
 import { PanelDials } from "./PanelDials";
 import { useExpand } from "./use-expand";
@@ -315,6 +315,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                   <PanelEmpty phase={emptyPhase(inv, subject, shown)} />
                 ) : (
                   <>
+                    <FamilyLine map={inv.map} nodeId={inv.selectedNodeId} />
                     {inv.panelPerson !== inv.person ? (
                       <p className="m-0 px-6 pt-4 text-[13px] text-mute">
                         This panel was built for {PERSON_LABELS[inv.panelPerson]}. {PERSON_LABELS[inv.person]} applies to the next box you pick.

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { BillScopeLine, MapStatus, PanelNotices, rankedLine } from "@/components/workspace/Notices";
+import { BillScopeLine, FamilyLine, MapStatus, PanelNotices, rankedLine } from "@/components/workspace/Notices";
 import { WordingProvider } from "@/lib/plain/wording-context";
 import { Workspace } from "@/components/workspace/Workspace";
 import { EXAMPLES } from "@/lib/examples";
@@ -417,5 +417,24 @@ describe("switching the person (finding 4)", () => {
     await waitFor(() => expect(screen.getByText("On the record")).toBeTruthy());
     await new Promise((r) => setTimeout(r, 50)); // let any query the renderer starts reach fetch
     expect(fetchMock.mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/api/tools"))).toEqual([]);
+  });
+});
+
+// Ruling 7 (decision 039): a family's sum is shown only with its label, in the panel of an opened box of that family.
+describe("the family line in the panel", () => {
+  // Test records only (never shown in the app).
+  const FAM = [
+    'n1 = MapNode("client:1", "organization", "ACME CORPORATION", null, "tentative", null, 1, 7, 4, 0)',
+    'n2 = MapNode("client:2", "organization", "XYZ INC", null, "tentative", null, 2, 3, 1, 0)',
+  ].join("\n");
+  it("says the forms across the family's records, in official and plain words, and nothing for a record with no similar names", () => {
+    const { unmount } = render(<FamilyLine map={FAM} nodeId="client:1" />);
+    expect(screen.getByTestId("family-line").textContent).toBe("7 filings across 4 client records with similar names. Each client record is its own box; no shared ID shows they are one organization.");
+    unmount();
+    render(<WordingProvider value={{ plain: true, bill: false }}><FamilyLine map={FAM} nodeId="client:1" /></WordingProvider>);
+    expect(screen.getByTestId("family-line").textContent).toBe("7 forms across 4 records with similar names. Each record is its own box; the forms do not show they are one company.");
+    cleanup();
+    render(<FamilyLine map={FAM} nodeId="client:2" />);
+    expect(screen.queryByTestId("family-line")).toBeNull();
   });
 });

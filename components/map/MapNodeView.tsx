@@ -1,5 +1,6 @@
 "use client";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { useId } from "react";
 import { formatUsd } from "@/components/evidence/style";
 import type { NodeView } from "@/lib/map/display";
 import { TOP_ORGS, type MapBox } from "@/lib/map/layout";
@@ -8,8 +9,9 @@ import { useRecordContext } from "@/lib/records/record-context";
 import { useMapContext } from "./map-context";
 import { useWords } from "@/lib/plain/wording-context";
 
-/** `dim`: another box is hovered or focused and this one is not connected to it. `onHover`: that box changes. */
-export type MapNodeData = { node: NodeView; border: "solid" | "dashed"; box?: MapBox; dim?: boolean; onHover?: (id: string | null) => void; [key: string]: unknown };
+/** `dim`: another box is hovered or focused and this one is not connected to it. `onHover`: that box changes. `alias`: what its
+ *  accessible name adds when another box has the same label, "client record 213615" (lib/map/names.ts, concern 6). */
+export type MapNodeData = { node: NodeView; border: "solid" | "dashed"; box?: MapBox; alias?: string; dim?: boolean; onHover?: (id: string | null) => void; [key: string]: unknown };
 export type MapFlowNode = Node<MapNodeData, "mapnode">;
 
 const KIND_LABEL: Record<string, string> = {
@@ -24,13 +26,16 @@ const KIND_LABEL: Record<string, string> = {
 
 const hidden = { opacity: 0, pointerEvents: "none" as const };
 
+/** "2 more records with similar names not drawn": a count of client records, never a claim that they are one organization. */
+export const familyNote = (n: number): string => `${n} more ${n === 1 ? "record" : "records"} with similar names not drawn`;
+
 /** One box. A real button: Tab reaches it, Enter or a click chooses it. Dashed border = not backed by a filed record.
  * React Flow turns pointer events off on nodes that are neither selectable nor draggable, so the button turns them back on. */
 export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const { onSelectNode, selectedNodeId } = useMapContext();
   const { recordFor } = useRecordContext();
   const w = useWords();
-  const { node, border, box, dim, onHover } = data;
+  const { node, border, box, alias, dim, onHover } = data;
   const dropped = node.state === "dropped";
   const selected = node.state === "selected" || (selectedNodeId != null && selectedNodeId === node.id);
   const lead = node.kind === "lead" && !dropped;
@@ -49,6 +54,9 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const scope = `on the ${box?.amountFilings} ${box?.amountFilings === 1 ? "filing" : "filings"} shown here`;
   const figure = box?.amountUsd != null ? w(`${formatUsd(box.amountUsd)}${box.amountKind ? ` ${box.amountKind}` : ""}, ${scope}`) : null;
   const sublabel = isOrg ? null : (node.sublabel ?? null);
+  // Ruling 1 (decision 039): a name family's last drawn box says how many of its records, counted from the forms, are not drawn.
+  const note = node.notDrawn ? familyNote(node.notDrawn) : null;
+  const noteId = useId();
   // The In-house tag opens the box's own filing. A link cannot sit inside a button, so it is the button's sibling, over its corner.
   const ownUrl = inHouse && box?.inHouseRef ? openableUrl(recordFor(box.inHouseRef)?.url) : null;
   return (
@@ -62,6 +70,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         data-kind={node.kind}
         data-node-id={node.id}
         data-in-house={inHouse || undefined}
+        aria-describedby={note ? noteId : undefined}
         title={[node.label, figure ? w(`${figure}, whole filings, all issues`) : null, sublabel].filter(Boolean).join(". ")}
         onClick={() => onSelectNode(node.id)}
         onKeyDown={(e) => {
@@ -75,7 +84,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         onBlur={() => onHover?.(null)}
         className={`map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col gap-1 rounded-none ${ownUrl ? "justify-between py-2" : "justify-center"} border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
-        <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}</span>
+        <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}{alias ? <span className="sr-only">, {alias}</span> : null}</span>
         {figure ? <span className="font-body text-xs leading-tight">{figure}</span> : null}
         {sublabel ? <span className="truncate font-body text-xs italic text-mute">{sublabel}</span> : null}
         <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
@@ -98,6 +107,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           In-house
         </a>
       ) : null}
+      {note ? <p id={noteId} data-family-note className={`m-0 absolute left-0 top-full mt-1 w-full truncate font-body text-xs text-mute ${dim ? "opacity-25" : ""}`}>{note}</p> : null}
       <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />
     </div>
   );
