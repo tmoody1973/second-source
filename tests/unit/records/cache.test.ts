@@ -119,11 +119,34 @@ describe("cached", () => {
     expect(b).toMatchObject({ status: "ok", truncated: { fetched: 7, reason: "page_cap" } });
   });
 
+  it("keeps a partial list's counts on a cached result", async () => {
+    const cut = { fetched: 7, reason: "page_cap" as const, read: 1000, of: 1200 };
+    const fetcher = vi.fn(async () => ok([filing], { truncated: cut }));
+    await cached(db, key, fetcher, toRecord, 24);
+    expect(await cached(db, key, fetcher, toRecord, 24)).toMatchObject({ status: "ok", truncated: cut });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("never serves a list cut short by a busy source from the cache: asking again reads it again (Try again)", async () => {
+    const fetcher = vi.fn(async () => ok([filing], { truncated: { fetched: 1, reason: "source_busy", read: 25, of: 508 } }));
+    await cached(db, key, fetcher, toRecord, 24);
+    const again = await cached(db, key, fetcher, toRecord, 24);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(again).toMatchObject({ truncated: { reason: "source_busy" } });
+  });
+
+  it("reads a manifest saved before partial lists kept their reason as a page cap", async () => {
+    await db.insert(syncRuns).values({ source: "lda", query: "old", rows: 1, status: "ok", refs: { refs: [refFor("lda", filing.filing_uuid)], fetchedAt: "2026-12-14T00:00:00.000Z", truncatedFetched: 7 } });
+    await putRecords(db, [toRecord(filing)]);
+    const r = await cached(db, { source: "lda", query: "old" }, vi.fn(), toRecord, 24);
+    expect(r).toMatchObject({ status: "ok", truncated: { fetched: 7, reason: "page_cap" } });
+  });
+
   it("keeps status a plain word and the manifest in refs", async () => {
     await cached(db, key, async () => ok([filing], { truncated: { fetched: 7, reason: "page_cap" } }), toRecord, 24);
     const [run] = await db.select().from(syncRuns);
     expect(run.status).toBe("ok");
-    expect(run.refs).toMatchObject({ refs: [refFor("lda", filing.filing_uuid)], truncatedFetched: 7 });
+    expect(run.refs).toMatchObject({ refs: [refFor("lda", filing.filing_uuid)], truncated: { fetched: 7, reason: "page_cap" } });
   });
 
   it("writes one sync_runs row per live fetch only", async () => {

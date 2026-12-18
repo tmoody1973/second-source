@@ -15,8 +15,23 @@ export type SourceResult<T> =
       status: "ok";
       rows: readonly T[];
       fetchedAt: string;
-      /** Set when a page cap stopped the fetch with more records left: the rows are a partial list. */
-      truncated?: { fetched: number; reason: "page_cap" };
+      /** Set when the rows are a partial list: a page cap stopped the fetch with more left, or the source stopped answering. */
+      truncated?: Truncated;
     }
   | { status: "none"; fetchedAt: string }
   | CouldNotCheck;
+
+/**
+ * Why a list is partial. `fetched`: records kept. page_cap: the fetch stopped at its page limit. source_busy: a later page went
+ * unanswered (a 429 past the wait we hold for, a timeout or a 5xx after retries), so what was read is kept and the rest is not.
+ * `read` and `of`: the result rows read and the rows the source listed, when it said; lda.gov lists a filing once per activity
+ * that matches, so these count search results, not distinct forms. `unchecked`: report groups whose later amendments could not be
+ * looked up (lib/agent/tools.ts).
+ */
+export type Truncated = {
+  fetched: number;
+  reason: "page_cap" | "source_busy";
+  read?: number;
+  of?: number;
+  unchecked?: number;
+};

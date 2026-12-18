@@ -112,6 +112,52 @@ describe("searchFilings", () => {
     expect(whole.status === "ok" && whole.truncated).toBeFalsy();
   });
 
+  describe("a later page the source would not answer (the CHIPS run, 2026-12-17)", () => {
+    const busy = (failing: (page: number) => boolean, count = 100) => {
+      const asked: number[] = [];
+      const fetchImpl = async (u: URL | RequestInfo) => {
+        const n = Number(new URL(String(u)).searchParams.get("page") ?? "1");
+        asked.push(n);
+        if (failing(n)) return new Response("{}", { status: 429, headers: { "Retry-After": "120" } });
+        return new Response(JSON.stringify({ count, next: n * 25 < count ? `https://lda.gov/api/v1/filings/?page=${n + 1}` : null, results: [mk({ filing_uuid: `u${n}` }), mk({ filing_uuid: `u${n}` })] }));
+      };
+      return { asked, fetchImpl };
+    };
+
+    it("keeps every page already read and says how many results of how many were read", async () => {
+      const { fetchImpl } = busy((n) => n === 3);
+      const r = await searchFilings({ client_name: "x" }, { fetchImpl, sleepImpl: async () => {} });
+      expect(r.status).toBe("ok");
+      if (r.status !== "ok") return;
+      expect(r.rows.map((f) => f.filing_uuid).sort()).toEqual(["u1", "u2", "u4"]);
+      expect(r.truncated).toEqual({ fetched: 3, reason: "source_busy", read: 6, of: 100 });
+    });
+
+    it("sends no more pages once one fails, so a busy source is not asked again and again", async () => {
+      const { asked, fetchImpl } = busy((n) => n === 2, 1000); // 40 pages
+      const r = await searchFilings({ client_name: "x" }, { maxPages: 40, fetchImpl, sleepImpl: async () => {} });
+      expect(r).toMatchObject({ status: "ok", truncated: { reason: "source_busy", of: 1000 } });
+      expect(asked.length).toBeLessThan(10); // page 1, then at most the 4 in flight and the ones they had started
+    });
+
+    it("is could_not_check when the first page fails: nothing was read", async () => {
+      const { fetchImpl } = busy((n) => n === 1);
+      const r = await searchFilings({ client_name: "x" }, { fetchImpl, sleepImpl: async () => {} });
+      expect(r).toMatchObject({ status: "could_not_check", reason: "rate_limited" });
+    });
+
+    it("following next links, keeps what was read before the failing page", async () => {
+      const fetchImpl = async (u: URL | RequestInfo) => {
+        const n = Number(new URL(String(u)).searchParams.get("page") ?? "1");
+        if (n === 3) return new Response("{}", { status: 503 });
+        return new Response(JSON.stringify({ next: `https://lda.gov/api/v1/filings/?page=${n + 1}`, results: [mk({ filing_uuid: `u${n}` })] }));
+      };
+      const r = await searchFilings({ client_name: "x" }, { maxPages: 5, fetchImpl, sleepImpl: async () => {} });
+      expect(r).toMatchObject({ status: "ok", truncated: { fetched: 2, reason: "source_busy", read: 2 } });
+      expect(r.status === "ok" && r.truncated && "of" in r.truncated).toBe(false);
+    });
+  });
+
   it("returns none for no results and never calls a foreign next host", async () => {
     const none = await searchFilings({ client_name: "x" }, { fetchImpl: async () => new Response(JSON.stringify({ results: [] })) });
     expect(none.status).toBe("none");

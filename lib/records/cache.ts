@@ -2,7 +2,7 @@ import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { sourceRecords, syncRuns } from "@/lib/db/schema";
 import type { RecordRef } from "@/lib/domain";
-import type { SourceName, SourceResult } from "@/lib/sources/result";
+import type { SourceName, SourceResult, Truncated } from "@/lib/sources/result";
 
 export type RecordSource = Exclude<SourceName, "legislators" | "govinfo">;
 
@@ -55,7 +55,8 @@ export async function getRecords(db: Db, refs: readonly RecordRef[]): Promise<Re
 }
 
 // What a finished query leaves in sync_runs.refs; status stays a plain word.
-type Manifest = { refs: readonly RecordRef[]; fetchedAt: string; truncatedFetched?: number };
+// `truncatedFetched`: how manifests saved before partial lists kept their reason marked a page cap.
+type Manifest = { refs: readonly RecordRef[]; fetchedAt: string; truncated?: Truncated; truncatedFetched?: number };
 
 async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, maxAgeHours: number): Promise<SourceResult<T> | null> {
   const cutoff = new Date(Date.now() - maxAgeHours * 3_600_000);
@@ -67,6 +68,8 @@ async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, 
     .limit(1);
   const m = run?.refs as Manifest | null | undefined;
   if (!run || !m) return null;
+  // A list cut short because the source was busy is never served again: asking again (Try again) reads it again.
+  if (m.truncated?.reason === "source_busy") return null;
   if (run.status === "none") return { status: "none", fetchedAt: m.fetchedAt };
   const have = await getRecords(db, m.refs);
   const rows = m.refs.map((r) => have.get(r)?.payload as T | undefined);
@@ -75,7 +78,7 @@ async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, 
     status: "ok",
     rows: rows as T[],
     fetchedAt: m.fetchedAt,
-    ...(m.truncatedFetched !== undefined ? { truncated: { fetched: m.truncatedFetched, reason: "page_cap" as const } } : {}),
+    ...(m.truncated ? { truncated: m.truncated } : m.truncatedFetched !== undefined ? { truncated: { fetched: m.truncatedFetched, reason: "page_cap" as const } } : {}),
   };
 }
 
@@ -105,7 +108,7 @@ export async function cached<T>(
   const m: Manifest = {
     fetchedAt: result.fetchedAt,
     refs: records.map((r) => r.ref),
-    ...(result.truncated ? { truncatedFetched: result.truncated.fetched } : {}),
+    ...(result.truncated ? { truncated: result.truncated } : {}),
   };
   await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: records.length, status: "ok", refs: m });
   return result;

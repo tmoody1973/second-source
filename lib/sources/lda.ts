@@ -1,5 +1,5 @@
 import { getJson, type GetJsonOpts } from "./http";
-import type { CouldNotCheck, SourceResult } from "./result";
+import type { CouldNotCheck, SourceResult, Truncated } from "./result";
 
 const BASE = "https://lda.gov/api/v1/";
 const DEFAULT_MAX_PAGES = 20; // ponytail: 25 rows a page; raise per call for a wide search
@@ -70,28 +70,40 @@ export async function searchFilings(
   const get = (url: URL) => getJson("lda", url, { headers: h }, { ...httpOpts, list: true });
 
   const seen = new Map<string, LdaFiling>();
+  let read = 0;
   const keep = (body: Page) => {
+    read += body.results?.length ?? 0;
     for (const f of body.results ?? []) if (!seen.has(f.filing_uuid)) seen.set(f.filing_uuid, f);
   };
   const r = await get(first);
-  if (r.status === "could_not_check") return r;
+  if (r.status === "could_not_check") return r; // nothing read: we do not know
   if (r.status === "none") return { status: "none", fetchedAt: r.fetchedAt };
   const body = r.rows[0] as Page;
   keep(body);
   let fetchedAt = r.fetchedAt;
   let more: boolean;
-  if (typeof body.count === "number" && body.next) {
-    // The count (of activities, so a ceiling on filings) says how many pages there are: read the rest at once, by number.
-    // ponytail: lda.gov's own page numbers, built on our URL, so the key never follows a link to another host.
-    const pages = Math.ceil(body.count / PAGE_SIZE);
+  // A later page that does not answer stops the search; the pages already read are kept, and the list is marked partial (the
+  // CHIPS run, 2026-12-17: one 429 out of dozens of pages used to throw away every page read).
+  let busy = false;
+  const of = typeof body.count === "number" ? body.count : undefined;
+  if (of !== undefined && body.next) {
+    // The count (of result rows, which repeat a filing once per matching activity) says how many pages there are: read the rest
+    // at once, by number. ponytail: lda.gov's own page numbers, built on our URL, so the key never follows a link to another host.
+    const pages = Math.ceil(of / PAGE_SIZE);
     const rest = Array.from({ length: Math.min(pages, maxPages) - 1 }, (_, i) => {
       const u = new URL(first);
       u.searchParams.set("page", String(i + 2));
       return u;
     });
-    for (const x of await inBatches(rest, PAGE_CONCURRENCY, get)) {
-      if (x.status === "could_not_check") return x;
-      if (x.status === "ok") {
+    // Once one page fails, the pages not yet sent are not sent: a busy source is not asked again and again.
+    const answers = await inBatches(rest, PAGE_CONCURRENCY, async (u) => {
+      if (busy) return null;
+      const x = await get(u);
+      if (x.status === "could_not_check") busy = true;
+      return x;
+    });
+    for (const x of answers) {
+      if (x?.status === "ok") {
         keep(x.rows[0] as Page);
         fetchedAt = x.fetchedAt > fetchedAt ? x.fetchedAt : fetchedAt;
       }
@@ -103,7 +115,10 @@ export async function searchFilings(
       // The key rides in a header; never follow a link to another host with it.
       if (url.origin !== new URL(BASE).origin) return { status: "could_not_check", source: "lda", reason: "bad_request" };
       const x = await get(url);
-      if (x.status === "could_not_check") return x;
+      if (x.status === "could_not_check") {
+        busy = true;
+        break;
+      }
       if (x.status === "none") {
         url = null;
         break;
@@ -118,8 +133,9 @@ export async function searchFilings(
   }
   if (seen.size === 0) return { status: "none", fetchedAt };
   // Pages left unread: the rows are a partial list, and the caller must be able to say so (the S. 1367 bars, 2026-12-17).
-  const truncated = more ? { truncated: { fetched: seen.size, reason: "page_cap" as const } } : {};
-  return { status: "ok", rows: applyAmendments([...seen.values()]), fetchedAt, ...truncated };
+  const counts = { read, ...(of !== undefined ? { of } : {}) };
+  const truncated: Truncated | null = busy ? { fetched: seen.size, reason: "source_busy", ...counts } : more ? { fetched: seen.size, reason: "page_cap", ...counts } : null;
+  return { status: "ok", rows: applyAmendments([...seen.values()]), fetchedAt, ...(truncated ? { truncated } : {}) };
 }
 
 export async function getFiling(uuid: string, opts: LdaOpts = {}): Promise<SourceResult<LdaFiling>> {
