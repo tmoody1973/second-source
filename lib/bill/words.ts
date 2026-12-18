@@ -3,6 +3,7 @@
 // "Jul 24, 2025"; the Reporter reads Congress's terms and the record's dates. Records and dates only: no sentence says why
 // anything happened. Pure, so the browser draws it.
 import type { TrackProps, TrackStepProps } from "@/lib/openui/bill-schema";
+import type { PartRead } from "@/lib/sources/result";
 
 type Kind = TrackProps["kind"];
 type Chamber = "House" | "Senate";
@@ -177,4 +178,25 @@ export function stepSentence(s: TrackStepProps, t: TrackProps, plain: boolean): 
   return plain
     ? `${base} The ${ordinal(congress)} Congress ended on ${billDate(t.endedOn, true)} with the ${noun(t.kind)} at this step, so it can no longer move; it would have to be introduced again.`
     : `${base} The ${ordinal(congress)} Congress ended ${t.endedOn}; the ${noun(t.kind)} died at this step.`;
+}
+
+const PART: Readonly<Record<PartRead, string>> = { whole: "read in full", part: "read in part", none: "not read" };
+
+/**
+ * What a list lda.gov was too busy to finish covers (Job C, 2026-12-17): which of the bill's searches were read, and the first
+ * and last day the filings read were posted, from the records. A bill search asks for the newest filings first. "" when
+ * nothing is known.
+ */
+export function readWindow(w: { readonly numbers?: PartRead; readonly title?: PartRead; readonly posted?: { readonly from: string; readonly to: string } }, plain: boolean): string {
+  const parts = w.numbers
+    ? plain
+      ? `The searches for the bill's number were ${PART[w.numbers]}${w.title ? `; the search for its title was ${PART[w.title]}` : ""}.`
+      : `Bill-number searches: ${PART[w.numbers]}${w.title ? `; title search: ${PART[w.title]}` : ""}.`
+    : "";
+  const span = w.posted
+    ? plain
+      ? `The app asked lda.gov for the newest forms first; the forms read were posted from ${billDate(w.posted.from, true)} to ${billDate(w.posted.to, true)}.`
+      : `Newest filings requested first; the filings read were posted ${w.posted.from} to ${w.posted.to}.`
+    : "";
+  return [parts, span].filter(Boolean).join(" ");
 }

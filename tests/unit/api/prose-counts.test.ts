@@ -27,6 +27,13 @@ describe("the coverage line when lda.gov was busy", () => {
   });
 });
 
+describe("the coverage line says the days the filings read were posted (Job C)", () => {
+  it("in both wordings, from the records", () => {
+    expect(coverageLine({ filings: 40, truncated: true, busy: true, hunted: null, posted: { from: "2022-10-20", to: "2024-05-24" } }, false)).toBe("What the app read: 40 filings from the Senate LDA search before lda.gov was busy; the rest were not read, so this is not the full count. Newest filings requested first; the filings read were posted 2022-10-20 to 2024-05-24.");
+    expect(coverageLine({ filings: 40, truncated: true, busy: true, hunted: null, posted: { from: "2022-10-20", to: "2024-05-24" } }, true)).toMatch(/the forms read were posted from Oct 20, 2022 to May 24, 2024\.$/);
+  });
+});
+
 describe("a first answer's TextBlock", () => {
   const line = coverageLine({ filings: 41, truncated: false, hunted: 40 }, false);
 

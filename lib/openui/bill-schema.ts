@@ -94,6 +94,11 @@ export const billTimelineProps = z.object({
             searches: z.number().int().min(1).optional(),
             unanswered: z.number().int().min(1).optional(),
             unchecked: z.number().int().min(1).optional(),
+            /** Which of the bill's searches were read (Job C): every one in full, part, or none. */
+            numbers: z.enum(["whole", "part", "none"]).optional(),
+            title: z.enum(["whole", "part", "none"]).optional(),
+            /** The first and last day the filings read were posted, as filed. */
+            posted: z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).optional(),
           })
           .optional(),
       }),

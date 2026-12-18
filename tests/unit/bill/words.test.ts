@@ -1,7 +1,7 @@
 // The bill card's words, written by code from the stage, in both wordings: what each step means and what has to happen next.
 // Records and dates only: no step says why anything happened.
 import { describe, expect, it } from "vitest";
-import { billDate, hereLine, partyState, stepLabel, stepSentence } from "@/lib/bill/words";
+import { billDate, hereLine, partyState, readWindow, stepLabel, stepSentence } from "@/lib/bill/words";
 import type { TrackProps } from "@/lib/openui/bill-schema";
 
 const steps = (states: string[], extra: Partial<TrackProps["steps"][number]>[] = []): TrackProps["steps"] =>
@@ -83,5 +83,18 @@ describe("bill words", () => {
     expect(stepSentence(t.steps[3]!, t, false)).toBe("Passed the House with an amendment. Next: the Senate acts on the House amendment.");
     const plain: TrackProps = { ...inCommittee, steps: steps(["done", "done", "done", "here", "ahead", "ahead"]) };
     expect(stepSentence(plain.steps[3]!, plain, true)).toBe("The House passed the same text. Next, it goes to the President.");
+  });
+});
+
+// Job C (2026-12-17): a partial list says which part of the search was read and the days the filings read were posted.
+describe("what a partial bill read covers", () => {
+  const w = { numbers: "whole" as const, title: "none" as const, posted: { from: "2022-10-20", to: "2024-05-24" } };
+  it("says which searches were read and the posting days, in both wordings, from the records", () => {
+    expect(readWindow(w, true)).toBe("The searches for the bill's number were read in full; the search for its title was not read. The app asked lda.gov for the newest forms first; the forms read were posted from Oct 20, 2022 to May 24, 2024.");
+    expect(readWindow(w, false)).toBe("Bill-number searches: read in full; title search: not read. Newest filings requested first; the filings read were posted 2022-10-20 to 2024-05-24.");
+  });
+  it("a bill with no short title has no title search to speak of; nothing known says nothing", () => {
+    expect(readWindow({ numbers: "part" }, false)).toBe("Bill-number searches: read in part.");
+    expect(readWindow({}, true)).toBe("");
   });
 });

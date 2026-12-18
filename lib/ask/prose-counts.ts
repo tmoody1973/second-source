@@ -2,11 +2,12 @@
 // live case had the model write "114 filings ... the 40 newest" beside bars that counted 235. Every number on screen is the
 // server's, so a sentence with one is taken out and the server's coverage line, from what the searches really returned, is said
 // in its place. Bill numbers, years, Congresses, quarters and dates are not counts and stay as written.
+import { readWindow } from "@/lib/bill/words";
 import { withoutBills } from "@/lib/sources/lda";
 
 /** What the first answer's searches returned, summed from the agent's own activity (lib/ask/activity.ts). */
 /** `busy`: lda.gov was too busy to answer every page, so `filings` is what was read, not all there are. */
-export type Read = { filings: number; truncated: boolean; busy?: boolean; hunted: number | null };
+export type Read = { filings: number; truncated: boolean; busy?: boolean; hunted: number | null; posted?: { from: string; to: string } };
 
 const filingsWord = (n: number, plain: boolean) => `${n} ${plain ? (n === 1 ? "government form" : "government forms") : n === 1 ? "filing" : "filings"}`;
 
@@ -15,7 +16,8 @@ export function coverageLine(r: Read, plain: boolean): string {
   if (r.filings <= 0) return "";
   const search = plain ? "the lobbying search" : "the Senate LDA search";
   if (r.busy) {
-    const head = `What the app read: ${filingsWord(r.filings, plain)} from ${search} before lda.gov was busy; the rest were not read, so this is not the full count.`;
+    const window = r.posted ? ` ${readWindow({ posted: r.posted }, plain)}` : "";
+    const head = `What the app read: ${filingsWord(r.filings, plain)} from ${search} before lda.gov was busy; the rest were not read, so this is not the full count.${window}`;
     if (r.hunted === null || r.hunted <= 0) return head;
     return plain ? `${head} ${r.hunted} of them were checked for possible leads.` : `${head} The lead hunts ran on ${r.hunted} of them.`;
   }

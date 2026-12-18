@@ -93,6 +93,9 @@ const busyOf = (t: Truncated): BusyRead => ({
   ...(t.read !== undefined && t.of !== undefined ? { read: t.read, of: t.of, searches: t.searches ?? 1 } : {}),
   ...(t.unanswered ? { unanswered: t.unanswered } : {}),
   ...(t.unchecked ? { unchecked: t.unchecked } : {}),
+  ...(t.numbers ? { numbers: t.numbers } : {}),
+  ...(t.title ? { title: t.title } : {}),
+  ...(t.posted ? { posted: { ...t.posted } } : {}),
 });
 
 /** The two reads for a bill node, each with its own wait timed from the same start; null for a node that is not a bill. */

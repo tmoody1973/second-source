@@ -115,6 +115,11 @@ describe("results cut short", () => {
     expect(walkStory(base({ busy: {} })).count.shown).toBe("lda.gov was busy, so the app read only part of the search results for S. 1367 and the rest were not read. More organizations may have lobbied on it.");
     expect(walkStory(base({ rows: [], busy: {}, none: "could_not_check" })).empty).toMatch(/^Could not check\./);
   });
+  it("lda.gov busy: says which part was read and the days the forms read were posted (Job C)", () => {
+    const shown = walkStory(base({ busy: { read: 50, of: 69, searches: 1, numbers: "part", title: "none", posted: { from: "2025-10-20", to: "2026-10-20" } } })).count.shown;
+    expect(shown).toMatch(/^lda\.gov was busy partway through one search for S\. 1367/);
+    expect(shown).toMatch(/The searches for the bill's number were read in part; the search for its title was not read\. The app asked lda\.gov for the newest forms first; the forms read were posted from Oct 20, 2025 to Oct 20, 2026\./);
+  });
   it("asks about the map when the forms are the map's", () => {
     expect(walkStory(base({ from: "map" })).ask).toBe("How many companies and groups on this map lobbied on it?");
   });

@@ -50,6 +50,13 @@ describe("activityTracker", () => {
     expect(out.at(-1)).toEqual({ id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 2, truncated: true, busy: true });
   });
 
+  it("a busy bill search carries the days the filings read were posted, even when the list was not cut (Job C)", () => {
+    const out = run(req("c1", "search_lobbying"), settled("c1", { status: "ok", source: "lda", records: [{}, {}], busy: true, posted: { from: "2022-10-20", to: "2024-05-24" } }));
+    expect(out.at(-1)).toEqual({ id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 2, busy: true, posted: { from: "2022-10-20", to: "2024-05-24" } });
+    const bad = run(req("c2", "search_lobbying"), settled("c2", { status: "ok", source: "lda", records: [{}], busy: true, posted: { from: "soon", to: "2024-05-24" } }));
+    expect(bad.at(-1)).toEqual({ id: "c2", step: "search_lobbying", state: "done", source: "lda", count: 1, busy: true });
+  });
+
   it("run_hunts: the filings it could hunt out of those it was given", () => {
     const out = run(req("c2", "run_hunts", { filingUuids: ["a", "b", "c"] }), settled("c2", { status: "ok", hunted: 2, notInCache: ["c"], leadCount: 4, leads: [] }));
     expect(out.at(-1)).toEqual({ id: "c2", step: "run_hunts", state: "done", count: 4, hunted: 2, of: 3 });

@@ -4,6 +4,7 @@
 // by the quarter each covers, and nothing here links that lobbying to anything the bill did.
 import type { BillTimelineProps, BillMemberProps } from "@/lib/openui/bill-schema";
 import type { FactRow } from "@/lib/panel/facts";
+import type { PartRead } from "@/lib/sources/result";
 import { billNumberLabel } from "@/lib/plain/summary";
 import type { BillMember, BillSummary, CongressBill } from "@/lib/sources/congress";
 import { memberProfiles } from "@/lib/member/card";
@@ -17,7 +18,7 @@ export type BillResult =
 
 /** What lda.gov did not answer when it was busy: search results read of those listed, searches with no answer, and report
  * groups whose later amendments could not be looked up. Present only when some were not read. */
-export type BusyRead = { readonly read?: number; readonly of?: number; readonly searches?: number; readonly unanswered?: number; readonly unchecked?: number };
+export type BusyRead = { readonly read?: number; readonly of?: number; readonly searches?: number; readonly unanswered?: number; readonly unchecked?: number; readonly numbers?: PartRead; readonly title?: PartRead; readonly posted?: { readonly from: string; readonly to: string } };
 
 /** Every filing on record that names the bill in its Congress, as rows; or why they were not counted. Never a page-capped list.
  * `busy`: lda.gov was too busy to answer every page, so the rows are what was read, and the card says so. */

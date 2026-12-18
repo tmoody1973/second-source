@@ -20,6 +20,8 @@ export type Activity = {
   truncated?: true;
   /** lda.gov was too busy to answer every page: `count` is what was read, and the rest was not (the CHIPS run, 2026-12-17). */
   busy?: true;
+  /** With `busy`: the first and last day the filings read were posted (YYYY-MM-DD, as filed), from the records (Job C). */
+  posted?: { from: string; to: string };
   /** A running step: lda.gov answered 429 and asked the app to wait this many seconds before asking again. */
   waitSec?: number;
   /** Lead hunts: the filings they ran over, of those they were given. */

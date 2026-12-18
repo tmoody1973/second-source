@@ -202,8 +202,18 @@ describe("BillTimeline", () => {
       expect(note).toMatch(/2 searches/);
       expect(note).toMatch(/5 /);
       expect(note).toMatch(/full count is not known/i);
+      expect(note).not.toMatch(/posted/); // no window is said without one from the records
       expect(fig.textContent).toMatch(/Ask the question again to read the rest\./); // no Try again without a way to read again
       expect(fig.textContent).not.toMatch(/Counted from all/);
+    }
+  });
+
+  it("lda.gov too busy: the notice says which part was read and the days the forms read were posted (Job C)", () => {
+    const busy = { read: 300, of: 1770, searches: 1, numbers: "part" as const, title: "none" as const, posted: { from: "2022-10-20", to: "2024-05-24" } };
+    for (const [plain, want] of [[false, /Bill-number searches: read in part; title search: not read\. Newest filings requested first; the filings read were posted 2022-10-20 to 2024-05-24\./], [true, /posted from Oct 20, 2022 to May 24, 2024\./]] as const) {
+      cleanup();
+      draw(billCard({ nodeId: "bill:hr4346-117", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy }, today: "2026-12-17" }), plain);
+      expect(within(screen.getByRole("figure")).getByRole("note").textContent).toMatch(want);
     }
   });
 

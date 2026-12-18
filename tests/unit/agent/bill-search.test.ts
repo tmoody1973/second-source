@@ -238,7 +238,9 @@ describe("a report replaced by an amendment that no longer names the bill", () =
     const { deps } = fakeLda(many);
     const real = deps.sources.searchFilings;
     deps.sources.searchFilings = async (q, o) => (q.registrant_id !== undefined ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o));
-    const note = ((await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as { bill?: { note: string } }).bill?.note ?? "";
+    const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as { bill?: { note: string }; posted?: unknown };
+    const note = out.bill?.note ?? "";
+    expect(out.posted).toEqual({ from: "2026-04-20", to: "2026-04-20" }); // the days the filings read were posted (Job C)
     expect(note).toMatch(/the 40 newest of the 45 filings read so far/);
     expect(note).not.toMatch(/the 40 newest of 45 filings/);
   });

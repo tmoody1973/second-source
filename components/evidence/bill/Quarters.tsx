@@ -5,7 +5,7 @@
 // answer every page, the bars count what was read and a notice says how much was not (decision 032). Dates and counts only:
 // nothing here says what came of the lobbying.
 import { useState } from "react";
-import { ordinal } from "@/lib/bill/words";
+import { ordinal, readWindow } from "@/lib/bill/words";
 import { useRecordContext } from "@/lib/records/record-context";
 import { billsIn } from "@/lib/sources/lda";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
@@ -56,7 +56,8 @@ function busyNote(b: Busy, terms: string, plain: boolean): string {
     ...(b.unanswered ? [plain ? `${b.unanswered} searches got no answer` : `${b.unanswered} searches were not answered`] : []),
     ...(b.unchecked ? [plain ? `for ${num(b.unchecked)} groups of forms, later corrections were not checked` : `amendments were not looked up for ${num(b.unchecked)} report groups`] : []),
   ];
-  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}. The counts are of what was read; the full count is not known.`;
+  const window = readWindow(b, plain);
+  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}.${window ? ` ${window}` : ""} The counts are of what was read; the full count is not known.`;
 }
 
 /** The busy card's Try again: reads the bill again (no model call) and the new card replaces this one. */

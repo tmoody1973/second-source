@@ -146,8 +146,8 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
     // Once one search gets no answer, the ones not yet sent are not sent: lda.gov is busy, and asking again and again only
     // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17). The number searches go
-    // first and finish before the title search starts: for H.R. 4346 the title search's 41 pages added 6 filings to the
-    // numbers' 541, so a busy lda.gov spends what it answers on the numbers (Job C).
+    // first and finish before the title search starts: for H.R. 4346 the title search's 41 pages added 6 filings (93 for
+    // S. 1367), so a busy lda.gov spends what it answers on the numbers (Job C).
     let busy = false;
     const send = (qs: readonly LdaFilingQuery[]) =>
       inBatches(qs, LDA_CONCURRENCY, async (x) => {
@@ -279,7 +279,8 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
-  return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}), ...(busy ? { busy: true } : {}) };
+  const posted = busy ? postedSpan(kept) : null;
+  return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}), ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
 }
 
 const has = (v: string | null | undefined, want: string): boolean => (v ?? "").toLowerCase().includes(want.trim().toLowerCase());

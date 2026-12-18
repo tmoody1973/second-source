@@ -18,7 +18,7 @@ function billDetail(input: unknown): string | undefined {
 }
 
 type Hunted = { hunted?: unknown; notInCache?: unknown };
-type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; busy?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
+type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; busy?: unknown; posted?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
 const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 function settledState(outcome: unknown, status: unknown): ActivityState {
@@ -74,7 +74,7 @@ export function activityTracker(): (e: Ev) => Activity[] {
       const state = settledState(d.outcome, o.status);
       const source = typeof o.source === "string" && SOURCES.has(o.source) ? (o.source as SourceName) : SOURCE[call.step];
       const done = state === "done";
-      const extra = done && call.step === "search_lobbying" && o.truncated === true ? { truncated: true as const, ...(o.busy === true ? { busy: true as const } : {}) } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
+      const extra = done && call.step === "search_lobbying" ? { ...(o.truncated === true ? { truncated: true as const } : {}), ...(o.busy === true ? { busy: true as const, ...postedOf(o.posted) } : {}) } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
       const out: Activity[] = [tidy({ id, step: call.step, state, source, count: done ? countOf(call.step, o) : undefined, detail: call.detail, ...extra })];
       if (call.step === "search_lobbying" && done && o.hunts) {
         const h = o.hunts;
@@ -85,4 +85,11 @@ export function activityTracker(): (e: Ev) => Activity[] {
     }
     return [];
   };
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** The tool's posting window, kept only when both ends are days (the output is the tool's, but checked like any input). */
+function postedOf(p: unknown): { posted?: { from: string; to: string } } {
+  const w = p as { from?: unknown; to?: unknown } | null;
+  return w && typeof w.from === "string" && typeof w.to === "string" && DAY.test(w.from) && DAY.test(w.to) ? { posted: { from: w.from, to: w.to } } : {};
 }

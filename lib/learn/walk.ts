@@ -4,6 +4,7 @@
 // cut short, a bill from another Congress. Sentences reuse the Task 31 templates: the filer is the one who reports, "lobbied
 // on", never a side, a motive or an effect (product rule 4).
 import { formatUsd } from "@/components/evidence/style";
+import { readWindow } from "@/lib/bill/words";
 import { recordUrl } from "@/lib/map/record-url";
 import { panelFacts, type FactRow } from "@/lib/panel/facts";
 import { billLine, billNumberLabel, congressEnds, measureKind, monthsPhrase, ownFiling, summarySentence } from "@/lib/plain/summary";
@@ -40,7 +41,7 @@ export type WalkInput = {
   /** The search sent back only its first N filings. */
   readonly searchCut: number | null;
   /** lda.gov was too busy to answer every page: search results read of those listed, when known (the CHIPS run, 2026-12-17). */
-  readonly busy?: { readonly read?: number; readonly of?: number; readonly searches?: number } | null;
+  readonly busy?: ({ readonly read?: number; readonly of?: number; readonly searches?: number } & Parameters<typeof readWindow>[0]) | null;
   /** Boxes the map left off (its cap). */
   readonly leftOff: number;
   /** Other bills on the map, by label. */
@@ -159,8 +160,10 @@ function shownText(i: WalkInput, forms: number, bill: string | null): string | n
       ? `lda.gov was busy partway through ${(i.busy.searches ?? 1) === 1 ? "one search" : `${i.busy.searches} searches`}${what}, so the app read ${i.busy.read.toLocaleString("en-US")} of ${(i.busy.searches ?? 1) === 1 ? "its" : "their"} ${i.busy.of.toLocaleString("en-US")} results and the rest were not read. More organizations may have lobbied on it.`
       : `lda.gov was busy, so the app read only part of the search results${what} and the rest were not read. More organizations may have lobbied on it.`
     : null;
+  const window = i.busy ? readWindow(i.busy, true) : "";
   const parts = [
     ...(busy ? [busy] : []),
+    ...(window ? [window] : []),
     ...(ofRecord ? [`These are ${forms.toLocaleString("en-US")} of the ${(i.onRecord as number).toLocaleString("en-US")} forms on record that name ${bill}, so more organizations may have lobbied on it.`] : []),
     ...(i.searchCut !== null && !busy ? [`The search sent back only its first ${i.searchCut.toLocaleString("en-US")} forms, and there are more on record, so this is not every organization.`] : []),
     ...(i.leftOff > 0 ? [`${plural(i.leftOff, "more box was", "more boxes were")} left off the map.`] : []),
