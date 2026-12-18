@@ -38,6 +38,7 @@ import { useExpand } from "./use-expand";
 import { TopBar } from "./TopBar";
 import { ASK_LIMIT } from "@/components/controls/AskBox";
 import { Working } from "./Working";
+import { EXAMPLES } from "@/lib/examples";
 
 const recordFor = (ref: string): RecordLookup | null => {
   const url = recordUrl(ref);
@@ -144,6 +145,19 @@ function NewToThis() {
           </div>
         </form>
         <p className="m-0 text-[13px] text-mute">Or ask a question in the box above.</p>
+        {/* Task 27: saved copies of real runs, so a click replays them and makes no new search. */}
+        <p id="home-examples" className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-bone">Or open a saved example</p>
+        <ul aria-labelledby="home-examples" className="m-0 flex w-full list-none flex-col gap-2 p-0">
+          {EXAMPLES.map((e) => (
+            <li key={e.shareId}>
+              <a href={`/s/${e.shareId}`} className="flex flex-col gap-1 border-2 border-bone px-4 py-3 text-bone hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-coral">Saved {savedOn(e.savedAt)}</span>
+                <span className="text-[15px] font-semibold">{e.question}</span>
+                <span className="text-[13px] text-mute">{e.shows}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

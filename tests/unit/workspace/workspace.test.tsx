@@ -4,6 +4,7 @@ import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { BillScopeLine, MapStatus, PanelNotices } from "@/components/workspace/Notices";
 import { Workspace } from "@/components/workspace/Workspace";
+import { EXAMPLES } from "@/lib/examples";
 import { evidence } from "@/lib/openui/library";
 import { createLibrary } from "@openuidev/react-lang";
 import { z } from "zod/v4";
@@ -170,6 +171,21 @@ describe("the workspace", () => {
     render(<Workspace />);
     expect(screen.getByText("New to this?")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Show me how lobbying works" }).getAttribute("href")).toBe("/learn");
+  });
+
+  it("offers saved examples that open a saved copy, never a new search (Task 27)", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Workspace />);
+    const list = screen.getByRole("list", { name: "Or open a saved example" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(EXAMPLES.map((e) => `/s/${e.shareId}`));
+    for (const e of EXAMPLES) {
+      expect(within(list).getByText(e.question)).toBeTruthy();
+      expect(within(list).getByText(e.shows)).toBeTruthy();
+    }
+    expect(within(list).getAllByText("Saved Dec 17, 2026")).toHaveLength(EXAMPLES.length);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("the walkthrough's last screen lands here with its question typed, not asked (Task 32a)", () => {
