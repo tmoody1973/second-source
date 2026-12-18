@@ -108,6 +108,23 @@ test("Tab reaches every map node, and Enter opens its panel", async ({ page }) =
   await expect(page.getByRole("button", { name: /^INVARIANT LLC/ })).toHaveAttribute("aria-pressed", "true");
 });
 
+// Job C (2026-12-17): the owner clicked into the box holding the last question, typed a new one and got both run together.
+test("clicking or tabbing into the ask box selects the last question, so typing replaces it", async ({ page }) => {
+  await serveFixtures(page);
+  await askDemo(page);
+  const box = page.getByRole("textbox", { name: /Ask a question/ });
+  await expect(box).toHaveValue(QUESTION);
+  await page.locator("button[data-kind]").first().focus(); // focus leaves the box
+  await box.click();
+  await page.keyboard.type("Who lobbied on H.R. 10227?");
+  await expect(box).toHaveValue("Who lobbied on H.R. 10227?");
+  await page.locator("button[data-kind]").first().focus();
+  await page.keyboard.press("Shift+Tab");
+  for (let i = 0; i < 60 && !(await box.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Shift+Tab");
+  await page.keyboard.type("S. 1367");
+  await expect(box).toHaveValue("S. 1367");
+});
+
 test("1440 by 900 screenshot on the fixture streams", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await serveFixtures(page);

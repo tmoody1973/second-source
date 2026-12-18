@@ -13,6 +13,31 @@ describe("AskBox", () => {
     expect(screen.getByRole("button", { name: "Submit" })).toBeTruthy();
   });
 
+  // Job C (2026-12-17): clicking into a box that held the last question and typing gave "Who Who lobbied on H.R. 4346 ...?lobbied
+  // on H.R. 10227?". Coming into the box, by Tab or by click, selects what is in it, so typing replaces it.
+  it("tabbing or clicking into the box selects its text, so typing replaces the last question", () => {
+    render(<AskBox onSubmit={() => {}} initial="Who lobbied on H.R. 4346 of the 117th Congress?" />);
+    const box = screen.getByLabelText("Ask or enter a name") as HTMLInputElement;
+    // Tab: focus alone selects it all.
+    box.focus();
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, box.value.length]);
+    box.blur();
+    // Click: the mouseup that follows the focusing mousedown would put the caret down; it is held back once.
+    fireEvent.mouseDown(box);
+    box.focus();
+    expect(fireEvent.mouseUp(box)).toBe(false);
+    expect([box.selectionStart, box.selectionEnd]).toEqual([0, box.value.length]);
+    // A second click in a focused box places the caret as usual, so the question can still be edited in place.
+    fireEvent.mouseDown(box);
+    expect(fireEvent.mouseUp(box)).toBe(true);
+  });
+
+  it("keeps its label and stays free of axe violations with the selection behaviour", async () => {
+    const { container } = render(<AskBox onSubmit={() => {}} initial="S. 1367" />);
+    (screen.getByRole("textbox", { name: "Ask or enter a name" }) as HTMLInputElement).focus();
+    await expectNoAxeViolations(container);
+  });
+
   it("submits what was typed", () => {
     const onSubmit = vi.fn();
     render(<AskBox onSubmit={onSubmit} />);

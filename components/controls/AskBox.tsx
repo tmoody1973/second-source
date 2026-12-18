@@ -1,6 +1,6 @@
 "use client";
 // The one text field: a question, a bill number, a name or pasted text. Task 19 wires onSubmit.
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
 export const ASK_LIMIT = 6000;
 
@@ -18,6 +18,9 @@ type AskBoxProps = {
 export function AskBox({ onSubmit, label = "Ask or enter a name", compact = false, initial = "", placeholder }: AskBoxProps) {
   const id = useId();
   const [text, setText] = useState(initial);
+  // Coming into the box selects what is in it, so typing replaces the last question (Job C). A click's mouseup would put the
+  // caret down right after; it is held back only for the click that brought focus here.
+  const clickedIn = useRef(false);
   const tooLong = text.length > ASK_LIMIT;
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -32,6 +35,14 @@ export function AskBox({ onSubmit, label = "Ask or enter a name", compact = fals
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onMouseDown={(e) => {
+            clickedIn.current = document.activeElement !== e.currentTarget;
+          }}
+          onFocus={(e) => e.currentTarget.select()}
+          onMouseUp={(e) => {
+            if (clickedIn.current) e.preventDefault();
+            clickedIn.current = false;
+          }}
           placeholder={placeholder}
           aria-invalid={tooLong}
           aria-describedby={tooLong ? `${id}-limit` : undefined}
