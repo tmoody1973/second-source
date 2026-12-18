@@ -1,7 +1,8 @@
 "use client";
 // "Did you mean one of these?" for the ask box: a question that names an act or a topic instead of a bill number shows the real
-// bills whose titles hold it (lib/bills/search.ts), from every loaded Congress, before any model call. Nothing is picked for
-// the person, even an exact match of an enacted law: they pick, or ask the question as typed, or cancel.
+// bills whose titles hold it, or are close to it in meaning (lib/bills/search.ts, decision 052), from every loaded Congress,
+// before any model answer. Nothing is picked for the person, even an exact match of an enacted law: they pick, or ask the
+// question as typed, or cancel.
 import { useEffect, useRef } from "react";
 import type { BillCandidate, BillMatch, BillSearch } from "@/lib/bills/search";
 import { LOADED_FROM } from "@/lib/bills/detect";
@@ -25,6 +26,7 @@ const MATCH: Record<Exclude<BillMatch, "word_forms">, { plain: string; official:
   spread: { plain: "Every word you typed is in its titles, though not all in one", official: "All words, across its titles" },
   some_words: { plain: "Some of the words you typed are in its titles", official: "Some words in its titles" },
   near: { plain: "Near match: a title is spelled close to what you typed, not the same", official: "Near match (similar spelling), not a title match" },
+  meaning: { plain: "Close in meaning to what you typed: its titles do not hold those words", official: "Meaning match (title embedding), not a title word match" },
 };
 
 /** The match, said plainly: a word held only in another form names the form ("CHIP", another form of "chips"; Job C). */
@@ -35,6 +37,9 @@ function matchWords(c: BillCandidate, plain: boolean): string {
   const head = plain ? MATCH[c.match].plain : MATCH[c.match].official;
   return forms.length > 0 ? `${head}; ${plain ? `matched ${named.replace(/,$/, "")}` : `other forms: ${named}`}` : head;
 }
+
+/** The meaning search did not answer: the list is the word search alone, and nothing is said about what meaning would find. */
+const UNAVAILABLE = "The search by meaning did not answer just now, so only the words in bill titles were checked.";
 
 const congressWords = (c: number) => `${ordinal(c)} Congress (${yearsOf(c).join(" to ")})`;
 
@@ -86,7 +91,7 @@ export function ActPicker({ pick, plain, current, onPick, onAsIs, onCancel, onRe
       <div className="mx-auto flex max-w-[880px] flex-col gap-4">
         <p className="m-0 text-[13px] text-mute">You asked: {pick.question}</p>
         {pick.kind === "searching" ? (
-          <p role="status" className="m-0 text-[15px]">Looking for bills whose titles hold “{pick.phrase}”, from {span}.</p>
+          <p role="status" className="m-0 text-[15px]">Looking for bills whose titles hold “{pick.phrase}” or are close to it in meaning, from {span}.</p>
         ) : null}
         {pick.kind === "failed" ? (
           <>
@@ -98,17 +103,21 @@ export function ActPicker({ pick, plain, current, onPick, onAsIs, onCancel, onRe
           <>
             <h2 ref={headRef} tabIndex={-1} className={`m-0 font-display text-2xl uppercase ${OUTLINE}`}>No bills found</h2>
             <p role="status" className="m-0 text-[15px]">
-              No bill title from {span} holds {result.missing.length > 0 ? listWords(result.missing.map((w) => `“${w}”`)) : `“${pick.phrase}”`}. Nothing is drawn.
+              No bill title from {span} holds {result.missing.length > 0 ? listWords(result.missing.map((w) => `“${w}”`)) : `“${pick.phrase}”`}
+              {result.meaning === "checked" ? ", and no bill’s titles are close to it in meaning" : ""}. Nothing is drawn.
             </p>
+            {result.meaning === "unavailable" ? <p className={SMALL}>{UNAVAILABLE}</p> : null}
           </>
         ) : null}
         {result?.status === "ok" ? (
           <>
             <h2 ref={headRef} tabIndex={-1} id="act-candidates" className={`m-0 font-display text-2xl uppercase ${OUTLINE}`}>Did you mean one of these?</h2>
             <p className={SMALL}>
-              Real bills whose titles hold “{pick.phrase}”, from {span}, as Congress.gov records them. Bill numbers start over every Congress, so each one is a
-              different bill. Pick one to see who lobbied on it in its own Congress.
+              Real bills whose titles hold “{pick.phrase}”{result.bills.some((b) => b.match === "meaning") ? " or are close to it in meaning" : ""}, from {span}, as
+              Congress.gov records them. Bill numbers start over every Congress, so each one is a different bill. Pick one to see who lobbied on it in its own
+              Congress.
             </p>
+            {result.meaning === "unavailable" ? <p className={SMALL}>{UNAVAILABLE}</p> : null}
             <ul aria-labelledby="act-candidates" className="m-0 grid list-none grid-cols-1 gap-3 p-0 xl:grid-cols-2">
               {result.bills.map((c) => <Candidate key={c.id} c={c} plain={plain} labels={labels} onPick={onPick} />)}
             </ul>

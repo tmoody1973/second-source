@@ -8,6 +8,8 @@ import { spendDaily } from "@/lib/db/schema";
 import { easternDay } from "@/lib/limits/spend";
 import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
 import { jar } from "../api/ask-helpers";
+import { vi } from "vitest";
+import type { Embedder } from "@/lib/bills/embed";
 
 let db: Db;
 beforeAll(async () => {
@@ -48,5 +50,38 @@ describe("POST /api/bills/resolve: the caps", () => {
     const refused = await post({ phrase: "the chips acts" }, g);
     expect(refused.status).toBe(429);
     expect(await refused.json()).toEqual({ error: PERSON_CAP_MESSAGE });
+  });
+});
+
+// Decision 052: the route passes an embedder; the search by meaning is part of the same one reply, never a second charge.
+describe("POST /api/bills/resolve: the search by meaning", () => {
+  const g = "6d3f2a74-0f3a-4b6c-9c79-2f8e4d0a8803";
+  const call = (embed: Embedder, guest = g) =>
+    handleResolve(new Request("http://localhost/api/bills/resolve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phrase: "the chips acts" }) }), { db, cookies: jar(guest), embed });
+  const row = async (guest: string) => (await db.select().from(spendDaily).where(and(eq(spendDaily.day, easternDay()), eq(spendDaily.who, `guest:${guest}`))))[0];
+
+  it("counts one reply for the words and the meaning together, and says the meaning search ran", async () => {
+    const embed = vi.fn<Embedder>(async () => ({ vector: Array.from({ length: 512 }, () => 0.01), costUsd: 0.00000008 }));
+    const res = await call(embed);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: "ok", meaning: "checked" });
+    expect(embed).toHaveBeenCalledTimes(1);
+    expect(await row(g)).toMatchObject({ replies: 1, cents: 0 });
+  });
+
+  it("still answers from the words when the embedding call fails, and says the meaning search did not answer", async () => {
+    const res = await call(async () => { throw new Error("refused"); }, "6d3f2a74-0f3a-4b6c-9c79-2f8e4d0a8804");
+    expect(res.status).toBe(200);
+    const r = (await res.json()) as BillSearch;
+    expect(r).toMatchObject({ status: "ok", meaning: "unavailable" });
+    expect(r.status === "ok" && r.bills[0]?.id).toBe("hr4346-117");
+  });
+
+  it("never calls the embedder for a guest whose day is used up", async () => {
+    const used = "6d3f2a74-0f3a-4b6c-9c79-2f8e4d0a8805";
+    await db.insert(spendDaily).values({ day: easternDay(), who: `guest:${used}`, cents: 0, replies: GUEST_DAILY_REPLIES });
+    const embed = vi.fn<Embedder>();
+    expect((await call(embed, used)).status).toBe(429);
+    expect(embed).not.toHaveBeenCalled();
   });
 });

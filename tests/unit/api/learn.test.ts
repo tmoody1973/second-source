@@ -96,6 +96,43 @@ describe("POST /api/learn/topic, by loaded bill titles first", () => {
   });
 });
 
+// Decision 052: with an embedder the title search also searches by meaning, a paid call, so the topic counts one reply up front,
+// once, whether the titles answer or GovInfo runs after; a guest whose day is used up is refused before the embedding call.
+describe("POST /api/learn/topic, with the search by meaning", () => {
+  const titles = (r: BillSearch) => vi.fn(async (): Promise<BillSearch> => r);
+  const meaningHit: BillSearch = {
+    status: "ok", phrase: "TikTok ban", words: ["tiktok", "ban"], meaning: "checked",
+    bills: [{ id: "hr7521-118", congress: 118, type: "hr", number: 7521, label: "H.R. 7521", title: "Protecting Americans from Foreign Adversary Controlled Applications Act", matchedTitle: null, match: "meaning", law: null, latest: null, sponsor: null, url: "https://www.congress.gov/bill/118th-congress/house-bill/7521", related: [] }],
+  };
+  const embed = vi.fn(async () => ({ vector: [0], costUsd: null }));
+
+  it("counts one reply when the titles answer, and labels a meaning match as one", async () => {
+    const g = guest();
+    const res = await handleTopic(req("/api/learn/topic", { topic: "TikTok ban" }), { db, cookies: jar(g), today: TODAY, embed, searchTitles: titles(meaningHit), searchBills: vi.fn(), getBillBrief: vi.fn() });
+    expect(await res.json()).toMatchObject({ status: "ok", meaning: "checked", bills: [{ id: "hr7521-118", matched: "meaning" }] });
+    expect(await spentRow(db, `guest:${g}`)).toMatchObject({ replies: 1, cents: 0 });
+  });
+
+  it("counts one reply, not two, when nothing is found and GovInfo is asked after, and says the meaning search did not answer", async () => {
+    const g = guest();
+    const searchBills = vi.fn(async (): Promise<SourceResult<BillHit>> => ({ status: "none", fetchedAt: "x" }));
+    const none: BillSearch = { status: "none", phrase: "zzqx", words: ["zzqx"], missing: ["zzqx"], meaning: "unavailable" };
+    const res = await handleTopic(req("/api/learn/topic", { topic: "zzqx" }), { db, cookies: jar(g), today: TODAY, embed, searchTitles: titles(none), searchBills, getBillBrief: vi.fn() });
+    expect(await res.json()).toEqual({ status: "none", words: ["zzqx"], congress: 119, titlesFrom: 117, meaning: "unavailable" });
+    expect(searchBills).toHaveBeenCalledTimes(1);
+    expect(await spentRow(db, `guest:${g}`)).toMatchObject({ replies: 1 });
+  });
+
+  it("refuses a guest whose day is used up before any search or embedding call", async () => {
+    const g = guest();
+    for (let i = 0; i < GUEST_DAILY_REPLIES; i++) await handleTopic(req("/api/learn/topic", { topic: "TikTok ban" }), { db, cookies: jar(g), today: TODAY, embed, searchTitles: titles(meaningHit), searchBills: vi.fn(), getBillBrief: vi.fn() });
+    const searchTitles = titles(meaningHit);
+    const res = await handleTopic(req("/api/learn/topic", { topic: "TikTok ban" }), { db, cookies: jar(g), today: TODAY, embed, searchTitles, searchBills: vi.fn(), getBillBrief: vi.fn() });
+    expect(res.status).toBe(429);
+    expect(searchTitles).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/learn/bill", () => {
   it("builds the five screens from every form that names the picked bill", async () => {
     const res = await learnBill(guest(), "s1367-119", s1367().then((bill) => ({ status: "ok", bill, fetchedAt: "2026-12-17T10:00:00.000Z" })), Promise.resolve({ status: "ok", rows: BILL_ROWS, searched: ['"S. 1367"'] }));

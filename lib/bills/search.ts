@@ -1,24 +1,41 @@
 // Named-act search: real bills of every loaded Congress (117th to 119th, scripts/bills/load-bulk.mjs) whose titles hold a typed
-// phrase. Every title a bill has carried counts (popular, short titles of any version or portion, official), because a name
-// like "CHIPS and Science Act" is a popular title, not the display title. Postgres only: no model, no embeddings.
-// Order: an exact title match first, then a bill with one title holding every word as typed, then one whose titles hold every
+// phrase, or whose titles are close to it in meaning. Every title a bill has carried counts (popular, short titles of any version
+// or portion, official), because a name like "CHIPS and Science Act" is a popular title, not the display title.
+// Word order: an exact title match first, then a bill with one title holding every word as typed, then one whose titles hold every
 // word as typed between them, then one that holds a word only in another form (Postgres reads "chips" and "CHIP" as one word:
 // Job C), then those holding some, rare words counting for more than common ones; then near spellings (pg_trgm). Ties go to enacted laws, then to bills more of whose titles hold
 // the words (a bill named for the topic carries it in every version's title), then the closer text match, then the later Congress.
+// Meaning (decision 052): when the caller passes an embedder, the phrase becomes one vector (lib/bills/embed.ts) and the bills
+// whose stored title vectors are nearest (bill_embeddings, scripts/bills/embed-bills.mjs) and close enough (MEANING_FLOOR) are
+// merged with the word list by reciprocal rank fusion. An exact title match stays first. The model never sees a bill or picks
+// one: it turns the phrase into numbers, and only loaded bills come back. If the embedding call fails, the word list stands
+// alone and the result says the meaning search did not answer (`meaning: "unavailable"`), never that nothing was found by it.
 // Bills are never merged by name (rule 3): each candidate is one (congress, type, number), and a bill Congress.gov lists as
 // related to another candidate says so, side by side. Nothing found is "none", with the words no title holds (rule 5).
 import { and, desc, eq, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
-import { bills, billTitles } from "@/lib/db/schema";
+import { billEmbeddings, bills, billTitles, EMBEDDING_DIMENSIONS } from "@/lib/db/schema";
+import type { Embedder } from "./embed";
 import { billUrl } from "@/lib/bill/card";
 import { billLabel, type BillRef } from "@/lib/sources/lda";
 
 export const MAX_CANDIDATES = 10;
+/** How deep each ranked list (words, meaning) goes before they are merged. */
+const DEPTH = 30;
+/** Reciprocal rank fusion's constant (Cormack, Clarke and Buettcher, SIGIR 2009): a bill scores 1 / (RRF_K + its rank) per list. */
+const RRF_K = 60;
+/**
+ * The least cosine similarity (1 is the same direction, 0 unrelated) a bill's title vector must have with the phrase to be
+ * offered by meaning. Below it the nearest bills are only the least far, not close: "free parking for unicorns" must still be
+ * "no records found". Set from the measured spread on the 20-query set and nonsense phrases (decision 052).
+ */
+export const MEANING_FLOOR = 0.5;
 export { LOADED_FROM } from "./detect";
 
 /** exact: a title is the name. all_words: one title holds every word as typed. spread: every word as typed, across titles.
- * word_forms: a word is held only in another form (`forms` says which). some_words: some of them. near: a close spelling. */
-export type BillMatch = "exact" | "all_words" | "spread" | "word_forms" | "some_words" | "near";
+ * word_forms: a word is held only in another form (`forms` says which). some_words: some of them. near: a close spelling.
+ * meaning: no title holds the words, but its titles are close in meaning to the phrase (decision 052). */
+export type BillMatch = "exact" | "all_words" | "spread" | "word_forms" | "some_words" | "near" | "meaning";
 export type BillCandidate = {
   /** "hr4346-117": the bill box id without "bill:". */
   id: string;
@@ -42,10 +59,13 @@ export type BillCandidate = {
   /** Other candidates in this list that Congress.gov lists as related to this one (either way round). Never merged. */
   related: string[];
 };
+/** Present only when an embedder was passed. checked: the meaning search ran. unavailable: it did not answer, so the list is
+ * the word search alone and says so. */
+export type MeaningState = "checked" | "unavailable";
 export type BillSearch =
-  | { status: "ok"; phrase: string; words: string[]; bills: BillCandidate[] }
+  | { status: "ok"; phrase: string; words: string[]; bills: BillCandidate[]; meaning?: MeaningState }
   /** `missing`: words no title of any loaded bill holds, so a text search may still find them. */
-  | { status: "none"; phrase: string; words: string[]; missing: string[] };
+  | { status: "none"; phrase: string; words: string[]; missing: string[]; meaning?: MeaningState };
 
 /** Words that say nothing about which bill: question words, and the words every Act name carries. */
 const STOP = new Set(["a", "an", "and", "are", "about", "act", "acts", "bill", "bills", "by", "for", "from", "how", "in", "is", "it", "law", "laws", "lobbied", "lobbies", "lobby", "lobbying", "me", "of", "on", "or", "not", "show", "the", "to", "what", "who", "with"]);
@@ -65,6 +85,8 @@ const tsq = (w: string): SQL => sql`plainto_tsquery('english', ${w})`;
 const billKey = and(eq(bills.congress, billTitles.congress), eq(bills.type, billTitles.type), eq(bills.number, billTitles.number));
 
 type Hit = { congress: number; type: string; number: number; matchedTitle: string; match: BillMatch; forms?: { typed: string; found: string }[] };
+/** A hit of one ranked list, with what the merge breaks ties on. `typedEach`: per word, whether a title holds it as typed. */
+export type Ranked = Hit & { enacted: boolean; typedEach?: string };
 
 /** A title holds the word as typed: a whole word, any case (the word is letters and digits only, so it is no pattern). */
 const asTyped = (w: string): SQL => sql`${billTitles.title} ~* ${`\\m${w}\\M`}`;
@@ -80,7 +102,7 @@ async function titleCounts(db: Db, words: readonly string[]): Promise<{ word: st
   return out;
 }
 
-async function wordHits(db: Db, phrase: string, counts: readonly { word: string; n: number }[]): Promise<Hit[]> {
+async function wordHits(db: Db, phrase: string, counts: readonly { word: string; n: number }[]): Promise<Ranked[]> {
   const qs = counts.map((c) => tsq(c.word));
   const any = sql.join(qs, sql` || `);
   const held = sql<number>`(${sql.join(qs.map((q) => sql`bool_or(${VEC} @@ ${q})::int`), sql` + `)})`;
@@ -99,24 +121,73 @@ async function wordHits(db: Db, phrase: string, counts: readonly { word: string;
   const best = sql<string>`(array_agg(${billTitles.title} order by (${exactKeySql(billTitles.title)} = ${exactKey(phrase)}) desc, (${allInOne}) desc, ts_rank(${VEC}, ${any}) desc))[1]`;
   const enacted = sql<boolean>`(${bills.lawNumber} is not null)`;
   const rows = await db
-    .select({ congress: billTitles.congress, type: billTitles.type, number: billTitles.number, held, tier, typedEach, best })
+    .select({ congress: billTitles.congress, type: billTitles.type, number: billTitles.number, held, tier, typedEach, best, enacted })
     .from(billTitles)
     .innerJoin(bills, billKey)
     .where(sql`${VEC} @@ (${any})`)
     .groupBy(billTitles.congress, billTitles.type, billTitles.number, bills.lawNumber)
     .orderBy(tier, desc(score), desc(enacted), desc(titlesHolding), desc(rank), desc(billTitles.congress), billTitles.type, billTitles.number)
-    .limit(MAX_CANDIDATES);
+    .limit(DEPTH);
   const TIERS: readonly BillMatch[] = ["exact", "all_words", "spread", "word_forms", "some_words"];
-  return Promise.all(
-    rows.map(async (r) => {
-      const match = TIERS[Number(r.tier)] ?? "some_words";
-      const hit: Hit = { congress: r.congress, type: r.type, number: r.number, matchedTitle: r.best, match };
-      if (match === "exact") return hit;
-      const other = counts.filter((c, i) => String(r.typedEach)[i] !== "1").map((c) => c.word);
-      const forms = (await Promise.all(other.map((w) => formFound(db, hit, w)))).filter((f): f is { typed: string; found: string } => f !== null);
-      return forms.length > 0 ? { ...hit, forms } : hit;
-    }),
-  );
+  return rows.map((r) => ({ congress: r.congress, type: r.type, number: r.number, matchedTitle: r.best, match: TIERS[Number(r.tier)] ?? "some_words", enacted: Boolean(r.enacted), typedEach: String(r.typedEach) }));
+}
+
+/** A word hit with the forms its titles hold for words none holds as typed (Job C); exact matches need none. */
+async function withForms(db: Db, hit: Ranked, counts: readonly { word: string; n: number }[]): Promise<Hit> {
+  const h: Hit = { congress: hit.congress, type: hit.type, number: hit.number, matchedTitle: hit.matchedTitle, match: hit.match };
+  const typedEach = hit.typedEach;
+  if (h.match === "exact" || h.match === "meaning" || h.match === "near" || typedEach === undefined) return h;
+  const other = counts.filter((_c, i) => typedEach[i] !== "1").map((c) => c.word);
+  const forms = (await Promise.all(other.map((w) => formFound(db, h, w)))).filter((f): f is { typed: string; found: string } => f !== null);
+  return forms.length > 0 ? { ...h, forms } : h;
+}
+
+/** The bills whose title vectors are nearest the phrase's and at least MEANING_FLOOR alike, nearest first; only loaded bills. */
+async function meaningHits(db: Db, vector: readonly number[]): Promise<Ranked[]> {
+  const v = sql`${`[${vector.join(",")}]`}::halfvec(${sql.raw(String(EMBEDDING_DIMENSIONS))})`;
+  // The inner query orders by distance alone, so the HNSW index serves it; the join to bills comes after.
+  const near = db
+    .select({ congress: billEmbeddings.congress, type: billEmbeddings.type, number: billEmbeddings.number, distance: sql<number>`(${billEmbeddings.embedding} <=> ${v})`.as("distance") })
+    .from(billEmbeddings)
+    .orderBy(sql`${billEmbeddings.embedding} <=> ${v}`)
+    .limit(DEPTH)
+    .as("near");
+  const rows = await db
+    .select({ congress: near.congress, type: near.type, number: near.number, distance: near.distance, title: bills.title, law: bills.lawNumber })
+    .from(near)
+    .innerJoin(bills, and(eq(bills.congress, near.congress), eq(bills.type, near.type), eq(bills.number, near.number)))
+    .orderBy(near.distance);
+  return rows
+    .filter((r) => 1 - Number(r.distance) >= MEANING_FLOOR)
+    .map((r) => ({ congress: r.congress, type: r.type, number: r.number, matchedTitle: r.title, match: "meaning" as const, enacted: r.law !== null }));
+}
+
+/** Word matches that stay ahead of anything meaning finds, in word order: a title with the typed name, or one title holding
+ * every word as typed. Measured on the 20-query set: letting meaning reorder these lost "infrastructure law" (decision 052). */
+const PINNED: ReadonlySet<BillMatch> = new Set(["exact", "all_words"]);
+
+/**
+ * Reciprocal rank fusion of the word list and the meaning list: each bill scores 1 / (RRF_K + rank) in each list it is on, so a
+ * bill both lists rank well beats one only one list ranks first. Pinned word matches (PINNED) stay first, in word order. Ties go
+ * to enacted laws, then the later Congress. A bill on both lists keeps its word match (what its titles hold).
+ */
+export function fuse(words: readonly Ranked[], meaning: readonly Ranked[]): Ranked[] {
+  const exact = words.filter((w) => PINNED.has(w.match));
+  const scores = new Map<string, { hit: Ranked; score: number }>();
+  const add = (list: readonly Ranked[]) =>
+    list.forEach((h, i) => {
+      const k = keyOf(h);
+      const prev = scores.get(k);
+      scores.set(k, { hit: prev?.hit ?? h, score: (prev?.score ?? 0) + 1 / (RRF_K + i + 1) });
+    });
+  add(words);
+  add(meaning);
+  const exactKeys = new Set(exact.map(keyOf));
+  const rest = [...scores.values()]
+    .filter((s) => !exactKeys.has(keyOf(s.hit)))
+    .sort((a, b) => b.score - a.score || Number(b.hit.enacted) - Number(a.hit.enacted) || b.hit.congress - a.hit.congress || a.hit.type.localeCompare(b.hit.type) || a.hit.number - b.hit.number)
+    .map((s) => s.hit);
+  return [...exact, ...rest];
 }
 
 /** The form of `word` a title of the bill holds when none holds it as typed ("CHIP" for "chips"), as Postgres marks it. */
@@ -182,14 +253,29 @@ async function candidates(db: Db, hits: readonly Hit[]): Promise<BillCandidate[]
   });
 }
 
-/** Ranked real bills for a phrase across every loaded Congress; "none" when no title holds it. */
-export async function searchBillTitles(db: Db, phrase: string): Promise<BillSearch> {
+/** Ranked real bills for a phrase across every loaded Congress; "none" when no title holds it and none is close in meaning. */
+export async function searchBillTitles(db: Db, phrase: string, opts: { embed?: Embedder } = {}): Promise<BillSearch> {
+  // The embedding call runs while the word queries do; its failure is caught here and only marks the meaning search unavailable.
+  const embedded = opts.embed ? opts.embed(phrase).then((e) => e.vector, () => null) : undefined;
   const words = searchWords(phrase);
   const counts = words.length > 0 ? await titleCounts(db, words) : [];
   const missing = counts.filter((c) => c.n === 0).map((c) => c.word);
   const byWords = counts.length > 0 && missing.length === 0 ? await wordHits(db, phrase, counts) : [];
-  const near = await nearHits(db, phrase, new Set(byWords.map(keyOf)), MAX_CANDIDATES - byWords.length);
-  const found = await candidates(db, [...byWords, ...near]);
-  if (found.length === 0) return { status: "none", phrase, words, missing };
-  return { status: "ok", phrase, words, bills: found };
+  const vector = embedded ? await embedded : undefined;
+  let meaning: MeaningState | undefined = embedded ? (vector ? "checked" : "unavailable") : undefined;
+  let byMeaning: Ranked[] = [];
+  if (vector) {
+    try {
+      byMeaning = await meaningHits(db, vector);
+    } catch (e) {
+      console.error(`bills/search: meaning query failed; words only (${e instanceof Error ? e.constructor.name : typeof e})`); // the class only (M7)
+      meaning = "unavailable";
+    }
+  }
+  const fused = await Promise.all(fuse(byWords, byMeaning).slice(0, MAX_CANDIDATES).map((h) => withForms(db, h, counts)));
+  const near = await nearHits(db, phrase, new Set(fused.map(keyOf)), MAX_CANDIDATES - fused.length);
+  const found = await candidates(db, [...fused, ...near]);
+  const said = meaning ? { meaning } : {};
+  if (found.length === 0) return { status: "none", phrase, words, missing, ...said };
+  return { status: "ok", phrase, words, bills: found, ...said };
 }

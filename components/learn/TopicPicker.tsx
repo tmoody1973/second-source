@@ -1,6 +1,6 @@
 "use client";
-// Task 32c: "Type any topic". The topic goes to /api/learn/topic, which finds real bills by their titles from every loaded
-// Congress (else bills of the current Congress by title or text); the person
+// Task 32c: "Type any topic". The topic goes to /api/learn/topic, which finds real bills by their titles, or titles close to it
+// in meaning (decision 052), from every loaded Congress (else bills of the current Congress by title or text); the person
 // picks one under "Did you mean one of these?" and only then is anything taught. No model reads the topic or picks a bill.
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { TopicAnswer, TopicBill } from "@/lib/learn/handler";
@@ -12,6 +12,9 @@ const OUTLINE = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-vi
 const LINK = `text-coral underline underline-offset-4 ${OUTLINE}`;
 const SMALL = "m-0 text-[13px] leading-relaxed text-mute";
 const ordinal = (n: number): string => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+
+/** The meaning search did not answer: what is shown is the word search alone, and nothing is said about what meaning would find. */
+const UNAVAILABLE = "The search by meaning did not answer just now, so only the words in bill titles were checked.";
 
 type State =
   | { kind: "start" }
@@ -37,8 +40,14 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
     return <p role="status" className="m-0 text-[15px]">Could not check. {answer.source === "govinfo" ? "GovInfo's bill search" : "Congress.gov"} did not answer just now, so no bills are shown. Try again in a moment.</p>;
   }
   if (answer.status === "none") {
-    const titles = answer.titlesFrom !== undefined ? ` No bill title from the ${ordinal(answer.titlesFrom)} to the ${ordinal(answer.congress)} Congress holds them, and no` : " No";
-    return <p role="status" className="m-0 text-[15px]">No bills found.{titles} bill in the {ordinal(answer.congress)} Congress has all of these words in its title or text: {listWords(answer.words)}.</p>;
+    const close = answer.meaning === "checked" ? ", no bill's titles are close to them in meaning," : ",";
+    const titles = answer.titlesFrom !== undefined ? ` No bill title from the ${ordinal(answer.titlesFrom)} to the ${ordinal(answer.congress)} Congress holds them${close} and no` : " No";
+    return (
+      <>
+        <p role="status" className="m-0 text-[15px]">No bills found.{titles} bill in the {ordinal(answer.congress)} Congress has all of these words in its title or text: {listWords(answer.words)}.</p>
+        {answer.meaning === "unavailable" ? <p className={SMALL}>{UNAVAILABLE}</p> : null}
+      </>
+    );
   }
   const one = answer.congress; // null: bills from every loaded Congress, by title
   const across = one === null;
@@ -47,15 +56,16 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
       <h2 id="learn-candidates" className="m-0 font-display text-xl uppercase">Did you mean one of these?</h2>
       <p className={SMALL}>
         {one === null
-          ? `Bills from the ${ordinal(LOADED_FROM)} Congress on whose titles hold these words: ${listWords(answer.words)}. Each bill belongs to its own Congress. Pick one to see who lobbied on it.`
+          ? `Bills from the ${ordinal(LOADED_FROM)} Congress on whose titles hold these words${answer.bills.some((b) => b.matched === "meaning") ? " or are close to them in meaning" : ""}: ${listWords(answer.words)}. Each bill belongs to its own Congress. Pick one to see who lobbied on it.`
           : `Bills of the ${ordinal(one)} Congress with all of these words in their title or text: ${listWords(answer.words)}. Pick one to see who lobbied on it.`}
         {answer.unread > 0 ? ` Congress.gov did not answer for ${answer.unread} more, so they are not shown.` : ""}
+        {answer.meaning === "unavailable" ? ` ${UNAVAILABLE}` : ""}
       </p>
       <ul aria-labelledby="learn-candidates" className="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2">
         {answer.bills.map((b) => (
           <li key={b.id} className="flex flex-col gap-2 border-2 border-bone bg-panel p-4">
             <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em]">
-              {b.label} · {ordinal(b.congress)} Congress · {b.matched === "near" ? "near match: a title spelled close to this, not the same" : `found in its ${b.matched}`}
+              {b.label} · {ordinal(b.congress)} Congress · {b.matched === "near" ? "near match: a title spelled close to this, not the same" : b.matched === "meaning" ? "close in meaning: its titles do not hold these words" : `found in its ${b.matched}`}
             </p>
             {b.law ? <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-coral">Became law: {b.law}</p> : null}
             <h3 className="m-0 text-[15px] font-semibold leading-snug">{b.title}</h3>
