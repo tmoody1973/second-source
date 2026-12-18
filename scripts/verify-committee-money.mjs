@@ -1,12 +1,13 @@
 // Read-only live check of lib/money/committee-money.ts (decisions 053, 054): Senate Banking (SSBK) x Anthropic, since 2025-01-01.
 // Run: node --env-file=/path/to/.env.local scripts/verify-committee-money.mjs [--rows] [--out /path/result.json]
 // Reads OpenFEC and lda.gov only. Never prints a key. Stops (does not retry) on the first 429, and past a call budget of
-// 150 FEC and 150 lda.gov requests: from then on every request answers as a 429 that asks for a longer wait than the app
+// 60 FEC and 120 lda.gov requests: from then on every request answers as a 429 that asks for a longer wait than the app
 // holds for, so the source functions give up and say "could not check".
 import { writeFileSync } from "node:fs";
 import { tsImport } from "tsx/esm/api";
 
-const BUDGET = { fec: 150, lda: 150 };
+const BUDGET = { fec: 60, lda: 120 };
+// Developer tool: the PAC id is passed by hand (the app supplies one only after a person confirms it, decision 055).
 const QUERY = {
   committeeCode: "SSBK",
   company: { clientName: "Anthropic", clientNames: ["Anthropic", "Anthropic, PBC"], employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" },
