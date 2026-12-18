@@ -7,6 +7,8 @@ import type { CouldNotCheck, SourceResult } from "./result";
 //   GET /bill/{congress}/{billType}/{billNumber}/cosponsors   { cosponsors[], pagination }
 //   GET /bill/{congress}/{billType}/{billNumber}/committees   { committees[], pagination }
 //   GET /bill/{congress}/{billType}/{billNumber}/summaries    { summaries[], pagination }: CRS summaries, HTML text
+//   GET /bill/{congress}/{billType}/{billNumber}/titles       { titles[{ title, titleType, titleTypeCode }], pagination }: every
+//     display, popular, short and official title of every version (checked via Context7, 2026-12-17)
 // Cosponsors carry sponsorshipDate, isOriginalCosponsor and, when one withdrew, sponsorshipWithdrawnDate; the detail's laws
 // list gives a law's number ("119-12").
 // The list endpoints take limit (max 250) and offset; the key goes in api_key.
@@ -43,6 +45,9 @@ export type CongressBill = {
   /** Absent on a record cached before the bill card (it read no summaries): unknown, not "none published". */
   summaries?: readonly BillSummary[];
   laws?: readonly { number: string; type: string }[];
+  /** Every title the bill has carried, once each: H.R. 4346 (117th) is the "CHIPS and Science Act", the "CHIPS Act of 2022"
+   * and the "Supreme Court Security Funding Act of 2022". Absent on a record cached before titles were read. */
+  titles?: readonly string[];
 };
 
 type HttpOpts = Pick<GetJsonOpts, "fetchImpl" | "sleepImpl" | "timeoutMs">;
@@ -92,16 +97,18 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
   const bill = (detail.rows[0] as { bill?: Record<string, unknown> }).bill;
   if (!bill) return { status: "could_not_check", source: "congress", reason: "server_error" };
 
-  const [actions, cosponsors, committees, summaries] = await Promise.all([
+  const [actions, cosponsors, committees, summaries, titles] = await Promise.all([
     listAll<BillAction>(`${base}/actions`, "actions", key, opts),
     listAll<BillCosponsor>(`${base}/cosponsors`, "cosponsors", key, opts),
     listAll<BillCommittee>(`${base}/committees`, "committees", key, opts),
     listAll<BillSummary>(`${base}/summaries`, "summaries", key, opts),
+    listAll<{ title?: string }>(`${base}/titles`, "titles", key, opts),
   ]);
   if ("status" in actions) return actions;
   if ("status" in cosponsors) return cosponsors;
   if ("status" in committees) return committees;
   if ("status" in summaries) return summaries;
+  if ("status" in titles) return titles;
 
   const row: CongressBill = {
     congress: Number(bill.congress),
@@ -119,6 +126,7 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
     latestAction: (bill.latestAction as CongressBill["latestAction"]) ?? null,
     summaries: summaries.items,
     laws: (bill.laws as CongressBill["laws"]) ?? [],
+    titles: [...new Set(titles.items.flatMap((t) => (typeof t.title === "string" && t.title.trim() ? [t.title.trim()] : [])))],
   };
   const cut = actions.truncated || cosponsors.truncated || committees.truncated;
   const fetched = actions.items.length + cosponsors.items.length + committees.items.length;

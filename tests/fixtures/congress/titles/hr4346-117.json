@@ -1,0 +1,159 @@
+{
+ "pagination": {
+  "count": 19
+ },
+ "titles": [
+  {
+   "billTextVersionCode": "ENR",
+   "billTextVersionName": "Enrolled Bill",
+   "chamberCode": "J",
+   "chamberName": "Joint",
+   "title": "Coastal and Ocean Acidification Research and Innovation Act of 2021",
+   "titleType": "Short Titles for portions of this bill from ENR (Enrolled) bill text",
+   "titleTypeCode": 146,
+   "updateDate": "2025-05-28T14:42:07Z"
+  },
+  {
+   "billTextVersionCode": "ENR",
+   "billTextVersionName": "Enrolled Bill",
+   "chamberCode": "J",
+   "chamberName": "Joint",
+   "title": "CHIPS Act of 2022",
+   "titleType": "Short Titles for portions of this bill from ENR (Enrolled) bill text",
+   "titleTypeCode": 146,
+   "updateDate": "2025-05-28T14:42:07Z"
+  },
+  {
+   "billTextVersionCode": "ENR",
+   "billTextVersionName": "Enrolled Bill",
+   "chamberCode": "J",
+   "chamberName": "Joint",
+   "title": "National Aeronautics and Space Administration Authorization Act of 2022",
+   "titleType": "Short Titles for portions of this bill from ENR (Enrolled) bill text",
+   "titleTypeCode": 146,
+   "updateDate": "2025-05-28T14:42:07Z"
+  },
+  {
+   "billTextVersionCode": "ENR",
+   "billTextVersionName": "Enrolled Bill",
+   "chamberCode": "J",
+   "chamberName": "Joint",
+   "title": "National Nuclear University Research Infrastructure Reinvestment Act of 2021",
+   "titleType": "Short Titles for portions of this bill from ENR (Enrolled) bill text",
+   "titleTypeCode": 146,
+   "updateDate": "2025-05-28T14:42:07Z"
+  },
+  {
+   "billTextVersionCode": "RFS",
+   "billTextVersionName": "Referred in Senate",
+   "chamberCode": "S",
+   "chamberName": "Senate",
+   "title": "Legislative Branch Appropriations Act, 2022",
+   "titleType": "Short Titles from RFS (Referred to Senate) bill text",
+   "titleTypeCode": 255,
+   "updateDate": "2025-05-28T14:35:40Z"
+  },
+  {
+   "title": "CHIPS and Science Act",
+   "titleType": "Display Title",
+   "titleTypeCode": 45,
+   "updateDate": "2024-08-26T12:01:18Z"
+  },
+  {
+   "title": "CHIPS and Science Act",
+   "titleType": "Override Display Title",
+   "titleTypeCode": 81,
+   "updateDate": "2024-08-26T12:01:05Z"
+  },
+  {
+   "sourceSystem": {
+    "code": 9,
+    "name": "Library of Congress"
+   },
+   "title": "CHIPS and Science Act",
+   "titleType": "Popular Titles",
+   "titleTypeCode": 30,
+   "updateDate": "2024-08-26T12:00:55Z"
+  },
+  {
+   "chamberCode": "H",
+   "chamberName": "House",
+   "title": "Making appropriations for Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes.",
+   "titleType": "Official Title as Enacted",
+   "titleTypeCode": 10,
+   "updateDate": "2023-01-17T19:30:20Z"
+  },
+  {
+   "billTextVersionCode": "EH",
+   "billTextVersionName": "Engrossed in House",
+   "chamberCode": "H",
+   "chamberName": "House",
+   "title": "Legislative Branch Appropriations Act, 2022",
+   "titleType": "Short Title(s) as Passed House",
+   "titleTypeCode": 104,
+   "updateDate": "2022-12-30T04:15:20Z"
+  },
+  {
+   "title": "National Nuclear University Research Infrastructure Reinvestment Act of 2021",
+   "titleType": "Other Short Titles for portions of a bill",
+   "titleTypeCode": 29,
+   "updateDate": "2022-09-02T22:01:14Z"
+  },
+  {
+   "title": "Coastal and Ocean Acidification Research and Innovation Act of 2021",
+   "titleType": "Other Short Titles for portions of a bill",
+   "titleTypeCode": 29,
+   "updateDate": "2022-09-02T22:00:59Z"
+  },
+  {
+   "title": "National Aeronautics and Space Administration Authorization Act of 2022",
+   "titleType": "Other Short Titles for portions of a bill",
+   "titleTypeCode": 29,
+   "updateDate": "2022-09-02T22:00:46Z"
+  },
+  {
+   "title": "CHIPS Act of 2022",
+   "titleType": "Other Short Titles for portions of a bill",
+   "titleTypeCode": 29,
+   "updateDate": "2022-09-02T22:00:33Z"
+  },
+  {
+   "title": "Research and Development, Competition, and Innovation Act",
+   "titleType": "Other Short Titles for portions of a bill",
+   "titleTypeCode": 29,
+   "updateDate": "2022-08-01T20:00:18Z"
+  },
+  {
+   "billTextVersionCode": "RH",
+   "billTextVersionName": "Reported in House",
+   "title": "Making appropriations for Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes.",
+   "titleType": "Official Title as Introduced",
+   "titleTypeCode": 6,
+   "updateDate": "2022-07-28T17:58:50Z"
+  },
+  {
+   "chamberCode": "S",
+   "chamberName": "Senate",
+   "title": "Supreme Court Security Funding Act of 2022",
+   "titleType": "Short Titles as Passed Senate",
+   "titleTypeCode": 18,
+   "updateDate": "2022-07-28T17:58:50Z"
+  },
+  {
+   "billTextVersionCode": "RH",
+   "billTextVersionName": "Reported in House",
+   "chamberCode": "H",
+   "chamberName": "House",
+   "title": "Legislative Branch Appropriations Act, 2022",
+   "titleType": "Short Title(s) as Reported to House",
+   "titleTypeCode": 102,
+   "updateDate": "2022-02-09T05:54:47Z"
+  },
+  {
+   "title": "Legislative Branch Appropriations Act, 2022",
+   "titleType": "Short Title(s) as Introduced",
+   "titleTypeCode": 101,
+   "updateDate": "2021-07-06T13:17:45Z"
+  }
+ ]
+}

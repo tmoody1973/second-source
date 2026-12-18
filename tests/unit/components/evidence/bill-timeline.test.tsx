@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 const route = (rec: Record<string, unknown>) => async (u: URL | RequestInfo) => {
   const p = new URL(String(u)).pathname;
-  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : p.endsWith("/summaries") ? rec.summaries : rec.bill;
+  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : p.endsWith("/summaries") ? rec.summaries : p.endsWith("/titles") ? { titles: [], pagination: { count: 0 } } : rec.bill;
   return new Response(JSON.stringify(part));
 };
 async function bill(n: string, num: number): Promise<CongressBill> {

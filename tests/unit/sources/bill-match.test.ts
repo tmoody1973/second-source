@@ -117,3 +117,47 @@ describe("ordinal (review minor: the panel wrote '121th Congress')", () => {
     expect([121, 122, 123, 111, 112, 119].map(ordinal)).toEqual(["121st", "122nd", "123rd", "111th", "112th", "119th"]);
   });
 });
+
+// The CHIPS run (2026-12-17): H.R. 4346 of the 117th Congress has carried 9 titles. Filings name it by any of them: "CHIPS Act",
+// "Supreme Court Security Funding Act", "Legislative Branch Appropriations Act, 2022". Checked against the display title alone,
+// those were near matches (dashed, uncounted). 25 real filings, the first distinct ones lda.gov returns for "H.R. 4346" in 2022.
+describe("billMatch against every title the bill has carried (H.R. 4346, 117th)", () => {
+  const read = (p: string) => JSON.parse(readFileSync(p, "utf8"));
+  const real: LdaFiling[] = read("tests/fixtures/lda/bill-match/hr4346-117-2022-first25.json").filings;
+  const titles: string[] = [...new Set<string>(read("tests/fixtures/congress/titles/hr4346-117.json").titles.map((t: { title: string }) => t.title))];
+  const chips = { congress: 117, type: "hr", number: 4346 } as const;
+  const display = { title: "CHIPS and Science Act", introducedDate: "2021-07-02" };
+  const tiers = (facts?: BillFacts) => real.reduce<Record<string, number>>((t, f) => ({ ...t, [billMatch(f, chips, facts).tier]: (t[billMatch(f, chips, facts).tier] ?? 0) + 1 }), {});
+
+  it("with no title to check against, all 25 name the bill", () => {
+    expect(tiers()).toEqual({ match: 25 });
+  });
+
+  it("with the display title alone, the filings that use its other names are near matches", () => {
+    expect(tiers(display).near).toBeGreaterThanOrEqual(5);
+  });
+
+  it("with every title, all 25 match", () => {
+    expect(tiers({ ...display, titles })).toEqual({ match: 25 });
+  });
+
+  const mk = (description: string): LdaFiling => ({
+    filing_uuid: "u", filing_type: "Q3", filing_year: 2022, filing_period: "third_quarter", registrant: { id: 1 }, client: { id: 2 }, lobbying_activities: [{ description }],
+  });
+
+  it("another Act's name next to the number stays near, whatever the bill's titles", () => {
+    expect(billMatch(mk("H.R. 4346, Inflation Reduction Act of 2022"), chips, { ...display, titles }).tier).toBe("near");
+    expect(billMatch(mk("H.R. 4346 - Infrastructure Investment and Jobs Act"), chips, { ...display, titles }).tier).toBe("near");
+  });
+
+  it("an Act of a year, a comma year or none is the same name", () => {
+    for (const d of ["H.R. 4346, the CHIPS Act", "H.R. 4346 - CHIPS Act of 2022", "H.R. 4346, Legislative Branch Appropriations Act 2022", "H.R. 4346 (Supreme Court Security Funding Act)"]) {
+      expect(billMatch(mk(d), chips, { ...display, titles }).tier).toBe("match");
+    }
+  });
+
+  it("a list that writes the name before the number and the next entry's name after it is the bill's", () => {
+    // Real text, filing d3bf144e (2022): the name before each number.
+    expect(billMatch(mk("CHIPS and Science Act of 2022, H.R.4346, Inflation Reduction Act of 2022, H.R. 5376"), chips, { ...display, titles }).tier).toBe("match");
+  });
+});

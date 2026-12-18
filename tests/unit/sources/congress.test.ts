@@ -6,7 +6,7 @@ const fx = (n: string) => JSON.parse(readFileSync(`tests/fixtures/congress/${n}`
 /** Routes the recorded parts of a bill by URL path; a fixture recorded before summaries were read has none. */
 const route = (rec: Record<string, unknown>) => async (u: URL | RequestInfo) => {
   const p = new URL(String(u)).pathname;
-  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : p.endsWith("/summaries") ? (rec.summaries ?? { summaries: [], pagination: { count: 0 } }) : rec.bill;
+  const part = p.endsWith("/actions") ? rec.actions : p.endsWith("/cosponsors") ? rec.cosponsors : p.endsWith("/committees") ? rec.committees : p.endsWith("/summaries") ? (rec.summaries ?? { summaries: [], pagination: { count: 0 } }) : p.endsWith("/titles") ? (rec.titles ?? { titles: [], pagination: { count: 0 } }) : rec.bill;
   return new Response(JSON.stringify(part));
 };
 
@@ -66,6 +66,18 @@ describe("getBill", () => {
     expect(r.rows[0].laws).toEqual([{ number: "119-12", type: "Public Law" }]);
   });
 
+  // The CHIPS run (2026-12-17): a filing that writes "CHIPS Act" or "Supreme Court Security Funding Act" next to H.R. 4346 was
+  // checked against the display title alone. Congress.gov keeps every title the bill has carried.
+  it("reads every title the bill has carried, once each, as Congress.gov lists them", async () => {
+    const rec = { ...fx("s1367-119.json"), titles: fx("titles/hr4346-117.json") };
+    const r = await getBill({ congress: 117, type: "hr", number: 4346 }, { fetchImpl: route(rec) as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    const t = r.rows[0].titles ?? [];
+    expect(t).toEqual(expect.arrayContaining(["CHIPS and Science Act", "CHIPS Act of 2022", "Supreme Court Security Funding Act of 2022", "Legislative Branch Appropriations Act, 2022"]));
+    expect(new Set(t).size).toBe(t.length);
+    expect(t.length).toBe(9); // 19 listed, 10 repeats
+  });
+
   it("a 404 is none", async () => {
     const r = await getBill({ congress: 119, type: "s", number: 99999 }, { fetchImpl: async () => new Response("{}", { status: 404 }) });
     expect(r.status).toBe("none");
@@ -92,6 +104,7 @@ describe("getBill", () => {
       if (url.pathname.endsWith("/cosponsors")) return new Response(JSON.stringify({ cosponsors: [], pagination: { count: 0 } }));
       if (url.pathname.endsWith("/committees")) return new Response(JSON.stringify({ committees: [], pagination: { count: 0 } }));
       if (url.pathname.endsWith("/summaries")) return new Response(JSON.stringify({ summaries: [], pagination: { count: 0 } }));
+      if (url.pathname.endsWith("/titles")) return new Response(JSON.stringify({ titles: [], pagination: { count: 0 } }));
       return new Response(JSON.stringify({ bill: { congress: 119, type: "S", number: "1", title: "t" } }));
     };
     const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: f as typeof fetch });

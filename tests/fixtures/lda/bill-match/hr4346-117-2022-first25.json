@@ -1,0 +1,1002 @@
+{
+ "source": "https://lda.gov/api/v1/filings/?filing_specific_lobbying_issues=%22H.R.+4346%22&filing_year=2022&page_size=25, pages 1-2, first 25 distinct filings, fetched 2026-12-17; fields trimmed to what billMatch reads",
+ "filings": [
+  {
+   "filing_uuid": "5a635e91-b03b-40d4-8a03-638dda8c9d9b",
+   "filing_type": "Q1",
+   "filing_year": 2022,
+   "filing_period": "first_quarter",
+   "dt_posted": "2022-04-19T15:18:06-04:00",
+   "registrant": {
+    "id": 401104228,
+    "name": "TEAM HALLAHAN LLC"
+   },
+   "client": {
+    "id": 206710,
+    "name": "DP FACILITIES INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "Government Appropriations and Procurement of enterprise data security and critical facility solutions; H.R. 4346, FY 22 Legislative Branch Appropriations; FY2021 Emergency Security Supplemental Appropriations Act (HR 3237)."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "19e911ec-fc95-448f-b9a0-55df2a7d52c0",
+   "filing_type": "Q1",
+   "filing_year": 2022,
+   "filing_period": "first_quarter",
+   "dt_posted": "2022-04-19T15:21:44-04:00",
+   "registrant": {
+    "id": 401104228,
+    "name": "TEAM HALLAHAN LLC"
+   },
+   "client": {
+    "id": 208702,
+    "name": "ROOSEVELT GROUP LLC (ON BEHALF OF R2P INNOVATIONS)"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 4346, Legislative Branch Appropriations Funding for Armored Door Procurement; FY 22 Emergency Security Supplemental Appropriations Act (HR 3237) FY 22 Legislative Branch appropriations bill"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "20e5a826-c008-4acc-9671-68581135068e",
+   "filing_type": "Q1",
+   "filing_year": 2022,
+   "filing_period": "first_quarter",
+   "dt_posted": "2022-04-20T11:57:33-04:00",
+   "registrant": {
+    "id": 9578,
+    "name": "CMS ENERGY CORP"
+   },
+   "client": {
+    "id": 113699,
+    "name": "CMS ENERGY CORP"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "TAX",
+     "description": "H.R. 848, Growing Renewable Energy and Efficiency Now (GREEN) Act of 2021; H.R. 1271, Electric CARS Act of 2021; H.R. 1319, American Rescue Plan Act of 2021; H.R. 1684, Energy Storage Tax Incentive and Deployment Act; H.R. 1686, to amend the Internal Revenue Code of 1986; H.R. 8547, Incentivize Energy-Saving Improvements Act; H.R. 2482, Making Imperiled Communities Resistant to Outages with Generation that is Resilient, Islandable, and Distributed (MICROGRID) Act; H.R. 4024, Zero-Emission Nuclear Power Production Credit Act of 2021 H.R.5376, Build Back Better Act; S.2188, Clean Energy for America Act; S. 2291, Zero-Emission Nuclear Power Production Credit Act of 2021; S. 2475, Energy Sector Innovation Credit Act; S. 627, Energy Storage Tax Incentive and Deployment Act; S.1016, Transmission ITC; S.1017, Hydrogen PTC; S. 1266, Hydrogen Utilization and Sustainability Act; S. 3091/H.R.5423, Solar Energy Manufacturing for America Act; Clean Energy for America Act (Sen. Wyden Tech Neutral); H.R. 5523, Energy Sector Innovation Credit Act (and Senate discussion draft); Electric Vehicle Tax Credit (30D); Alternative Refueling Property Tax Credit (30C). H.R. 5175, Incentivizing Solar Deployment Act of 2021; Issues related to encouraging the use of brownfields/low impact siting for solar development Methane Emissions Reduction Act of 2021;"
+    },
+    {
+     "general_issue_code": "HOM",
+     "description": "H.R. 1833, The DHS Industrial Control Systems Enhancement Act of 2021;  H.R. 5440 Cyber Incident Reporting for Critical Infrastructure Act; S. 398, Linemen Legacy Act; Issues related to cyber incident reporting and data breach notifications; Pipeline Security/ Cybersecurity: Guidance on CyberBreach Notification Legislation proposals. S. 1316, Cyber Response and Recovery Act of 2021; S.73, American Drone Security Act of 2021; S. 1350, National Risk Management Act; H.R. 3599 / S. 1097, Federal Rotational Cyber Workforce Program Act; H.R. 4350 National Defense Authorization Act (NDAA) Cyber incident reporting and the impact on critical infrastructure and gas utilities; S. 2269, Protect American Power Infrastructure Act; S. 2407 Cyber Incident Notification Act of 2021; S.2491- Defense of United States Infrastructure Act of 2021 S. 2875 Cyber Incident Reporting Act of 2021; Pipeline Security Act (H.R. 3243): This measure codifies TSAs Pipeline Security Section and clarifies TSAs statutory mandate to protect pipeline infrastructure; Pipeline and LNG Facility Cybersecurity Act (H.R. 3078): Legislation to strengthen the Department of Energys ability to respond to physical and cybersecurity threats to pipelines and LNG facilities; Draft Cyber Incident Notification Act of 2021: Legislation that would institute a mandatory cyber incident reporting scheme for designated critical infrastructure entities; Draft Systemically Important Critical Infrastructure Security Legislation: Legislation that would alter how the federal government treats critical infrastructure security from a siloed industry perspective to a connected multi-industry perspective; Draft Data Breach Legislation: Legislation aimed at combatting cybersecurity attacks aimed at stealing or otherwise compromising personal financial data; National Draft Data Breach Notification Act Draft; Ransomware Exposure Act (Draft); Pipeline Security Authorities (CISA-TSA) Legislation Draft. Cyber Incident Reporting legislation."
+    },
+    {
+     "general_issue_code": "ENV",
+     "description": "Climate change and clean air issues generally; Power sector emissions issues generally; Environmental justice issues generally; Clean Water Act: Guidance on Section 401 and on the Nationwide Permit 12. H. Res. 318: Expressing the sense of the House of Representatives that clean water is a national priority and that the April 21, 2020, Navigable Waters Protection Rule should not be withdrawn or vacated. H.R. 1512 CLEAN Future Act; S. 645 Methane Emissions Reduction Act; Methane fee issues generally."
+    },
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021; H.R.2471 - Consolidated Appropriations Act, 2022; H.R. 3684, Infrastructure Investment and Jobs Act; H.R. 4356, Agriculture, Rural Development, Food and Drug Administration, and Related Agencies Appropriations Act, 2022; H.R. 4345, FY2022 Commerce, Justice & Science Bill; H.R. 4373, Department of State, Foreign Operations, and Related Programs Appropriation Act, 2022; H.R. 4346, Legislative Branch Appropriations Act, 2022; H.R. 4355, Military Construction, Veterans Affairs, and Related Agencies Appropriations Act, 2022; H.R. 4373, Department of State, Foreign Operations, and Related Programs Appropriations Act, 2022; H.R. 3684, Infrastructure Investment and Jobs Act; H.R. 4431, Department of Homeland Security Appropriations Act, 2022; H.R. 4432, Department of Defense Appropriations Act, 2022; H.R. 4502, Labor, Health and Human Services and Related Agencies Appropriations Act, 2022; H.R. 4505, Commerce, Justice, Science, and Related Agencies Appropriations Act, 2022; H.R. 4550, Transportation, Housing, and Urban Development and Related Agencies Appropriations Act, 2022; H.R.5305, Extending Government Funding and Delivering Emergency Assistance Act; H.R. 5376, to provide for reconciliation pursuant to Title II of S. Con. Res. 14; H.R. 6119, the Further Extending Government Funding Act; H.R. 6617, Further Additional Extending Government Funding Act; S. 2605, Energy and Water Development and Related Agencies Appropriations Act, 2022; Low and zero emission vehicle funding; Energy R&D funding. S.Con.Res.5, A concurrent resolution setting forth the congressional budget for the United States Government for fiscal year 2021 and setting forth the appropriate budgetary levels for fiscal years 2022 through 2030; S. 645 Methane Emissions Reduction Act of 2021; HR 5376, Build Back Better Act S. 3118 Hydrogen Infrastructure Finance & Innovation Act: Sections pertaining to natural gas pipeline retrofits, hydrogen transportation, and storage in existing natural gas infrastructure"
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "H.R. 512; To amend title 23, United States Code, to establish a grant program for the installation of electric vehicle charging infrastructure and hydrogen fueling infrastructure along the National Highway System, and for other purposes; H.R. 862, Climate Action Planning for Ports Act of 2021; H.R. 1221, Electric Vehicles for Underserved Communities Act of 2021; H.R. 1344, Clean School Bus Act of 2021; H.R. 1879, To promote American leadership in vehicle manufacturing, job creation, improved air quality, and climate protection through domestic manufacturing of low- and zero-emission vehicles and development of electric vehicle charging networks, and for other purposes; H.R. 1992, To require the Secretary of Energy to establish programs for carbon dioxide capture, transport, utilization, and storage; H.R. 2012, related to EV infrastructure along the national highway system; H.R. 2245, To establish the White House Council on Energy Transitions within the Executive Office of the President; H.R. 5089, Alternative Fuel Tax Credit Extension Act of 2019; H.R. 1636, To authorize funding for the purchase of electric or zero-emission vehicles for United States Postal Service fleet, and for other purposes; H.R. 2948, Electric Vehicle Infrastructure Rebate Act; H.R. 2721/S. 1271, the Clean Commute for Kids Act H.R. 3684, Infrastructure Investment and Jobs Act; S. 432, FREEZER Trucks Act of 2021; S. 504, Green Spaces, Green Vehicles Act; S. 506, Clean School Buses Act; S. 493, A bill to amend the Internal Revenue Code of 1986 to provide for the issuance of exempt facility bonds for zero-emission vehicle infrastructure; S. 494, Green Bus Tax Credit Act of 2021; S. 507, Electric Vehicles for Underserved Communities Act of 2021; S. 508, A bill to establish a working group on electric vehicles; S. 2299 PIPES Act of 2019; S. 432, FREEZER Trucks Act of 2021; S. 1931, related to surface transportation reauthorization H.R. 3684, INVEST in America Act; S. 652, the Moving FIRST Act; S. 507, Electric Vehicles for Underserved Communities; S. 506, Clean School Buses Act; S. 504, Green Spaces, Green Vehicles Act; S. 3542, Drone Act of 2022; Drone issues generally; Alternative fuel transit and school buses generally; Alternative fuel vehicles and related infrastructure generally; Buy America and Buy American generally; Congestion Mitigation and Air Quality Improvement Program; Diesel Emissions Reduction Act; Evacuation/emergency route planning; Port and airport infrastructure upgrades; Public and commercial fleets and related infrastructure; Surface transportation reauthorization; Energy Infrastructure Demand Response Act. Draft EV infrastructure legislation; Draft EV infrastructure mapping legislation; Federal fleet electrification; Public and commercial fleets and related infrastructure; Coast Guard reauthorization;"
+    },
+    {
+     "general_issue_code": "TEC",
+     "description": "S. 745, Accessible, Affordable Internet for All Act. H.R. 1783 / S. 745, Accessible, Affordable Internet for All Act; S. 2071, Bridge Act; Middle-mile broadband infrastructure issues generally. Pole attachment issues generally; Spectrum issues generally. Broadband issues generally; 6 GHz issues generally"
+    },
+    {
+     "general_issue_code": "ENG",
+     "description": "H.R. 1485, the Open Back Better Act; H.R. 1166, the Utilizing Significant Emissions with Innovative Technologies (USE IT) Act; H.R. 1848, the LIFT America Act; H.R. 1512, Climate Leadership and Environmental Action for Our Nations (CLEAN) Future Act; H.R. 2852, the No EXHAUST Act ; H.R. 7410, the Hydropower Clean Energy Future Act, and hydropower relicensing reform issues. generally; Energy Infrastructure Act discussion draft; H.R. 448, the Energy Resilient Communities Act; H.R. 1512, Climate Leadership and Environmental Action for Our Nations (CLEAN) Future Act; H.R. 1992, Storing CO2 & Lowering Emissions Act (SCALE Act); H.R. 4153, Clean Energy Future Through Innovation Act of 2021; S. 799, Storing CO2 & Lowering Emissions Act (SCALE Act); H.R. 3456/S. 1768, the HOPE for HOMES Act; H.R. 3209 / S. 704, Disaster Safe Power Grid Act of 2021 H.R. 2885 / S. 1432, Power On Act of 2021 H.R. 3534 / S. 1855, Wildfire Emergency Act H.R. 3684, Infrastructure Investment and Jobs Act; H.R. 2931, Enhancing Grid Security the Public Private Partnerships H.R. 1374, Enhancing State Energy Security Planning and Emergency Preparedness Act of 2021 H.R. 2928, Cyber Sense Act of 2021 H.R. 3119, Energy Emergency Leadership Act S. 799, Storing CO2 & Lowering Emissions Act (SCALE Act); S. 1400, Protect Act of 2021 S. 1783, Maintaining Access to Essential Services Act of 2021; S. 1201, the Enhancing Fossil Fuel Energy Carbon Technology (EFFECT) Act of 2019; H.R. 4027, the Efficient Grid Interconnection Act; H.R. 4326, the EV MAP Act; H.R. 4440, related to medium- and heavy-duty vehicle charging; H.R. 4903/S. 2665, the Main Street Efficiency Act; H.R. 6084, Energy Product Reliability Act; H.R. 4972/S. 2659, the Advanced Energy Technologies and Grid Efficiency Act; S. 1639, related to the Energy Efficiency and Conservation Block Grant Program; S. 2377, the Energy Infrastructure Act; S. 2370, Zero Emissions Homes Act S. 2651, the SITE Act FERC and PURPA issues generally; Issues related to liability issues related to the use of brownfields/low impact siting for solar development Cap and trade legislation; Electricity transmission and distribution infrastructure generally; Smart communities issues generally; Clean energy issues generally; Energy storage issues generally; Energy efficiency issues generally; Grid modernization issues generally; Grid security issues generally; Grid resiliency issues generally; Clean energy technologies, generally; Clean Energy Standard: Would create incentives for utilities to include more clean energy into their energy supply. Utility energy service contracts; Repeal of Section 433: AGA continues to advocate for the repeal of Section 433 of the Energy Independence and Security Act (EISA) of 2007 which states both new and existing/renovated federal buildings phase out the consumption of fossil fuel generated energy by 2030. in the following pieces of legislation: S. 1245, H.R. 2664, and also in S. 2137. Bipartisan infrastructure framework; Draft demand response legislation; Emissions reporting generally; The State Energy Program; American Jobs Plan: Promotion of the inclusion of natural gas, hydrogen, and renewable natural gas technologies in our nations clean energy future; no legislation introduced; Discussion draft to amend Energy Policy Act of 2005 to require the research, Development, and demonstration of clean hydrogen technologies and for other purposes Promotion of R&DD to include end-use applications of hydrogen; Discussion draft to identify hydrogen deployment barriers: Promotion of the inclusion of end-use applications of hydrogen. Methane Emissions Reduction Act of 2021; Offshore wind issues generally; Hydropower and FERC licensed hydroelectric dams issues generally ;"
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "Defense critical electric infrastructure issues generally. H.R. 4350, the National Defense Authorization Act; Senate National Defense Authorization Act; Draft electric vehicle infrastructure legislation."
+    },
+    {
+     "general_issue_code": "INT",
+     "description": "Issues related to strengthening critical infrastructure partnership with the intelligence community; Issues related to cyber incident reporting and data breach notifications;"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "39772ce5-75c5-4d5a-a2f4-261c9e73e55f",
+   "filing_type": "Q1",
+   "filing_year": 2022,
+   "filing_period": "first_quarter",
+   "dt_posted": "2022-04-20T16:40:08-04:00",
+   "registrant": {
+    "id": 65715,
+    "name": "XCEL ENERGY, INC"
+   },
+   "client": {
+    "id": 162910,
+    "name": "XCEL ENERGY INC"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021; H.R. 2471, Consolidated Appropriations Act, 2022; H.R. 3684, Infrastructure Investment and Jobs Act; H.R. 4345, FY2022 Commerce, Justice & Science Bill; H.R. 4346, Legislative Branch Appropriations Act, 2022; H.R. 4373, Department of State, Foreign Operations, and Related Programs Appropriation Act, 2022; H.R. 4355, Military Construction, Veterans Affairs, and Related Agencies Appropriations Act, 2022; H.R. 4356, Agriculture, Rural Development, Food and Drug Administration, and Related Agencies Appropriations Act, 2022; H.R. 4373, Department of State, Foreign Operations, and Related Programs Appropriations Act, 2022; H.R. 4431, Homeland Security Appropriations Bills, generally; H.R. 4432, FY2022 Defense Appropriations Bills, generally; H.R. 4502, FY2022 Labor, Health and Human Services and Related Agencies Appropriations Bill H.R. 4505, FY2022 Commerce, Justice, Science, and Related Agencies Appropriations Bills H.R. 4550, Transportation, Housing, and Urban Development and Related Agencies Appropriations Bill H.R. 4549, S. 2605, Energy and Water Development and Related Agencies Appropriations Bills, H.R.5305, Extending Government Funding and Delivering Emergency Assistance Act; H.R. 5376, to provide for reconciliation pursuant to Title II of S. Con. Res. 14; H.R. 6119, the Further Extending Government Funding Act; S.Con.Res.5, A concurrent resolution setting forth the congressional budget for the United States; S. 3118, Hydrogen Infrastructure Finance & Innovation Act; Low and zero emission vehicle funding; LIHEAP funding; Energy R&D funding; Department of Defense Clearinghouse and FAA funding."
+    },
+    {
+     "general_issue_code": "ENG",
+     "description": "Energy Infrastructure Act discussion draft; H.R. 448, the Energy Resilient Communities Act; H.R. 806, the Clean Energy and Sustainability Accelerator Act; H.R. 1166, the Utilizing Significant Emissions with Innovative Technologies (USE IT) Act; H.R. 1374, Enhancing State Energy Security Planning and Emergency Preparedness Act of 2021; H.R. 1485, the Open Back Better Act; H.R. 1512, Climate Leadership and Environmental Action for Our Nations (CLEAN) Future Act; H.R. 1746 - Advanced Nuclear Deployment Act; H.R. 1848, the LIFT America Act; H.R. 1992, Storing CO2 & Lowering Emissions Act (SCALE Act); H.R. 2097, to direct the Secretary of Energy to establish a program for the interim storage of high-level radioactive waste and spent nuclear fuel; H.R. 2885, POWER ON Act of 2021; H.R. 2928, Cyber Sense Act of 2021; H.R. 2931, Enhancing Grid Security through Public-Private Partnerships Act; H.R. 3119, Energy Emergency Leadership Act; H.R. 3209, Disaster Safe Power Grid Act of 2021; H.R. 3534, Wildfire Emergency Act; H.R. 4153, Clean Energy Future Through Innovation Act of 2021; H.R. 4309, Clean Energy Innovation and Deployment Act H.R. 4326, the EV MAP Act; H.R. 4440, the Medium- and Heavy-Duty EV Infrastructure Act of 2021; H.R. 4909, Clean Hydrogen Energy Act; H.R. 4960, Preserving Existing Nuclear Generation Act H.R. 4972/S. 2659, the Advanced Energy Technologies and Grid Efficiency Act; H.R. 5376, the Build Back Better Act H.R.5368 - Investing in Energy Regions Act; H.R. 5545, the No EXHAUST Act; H.R. 6084, Energy Product Reliability Act; H.R. 6154 - Accelerating Nuclear Innovation through Fee Reform Act; H.R.6685 - Spent Fuel Prioritization Act of 2022; H.R.6901-To prohibit the use of Federal funds for the private interim storage of spent nuclear fuel, and for other purposes; H.R. 7410, the Hydropower Clean Energy Future Act, and hydropower relicensing reform issues; H. Res. 457, Expressing that the United States must establish electricity as a basic human right and public good, and eradicate the reliance on monopolized, profit-driven utility corporations and providers and the flawed regulatory regime that has failed to regulate these utilities in the public interest; S. 704, Disaster Safe Power Grid Act of 2021; S. 799, Storing CO2 & Lowering Emissions Act (SCALE Act); S. 1400, Protect Act of 2021; S. 1482, POWER ON Act of 2021; S. 1783, Maintaining Access to Essential Services Act of 2021; S. 1855, Wildfire Emergency Act; S. 2373, American Nuclear Infrastructure Act S. 2377, Energy Infrastructure Act; S. 2370, Zero Emissions Homes Act; S.3428 - Fission for the Future Act of 2021; S.3741- A bill to prohibit the use of Federal funds for the private interim storage of spent nuclear fuel, and for other purposes; Enhancing Fossil Fuel Energy Carbon Technology (EFFECT) Act discussion draft PURPA issues generally; Bipartisan infrastructure framework; Draft clean energy standard proposals; Draft grid modernization legislation; Draft transportation legislation; Draft grid resiliency grant legislation; Electricity transmission generally; Smart communities issues generally; Clean energy issues generally; Energy storage issues generally; Energy RD&D generally; Hydrogen issues generally; Grid modernization issues generally; Grid security issues generally; Grid resiliency issues generally. Natural Gas infrastructure issues generally; Discussion draft to amend Energy Policy Act of 2005 to require RD&D of clean hydrogen technologies; Discussion draft to identify hydrogen deployment barriers."
+    },
+    {
+     "general_issue_code": "NAT",
+     "description": "H.R. 2585, FIRE Act of 2021; Wildfire and vegetation management issues generally; Prairie Island Indian Community land claims settlement."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "H.R. 848, Growing Renewable Energy and Efficiency Now (GREEN) Act of 2021; H.R. 1266, Hydrogen Utilization and Sustainability Act; H.R. 1271, Electric CARS Act of 2021; H.R. 1319, American Rescue Plan Act of 2021; H.R. 1684, Energy Storage Tax Incentive and Deployment Act; H.R. 2482, the MICROGRID Act; H.R. 4024, Zero-Emission Nuclear Power Production Credit Act of 2021; H.R 4720, Energy Sector Innovation Credit Act H.R. 5175, Incentivizing Solar Deployment Act of 2021; H.R. 5376, the Build Back Better Act; S. 622, American Jobs in Energy Manufacturing Act of 2021; S. 627, Energy Storage Tax Incentive and Deployment Act; S. 661, Carbon Capture Modernization Act; S. 799, SCALE Act; S. 985, A bill to amend the Internal Revenue Code of 1986 to provide direct payments of the renewable electricity production credit, the energy credit, and the carbon oxide sequestration credit; S.1016, Transmission ITC; S.1017, Hydrogen PTC; S. 1142, Establishment of storage investment tax credit; S. 1266, Hydrogen Utilization and Sustainability Act; S. 1298, Clean Energy for America Act; S. 2291, Zero-Emission Nuclear Power Production Credit Act of 2021; S. 2475, Energy Sector Innovation Credit Act; S. 3091, H.R. 5423, the Solar Energy Manufacturing Act for America Act; Carbon Capture Utilization and Storage Tax Credit Amendments Act (Sens. Smith and Capito); Electric Vehicle Tax Credit (30D); Alternative Refueling Property Tax Credit (30C); Methane fees, generally; Carbon taxes, generally."
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "H.R. 512; To amend title 23, United States Code, to establish a grant program for the installation of electric vehicle charging infrastructure and hydrogen fueling infrastructure along the National Highway System, and for other purposes; H.R. 1221, Electric Vehicles for Underserved Communities Act of 2021; H.R. 1344, Clean School Bus Act of 2021; H.R. 1636, To authorize funding for the purchase of electric or zero-emission vehicles for United States Postal Service fleet, and for other purposes; H.R. 1879, To promote American leadership in vehicle manufacturing, job creation, improved air quality, and climate protection through domestic manufacturing of low- and zero-emission vehicles and development of electric vehicle charging networks, and for other purposes; H.R. 1992, To require the Secretary of Energy to establish programs for carbon dioxide capture, transport, utilization, and storage; H.R. 2012, related to EV infrastructure along the national highway system; H.R. 2721/S. 1271, the Clean Commute for Kids Act H.R. 2948, Electric Vehicle Infrastructure Rebate Act; H.R. 3684, INVEST in America Act; H.R. 5089, Alternative Fuel Tax Credit Extension Act; S. 493, A bill to amend the Internal Revenue Code of 1986 to provide for the issuance of exempt facility bonds for zero-emission vehicle infrastructure; S. 494, Green Bus Tax Credit Act of 2021; S. 506, Clean School Buses Act; S. 507, Electric Vehicles for Underserved Communities Act of 2021; S. 508, A bill to establish a working group on electric vehicles; S. 1931, related to surface transportation reauthorization; Alternative fuel vehicles and related infrastructure generally; Buy America and Buy American generally; Congestion Mitigation and Air Quality Improvement Program; Public and commercial fleets and related infrastructure; Surface transportation reauthorization; Federal fleet electrification; Energy Infrastructure Demand Response Act."
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "H.R. 4350, S. 2792, National Defense Authorization Act; H.R.6874 - American Energy for Europe Act; H.R.7222- To prohibit the importation of uranium from the Russian Federation; S.3856- A bill to prohibit the importation of uranium from the Russian Federation; S.3978 - NO RUSSIA Act of 2022; Defense critical electric infrastructure issues generally."
+    },
+    {
+     "general_issue_code": "TEC",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021; H.R. 1783, Accessible, Affordable Internet for All Act; S. 745, Accessible, Affordable Internet for All Act; S. 2071, Bridge Act; Pole attachment issues generally; Middle-mile broadband infrastructure issues generally."
+    },
+    {
+     "general_issue_code": "ENV",
+     "description": "Climate change and clean air issues generally; Power sector emissions issues generally; Environmental justice issues generally; Clean Water Act issues generally, including Nationwide Permit 12. H.R.5401, S.2871 - Nuclear Waste Task Force Act of 2021 S. 645, Methane Emissions Reduction Act; S.2798 - Radiation Exposure Compensation Act Amendments of 2021."
+    },
+    {
+     "general_issue_code": "BAN",
+     "description": "H.R. 1187, the ESG Disclosure Simplification Act of 2021; H.R. 1549, To establish the Advisory Committee on Climate Risk on the Financial Stability Oversight Council; S. 588, Addressing Climate Financial Risk Act of 2021."
+    },
+    {
+     "general_issue_code": "HOM",
+     "description": "H.R. 1316, Cyber Response and Recovery Act of 2021; H.R. 3243, Pipeline Security Act; H.R. 3078, Pipeline and LNG Facility Cybersecurity Act; H.R. 4350, National Defense Authorization Act (NDAA); H.R. 5440, Cyber Incident Reporting for Critical Infrastructure Act; S. 73, American Drone Security Act of 2021; S. 2269, Protect American Power Infrastructure Act; S. 2407, Cyber Incident Notification Act of 2021; S. 2491, the Defense of U.S. Infrastructure Act of 2021; S. 2875, Cyber Incident Reporting Act of 2021; Draft Systemically Important Critical Infrastructure Security legislation; Draft Data Breach legislation; Draft Ransomware Exposure legislation; Draft pipeline security authorities (CISA-TSA) legislation."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "H.R.4521 - America COMPETES Act of 2022; S.1260 - United States Innovation and Competition Act of 2021."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "376a6a0e-9cac-49ca-92e1-4778f7ea74b0",
+   "filing_type": "Q2",
+   "filing_year": 2022,
+   "filing_period": "second_quarter",
+   "dt_posted": "2022-07-19T15:37:02-04:00",
+   "registrant": {
+    "id": 401104228,
+    "name": "TEAM HALLAHAN LLC"
+   },
+   "client": {
+    "id": 208702,
+    "name": "ROOSEVELT GROUP LLC (ON BEHALF OF R2P INNOVATIONS)"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 4346, Legislative Branch Appropriations Funding for Armored Door Procurement; FY 22 Emergency Security Supplemental Appropriations Act (HR 3237) FY 22 Legislative Branch appropriations bill"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "c94d5682-59ef-4f58-a804-4da2891d428b",
+   "filing_type": "Q2",
+   "filing_year": 2022,
+   "filing_period": "second_quarter",
+   "dt_posted": "2022-07-20T14:49:18-04:00",
+   "registrant": {
+    "id": 307114,
+    "name": "KELLEY DRYE & WARREN LLP"
+   },
+   "client": {
+    "id": 182242,
+    "name": "MCWANE INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "CAW",
+     "description": "Implementation of \"Infrastructure Investment and Jobs Act\""
+    },
+    {
+     "general_issue_code": "BUD",
+     "description": "FY 2023 Interior Environment Appropriations, FY 2023 Agriculture Appropriations and FY 2023 Transportation Housing Appropriations as to appropriations for federal assistance infrastructure programs."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "Trade law enforcement including Level the Playing Field Act 2.0 (H.R. 6121) / COMPETES Act (H.R. 4521), CHIPS (H.R. 4346) draft legislation concerning duty evasion and customs fraud; America Competes Act of 2022 (H.R. 4521); United States Innovation and Competition Act (H.R. 54112)"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "9da3ef85-783f-475a-aab1-fe74d47119e5",
+   "filing_type": "Q2",
+   "filing_year": 2022,
+   "filing_period": "second_quarter",
+   "dt_posted": "2022-07-20T14:50:31-04:00",
+   "registrant": {
+    "id": 307114,
+    "name": "KELLEY DRYE & WARREN LLP"
+   },
+   "client": {
+    "id": 182245,
+    "name": "MUNICIPAL CASTINGS ASSOCIATION FORMERLY MUNICIPAL CASTINGS FAIR TRADE COUNCIL"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "FY 2023 Interior Environment Appropriations, FY 2023 Agriculture Appropriations and FY 2023 Transportation Housing Appropriations as to appropriations for federal assistance infrastructure programs."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "Draft legislation concerning duty evasion and customs fraud; America Competes Act of 2022 (H.R. 4521); \"Level the Playing Field Act;\" United States Innovation and Competition Act (H.R. 54112), (H.R. 4346) CHIPS"
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "Implementation of \"Infrastructure Investment and Jobs Act\""
+    }
+   ]
+  },
+  {
+   "filing_uuid": "ea1e2620-5aa2-46ae-bfac-4b92d47f878b",
+   "filing_type": "Q2",
+   "filing_year": 2022,
+   "filing_period": "second_quarter",
+   "dt_posted": "2022-07-20T14:52:31-04:00",
+   "registrant": {
+    "id": 41454,
+    "name": "WILLIAMS AND JENSEN, PLLC"
+   },
+   "client": {
+    "id": 151300,
+    "name": "PFIZER"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "HCR",
+     "description": "General education about policies impacting pharmaceutical development, approval and reimbursement; Drug safety and drug counterfeiting; Medicare Part D; Federal preemption for prescription drugs; drug importation; and drug shortages. Drug pricing proposals including H.R. 3. Medicare rebate reform, the 340B program, and proposals to impose \"most favored nation\" pricing on Medicare Part B and D. COVID-19 relief proposals. American Rescue Plan Act of 2021, P.L. 117-2, H.R. 1319. H.R. 5376. H.R. 3. H.R. 19. HR 3927. S. 2082."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "Tax issues affecting the pharmaceutical industry including international tax. H.R 3927. S. 2082. Vaccine excise tax issues and VICP, H.R. 4346."
+    },
+    {
+     "general_issue_code": "MMM",
+     "description": "Medicare payment issues including the Independent Payment Advisory Board (IPAB) and Medicaid issues. Medicare Part D. Drug pricing proposals including H.R. 3. Protecting Seniors Through Immunization Act. COVID-19 relief proposals. American Rescue Plan Act of 2021, P.L. 117-2, H.R. 1319. H.R. 3. H.R. 19."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "Issues related to pharmaceutical manufacturing and development. Legislative proposals related to WTO TRIPS Waiver."
+    },
+    {
+     "general_issue_code": "BUD",
+     "description": "HHS Appropriations FY 2023; Ag-FDA Appropriations FY 2023; Policies impacting Medicare Part D; Policies impacting U.S. address to the Covid-19 pandemic, including American Rescue Plan Act of 2021, P.L. 117-2, H.R. 1319."
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "Issues related to pharmaceutical manufacturing and development."
+    },
+    {
+     "general_issue_code": "LAW",
+     "description": "False Claims Amendments Act of 2021, S.2428."
+    },
+    {
+     "general_issue_code": "CPT",
+     "description": "S. 1435, H.R. 2873, H.R. 2884."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "68b6ef9c-21f7-4fdb-9048-bfb64d58d7ae",
+   "filing_type": "Q2",
+   "filing_year": 2022,
+   "filing_period": "second_quarter",
+   "dt_posted": "2022-07-20T15:50:03-04:00",
+   "registrant": {
+    "id": 65715,
+    "name": "XCEL ENERGY, INC"
+   },
+   "client": {
+    "id": 162910,
+    "name": "XCEL ENERGY INC"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021; H.R. 2471, Consolidated Appropriations Act, 2022; H.R. 3684, Infrastructure Investment and Jobs Act; H.R. 4345, FY2022 Commerce, Justice & Science Bill; H.R. 4346, Legislative Branch Appropriations Act, 2022; H.R. 4373, Department of State, Foreign Operations, and Related Programs Appropriation Act, 2022; H.R. 4355, Military Construction, Veterans Affairs, and Related Agencies Appropriations Act, 2022; H.R. 4356, Agriculture, Rural Development, Food and Drug Administration, and Related Agencies Appropriations Act, 2022; H.R. 4373, Department of State, Foreign Operations, and Related Programs Appropriations Act, 2022; H.R. 4431, Homeland Security Appropriations Bills, generally; H.R. 4432, FY2022 Defense Appropriations Bills, generally; H.R. 4502, FY2022 Labor, Health and Human Services and Related Agencies Appropriations Bill H.R. 4505, FY2022 Commerce, Justice, Science, and Related Agencies Appropriations Bills H.R. 4550, Transportation, Housing, and Urban Development and Related Agencies Appropriations Bill H.R. 4549, S. 2605, Energy and Water Development and Related Agencies Appropriations Bills, H.R.5305, Extending Government Funding and Delivering Emergency Assistance Act; H.R. 5376, to provide for reconciliation pursuant to Title II of S. Con. Res. 14; H.R. 6119, the Further Extending Government Funding Act; H.R. 6437/S. 3535, Heating and Cooling Relief Act; H.R. 8236, Department of Defense Act, 2023; H.R. 8237, Legislative Branch Appropriations Act, 2023; H.R. 8238, Military Construction, Veterans Affairs, and Related Agencies Act, 2023; H.R. 8239, Agriculture, Rural Development, Food and Drug Administration, and Related Agencies Act, 2023; H.R. 8254, Financial Services and General Government Act, 2023; H.R. 8255, Energy and Water Development and Related Agencies Act, 2023; H.R. 8256 Commerce, Justice, Science, and Related Agencies Act, 2023; H.R. 8257 Department of Homeland Security Act, 2023; H.R. 8262, Department of Interior, Environment, and Related Agencies Act, 2023; H.R. 8294, Transportation, Housing and Urban Development, and Related Agencies Act, 2023; H.R. 8295, Departments of Labor, Health and Human Services, and Education, and Related Agencies Act, 2023; S.Con.Res.5, A concurrent resolution setting forth the congressional budget for the United States; S. 3118, Hydrogen Infrastructure Finance & Innovation Act; Low and zero emission vehicle funding; LIHEAP funding; Energy R&D funding; Department of Defense Clearinghouse and FAA funding."
+    },
+    {
+     "general_issue_code": "ENG",
+     "description": "Energy Infrastructure Act discussion draft; H.R. 448, the Energy Resilient Communities Act; H.R. 806, the Clean Energy and Sustainability Accelerator Act; H.R. 1166, the Utilizing Significant Emissions with Innovative Technologies (USE IT) Act; H.R. 1374, Enhancing State Energy Security Planning and Emergency Preparedness Act of 2021; H.R. 1485, the Open Back Better Act; H.R. 1512, Climate Leadership and Environmental Action for Our Nations (CLEAN) Future Act; H.R. 1746 - Advanced Nuclear Deployment Act; H.R. 1848, the LIFT America Act; H.R. 1992, Storing CO2 & Lowering Emissions Act (SCALE Act); H.R. 2097, to direct the Secretary of Energy to establish a program for the interim storage of high-level radioactive waste and spent nuclear fuel; H.R. 2370, Zero Emissions Homes Act; H.R. 2885, POWER ON Act of 2021; H.R. 2928, Cyber Sense Act of 2021; H.R. 2931, Enhancing Grid Security through Public-Private Partnerships Act; H.R. 3119, Energy Emergency Leadership Act; H.R. 3209, Disaster Safe Power Grid Act of 2021; H.R. 3534, Wildfire Emergency Act; H.R. 4027, the Efficient Grid Interconnection Act; H.R. 4153, Clean Energy Future Through Innovation Act of 2021; H.R. 4309, Clean Energy Innovation and Deployment Act H.R. 4326, the EV MAP Act; H.R. 4440, the Medium- and Heavy-Duty EV Infrastructure Act of 2021; H.R. 4909, Clean Hydrogen Energy Act; H.R. 4960, Preserving Existing Nuclear Generation Act H.R. 4972/S. 2659, the Advanced Energy Technologies and Grid Efficiency Act; H.R. 5376, the Build Back Better Act H.R.5368 - Investing in Energy Regions Act; H.R. 5545, the No EXHAUST Act; H.R. 6084, Energy Product Reliability Act; H.R. 6154 - Accelerating Nuclear Innovation through Fee Reform Act; H.R.6685 - Spent Fuel Prioritization Act of 2022; H.R.6901-To prohibit the use of Federal funds for the private interim storage of spent nuclear fuel, and for other purposes; H.R. 7360, Fission for the Future Act of 2022; H.R. 7410, the Hydropower Clean Energy Future Act, and hydropower relicensing reform issues; H.R. 7453, the EV Grid Act; H.R. 7962, \"To amend the Energy Policy and Conservation Act to modify the definition of water heater under energy conservation standards and for other purposes\"; H.R. 8152, the American Data Privacy and Protection Act; H. Res. 457, Expressing that the United States must establish electricity as a basic human right and public good, and eradicate the reliance on monopolized, profit-driven utility corporations and providers and the flawed regulatory regime that has failed to regulate these utilities in the public interest; S. 704, Disaster Safe Power Grid Act of 2021; S. 799, Storing CO2 & Lowering Emissions Act (SCALE Act); S. 1400, Protect Act of 2021; S. 1482, POWER ON Act of 2021; S. 1783, Maintaining Access to Essential Services Act of 2021; S. 1855, Wildfire Emergency Act; S. 2373, American Nuclear Infrastructure Act S. 2377, Energy Infrastructure Act; S. 2370, Zero Emissions Homes Act; S. 2651, the SITE Act; S.3428 - Fission for the Future Act of 2021; S.3741- A bill to prohibit the use of Federal funds for the private interim storage of spent nuclear fuel, and for other purposes; S. 4066, Fueling Our Nuclear Future Act of 2022; Enhancing Fossil Fuel Energy Carbon Technology (EFFECT) Act discussion draft; PURPA issues generally; Bipartisan infrastructure framework; Draft clean energy standard proposals; Draft grid modernization legislation; Draft transportation legislation; Draft grid resiliency grant legislation; Electricity transmission generally; Smart communities issues generally; Clean energy issues generally; Energy storage issues generally; Energy RD&D generally; Hydrogen issues generally; Grid modernization issues generally; Grid security issues generally; Grid resiliency issues generally. Natural Gas infrastructure issues generally; Discussion draft to amend Energy Policy Act of 2005 to require RD&D of clean hydrogen technologies; Discussion draft to identify hydrogen deployment barriers; Draft vehicle-to-grid legislation; Draft demand response legislation; Emissions reporting generally; Repeal of Section 433."
+    },
+    {
+     "general_issue_code": "NAT",
+     "description": "H.R. 2585, FIRE Act of 2021; S. 4083, Clean Energy Minerals Reform Act of 2022; Wildfire and vegetation management issues generally; Prairie Island Indian Community land claims settlement."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "H.R. 848, Growing Renewable Energy and Efficiency Now (GREEN) Act of 2021; H.R. 1266, Hydrogen Utilization and Sustainability Act; H.R. 1271, Electric CARS Act of 2021; H.R. 1319, American Rescue Plan Act of 2021; H.R. 1684, Energy Storage Tax Incentive and Deployment Act; H.R. 2482, the MICROGRID Act; H.R. 4024, Zero-Emission Nuclear Power Production Credit Act of 2021; H.R 4720, Energy Sector Innovation Credit Act H.R. 5175, Incentivizing Solar Deployment Act of 2021; H.R. 5376, the Build Back Better Act; H.R. 8547, Incentivize Energy-Saving Improvements Act; S. 622, American Jobs in Energy Manufacturing Act of 2021; S. 627, Energy Storage Tax Incentive and Deployment Act; S. 661, Carbon Capture Modernization Act; S. 799, SCALE Act; S. 985, A bill to amend the Internal Revenue Code of 1986 to provide direct payments of the renewable electricity production credit, the energy credit, and the carbon oxide sequestration credit; S.1016, Transmission ITC; S.1017, Hydrogen PTC; S. 1142, Establishment of storage investment tax credit; S. 1266, Hydrogen Utilization and Sustainability Act; S. 1298, Clean Energy for America Act; S. 2291, Zero-Emission Nuclear Power Production Credit Act of 2021; S. 2475, H.R. 4720, Energy Sector Innovation Credit Act; S. 3091, H.R. 5423, the Solar Energy Manufacturing Act for America Act; Carbon Capture Utilization and Storage Tax Credit Amendments Act (Sens. Smith and Capito); Electric Vehicle Tax Credit (30D); Alternative Refueling Property Tax Credit (30C); Methane fees, generally; Carbon taxes, generally."
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "H.R. 512; To amend title 23, United States Code, to establish a grant program for the installation of electric vehicle charging infrastructure and hydrogen fueling infrastructure along the National Highway System, and for other purposes; H.R. 1221, Electric Vehicles for Underserved Communities Act of 2021; H.R. 1344, Clean School Bus Act of 2021; H.R. 1636, To authorize funding for the purchase of electric or zero-emission vehicles for United States Postal Service fleet, and for other purposes; H.R. 1879, To promote American leadership in vehicle manufacturing, job creation, improved air quality, and climate protection through domestic manufacturing of low- and zero-emission vehicles and development of electric vehicle charging networks, and for other purposes; H.R. 1992, To require the Secretary of Energy to establish programs for carbon dioxide capture, transport, utilization, and storage; H.R. 2012, related to EV infrastructure along the national highway system; H.R. 2721/S. 1271, the Clean Commute for Kids Act H.R. 2948, Electric Vehicle Infrastructure Rebate Act; H.R. 3684, INVEST in America Act; H.R. 5089, Alternative Fuel Tax Credit Extension Act; S. 493, A bill to amend the Internal Revenue Code of 1986 to provide for the issuance of exempt facility bonds for zero-emission vehicle infrastructure; S. 494, Green Bus Tax Credit Act of 2021; S. 506, Clean School Buses Act; S. 507, Electric Vehicles for Underserved Communities Act of 2021; S. 508, A bill to establish a working group on electric vehicles; S. 1931, related to surface transportation reauthorization; Alternative fuel vehicles and related infrastructure generally; Buy America and Buy American generally; Congestion Mitigation and Air Quality Improvement Program; Public and commercial fleets and related infrastructure; Surface transportation reauthorization; Federal fleet electrification; Energy Infrastructure Demand Response Act."
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "H.R. 4350, S. 2792, National Defense Authorization Act; H.R.6874 - American Energy for Europe Act; H.R.7222- To prohibit the importation of uranium from the Russian Federation; H.R. 7403, NO RUSSIA Act of 2022; H.R. 7900, National Defense Authorization Act for FY2023; Senate National Defense Authorization Act for FY2023; S.3856- A bill to prohibit the importation of uranium from the Russian Federation; S.3978 - NO RUSSIA Act of 2022; Defense critical electric infrastructure issues generally."
+    },
+    {
+     "general_issue_code": "TEC",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021; H.R. 1783, Accessible, Affordable Internet for All Act; S. 745, Accessible, Affordable Internet for All Act; S. 2071, Bridge Act; Pole attachment issues generally; Middle-mile broadband infrastructure issues generally; Spectrum issues generally."
+    },
+    {
+     "general_issue_code": "ENV",
+     "description": "Climate change and clean air issues generally; Siting and permitting issues generally; NEPA issues generally; ESA issues generally; Clean Air Act issues generally; Power sector emissions issues generally; Environmental justice issues generally; Clean Water Act issues generally, including Nationwide Permit 12; H.R.5401, S.2871 - Nuclear Waste Task Force Act of 2021; S. 645, Methane Emissions Reduction Act; S.2798 - Radiation Exposure Compensation Act Amendments of 2021."
+    },
+    {
+     "general_issue_code": "BAN",
+     "description": "H.R. 1187, the ESG Disclosure Simplification Act of 2021; H.R. 1549, To establish the Advisory Committee on Climate Risk on the Financial Stability Oversight Council; S. 588, Addressing Climate Financial Risk Act of 2021."
+    },
+    {
+     "general_issue_code": "HOM",
+     "description": "H.R. 1316, Cyber Response and Recovery Act of 2021; H.R. 3243, Pipeline Security Act; H.R. 3078, Pipeline and LNG Facility Cybersecurity Act; H.R. 4350, National Defense Authorization Act (NDAA); H.R. 5440, Cyber Incident Reporting for Critical Infrastructure Act; S. 73, American Drone Security Act of 2021; S. 2269, Protect American Power Infrastructure Act; S. 2407, Cyber Incident Notification Act of 2021; S. 2491, the Defense of U.S. Infrastructure Act of 2021; S. 2875, Cyber Incident Reporting Act of 2021; Draft Systemically Important Critical Infrastructure Security legislation; Draft Data Breach legislation; Draft Ransomware Exposure legislation; Draft pipeline security authorities (CISA-TSA) legislation."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "H.R.4521 - America COMPETES Act of 2022; S.1260 - United States Innovation and Competition Act of 2021; Solar anti-circumvention issues."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "eefb1549-c4e4-4a26-a941-99e0db4fda93",
+   "filing_type": "Q2",
+   "filing_year": 2022,
+   "filing_period": "second_quarter",
+   "dt_posted": "2022-08-25T11:30:15-04:00",
+   "registrant": {
+    "id": 39360,
+    "name": "THE UNIVERSITY OF CHICAGO"
+   },
+   "client": {
+    "id": 147146,
+    "name": "THE UNIVERSITY OF CHICAGO"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "SCI",
+     "description": "(H.R. 4346) NSF and DOE Office of Funding (H.R. 4346) Science and Security Issues (no bill) FY23 NSF appropriations funding (no bill) FY23 DOE Office of Science Funding"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "d9418b28-366e-491b-bce5-835ba4b5f038",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-07T10:07:41-04:00",
+   "registrant": {
+    "id": 400408933,
+    "name": "SYENSQO USA LLC"
+   },
+   "client": {
+    "id": 190355,
+    "name": "SYENSQO USA LLC"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "AER",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021, including provisions related to government compensation assistance for aviation workers that were subject to furlough or layoff. H.R. 4350 and S. 2792, National Defense Authorization Act for Fiscal Year 2022, including provisions related to procurement of aircraft. H.R. 7900, National Defense Authorization Act for Fiscal Year 2023, including provisions related to procurement of aircraft. Fiscal Year 2023, Department of Defense Appropriations, including provisions related to procurement of aircraft."
+    },
+    {
+     "general_issue_code": "AUT",
+     "description": "S. 1260, U.S. Innovation and Competition Act, including provisions related to priorities, organization and funding of the National Science Foundation. Safer Affordable Fuel-Efficient (SAFE) Vehicles Rule for Model Years 2021-2026 - Passenger cars and Light Trucks, including provisions related to open competition for all materials and support for composites and specialty polymers in automotive applications. Light-duty greenhouse gas regulations for Model Years 2026 and beyond, including provisions related to open competition for all materials and support for composites and specialty polymers in automotive applications. Fiscal Years 2022 and 2023 Departments of Transportation and Energy Appropriations, including funding for DOT crashworthiness studies, DOE Vehicles Technologies Office, DOE Advanced Manufacturing Office and Plastics Innovation Challenge that impact development of lightweight automotive components. H.R. 3684, Infrastructure Investment and Jobs Act, including provisions related to programs to incentivize clean transportation. S. Con. Res. 14 and H. Res. 601, Congressional budget for U.S. Government for FY2022, including provisions related to programs to incentivize clean transportation."
+    },
+    {
+     "general_issue_code": "AVI",
+     "description": "H.R. 1319, American Rescue Plan Act of 2021, including provisions related to government compensation assistance for aviation workers that were subject to furlough or layoff. H.R. 4350 and S. 2792, National Defense Authorization Act for Fiscal Year 2022, including provisions related to procurement of aircraft. H.R. 1339 and S. 516, Advanced Air Mobility Coordination and Leadership Act, including provisions related to support the aviation composites supply chain. H.R. 6270, Advanced Aviation Infrastructure Modernization Act, including provisions related to support the aviation composites supply chain. H.R. 8049, American Aerospace Supply Chain Resiliency, Innovation, and Advancement Act, including provisions related to support the aviation composites supply chain. Potential legislation related to support the aviation manufacturing industry including provisions to bolster material suppliers and their workforce."
+    },
+    {
+     "general_issue_code": "TAR",
+     "description": "H.R. 4521, America COMPETES Act, including provisions related to s. 301 exclusion process, renewal of Miscellaneous Tariff Bill and Generalized System of Preferences, and technical corrections to Miscellaneous Tariff Bill. S. 1260, U.S. Innovation and Competition Act, including provisions related to s. 301 exclusion process, renewal of Miscellaneous Tariff Bill and Generalized System of Preferences, and technical corrections to Miscellaneous Tariff Bill. H.R. 4534 and S. 2378, FAIR Transition and Competition Act of 2021, including provisions related to border carbon adjustment tariffs on carbon-intensive imports."
+    },
+    {
+     "general_issue_code": "CHM",
+     "description": "H.R. 4350 and S. 2792, National Defense Authorization Act for Fiscal Year 2022, including provisions related to the regulation of per- and polyfluoroalkyl substances (PFAS). H.R. 7900, National Defense Authorization Act for Fiscal Year 2023, including related to the regulation of PFAS and federal procurement of PFAS-containing goods. Fiscal Year 2023, Departments of Environment and Interior Appropriations, including provisions related to the regulation of PFAS and funding for EPA Office of Chemical Safety and Pollution Prevention. H.R. 1848, Leading Infrastructure for Tomorrow's (LIFT) America Act, including provisions related to the establishment of PFAS Infrastructure Grant Program. H.R. 2467, PFAS Action Act, including provisions related to requiring EPA to set national drinking water standards and CERCLA designations for certain PFAS compounds. Potential Senate legislation directing the EPA to regulate PFAS in certain sectors and environmental media. Potential House and Senate legislation that would increase polymer recycling and enhance the circular economy. S. 1907, Clean Water Standards for PFAS Act of 2021, including provisions related to requiring EPA to enact water quality criteria and effluent limitation guidelines and standards for PFAS. S. 1903, a bill to require the Administrator of the Environmental Protection Agency to revise certain ethylene oxide emissions standards under the Clean Air Act. EPA's Advanced Notice of Proposed Rulemaking, Clean Water Act Effluent Limitations Guidelines and Standards for the Organic Chemicals, Plastics and Synthetic Fibers Point Source Category. EPA's Proposed Rule on TSCA Section 8(a)(7) Reporting and Recordkeeping Requirements for Perfluoroalkyl and Polyfluoroalkyl Substances. EPA's New Chemical Review process under TSCA, including the low volume and polymer exemptions from TSCA's pre-manufacture notice requirements. EPA's PFAS Strategic Roadmap: EPA's Commitments to Action 2021-2024, Oct. 18, 2021. EPA's interim updated drinking water health advisories for perfluorooctanoic acid (PFOA) and perfluorooctanesulfonic acid (PFOS) (June 15, 2022). H.R. 3684, Infrastructure Investment and Jobs Act, including provisions related to excise taxes on chemicals, drinking water state revolving funds to address emerging contaminants, and grants focused on improving material recycling, recovery, management, and reduction. H.R. 7142, PROTECT Act, including provisions related to directing EPA to add PFAS to list of hazardous air pollutants. S. Con. Res. 14 and H. Res. 601, Congressional budget for U.S. Government for Fiscal Year 2022, including provisions related to an excise tax on virgin plastic resins. S. 2645, the Rewarding Efforts to Decrease Unrecycled Contaminants in Ecosystems Act, including provisions related to an excise tax on virgin plastic resins. White House Executive Order, Catalyzing America's Clean Energy Economy Through Federal Sustainability, December 8, 2021, including provisions related to the Buy Clean Policy. President's Executive Order on America's Supply Chains, Feb. 24, 2021, including provisions related to high-capacity batteries, critical minerals, and semiconductor manufacturing. U.S. Department of Transportation Request for Information, Americas Supply Chains and the Transportation Industrial Base, September 16, 2021, including provisions related to balanced regulation of chemicals, recognition of essential chemicals, and promoting innovation. U.S. Department of Commerce Request for Information, Incentives, Infrastructure, and Research and Development Needs To Support a Strong Domestic Semiconductor Industry, including provisions related to promoting investment for chemicals necessary for semiconductor manufacturing. S. 4829, the PFAS Intergovernmental Coordination Act, including provisions related to creating an intergovernmental working group to improve responses to existing PFAS contamination. S. 4348, the Food and Drug Administration Safety and Landmark Achievement Act, including provisions related to restrictions of PFAS use in food packaging. H.R. 7289, the Federal Research Evaluation Act, including provisions related to NAS Review of PFAS research."
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "Department of Defense's Defense Production Act Title III program, including funding for projects that support national security and homeland security. H.R. 4350 and S. 2792, National Defense Authorization Act for Fiscal Year 2022, including funding for projects that support national security and homeland security, the procurement of aircraft, and encouraging relief and support for the defense industrial base. H.R. 7900, National Defense Authorization Act for Fiscal Year 2023, including funding for projects that support national security and homeland security, the procurement of aircraft, and encouraging relief and support for the defense industrial base. Federal Acquisition Regulation: Amendments to the FAR Buy American Act Requirements, Docket No. FAR-2021-0008, including provisions related to regulatory amendments that would increase the threshold for domestic content requirements."
+    },
+    {
+     "general_issue_code": "GOV",
+     "description": "S. 1762, Foreign Agents Disclosure and Registration Enhancement Act of 2019, including provisions related to changes to FARA registration requirements and auditing of Lobbying Disclosure Act exemption for foreign agents. H.R. 1 and S. 1, For the People Act, including provisions related to changes to FARA registration requirements and auditing of Lobbying Disclosure Act exemption for foreign agents. President's Executive Order, Ensuring Adequate COVID Safety Protocols for Federal Contractors, September 9, 2021, including provisions related to vaccination mandates for federal contractors and subcontractors. Department of Justice's Advanced Notice of Proposed Rulemaking, Clarification and Modernization of Foreign Agents Registration Act (FARA) Implementing Regulations, including provisions related to the commercial exemption and the Lobbying Disclosure Act exemption. S. 4893, Lobbying Disclosure Improvement Act, including provisions related to LDA exemption disclosures. S. 4901, Preventing Adversary Influence, Disinformation and Obscured Foreign Financing Act, including provisions related to LDA exemption disclosures."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "USTR's s. 301 investigation of China and associated tariff actions. H.R. 7665, to direct USTR to extend exclusions of goods of China from additional duties imposed under section 301 of the Trade Act of 1974, and for other purposes. H.R. 4521, America COMPETES Act, including provisions related to s. 301 exclusion process, renewal of Miscellaneous Tariff Bill and Generalized System of Preferences, and technical corrections to Miscellaneous Tariff Bill. S. 1260, U.S. Innovation and Competition Act, including provisions related to s. 301 exclusion process, renewal of Miscellaneous Tariff Bill and Generalized System of Preferences, and technical corrections to Miscellaneous Tariff Bill. President's Executive Order on America's Supply Chains, including provisions related to high-capacity batteries, critical minerals, and semiconductor manufacturing. U.S. Customs and Border Protection's potential policy changes concerning forced labor issues in Asia. U.S. Department of State applications for National Interest Exceptions for travelers subject to restrictions under Presidential Proclamations related to the spread of COVID-19. U.S. Department of Transportation Request for Information, Americas Supply Chains and the Transportation Industrial Base, September 16, 2021, including provisions related to trade agreements and partnerships. Potential House and Senate legislation renewing the Miscellaneous Tariff Bill and Generalized System of Preferences."
+    },
+    {
+     "general_issue_code": "NAT",
+     "description": "U.S. Department of Interior Bureau of Land Management's Non-Energy Solid Leasable Minerals Royalty Rate Reduction Process Rule, including provisions related to reduction of federal royalty rates for companies mining soda ash. H.R. 4521, America COMPETES Act, including provisions related to a potential amendment to federal royalty rates for companies mining soda ash. S. 1260, U.S. Innovation and Competition Act, including provisions related to a potential amendment to federal royalty rates for companies mining soda ash. H.R. 5376, Build Back Better Act, including provisions related to revising the Mining Law of 1872 and changing mining royalty rates. S. Con. Res. 14 and H. Res. 601, Congressional budget for U.S. Government for Fiscal Year 2022, including potential provisions that would modify federal mining royalty rates and implement methane emission fees. President's Executive Order on America's Supply Chains, Feb. 24 2021, including provisions related to the critical mineral supply chain and listing process."
+    },
+    {
+     "general_issue_code": "RRR",
+     "description": "Surface Transportation Board's Final Offer Rate Review (FORR). Surface Transportation Board Request for Comments, First-Mile/Last-Mile Service, September 2, 2021, including provisions related to the need to apply additional metrics and data transparency about rail service. Potential Senate legislation on rail shipper service, including provisions related to improving service, rail service competition, and rate standards. U.S. Department of Transportation Request for Information, Americas Supply Chains and the Transportation Industrial Base, September 16, 2021, including provisions related to modernizing rail infrastructure, and improving rail competition and service. H.R. 8649, Freight Rail Shipping Fair Market Act, including provisions related to the reauthorization of the Surface Transportation Board and rail service oversight."
+    },
+    {
+     "general_issue_code": "ENG",
+     "description": "S. 2754, American Innovation and Manufacturing Act, including provisions related to the phase out of hydrofluorocarbons. U.S. Department of Energy's Bipartisan Infrastructure Law Battery Materials Processing and Battery Manufacturing Funding Opportunity Announcement, DOE FOA-0002678 (May 2, 2022), including provisions related to the production of battery-grade materials."
+    },
+    {
+     "general_issue_code": "ENV",
+     "description": "EPAs proposal to designate perfluorooctanoic acid (PFOA) and perfluorooctanesulfonic acid (PFOS) as hazardous substances under the Comprehensive Environmental Response, Compensation & Liability Act (CERCLA) (September 6, 2022). EPA's interim updated drinking water health advisories for perfluorooctanoic acid (PFOA) and perfluorooctanesulfonic acid (PFOS) (June 15, 2022). H.R. 1512, Climate Leadership and Environmental Action for our Nations (CLEAN) Future Act, including provisions related to reducing greenhouse gas emissions from the power, industrial and transportation sectors. H.R. 3684, Infrastructure Investment and Jobs Act, including provisions related to excise taxes on chemicals. H.R. 5376, Build Back Better Act, including provisions related to programs designed to incentivize zero emission vehicle technologies and adoption. President's Executive Order, Catalyzing America's Clean Energy Economy Through Federal Sustainability, December 8, 2021, including provisions related zero emission vehicle acquisitions. EPA's Announcement of Preliminary Regulatory Determinations for Contaminants on the Fourth Drinking Water Contaminant Candidate List. EPA's proposal to revise the definition of \"Waters of the United States\", including provisions related to the jurisdictional limits of the Clean Water Act and the definition of \"traditionally navigable.\" Fiscal Year 2023, Department of the Interior, environment, and related agencies FY23 Appropriations, including provisions related to the funding for the administration of the Pesticide Registration Improvement Act (PRIA) at the Environmental Protection Agency."
+    },
+    {
+     "general_issue_code": "LBR",
+     "description": "H.R. 842, Protecting the Right to Organize Act, including provisions related to state Right to Work laws and allow forced union dues. OSHA Emergency Temporary Standard, COVID-19 Vaccination and Testing, November 5, 2021, including provisions related to vaccination and testing requirements for employers with over 100 employees."
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "S. 451, Composite Standards Act of 2021, including provisions related to removing barriers to incorporating more composite materials into U.S. infrastructure. H.R. 4996 and S. 3580, Ocean Shipping Reform Act of 2021, including provisions related to establishing uniform rules for common carriers and marine terminal operators related to demurrage and detention practices. U.S. Department of Transportation Request for Information, Americas Supply Chains and the Transportation Industrial Base, September 16, 2021, including provisions related to modernizing infrastructure and policies to alleviate trucking and maritime shipping bottlenecks."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "H.R. 5736, Inflation Reduction Act of 2022, including provisions related to corporate tax reform and clean technology manufacturing tax credits. S. Con. Res. 14 and H. Res. 601, Congressional budget for U.S. Government for Fiscal Year 2022, including provisions related to raising the corporate tax rate and revising Base Erosion and Anti-Abuse Tax (BEAT) provisions and credits, and tax credits for clean transportation. H.R. 3684, Infrastructure Investment and Jobs Act, including provisions related to an excise tax on chemicals. H.R. 5376, Build Back Better Act, including provisions related to international tax reforms for multinational corporations, and revising Base Erosion and Anti-Abuse Tax (BEAT) provisions, interest deductions, and Global Intangible Low-Taxed Income (GILTI). Congressional budget for U.S. Government for Fiscal Year 2023, including provisions related to raising the corporate tax rate and revising Base Erosion and Anti-Abuse Tax (BEAT) provisions and credits, and tax credits for clean transportation. H.R. 4521, America COMPETES Act, including provisions related to international tax reforms for multinational corporations. S. 1260, U.S. Innovation and Competition Act, including provisions related to international tax reforms for multinational corporations."
+    },
+    {
+     "general_issue_code": "MAN",
+     "description": "H.R. 4346, The CHIPS and Science Act of 2022, including provisions related to federal funding of semiconductor manufacturing. Building Resilient Supply Chains, Revitalizing American Manufacturing, and Fostering Broad-Based Growth, 100 day reviews under Executive Order 14017, including provisions related to semiconductors, high-capacity batteries and carbon fiber products for the aerospace and defense industries. President's Executive Order, Catalyzing America's Clean Energy Economy Through Federal Sustainability, December 8, 2021, including provisions related to the Buy Clean Policy. President's Executive Order on America's Supply Chains, Feb. 24, 2021, including provisions related to high-capacity batteries, critical minerals, and semiconductor manufacturing. U.S. Department of Commerce Request for Information, Incentives, Infrastructure, and Research and Development Needs To Support a Strong Domestic Semiconductor Industry, including provisions related to promoting investment for chemicals necessary for semiconductor manufacturing."
+    },
+    {
+     "general_issue_code": "HOM",
+     "description": "Pub. L. 71-361, Tariff Act of 1930, including provisions related to the enforcement of Section 307 Forced Labor regulations around Withhold Release Orders by Customs and Border Protection."
+    },
+    {
+     "general_issue_code": "MAR",
+     "description": "President's Executive Order, Efforts to Address Bottlenecks at Ports of Los Angeles and Long Beach, October 13, 2021, including provisions related to increasing the operational hours of the port and removing impediments to moving goods through the ports. H.R. 4996 and S. 3580, Ocean Shipping Reform Act of 2021, including provisions related to establishing uniform rules for common carriers and marine terminal operators related to demurrage and detention practices. IMO's Proposal to classify plastic pellets as hazardous, including provisions related to UN shipping requirements, plastic pellets maritime spills, and the maritime hazard classification process."
+    },
+    {
+     "general_issue_code": "TRU",
+     "description": "Pacific Maritime Association (PMA) and the International Longshore and Warehouse Union (ILWU) upcoming negotiations, including provisions related to supply chain delays and port bottlenecks."
+    },
+    {
+     "general_issue_code": "RES",
+     "description": "BLM's public scoping of the \"Greater Sage-grouse Land Use Plan Amendments\", including provisions related to federal land leases, the Endangered Species Act, and conservation requirements."
+    },
+    {
+     "general_issue_code": "FIN",
+     "description": "U.S. Securities and Exchange Commission Proposed Rule \"The Enhancement and Standardization of Climate-Related Disclosures for Investors\", including provisions related to corporate reporting requirements for Scopes 1-3 emissions."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "f65e3cb4-d5c6-4db0-8361-dfe90439d34e",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-07T10:17:36-04:00",
+   "registrant": {
+    "id": 18466,
+    "name": "HOLLAND & KNIGHT LLP"
+   },
+   "client": {
+    "id": 210217,
+    "name": "SKF USA INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "MAN",
+     "description": "U.S. policy regarding the manufacture of semiconductors; P.L. 117-167, H.R. 4346, Making appropriations for Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes, Division A - CHIPS Act of 2022; Executive Order 14017 - Americas Supply Chains (86 FR 11849)."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "f5e8f565-e4cb-4e31-9ac5-eff48380eab1",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-07T15:17:30-04:00",
+   "registrant": {
+    "id": 401106355,
+    "name": "LONGBOW PUBLIC POLICY GROUP, LLC"
+   },
+   "client": {
+    "id": 213465,
+    "name": "SIGNATORY WALL AND CEILING CONTRACTORS ALLIANCE"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "Presidents FY 2023 Budget provisions concerning classification of construction workers for purposes of federal law; workforce training; enforcement agency budgets at the U.S. Department of Labor; and registered apprenticeship."
+    },
+    {
+     "general_issue_code": "FIN",
+     "description": "FinCEN proposed rule regarding \"Beneficial Ownership Information Reporting Requirements\" (85 Fed. Reg. 69920, Dec. 8, 2021)."
+    },
+    {
+     "general_issue_code": "LBR",
+     "description": "H.R. 4521, the United States Innovation and Competition Act of 2021, an act to provide for a coordinated Federal research initiative to ensure continued United States leadership in engineering biology; Section 2506-\"Semiconductor Incentives, subsection (f) Construction Projects.\" S. 1260, the United States Innovation and Competition Act of 2021, to establish a new Directorate for Technology and Innovation in the National Science Foundation, to establish a regional technology hub program, to require a strategy and report on economic security, science, research, innovation, manufacturing, and job creation, to establish a critical supply chain resiliency program, and for other purposes; Section 2506 Semiconductor Incentives, subsection (f) Construction Projects.\" H.R. 4346, the Supreme Court Security Funding Act, a bill making appropriations for Legislative Branch for the fiscal year ending September 30, 2022; Division A, CHIPS Act of 2022, Section 102, Creating helpful incentives to produce semiconductors (CHIPS) for America fund and Section 103, Semiconductor Incentives.\" Implementation of P.L. 117-167, the Supreme Court Security Funding Act; Division A, CHIPS Act of 2022, Section 102, Creating helpful incentives to produce semiconductors (CHIPS) for America fund and Section 103, Semiconductor Incentives.\" H.R. 8442, the Worker Flexibility and Choice Act, to provide workers with schedule flexibility and choice; entire bill. S. 4174, the Wage Theft Prevention and Wage Recovery Act, legislation to amend the Fair Labor Standards Act of 1938 and the Portal-to-Portal Act of 1947 to prevent wage theft and assist in the recovery of stolen wages, to authorize the Secretary of Labor to administer grants to prevent wage and hour violations; entire bill. Nomination of Jessica Looman to be Administrator of the Wage and Hour Division (PN 2429). Standards applicable to determining who is an employee for purposes of federal labor laws. Department of Labor proposed rule entitled, \"Apprenticeship Programs, Labor Standards for Registration\" (86 Fed. Reg. 62966, Nov. 15, 2021). Department of Labor forthcoming proposed rulemaking defining employee for purposes of the Fair Labor Standards Act. Occupational Safety and Health Administration forthcoming rule addressing personal protective equipment in construction. Occupational Safety and Health Administration advance notice of proposed rulemaking regarding \"Heat Injury and Illness Prevention in Outdoor and Indoor Work Settings\" (86 Fed. Reg. 59309, Oct. 27, 2021). Wage and Hour Division proposed rule on \"Updating the Davis-Bacon and Related Acts Regulations\" (87 Fed. Reg 15698, March 18, 2022). General education concerning the classification of construction workers in the wall and ceiling industry."
+    },
+    {
+     "general_issue_code": "RET",
+     "description": "Pension Benefit Guaranty Corporation forthcoming proposed rule entitled, Actuarial Assumptions for Determining an Employers Withdrawal Liability. Proposals for alternative plan designs for multiemployer defined benefit plans. Employee Benefits Security Administration proposed rule regarding \"Prudence and Loyalty in Selecting Plan Investments and Exercising Shareholder Rights,\" provisions related to selecting plan investments (86 Fed. Reg. 57272, Oct. 14, 2021)."
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "H.R. 7900, the \"National Defense Authorization Act for Fiscal Year 2023,\" a bill to authorize appropriations for fiscal year 2023 for military activities of the Department of Defense and for military construction, and to prescribe military personnel strengths for such fiscal year; Sec. 2825, \"Improvements Relating to Access to Military Installations in United States.\" S. 4543, the \"James M. Inhofe National Defense Authorization Act for Fiscal Year 2023,\" a bill to authorize appropriations for fiscal year 2023 for military activities of the Department of Defense and for military construction, and to prescribe military personnel strengths for such fiscal year; amendment proposal to amend title 10, United States Code, to direct the Secretary of Defense to make certain improvements relating to access to military installations in the United States (no amendment introduced). H.R. 8158, the \"Base Access Privileges Improvement Act,\" a bill to amend title 10, United States Code, to direct the Secretary of Defense to make certain improvements relating to access to military installations in the United States; entire bill."
+    },
+    {
+     "general_issue_code": "GOV",
+     "description": "Executive Order 14080, Implementation of the CHIPS Act of 2022 (Aug. 25, 2022). Executive Order 14063, \"Use of Project Labor Agreements for Federal Construction Projects\" (Feb. 4, 2022). Federal Acquisition Regulatory (FAR) Council proposed rule regarding \"Use of Project Labor Agreements for Federal Construction Projects\" (87 Fed. Reg. 51044, Aug. 19, 2022). General Services Administration final rule on \"Soliciting Union Memberships Among Contractors in GSA-Controlled Buildings\" (87 Fed. Reg. 54166, Sept. 2, 2022)."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "H.R. 5376, the Inflation Reduction Act, to provide for reconciliation pursuant to title II of S. Con. Res. 14; Section 13303, Energy Efficient Commercial Buildings Deduction.\" Implementation of P.L. 117-169, the Inflation Reduction Act, to provide for reconciliation pursuant to title II of S. Con. Res. 14; Section 13303, Energy Efficient Commercial Buildings Deduction,\" and Section 13404(d), \"Wage and Apprenticeship Requirements.\""
+    }
+   ]
+  },
+  {
+   "filing_uuid": "3676dc50-2cfb-4fc1-abf4-1ac84c251336",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-11T14:26:39-04:00",
+   "registrant": {
+    "id": 75251,
+    "name": "HEALTHCARE INSTITUTE OF NEW JERSEY"
+   },
+   "client": {
+    "id": 167699,
+    "name": "HEALTHCARE INSTITUTE OF NEW JERSEY"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "HCR",
+     "description": "Promoting awareness of the biopharmaceutical and medical technology sectors. Opposing the imposition of price controls in the Medicare Part D program. Generally supporting intellectual property rights. Opposing legislation regarding health care costs. Opposing various legislative efforts to relocate supply and logistics chains. Opposing various legislative and executive efforts to impose an international price index. Supporting the DISARM Act (H.R. 4127). Supporting the PASTEUR Act (S. 2076 and H.R. 3932). Supporting the modernization of prescribing information to allow digital in lieu of printed information (H.R. 7559). Opposing CMS and CMMI Part D Payment Modernization Model amendments to Medicare's Six Protected Classes. Supporting CMS proposed rule on Medicare Coverage of Innovative Technology (MCIT). Engaging various components of the Build Back Better Act. Opposing CMS reimbursement for combined diagnostics test. Opposing TRIPS waiver. Supporting PDUFA and MDUFA passage. Commenting on risk management to mitigate drug shortages. Supporting the extension of the SBIR program. Supporting H.R. 8188, the Saving Access to Laboratory Services Act (SALSA). Supporting H.R. 4346, the Creating Helpful Incentives to Produce Semiconductors (CHIPS) Act. Opposing the Inflation Reduction Act."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "b0c15abe-9858-442c-86e2-11590bef7deb",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-12T11:11:11-04:00",
+   "registrant": {
+    "id": 39358,
+    "name": "UNIVERSITY OF CALIFORNIA"
+   },
+   "client": {
+    "id": 147147,
+    "name": "UNIVERSITY OF CALIFORNIA"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "AGR",
+     "description": "H.R. 5376, Inflation Reduction Act of 2022; funding related issues H.R. 8239/S. 4661, FY 2023 Agriculture, Rural Development, Food and Drug Administration and Related Agencies Appropriations Act; research and development issues; funding for agriculture research programs; Naval Orangeworm related research; cooperative extension, capacity grant programs; agriculture research infrastructure; Specialty Crop Research Initiative (SCRI); nutrition programs; National Institute of Food and Agriculture (NIFA) issues; agriculture infrastructure and deferred maintenance; SNAP benefits; agriculture climate programs National Strategy on Hunger, Nutrition, and Health; Student Hunger/Basic Needs Farm Bill reauthorization issues; agriculture research and development issues; SNAP benefits issues; agriculture program related issues"
+    },
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 4346, Supreme Court Security Funding Act of 2022, CHIPS Act of 2022 (P.L. 117-167); research and development issues H.R. 5781, National Wildland Fire Risk Reduction Program Act; research and development issues H.R. 7900/S. 4543, James M. Inhofe National Defense Authorization Act for Fiscal Year 2023; research and development issues H.R. 8236/S. 4663, FY 2023 Department of Defense Appropriations Act; research and development issues H.R. 8239/S. 4661, FY 2023 Agriculture, Rural Development, Food and Drug Administration and Related Agencies Appropriations Act; research and development issues; funding for agriculture research programs; Naval Orangeworm related research; cooperative extension, capacity grant programs; agriculture research infrastructure; Specialty Crop Research Initiative (SCRI); nutrition programs; National Institute of Food and Agriculture (NIFA) issues; agriculture infrastructure and deferred maintenance; SNAP benefits; agriculture climate programs H.R. 8255/S. 4660, FY 2023 Energy and Water Appropriations Act; Research and development issues H.R. 8256/S. 4664, FY 2023 Commerce, Justice, Science, and Related Agencies Appropriations Act; Research and development issues H.R. 8295/S. 4659, FY 2023 Labor, Health and Human Services (HHS), Education, and Related Agencies Appropriations Act; Support for increased appropriations for NIH, H.R.SA Title VII and Title VIII, Dr. Lorna Breen Act appropriations H.R. 8295/S. 4659, FY 2023 Labor, Health and Human Services (HHS), Education, and Related Agencies Appropriations Act; research and development issues"
+    },
+    {
+     "general_issue_code": "CPT",
+     "description": "H.R. 7900/S. 4543, James M. Inhofe National Defense Authorization Act for Fiscal Year 2023; intellectual property related issues Technology transfer and commercialization related intellectual property issues"
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "H.R. 7900/S. 4543, James M. Inhofe National Defense Authorization Act for Fiscal Year 2023; extramural research, research facilities H.R. 8236/S. 4663, FY 2023 Department of Defense Appropriations Act; extramural research, research facilities"
+    },
+    {
+     "general_issue_code": "EDU",
+     "description": "H.R. 7370, The Student Mental Health Rights Act, All H.R. 8295/S. 4659, FY 2023 Labor, Health and Human Services (HHS), Education, and Related Agencies Appropriations Act; Education, Labor HHS subcommittee accounts ED-2021-OCR-0166, Nondiscrimination on the Basis of Sex in Education Programs or Activities Receiving Federal Financial Assistance FY 2022 Budget Reconciliation; Mandatory Funding for Pell Grants, Minority Serving Institution Provisions, College Completion Grants, Pell expansion for DACA, Immigration provisions, and taxability of Pell. Temporary Public Service Loan Forgiveness Waiver; Extension of Deadline"
+    },
+    {
+     "general_issue_code": "ENG",
+     "description": "H.R. 4346, Supreme Court Security Funding Act of 2022, CHIPS Act of 2022 (P.L. 117-167); Research and development issues H.R. 8255/S. 4660, FY 2023 Energy and Water Appropriations Act; Research and development issues"
+    },
+    {
+     "general_issue_code": "HCR",
+     "description": "H.R. 4128/S. 2209, Verifying Accurate Leading-edge IVCT Development (VALID) Act of 2021; Raised concern about the inclusion of the VALID Act in FDA user fee reauthorization H.R. 5585, ARPA-H Act; Expressed support, discussed provisions related to location, and facilities and administrative cost H.R. 6584, Diverse and Equitable Participation in Clinical Trials (DEPICT) Act H.R. 7053, Hospital Inpatient Services Modernization Act H.R. 7667/S. 4348, Food and Drug Amendments of 2022/ FDASLA Act; Raised concern about the inclusion of the VALID Act in FDA user fee reauthorization, expressed support for clinical trial diversity provisions"
+    },
+    {
+     "general_issue_code": "HOM",
+     "description": "H.R. 4431, FY 2023 Department of Homeland Security Appropriations Act; Coast Guard R&D"
+    },
+    {
+     "general_issue_code": "IMM",
+     "description": "S. 1260, United States Innovation and Competition Act of 2021; Immigration Provisions"
+    },
+    {
+     "general_issue_code": "MED",
+     "description": "H.R. 8295/S. 4659, FY 2023 Labor, Health and Human Services (HHS), Education, and Related Agencies Appropriations Act; Research and development issues"
+    },
+    {
+     "general_issue_code": "SCI",
+     "description": "H.R. 3684, Infrastructure Investment and Jobs Act H.R. 4346, Supreme Court Security Funding Act of 2022, CHIPS Act of 2022 (P.L. 117-167); Research and development issues H.R. 4521, America COMPETES Act; extramural research, research facilities H.R. 4549, FY 2023 Energy and Water Development and Related Agencies Appropriations Act; climate and coastal observation research, earth observing H.R. 5376, Inflation Reduction Act of 2022; Research infrastructure H.R. 5781, National Wildland Fire Risk Reduction Program Act; Research and development issues H.R. 7900/S. 4543, James M. Inhofe National Defense Authorization Act for Fiscal Year 2023; climate and coastal observation research, earth observing, research facilities H.R. 8236/S. 4663, FY 2023 Department of Defense Appropriations Act; Research and development issues H.R. 8239/S. 4661, FY 2023 Agriculture, Rural Development, Food and Drug Administration and Related Agencies Appropriations Act; Research and development issues; funding for agriculture research programs; Naval Orangeworm related research; cooperative extension, capacity grant programs; agriculture research infrastructure; Specialty Crop Research Initiative (SCRI); nutrition programs; National Institute of Food and Agriculture (NIFA) issues; agricutlure infrastructure and deferred maintenance; SNAP benefits; agriculture climate programs H.R. 8255/S. 4660, FY 2023 Energy and Water Appropriations Act; Research and development issues H.R. 8256/S. 4664, FY 2023 Commerce, Justice, Science, and Related Agencies Appropriations Act; climate and coastal observation research, earth observing H.R. 8295/S. 4659, FY 2023 Labor, Health and Human Services (HHS), Education, and Related Agencies Appropriations Act; Research and development issues S. 1260, United States Innovation and Competition Act of 2021; extramural research, research facilities S. 4802, Coast Guard Authorization Act; S. 4826, Community Wildfire Protection Act; Research and observations S. 572, Border Water Quality Restoration and Protection Act; Water quality and pollution monitoring Science and research funding issues"
+    },
+    {
+     "general_issue_code": "SMB",
+     "description": "SBIR/STTR Reauthorization issues"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "1f6167a5-6f6d-453c-a6c2-81469f9e9f9e",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-12T14:04:54-04:00",
+   "registrant": {
+    "id": 35068,
+    "name": "SHEET METAL & AIR CONDITIONING CONTRACTORS NAT'L ASSN"
+   },
+   "client": {
+    "id": 143439,
+    "name": "SHEET METAL & AIR CONDITIONING CONTRACTORS NAT'L ASSN"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BAN",
+     "description": "Support passage of the SAFE Banking Act - H.R. 1996, S. 910"
+    },
+    {
+     "general_issue_code": "ECN",
+     "description": "Support of Storage ITC in Build Back Better Act Support passage of the SAFE Banking Act - H.R. 1996, S. 910 Support The Main Street Efficiency Act - H.R. 4903, S. 2665 Support EO for Use of PLAs on Federal Construction Projects Open to Union, Non-Union Contractors Oppose Legislation to Limit the Consideration and Appropriate Use of PLAs on Federal Construction Projects Oppose Davis-Bacon Repeal Act - H.R. 2218, S. 805 Support The American Nuclear Infrastructure Act - S. 2373 Support Energy Efficiency Tax Incentives as Part of Pending Budget Reconciliation Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Support The Promoting Infrastructure by Protecting Our Subcontractors and Taxpayers Act - H.R. 1641 Support consideration of raising the reprogramming threshold with respect to military construction. Support Dept. of Trans. dedicating as much money from the IIJA as allowable by law in discretionary grants for FY2022 to support projects that will facilitate and ease the movement of goods. Support sufficient funding of expanded survey, wage calculation, contract oversight, and enforcement functions in Davis-Bacon reform. Support including energy efficiency tax incentives in pending budget reconciliation efforts. Support Clean Energy in Reconciliation Package. Support the building energy provisions in the Build Back Better plan be included in any clean energy legislation passed by Congress. \"Support the \"\"Heating Efficiency and Affordability through Tax Relief\"\" Act - S. 4139\" Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376 Support The CHIPS and Science Act of 2022 - H.R. 4346 Oppose Amendments #25 (THUD) and #20 (MILCON) to repeal Davis-Bacon - H.R. 2218 Support for President Bidens Executive Order (E.O. 14063) for the Use of Project Labor Agreements on Federal Construction Projects Open to Non-Union and Union Contractors Support Small Business Payment for Performance Act, Sec. 870 of H.R. 7900 - NDAA for FY 2023 Support for S. 3591, the America's Water Infrastructure Act of 2020 and H.R. 7575, the Water Resources Development Act of 2020"
+    },
+    {
+     "general_issue_code": "EDU",
+     "description": "Support The American Nuclear Infrastructure Act - S. 2373 Support EO for Use of PLAs on Federal Construction Projects Open to Union, Non-Union Contractors Oppose Legislation to Limit the Consideration and Appropriate Use of PLAs on Federal Construction Projects Oppose Davis-Bacon Repeal Act - H.R. 2218, S. 805 Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Support the building energy provisions in the Build Back Better plan be included in any clean energy legislation passed by Congress. Support The CHIPS and Science Act of 2022 - H.R. 4346 Oppose Amendments #25 (THUD) and #20 (MILCON) to repeal Davis-Bacon - H.R. 2218 Support for President Bidens Executive Order (E.O. 14063) for the Use of Project Labor Agreements on Federal Construction Projects Open to Non-Union and Union Contractors"
+    },
+    {
+     "general_issue_code": "ENG",
+     "description": "Support of Storage ITC in Build Back Better Act (final letter pending as of 1/11/22) Support The Main Street Efficiency Act - H.R. 4903, S. 2665 Support The American Nuclear Infrastructure Act - S. 2373 Support The Protecting and Enhancing Public Access to Codes Act - H.R. 6769 Support Energy Efficiency Tax Incentives as Part of Pending Budget Reconciliation Support the \"Heating Efficiency and Affordability through Tax Relief\" Act - S. 4139 Support the building energy provisions in the Build Back Better plan be included in any clean energy legislation passed by Congress. Support Clean Energy in Reconciliation Package. Support including energy efficiency tax incentives in pending budget reconciliation efforts. Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376"
+    },
+    {
+     "general_issue_code": "ENV",
+     "description": "Support of Storage ITC in Build Back Better Act Support The Main Street Efficiency Act - H.R. 4903, S. 2665 Support The American Nuclear Infrastructure Act - S. 2373 Support Energy Efficiency Tax Incentives as Part of Pending Budget Reconciliation. Support consideration of raising the reprogramming threshold with respect to military construction. Support Dept. of Trans. dedicating as much money from the IIJA as allowable by law in discretionary grants for FY2022 to support projects that will facilitate and ease the movement of goods. Support the \"Heating Efficiency and Affordability through Tax Relief\" Act - S. 4139 Support the building energy provisions in the Build Back Better plan be included in any clean energy legislation passed by Congress. Support Clean Energy in Reconciliation Package. Support including energy efficiency tax incentives in pending budget reconciliation efforts. Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376 Support for S. 3591, the America's Water Infrastructure Act of 2020 and H.R. 7575, the Water Resources Development Act of 2020"
+    },
+    {
+     "general_issue_code": "FIN",
+     "description": "Support passage of the SAFE Banking Act - H.R. 1996, S. 910 Support The Promoting Infrastructure by Protecting Our Subcontractors and Taxpayers Act - H.R. 1641"
+    },
+    {
+     "general_issue_code": "LBR",
+     "description": "Oppose Davis-Bacon Repeal Act - H.R. 2218, S. 805 Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Support sufficient funding of expanded survey, wage calculation, contract oversight, and enforcement functions in Davis-Bacon reform. Support The CHIPS and Science Act of 2022 - H.R. 4346 Oppose Amendments #25 (THUD) and #20 (MILCON) to repeal Davis-Bacon - H.R. 2218 Support for President Bidens Executive Order (E.O. 14063) for the Use of Project Labor Agreements on Federal Construction Projects Open to Non-Union and Union Contractors"
+    },
+    {
+     "general_issue_code": "MAN",
+     "description": "Support of Storage ITC in Build Back Better Act Support The Main Street Efficiency Act - H.R. 4903, S. 2665 Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Support Dept. of Trans. dedicating as much money from the IIJA as allowable by law in discretionary grants for FY2022 to support projects that will facilitate and ease the movement of goods. Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376 Support The CHIPS and Science Act of 2022 - H.R. 4346"
+    },
+    {
+     "general_issue_code": "RET",
+     "description": "Oppose Davis-Bacon Repeal Act - H.R. 2218, S. 805 Oppose Amendments #25 (THUD) and #20 (MILCON) to repeal Davis-Bacon - H.R. 2218"
+    },
+    {
+     "general_issue_code": "SMB",
+     "description": "Support of Storage ITC in Build Back Better Act Support The Main Street Efficiency Act - H.R. 4903, S. 2665 Support passage of the SAFE Banking Act - H.R. 1996, S. 910 Support EO for Use of PLAs on Federal Construction Projects Open to Union, Non-Union Contractors Support The American Nuclear Infrastructure Act - S. 2373 Oppose Davis-Bacon Repeal Act - H.R. 2218, S. 805 Support The Protecting and Enhancing Public Access to Codes Act - H.R. 6769 Oppose Legislation to Limit the Consideration and Appropriate Use of PLAs on Federal Construction Projects Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Support The Promoting Infrastructure by Protecting Our Subcontractors and Taxpayers Act - H.R. 1641 Support Clean Energy in Reconciliation Package. Support including energy efficiency tax incentives in pending budget reconciliation efforts. Support sufficient funding of expanded survey, wage calculation, contract oversight, and enforcement functions in Davis-Bacon reform. Support the \"Heating Efficiency and Affordability through Tax Relief\" Act - S. 4139 Support for President Bidens Executive Order (E.O. 14063) for the Use of Project Labor Agreements on Federal Construction Projects Open to Non-Union and Union Contractors Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376 Support The CHIPS and Science Act of 2022 - H.R. 4346 Support for S. 3591, the America's Water Infrastructure Act of 2020 and H.R. 7575, the Water Resources Development Act of 2020 Support Small Business Payment for Performance Act, Sec. 870 of H.R. 7900 - NDAA for FY 2023"
+    },
+    {
+     "general_issue_code": "UTI",
+     "description": "Support The Main Street Efficiency Act - H.R. 4903, S. 2665"
+    },
+    {
+     "general_issue_code": "WAS",
+     "description": "Support The Main Street Efficiency Act - H.R. 4903, S. 2665 Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376"
+    },
+    {
+     "general_issue_code": "HOU",
+     "description": "Support consideration of raising the reprogramming threshold with respect to military construction. Support the building energy provisions in the Build Back Better plan be included in any clean energy legislation passed by Congress."
+    },
+    {
+     "general_issue_code": "GOV",
+     "description": "Support Energy Efficiency Tax Incentives as Part of Pending Budget Reconciliation. Support sufficient funding of expanded survey, wage calculation, contract oversight, and enforcement functions in Davis-Bacon reform. Support appointment of Jessica Looman as Administrator of DOL W&H Division"
+    },
+    {
+     "general_issue_code": "HCR",
+     "description": "Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Oppose Amendments #25 (THUD) and #20 (MILCON) to repeal Davis-Bacon - H.R. 2218"
+    },
+    {
+     "general_issue_code": "ROD",
+     "description": "Support Dept. of Trans. dedicating as much money from the IIJA as allowable by law in discretionary grants for FY2022 to support projects that will facilitate and ease the movement of goods."
+    },
+    {
+     "general_issue_code": "SCI",
+     "description": "Support House-Senate Conference Committee Inclusion of Prevailing Wage and Registered Apprenticeship Language in the USICA Senate Bill and The Competes Act - S. 1260, H.R. 4521 Support The CHIPS and Science Act of 2022 - H.R. 4346"
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "Support Energy Efficiency Tax Incentives as Part of Pending Budget Reconciliation. Support including energy efficiency tax incentives in pending budget reconciliation efforts. Support the \"Heating Efficiency and Affordability through Tax Relief\" Act - S. 4139 Support for passing energy efficiency tax incentives in the Inflation Reduction Act of 2022 - H.R. 5376"
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "Support Dept. of Trans. dedicating as much money from the IIJA as allowable by law in discretionary grants for FY2022 to support projects that will facilitate and ease the movement of goods."
+    },
+    {
+     "general_issue_code": "TRU",
+     "description": "Support The Promoting Infrastructure by Protecting Our Subcontractors and Taxpayers Act - H.R. 1641 Support Dept. of Trans. dedicating as much money from the IIJA as allowable by law in discretionary grants for FY2022 to support projects that will facilitate and ease the movement of goods."
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "Support consideration of raising the reprogramming threshold with respect to military construction. Support for President Bidens Executive Order (E.O. 14063) for the Use of Project Labor Agreements on Federal Construction Projects Open to Non-Union and Union Contractors"
+    },
+    {
+     "general_issue_code": "CAW",
+     "description": "Support for S. 3591, the America's Water Infrastructure Act of 2020 and H.R. 7575, the Water Resources Development Act of 2020"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "06f414f5-b189-4e8b-853f-92602f4d89c9",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-13T10:13:08-04:00",
+   "registrant": {
+    "id": 304758,
+    "name": "AMERICAN SMALL MANUFACTURERS COALITION"
+   },
+   "client": {
+    "id": 181332,
+    "name": "AMERICAN SMALL MANUFACTURERS COALITION"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "BUD",
+     "description": "H.R. 8256/S. 4664 - Commerce, Justice and Science and Related Agencies for FY2023 - issues related to Manufacturing Extension Partnership funding. H.R. 6833 - Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023 - issues related to Manufacturing Extension Partnership Funding."
+    },
+    {
+     "general_issue_code": "MAN",
+     "description": "S. 1260 United States Innovation and Competition Act of 2021 - in support of the MEP program. H.R. 4521 - America COMPETES Act of 2021 - in support of MEP provisions. H.R. 5376 (P.L. 117-169) - Inflation Reduction Act - in support of Manufacturing Extension Partnership issues. H.R. 4346 CHIPS and Science Act - in support of Manufacturing Extension Partnership."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "3486c944-426b-4e5e-bb11-d4101e1c6fd2",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-13T16:45:27-04:00",
+   "registrant": {
+    "id": 30906,
+    "name": "SQUIRE PATTON BOGGS"
+   },
+   "client": {
+    "id": 207617,
+    "name": "JABIL, INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "DEF",
+     "description": "Legislation and rulemaking affecting printed circuit boards, semiconductors, and microelectronics. FY 2023 Defense Authorization and Appropriations Bills (H.R. 7600; H.R. 8236). S. 4543."
+    },
+    {
+     "general_issue_code": "HCR",
+     "description": "PPE Supplies and Buy American requirements."
+    },
+    {
+     "general_issue_code": "TRA",
+     "description": "Electric vehicle infrastructure, electronics manufacturing and domestic sourcing requirements. Infrastructure Investment and Jobs Act (H.R. 3684); Inflation Reduction Act (H.R. 5376); and, The CHIPS and Science Act (H.R. 4346)."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "9115c954-5f3c-456b-987b-f46c2891a159",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-13T19:01:14-04:00",
+   "registrant": {
+    "id": 313670,
+    "name": "POTOMAC CAPITOL ASSOCIATES, INC."
+   },
+   "client": {
+    "id": 184351,
+    "name": "LEIDOS INC"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "DEF",
+     "description": "House (H.R. 8236) and Senate (S. 4663) Defense Appropriations Acts for Fiscal Year 2023, House (H.R. 7900) and Senate (S. 4543) National Defense Authorization Act for Fiscal Year 2023, House (H.R. 8367) and Senate (S. 4503) Intelligence Authorization Act for Fiscal Year 2023, House (H.R. 4521) and Senate (S. 1260) U.S. Innovation and Competition Acts of 2021, House (H.R. 5376) Inflation Reduction Act of 2022, House (H.R. 4346) CHIPS Act of 2022, House (H.R. 6833) Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023. Specific Issues: Intelligence Programs and Contracting Issues; ISR Programs; National Security Space Programs."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "c5d1ec6c-d239-4fc8-a41e-f93adc65151c",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-14T12:58:50-04:00",
+   "registrant": {
+    "id": 401104425,
+    "name": "PLURUS STRATEGIES, LLC"
+   },
+   "client": {
+    "id": 209863,
+    "name": "MEDIATEK USA INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "MAN",
+     "description": "General issues related to semiconductor investment and manufacturing initiatives, including S. 3832/H.R. 6978, the Endless Frontier Act, S. 1260, the U.S. Innovation and Competition Act, H.R. 4521, the America COMPETES Act, and H.R. 4346, the CHIPS and Science Act"
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "General issues related to export controls and foreign direct investment in the U.S."
+    },
+    {
+     "general_issue_code": "CPI",
+     "description": "General issues related to the semiconductor supply chain for consumer technologies and issues pertaining to U.S. technology competitiveness and innovation policy, including S. 3832/H.R. 6978, the Endless Frontier Act, S. 1260, the U.S. Innovation and Competition Act, H.R. 4521, the America COMPETES Act, and H.R. 4346, the CHIPS and Science Act and general issues related to adding diversity to the semiconductor workforce"
+    },
+    {
+     "general_issue_code": "FOR",
+     "description": "General issues related to U.S.-Taiwan relations, U.S.-China relations, international collaboration on R&D, and multilateral coordination and proposed controls on technologies and exports"
+    },
+    {
+     "general_issue_code": "SCI",
+     "description": "General issues related to U.S. federal government support for basic research, R&D on semiconductor and foundational technologies; issues pertaining to U.S. technology competitiveness and innovation policy, including S. 3832/H.R. 6978, the Endless Frontier Act, S. 1260, the U.S. Innovation and Competition Act, H.R. 4521, the America COMPETES Act, and H.R. 4346, the CHIPS and Science Act; and general issues related to adding diversity to the semiconductor workforce"
+    },
+    {
+     "general_issue_code": "DEF",
+     "description": "General issues related to Department of Defense global technology collaboration, foreign direct investment, and the semiconductor supply chain"
+    },
+    {
+     "general_issue_code": "EDU",
+     "description": "General issues related to adding diversity to the semiconductor workforce"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "a0921e91-9d1f-4083-9cc4-0a9761d4ced1",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-14T15:16:54-04:00",
+   "registrant": {
+    "id": 8453,
+    "name": "CASSIDY & ASSOCIATES, INC."
+   },
+   "client": {
+    "id": 112651,
+    "name": "MESSER"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "ENG",
+     "description": "Policies and regulations impacting energy cost and reliability"
+    },
+    {
+     "general_issue_code": "NAT",
+     "description": "Issues related to the Federal Helium Reserve & The Interior Department's List of Critical Minerals"
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "Section 301 tariffs on industrial gas equipment"
+    },
+    {
+     "general_issue_code": "MAN",
+     "description": "H.R. 4346, the Chips and Science Act"
+    }
+   ]
+  },
+  {
+   "filing_uuid": "4e01f5ea-fa9f-40c8-b6a8-87700acd6c29",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-16T19:29:10-04:00",
+   "registrant": {
+    "id": 20744,
+    "name": "TIBER CREEK GROUP"
+   },
+   "client": {
+    "id": 127261,
+    "name": "EQUIPMENT LEASING AND FINANCE ASSOCIATION"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "FIN",
+     "description": "Implementation of the Dodd-Frank Wall Street Reform and Consumer Protection Act (PL 111-203); S. 4004/H.R. 6732 - The Small LENDER Act; H.R. 6739 - To require the Bureau of Consumer Financial Protection to issue a before deleting or modifying certain small business loan data, and for other purposes; The Bank Loan Privacy Act; H.R. 6802 - Preventing Racial Profiling in Lending Act; S. 1077/H.R. 5371 - Permanently Preserving Americas Investment in Manufacturing Act."
+    },
+    {
+     "general_issue_code": "SMB",
+     "description": "Issues related to small business lending; Issues related to infrastructure; H.R. 2540 - Small Business Lending Fairness Act."
+    },
+    {
+     "general_issue_code": "WAS",
+     "description": "Issues related to electronic waste; H.R. 3036 - Secure E-Waste Export and Recycling Act; S. 1260 - United States Innovation and Competition Act of 2021; H.R. 4521 - America COMPETES Act of 2022; H.R. 4346 Chips & Science Act (Public Law 117-167)."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "1d4de9e3-58af-4ba1-bf82-0cf2a7522138",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-16T19:54:04-04:00",
+   "registrant": {
+    "id": 20744,
+    "name": "TIBER CREEK GROUP"
+   },
+   "client": {
+    "id": 127208,
+    "name": "MICRON TECHNOLOGY, INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "SCI",
+     "description": "Issues related to memory storage and R&D; Issues related to IP and trade secret protection."
+    },
+    {
+     "general_issue_code": "TRD",
+     "description": "Issues related to intellectual property, trade agreements, Section 301, tariff implementation and export controls."
+    },
+    {
+     "general_issue_code": "MAN",
+     "description": "Issues related to domestic supply chain; S. 1260 - United States Innovation and Competition Act of 2021; H.R. 4521 - America COMPETES Act of 2022; Issues related to CHIPS for America Act in the FY 2021 National Defense Authorization Act (NDAA); S. 3933/H.R. 7178 - Creating Helpful Incentives to Produce Semiconductors (CHIPS) for America Act incentives; H.R. 2731 - Endless Frontier Act."
+    },
+    {
+     "general_issue_code": "CPT",
+     "description": "S. 2891 - Restoring the America Invents Act."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "H.R.5376 - Inflation Reduction Act of 2022 - Public Law No: 117-169; S. 2107/H.R. 7104 - FABS Act; H.R. 4346 Chips & Science Act Public Law 117-167."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "4080c250-0498-4008-bdb0-5a42610732c2",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-16T19:59:02-04:00",
+   "registrant": {
+    "id": 20744,
+    "name": "TIBER CREEK GROUP"
+   },
+   "client": {
+    "id": 127293,
+    "name": "NORTH AMERICAN SUBARU, INC."
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "TRD",
+     "description": "Issues related to tariffs, US-Japan trade relations; Issues related to global supply chains."
+    },
+    {
+     "general_issue_code": "TAX",
+     "description": "Issues related to electric vehicle tax incentives; H.R. 5376 - Inflation Reduction Act of 2022-Public Law No. 117-169, issues related to electric vehicle infrastructure."
+    },
+    {
+     "general_issue_code": "AUT",
+     "description": "Issues relating to semiconductors in H.R. 4346 Chips & Science Act (P.L. No: 117-167)."
+    }
+   ]
+  },
+  {
+   "filing_uuid": "d3b2d3b5-6f24-48ca-8239-4215b2957712",
+   "filing_type": "Q3",
+   "filing_year": 2022,
+   "filing_period": "third_quarter",
+   "dt_posted": "2022-10-17T08:29:02-04:00",
+   "registrant": {
+    "id": 18466,
+    "name": "HOLLAND & KNIGHT LLP"
+   },
+   "client": {
+    "id": 206622,
+    "name": "LOS ANGELES CLEANTECH INCUBATOR"
+   },
+   "lobbying_activities": [
+    {
+     "general_issue_code": "ENG",
+     "description": "Clean energy technology transfer and innovation; Clean technology and transportation electrification; H.R. 5376 - Inflation Reduction Act of 2022; H.R. 4346 - CHIPS and Science Act of 2022; Infrastructure Investment and Jobs Act (IIJA) (Public Law 117-58)."
+    },
+    {
+     "general_issue_code": "BUD",
+     "description": "FY 2023 Energy-Water Appropriations; Clean energy technology transfer, including DOE Office of Technology Transitions."
+    }
+   ]
+  }
+ ]
+}

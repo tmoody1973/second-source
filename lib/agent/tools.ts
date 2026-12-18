@@ -107,7 +107,10 @@ export const LDA_CONCURRENCY = 6;
 /** A bill's Congress.gov record, read through the cache under get_bill's key; null when there is none. */
 async function factsOf(b: BillRef, d: ToolDeps): Promise<CongressBill | null> {
   try {
-    const r = await cached(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS);
+    const read = (age: number) => cached(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), age);
+    let r = await read(d.maxAgeHours ?? MAX_AGE_HOURS);
+    // A record cached before titles were kept is read again: each filing is checked against every title the bill has carried.
+    if (r.status === "ok" && r.rows[0]?.titles === undefined) r = await read(0);
     return r.status === "ok" ? (r.rows[0] ?? null) : null;
   } catch {
     return null; // no record: the number spellings are still searched, and `searched` says so

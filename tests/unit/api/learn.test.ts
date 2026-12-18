@@ -26,7 +26,7 @@ const req = (url: string, body: unknown) => new Request(`http://localhost${url}`
 const fixture = JSON.parse(readFileSync("tests/fixtures/congress/s1367-119.json", "utf8")) as Record<string, unknown>;
 const route = async (u: URL | RequestInfo) => {
   const p = new URL(String(u)).pathname;
-  const part = p.endsWith("/actions") ? fixture.actions : p.endsWith("/cosponsors") ? fixture.cosponsors : p.endsWith("/committees") ? fixture.committees : p.endsWith("/summaries") ? fixture.summaries : fixture.bill;
+  const part = p.endsWith("/actions") ? fixture.actions : p.endsWith("/cosponsors") ? fixture.cosponsors : p.endsWith("/committees") ? fixture.committees : p.endsWith("/summaries") ? fixture.summaries : p.endsWith("/titles") ? { titles: [], pagination: { count: 0 } } : fixture.bill;
   return new Response(JSON.stringify(part));
 };
 vi.stubEnv("CONGRESS_API_KEY", "test-key-not-real");

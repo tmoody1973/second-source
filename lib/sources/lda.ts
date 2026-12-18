@@ -304,8 +304,9 @@ export const withoutBills = (text: string): string => text.replace(BILL_IN_TEXT,
 /** True when the text is bill numbers and nothing else (quotes, slashes, commas, "and"). */
 export const onlyBills = (text: string): boolean => billsIn(text).length > 0 && /^[\s\p{P}]*$/u.test(withoutBills(text).replace(/\band\b/gi, ""));
 
-/** What the bill's own Congress.gov record says, for the checks a number alone cannot make. */
-export type BillFacts = { readonly title?: string | null; readonly introducedDate?: string | null };
+/** What the bill's own Congress.gov record says, for the checks a number alone cannot make. `titles`: every title the bill has
+ * carried (H.R. 4346 of the 117th is also the "CHIPS Act of 2022" and the "Supreme Court Security Funding Act of 2022"). */
+export type BillFacts = { readonly title?: string | null; readonly titles?: readonly string[]; readonly introducedDate?: string | null };
 /** match: the filing names this bill. near: it names the number, but its text ties it to another Act, a law or a Congress
  * (drawn dashed, never counted). no: the number is not there, the year is outside the Congress, or the filing's period ended
  * before the bill was introduced. */
@@ -317,10 +318,26 @@ const PERIOD_END: Record<string, string> = {
 };
 const periodEnd = (f: LdaFiling): string => `${f.filing_year}-${PERIOD_END[f.filing_period ?? ""] ?? "12-31"}`;
 
-const ACT = /((?:[\p{Lu}\d][\p{L}\d'’&+.-]*\s+(?:(?:and|of|for|the|to|in|on|&)\s+)*){1,6})Act\b/u;
-const LAW = /\b(?:P\.\s?L\.|Pub(?:lic|\.)\s+L(?:aw|\.))\s*(?:No\.\s*)?(\d{2,3})?/i;
+// An Act's name: up to six capitalized words (one may be in brackets, "(CHIPS)"), joined by small words, then "Act".
+const ACT = /((?:\(?[\p{Lu}\d][\p{L}\d'’&+.-]*\)?\s+(?:(?:and|of|for|the|to|in|on|&)\s+)*){1,6})Act\b/u;
+const LAW = /\b(?:P\.\s?L\.|Pub(?:lic|\.)\s+L(?:aw|\.))\s*(?:No[.:]?\s*)?(\d{2,3})?/i;
 const CONGRESS = /\b(\d{2,3})(?:st|nd|rd|th)\s+Congress\b/i;
 const word = (s: string): string => s.toLowerCase().replace(/[^\p{L}\d]/gu, "");
+const SMALL = new Set(["and", "of", "for", "the", "to", "in", "on", "a", "an"]);
+const nameWords = (s: string): string[] => s.split(/\s+/).map(word).filter((w) => w !== "" && !SMALL.has(w));
+
+/** An Act's name as words, without "Act" or its year: "CHIPS Act of 2022" and "Legislative Branch Appropriations Act, 2022"
+ * become ["chips"] and ["legislative", "branch", "appropriations"]. Null for a title that is not an Act's name. */
+function actName(title: string): string[] | null {
+  const t = title.replace(/[\s,]*(?:of\s+)?\d{4}\s*$/i, "").trim();
+  if (!/\bAct$/i.test(t)) return null;
+  const w = nameWords(t.replace(/\bAct$/i, ""));
+  return w.length > 0 ? w : null;
+}
+const endsWith = (a: readonly string[], b: readonly string[]): boolean => b.length <= a.length && b.every((w, i) => a[a.length - b.length + i] === w);
+/** The name written is one of the bill's: one ends the other, since the text may carry a word before the name ("Senate CHIPS")
+ * or shorten it ("Science Act"). */
+const oneOf = (written: readonly string[], names: readonly (readonly string[])[]): boolean => names.some((n) => endsWith(written, n) || endsWith(n, written));
 
 /** Why the text around one mention of the number ties it to something else, or null. `before` and `after` stop at a ";", a line
  * break or another bill's number, so a list's next entry is not read as this one's. */
@@ -331,13 +348,19 @@ function tiedElsewhere(before: string, after: string, bill: BillRef, facts: Bill
     const c = CONGRESS.exec(part);
     if (c && Number(c[1]) !== bill.congress) return `names the ${c[0]} next to the number`;
   }
-  const title = facts?.title ? new Set(facts.title.split(/\s+/).map(word)) : null;
-  if (!title) return null;
-  // The first Act after the number is its name; with none after, an Act written just before it ("CHIPS and Science Act (H.R. 4346)").
-  const act = ACT.exec(after) ?? (/Act(?:\s+of\s+\d{4})?[\s,:(–—-]*$/.test(before) ? [...before.matchAll(new RegExp(ACT.source, "gu"))].at(-1) ?? null : null);
-  if (!act) return null;
-  const last = word(act[1]?.trim().split(/\s+/).at(-1) ?? "");
-  return last && !title.has(last) ? `names the ${act[0].trim()} next to the number, not this bill's title` : null;
+  const all = new Set([...(facts?.titles ?? []), ...(facts?.title ? [facts.title] : [])]);
+  const names = [...all].flatMap((t) => {
+    const n = actName(t);
+    return n ? [n] : [];
+  });
+  if (names.length === 0) return null;
+  // The first Act after the number, and one written just before it ("CHIPS and Science Act (H.R. 4346)"). Either may be its
+  // name: a list can run "name, number, name, number". Tied elsewhere only when there is a name and none is the bill's.
+  const after1 = ACT.exec(after);
+  const before1 = /Act(?:\s+of\s+\d{4})?[\s,:(–—-]*$/.test(before) ? [...before.matchAll(new RegExp(ACT.source, "gu"))].at(-1) ?? null : null;
+  const written = [after1, before1].flatMap((m) => (m ? [{ text: m[0].trim(), words: nameWords(m[1] ?? "") }] : [])).filter((x) => x.words.length > 0);
+  if (written.length === 0 || written.some((x) => oneOf(x.words, names))) return null;
+  return `names the ${written[0]?.text} next to the number, not one of this bill's titles`;
 }
 
 /** Whether the filing names this bill: its own number in an activity, in a filing year of its Congress, checked against the
