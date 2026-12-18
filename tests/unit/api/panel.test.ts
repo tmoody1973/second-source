@@ -147,12 +147,15 @@ describe("panelSession", { timeout: 60_000 }, () => {
     await putRecords(db, [broken]); // a filing the hunts cannot read: flatten throws
     const heard: unknown[] = [];
     const calls: Calls = [];
-    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: (id, u) => heard.push([id, u]), records: { status: "ok", source: "lda", records: [broken], text: "Records: one" } };
+    const seen: unknown[] = [];
+    const req: SessionRequest = { kind: "panel", person: "reporter", nodeId: NODE, existingNodeIds: [NODE], signal: new AbortController().signal, onHunts: (id, u) => heard.push([id, u]), onActivity: (a) => seen.push(a), records: { status: "ok", source: "lda", records: [broken], text: "Records: one" } };
     let out = "";
     for await (const c of panelSession(db, fakeChat(PANEL, calls))(req)) out += c;
     expect(out).toBe(PANEL); // the figures could not be counted from this filing either: none are written, never wrong ones
     expect(heard).toEqual([]);
     expect(calls[0]?.messages.at(-1)?.content).toMatch(/hunts could not run/i);
+    // Rules review I7: the failure is the app's to say, as a could-not-check row, not left to the model's wording.
+    expect(seen).toContainEqual(expect.objectContaining({ step: "hunts", state: "could_not_check", cause: "failed" }));
   });
 });
 

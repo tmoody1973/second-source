@@ -88,6 +88,41 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
   return args.every((a) => a !== null) && !others.some((c) => langOf(c) === null) ? `${s.name} = Panel(${args.join(", ")})\n` : null;
 }
 
+const SHOWN_LEAD = /\b(?:LeadCard|CheckSteps)\(\s*"([0-9a-f-]{36})"/gi;
+const PANEL_ROOT = /^\s*([A-Za-z_]\w*)\s*=\s*Panel\(/;
+
+/**
+ * Rules review I7 (rule 6): a dropped lead stays visible whatever the model chose to write. For each lead this request supplied
+ * that the store has as dropped and no panel statement shows, the server's LeadCard, then the panel's root again with those cards
+ * listed last (the last root wins). Nothing when the panel has no root this can rewrite. Open leads stay the model's choice.
+ */
+export async function missingDroppedLeads(db: Db, panel: readonly string[], supplied: ReadonlySet<string>, investigationId?: string): Promise<string[]> {
+  const shown = new Set(panel.flatMap((t) => [...t.matchAll(SHOWN_LEAD)].map((m) => (m[1] as string).toLowerCase())));
+  const cards: { name: string; text: string }[] = [];
+  for (const id of supplied) {
+    if (shown.has(id.toLowerCase())) continue;
+    const found = await leadWithSteps(db, id, investigationId);
+    if (found?.lead.status !== "dropped") continue;
+    const name = `dropped_lead_${id.replace(/-/g, "").slice(0, 12)}`;
+    cards.push({ name, text: serverStatement(name, "LeadCard", found) });
+  }
+  const rootText = [...panel].reverse().find((t) => PANEL_ROOT.test(t));
+  const root = rootText ? shapeOf(rootText) : null;
+  if (cards.length === 0 || !root || root.root.k !== "Comp") return [];
+  const [title, list, ...rest] = root.root.args;
+  const children = list?.k === "Arr" ? list.els : [];
+  const args = [title ? langOf(title) : '""', all([...children]), ...rest.map(langOf)];
+  if (args.some((a) => a === null)) return [];
+  const listed = `[${[args[1] as string, ...cards.map((c) => c.name)].filter((x) => x !== "").join(", ")}]`;
+  return [...cards.map((c) => c.text), `${root.name} = Panel(${[args[0], listed, ...args.slice(2)].join(", ")})\n`];
+}
+
+/** The elements of a list written back, comma-joined; null when one cannot be. */
+function all(xs: readonly ASTNode[]): string | null {
+  const out = xs.map(langOf);
+  return out.every((x) => x !== null) ? out.join(", ") : null;
+}
+
 /** One panel statement from the checked stream, vetted: passed on, replaced by the server's lead statement, or dropped. */
 /** `supplied`: the lead ids this request's own run_hunts calls raise; any other id is not supplied. */
 /** `figures`: a tap panel's server-written figure statements by name (lib/panel/statements.ts). When given, a statement under

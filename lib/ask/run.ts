@@ -25,7 +25,7 @@ import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
 import { recordLeadHunts } from "../leads/hunts";
-import { vetPanelStatement } from "./leads";
+import { missingDroppedLeads, vetPanelStatement } from "./leads";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
 import { cutOffReason, type CutOffReason, type SessionFn, type SessionRequest } from "./session";
@@ -178,6 +178,12 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       let finalPanel = tally.panel;
       if (touchesPanel(errors)) finalPanel = yield* repairOnce(body, deps, tally, reply, known, maxNew, clock);
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
+    }
+    // Rule 6 (rules review I7): a dropped lead the model left out is still shown, from the lead store.
+    for (const text of await missingDroppedLeads(deps.db, tally.panel, await suppliedLeads(deps.db, tally), tally.investigationId)) {
+      const e: StreamEvent = { type: "statements", target: "panel", text };
+      note(tally, e);
+      yield e;
     }
   } catch (e) {
     if (!answered) unanswered = true;

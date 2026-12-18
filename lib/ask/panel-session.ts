@@ -84,6 +84,7 @@ export function panelSession(db: Db, chat: PanelChat, loadBill?: BillLoader): Se
     } catch (e) {
       // As a run_hunts call that failed on the agent path: it supplies no leads, and the panel is still written.
       console.error(`panel: the hunts failed (${e instanceof Error ? e.constructor.name : typeof e})`);
+      req.onActivity?.({ id: "panel_hunts", step: "hunts", state: "could_not_check", cause: "failed" }); // the app says it (rules I7)
       leads = "Leads: the hunts could not run over these records, so there are no leads to show. Write no LeadCard or CheckSteps.";
     }
     const huntsMs = Math.round(performance.now() - t0);
