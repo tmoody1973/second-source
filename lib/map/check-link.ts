@@ -2,6 +2,7 @@
 // The model's own `solid` or `tier` value never reaches this function.
 import { parseNodeId, type NodeId, type Relationship } from "@/lib/domain";
 import type { SourceRecord } from "@/lib/records/cache";
+import type { FecCandidateCommittee, FecDisbursement } from "@/lib/sources/fec";
 import { billMatch, parseBillId, type BillFacts, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 
 export type LinkToCheck = { from: NodeId; to: NodeId; recordRef: string; relationship: Relationship };
@@ -54,11 +55,39 @@ function billVerdict(f: LdaFiling, identifier: string, bill: BillFacts | null | 
   return bill ? { verdict: "solid" } : { verdict: "dashed", why: "The bill's own record is not on file, so the filing's dates are not checked against it." };
 }
 
+/**
+ * What an FEC line is checked against, supplied by whoever draws it (never decided here): the PAC's committee id, the member's
+ * roster FEC ids (congress-legislators), and the committees FEC files under those ids (`getCandidateCommittees`, which applies
+ * the A/P/J/D rule of decision 055). Whether the PAC is the company's is a person's call (rule 3) and is not checked here.
+ */
+export type FecCheck = { pacCommitteeId: string; memberFecIds: readonly string[]; committees: readonly FecCandidateCommittee[] };
+
+const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+
+/**
+ * "The PAC gave to the member", by ids only: a Schedule B row filed by the PAC names a recipient committee id; FEC files that
+ * committee under a candidate id; that candidate id is the member's roster FEC id. Never a name. Decision 057.
+ */
+function fecVerdict(link: LinkToCheck, payload: unknown, fec: FecCheck | undefined): LinkVerdict {
+  const notShown: LinkVerdict = { verdict: "dropped", reason: "record_does_not_show_link" };
+  const [a, b] = [parseNodeId(link.from), parseNodeId(link.to)];
+  if (!fec || link.relationship !== "donated_to" || a?.kind !== "fec_committee" || b?.kind !== "member") return notShown;
+  if (a.identifier !== fec.pacCommitteeId) return notShown;
+  // A Schedule A row has no recipient committee id: an employee's gift is never a PAC-to-member line.
+  const row = payload as Partial<FecDisbursement> | null;
+  if (row === null || typeof row !== "object" || row.committee_id !== fec.pacCommitteeId || !nonEmpty(row.recipient_committee_id)) return notShown;
+  if (typeof row.amount !== "number" || !Number.isFinite(row.amount) || !nonEmpty(row.date)) return notShown;
+  const mine = new Set(fec.memberFecIds);
+  const owns = fec.committees.some((c) => c.committee_id === row.recipient_committee_id && c.candidate_ids.some((id) => mine.has(id)));
+  return owns ? { verdict: "solid" } : notShown;
+}
+
 /** `bill`: the Congress.gov record of the link's bill end, when it has one. Without it a bill line is never solid. */
-export function checkLink(link: LinkToCheck, record: SourceRecord | null, bill?: BillFacts | null): LinkVerdict {
+export function checkLink(link: LinkToCheck, record: SourceRecord | null, bill?: BillFacts | null, fec?: FecCheck): LinkVerdict {
   if (!isRecordRef(link.recordRef) || record === null) return { verdict: "dropped", reason: "record_not_on_file" };
   const notShown: LinkVerdict = { verdict: "dropped", reason: "record_does_not_show_link" };
-  // Structured checks per source (FEC, Congress, Senate) come later (ledger blocker); until then they fail closed.
+  if (record.source === "fec") return fecVerdict(link, record.payload, fec);
+  // Structured checks for Congress and Senate come later (ledger blocker); until then they fail closed.
   if (record.source !== "lda") return notShown;
   const [a, b] = [parseNodeId(link.from), parseNodeId(link.to)];
   if (a === null || b === null || link.from === link.to || !fits(link.relationship, a.kind, b.kind)) return notShown;
