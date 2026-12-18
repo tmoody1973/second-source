@@ -388,6 +388,28 @@ export function billMatch(filing: LdaFiling, bill: BillRef, facts?: BillFacts): 
   return near === null ? { tier: "no" } : { tier: "near", why: near };
 }
 
+/** Words for a phrase test: lower case, "&" as "and", punctuation as spaces, padded so a match is whole words only. */
+const phraseWords = (s: string): string => ` ${s.toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\d]+/gu, " ").trim()} `;
+
+/** A bill's titles as a filing may write them: each without a trailing year or full stop ("CHIPS Act of 2022" -> "chips act"). */
+export const titlePhrases = (titles: readonly string[]): string[] =>
+  [...new Set(titles.map((t) => phraseWords(t.replace(/\.\s*$/, "").replace(/[\s,]*(?:of\s+)?\d{4}\s*$/i, "")).trim()))].filter((t) => t !== "");
+
+/**
+ * Ruling 1 (2026-12-18): one of the filing's activities names the bill by its number AND by one of its titles, in that same
+ * activity's text. `titles`: the bill's Congress.gov titles (popular, short, official). A whole-word phrase test, nothing fuzzy:
+ * "CHIPS and Sciences Act" is not "CHIPS and Science Act".
+ */
+export function namesNumberAndTitle(filing: LdaFiling, bill: BillRef, titles: readonly string[]): boolean {
+  const phrases = titlePhrases(titles).map((t) => ` ${t} `);
+  if (phrases.length === 0) return false;
+  const number = new RegExp(`(?<![A-Za-z]\\.?)${PREFIX[bill.type]}${bill.number}(?!\\d|,\\s*\\d)`, "i");
+  return (filing.lobbying_activities ?? []).some((a) => {
+    const text = a.description ?? "";
+    return number.test(text) && phrases.some((p) => phraseWords(text).includes(p));
+  });
+}
+
 /** True when the filing names this bill (billMatch's "match"): what may draw a solid line and count in a bill's bars. */
 export const billMatches = (filing: LdaFiling, bill: BillRef, facts?: BillFacts): boolean => billMatch(filing, bill, facts).tier === "match";
 

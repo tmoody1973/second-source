@@ -2,11 +2,12 @@
 // form names it, ties by the newest posted day. Checked on the real stored H.R. 4346 (117th) list.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { rankClients } from "@/lib/bill/rank";
+import { chooseFamilies, familyKey, MAP_BOX_CAP, rankClients, rankFamilies } from "@/lib/bill/rank";
 import { factRows } from "@/lib/panel/rows";
 import type { SourceRecord } from "@/lib/records/cache";
-import { billMatch, type LdaFiling } from "@/lib/sources/lda";
+import { billMatch, namesNumberAndTitle, type LdaFiling } from "@/lib/sources/lda";
 import type { FactRow } from "@/lib/panel/facts";
+import type { RecordRef } from "@/lib/domain";
 
 const read = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const filings: LdaFiling[] = read("tests/fixtures/lda/bill-lists/hr4346-117.json").filings;
@@ -14,32 +15,29 @@ const titles: string[] = [...new Set<string>(read("tests/fixtures/congress/title
 const bill = { type: "hr" as const, number: 4346, congress: 117 };
 const facts = { title: "CHIPS and Science Act", titles, introducedDate: "2021-06-30" };
 const record = (f: LdaFiling): SourceRecord => ({ ref: `lda:${f.filing_uuid}`, source: "lda", nativeId: f.filing_uuid, url: String(f.filing_document_url), fetchedAt: "2026-12-18T06:08:36.237Z", payload: f });
-const rows = factRows(filings.filter((f) => billMatch(f, bill, facts).tier === "match").map(record));
+const matching = filings.filter((f) => billMatch(f, bill, facts).tier === "match");
+const rows = factRows(matching.map(record));
+const named = new Set<RecordRef>(matching.filter((f) => namesNumberAndTitle(f, bill, titles)).map((f) => `lda:${f.filing_uuid}` as RecordRef));
 
 describe("rankClients over the real H.R. 4346 list", () => {
-  const { top, clients } = rankClients(rows, 12);
+  const { top, clients } = rankClients(rows, 12, named);
 
-  it("ranks the 12 clients with the most forms naming the bill, most first, ties by the newest posted day", () => {
+  it("ranks client records by forms naming the bill and a title in one activity, then by forms naming it, ties by newest", () => {
     expect(top).toHaveLength(12);
     expect(clients).toBeGreaterThan(300);
     for (const [a, b] of top.slice(1).map((x, i) => [top[i], x] as const)) {
-      expect(a!.forms > b.forms || (a!.forms === b.forms && (a!.newest ?? "") >= (b.newest ?? ""))).toBe(true);
+      const order = a!.named - b.named || a!.forms - b.forms || (a!.newest ?? "").localeCompare(b.newest ?? "");
+      expect(order).toBeGreaterThanOrEqual(0);
     }
     // A form count is distinct filings: every one of a client's forms is its own record.
     const first = top[0]!;
     expect(new Set(rows.filter((r) => r.client?.id === first.client.id).map((r) => r.ref)).size).toBe(first.forms);
-  });
-
-  it("holds the CHIPS-era filer the records rank there: SK hynix's Solidigm, through Forbes-Tate", () => {
-    // Names checked in the stored list, not assumed: of the chip makers, only this client id has three forms naming H.R. 4346.
-    const names = top.map((c) => c.client.name);
-    expect(names).toContain("SK HYNIX NAND PRODUCT SOLUTIONS CORP. D/B/A/SOLIDIGM");
-    expect(top.find((c) => c.client.name.startsWith("SK HYNIX NAND"))).toMatchObject({ forms: 3, firm: { name: "FORBES-TATE" } });
+    expect(first.named).toBeLessThanOrEqual(first.forms);
   });
 
   it("never joins two clients on a name: Intel Corporation's client ids are counted apart", () => {
-    const all = rankClients(rows, 10_000).top.filter((c) => c.client.name === "INTEL CORPORATION");
-    expect(all.length).toBeGreaterThan(1);
+    const all = rankClients(rows, 10_000, named).top.filter((c) => c.client.name === "INTEL CORPORATION");
+    expect(all.length).toBe(4);
     expect(new Set(all.map((c) => c.client.id)).size).toBe(all.length);
   });
 
@@ -53,6 +51,74 @@ describe("rankClients over the real H.R. 4346 list", () => {
   });
 });
 
+// Ruling 2 (2026-12-18): records whose names are the same after a fixed normalization rank together as a name family, and are
+// still drawn one box each. Names checked in the stored list, not assumed.
+describe("name families over the real H.R. 4346 list", () => {
+  const families = rankFamilies(rows, named);
+  const keys = families.slice(0, 12).map((f) => f.key);
+
+  it("the top 12 families hold the chip makers that are in the data: Intel first, TSMC Arizona, Applied Materials, Texas Instruments", () => {
+    expect(keys[0]).toBe("intel");
+    expect(keys).toEqual(expect.arrayContaining(["intel", "tsmc arizona", "applied materials", "texas instruments incorporated"]));
+    const intel = families[0]!;
+    expect(intel.records.map((r) => r.client.id).sort()).toEqual([126362, 199075, 208545, 213615]);
+    expect([intel.named, intel.forms]).toEqual([7, 7]);
+    // A family's number is distinct forms across its records, never one record's.
+    expect(intel.records.every((r) => r.forms < intel.forms)).toBe(true);
+  });
+
+  it("families are ranked by forms naming the bill and a title, then forms naming it, then newest", () => {
+    for (const [a, b] of families.slice(1).map((x, i) => [families[i], x] as const)) {
+      expect(a!.named - b.named || a!.forms - b.forms || (a!.newest ?? "").localeCompare(b.newest ?? "")).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("names that differ by a word stay apart: AMD's two names, TSMC and TSMC Arizona", () => {
+    const of = (name: string) => families.find((f) => f.records.some((r) => r.client.name === name))?.key;
+    expect(of("ADVANCED MICRO DEVICES (AMD)")).not.toBe(of("ADVANCED MICRO DEVICES, INC."));
+    expect(of("TSMC ARIZONA")).not.toBe(of("TAIWAN SEMICONDUCTOR MANUFACTURING COMPANY (TSMC)"));
+    // The Business Roundtable files under three spellings that differ only in "The", ", Inc." and case: one family.
+    expect(families.find((f) => f.key === "business roundtable")?.records.map((r) => r.client.name).sort()).toEqual(
+      ["BUSINESS ROUNDTABLE", "BUSINESS ROUNDTABLE", "THE BUSINESS ROUNDTABLE", "THE BUSINESS ROUNDTABLE", "THE BUSINESS ROUNDTABLE, INC."],
+    );
+  });
+
+  it("the map takes whole families in rank order to MAP_BOX_CAP boxes, counting the bill, each record and each firm", () => {
+    const set = chooseFamilies(families, MAP_BOX_CAP);
+    expect(set.families.map((f) => f.key)).toEqual(["intel", "xcel energy"]); // the Business Roundtable's 9 boxes would make 18
+    expect(set.records).toHaveLength(5);
+    expect(set.boxes).toBe(9); // the bill, Intel's 4 records and 3 outside firms (one is in-house), Xcel in-house
+    expect(set.boxes).toBeLessThanOrEqual(MAP_BOX_CAP);
+  });
+});
+
+describe("namesNumberAndTitle", () => {
+  const f = (description: string) => ({ filing_uuid: "x", filing_year: 2022, lobbying_activities: [{ description }] }) as unknown as LdaFiling;
+  it("needs the number and a title in the same activity, whole words, with no year", () => {
+    expect(namesNumberAndTitle(f("H.R. 4346, Legislative Branch Appropriations Act, 2022 (includes the CHIPS and Science Act)"), bill, titles)).toBe(true);
+    expect(namesNumberAndTitle(f("H.R. 4346, the CHIPS Act"), bill, titles)).toBe(true);
+    expect(namesNumberAndTitle(f("H.R. 4346 semiconductor provisions"), bill, titles)).toBe(false);
+    expect(namesNumberAndTitle(f("CHIPS and Sciences Act (H.R. 4346, P.L. 117-167)"), bill, titles)).toBe(false); // not one of its titles
+    const two = { filing_uuid: "y", filing_year: 2022, lobbying_activities: [{ description: "H.R. 4346" }, { description: "CHIPS and Science Act" }] } as unknown as LdaFiling;
+    expect(namesNumberAndTitle(two, bill, titles)).toBe(false); // two activities, not one
+  });
+});
+
+describe("familyKey", () => {
+  it("drops case, punctuation, a leading or trailing The, \"&\" for \"and\", and trailing Inc, Corp, Corporation, LLC, Co, Company, Ltd", () => {
+    expect(familyKey("Intel Corp.")).toBe(familyKey("INTEL CORPORATION"));
+    expect(familyKey("SAMSUNG ELECTRONICS CO., LTD.")).toBe("samsung electronics");
+    expect(familyKey("Procter & Gamble Company")).toBe(familyKey("PROCTER AND GAMBLE"));
+    expect(familyKey("Roundtable, The")).toBe(familyKey("The Roundtable, Inc."));
+  });
+  it("never merges names that differ by a word, an initial or a suffix it does not list", () => {
+    expect(familyKey("ACME ROBOTICS INC")).not.toBe(familyKey("ACME ROBOTICS FOUNDATION INC"));
+    expect(familyKey("MICRON TECHNOLOGY, INC.")).not.toBe(familyKey("MICRON"));
+    expect(familyKey("TEXAS INSTRUMENTS INCORPORATED")).not.toBe(familyKey("TEXAS INSTRUMENTS"));
+    expect(familyKey("GENERAL MOTORS HOLDINGS LLC")).not.toBe(familyKey("GENERAL MOTORS"));
+  });
+});
+
 describe("rankClients", () => {
   const row = (ref: string, client: number, date: string): FactRow =>
     ({ ref: `lda:${ref}`, date, year: 2022, period: null, periodKey: null, typeCode: "Q3", typeWords: "Report", noActivity: false, replaces: 0, firm: { id: 1, name: "F" }, client: { id: client, name: `C${client}` }, amountUsd: null, amountKind: null, onBehalfOf: false, lobbyists: [] }) as FactRow;
@@ -61,5 +127,10 @@ describe("rankClients", () => {
     const r = rankClients([row("a", 1, "2022-01-01"), row("b", 2, "2022-03-01"), row("c", 3, "2022-03-01"), row("d", 1, "2022-02-01")], 2);
     expect(r.top.map((c) => [c.client.id, c.forms])).toEqual([[1, 2], [2, 1]]);
     expect(r.clients).toBe(3);
+  });
+
+  it("puts forms naming the bill and a title first: one such form outranks two that give the number only", () => {
+    const r = rankClients([row("a", 1, "2022-01-01"), row("b", 1, "2022-02-01"), row("c", 2, "2021-01-01")], 2, new Set<RecordRef>(["lda:c"]));
+    expect(r.top.map((c) => [c.client.id, c.named, c.forms])).toEqual([[2, 1, 1], [1, 0, 2]]);
   });
 });
