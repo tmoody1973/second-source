@@ -17,8 +17,10 @@ import {
   getContributionsByLobbyist as ldaByLobbyist,
   inBatches,
   lobbyistsOnClientForms as ldaLobbyists,
+  type ClientForms,
   type ClientLobbyist,
   type LdaContributionItem,
+  type NearClient,
 } from "@/lib/sources/lda";
 import { byBioguide, load, type Legislator } from "@/lib/sources/legislators";
 import type { SourceResult } from "@/lib/sources/result";
@@ -30,7 +32,7 @@ export type MoneyDeps = {
   getCandidateCommittees: (ids: readonly string[], cycle: number) => Promise<SourceResult<FecCandidateCommittee>>;
   getEmployerGifts: (q: { committeeIds: readonly string[]; employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string }) => Promise<EmployerGifts>;
   getContributionsFrom: (q: { committeeId: string; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
-  lobbyistsOnClientForms: (clientName: string, years: readonly number[]) => Promise<SourceResult<ClientLobbyist>>;
+  lobbyistsOnClientForms: (q: { search: string; companyNames: readonly string[] }, years: readonly number[]) => Promise<ClientForms>;
   getContributionsByLobbyist: (id: number, years: readonly number[]) => Promise<SourceResult<LdaContributionItem>>;
 };
 
@@ -41,7 +43,7 @@ const DEFAULTS: MoneyDeps = {
   getCandidateCommittees: (ids, cycle) => fecCommittees(ids, cycle),
   getEmployerGifts: (q) => fecEmployer(q),
   getContributionsFrom: (q) => fecFrom(q),
-  lobbyistsOnClientForms: (c, y) => ldaLobbyists(c, y),
+  lobbyistsOnClientForms: (q, y) => ldaLobbyists(q, y),
   getContributionsByLobbyist: (id, y) => ldaByLobbyist(id, y),
 };
 
@@ -88,17 +90,24 @@ export type MemberMoney = {
   lobbyists: LobbyistChannel;
 };
 
+/** `clientName`: what lda.gov's client search is asked (it matches by substring). `clientNames`: the company's names as its LD-2
+ *  client records are written; a client record counts only when its name is one of these, exactly or by family (rule 3).
+ *  Defaults to [clientName]. */
+export type Company = { clientName: string; clientNames?: readonly string[]; employerSpellings: readonly string[]; pacCommitteeId?: string };
+
 export type CommitteeMoney = {
   committee: { code: string; name: string | null };
   rosterAsOf: string;
   seats: { count: number; note: string };
-  company: { clientName: string; employerSpellings: readonly string[]; pacCommitteeId?: string };
+  company: Company;
   since: string;
   twoYearPeriods: readonly number[];
   ldaYears: readonly number[];
   /** Every employer string on the employee rows, as filed, with its row count. */
   employersAsFiled: readonly { employer: string; rows: number }[];
   lobbyistsNamed: readonly ClientLobbyist[];
+  /** Client records lda.gov's substring search returned whose name is not the company's: their lobbyists are in no total. */
+  nearClients: readonly NearClient[];
   /** LD-203 lines since `since` that no member's names are on: counted, not listed. */
   lobbyistGiftsElsewhere: number;
   members: readonly MemberMoney[];
@@ -106,7 +115,7 @@ export type CommitteeMoney = {
 
 export type CommitteeMoneyQuery = {
   committeeCode: string;
-  company: { clientName: string; employerSpellings: readonly string[]; pacCommitteeId?: string };
+  company: Company;
   /** YYYY-MM-DD: the earliest gift date read. */
   since: string;
 };
@@ -215,7 +224,7 @@ export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<Money
   let named: readonly ClientLobbyist[] = [];
   const items: (LdaContributionItem & { lobbyistFirstNamedOn: string })[] = [];
   let lobbyPartial = false;
-  const forms = await d.lobbyistsOnClientForms(q.company.clientName, ldaYears);
+  const forms = await d.lobbyistsOnClientForms({ search: q.company.clientName, companyNames: q.company.clientNames ?? [q.company.clientName] }, ldaYears);
   if (forms.status === "could_not_check") lobbyRead ??= `lda.gov's lobbying forms could not be read (${forms.reason})`;
   else if (forms.status === "ok") {
     named = forms.rows;
@@ -290,6 +299,7 @@ export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<Money
     ldaYears,
     employersAsFiled: gifts?.employersAsFiled ?? [],
     lobbyistsNamed: named,
+    nearClients: forms.nearClients,
     lobbyistGiftsElsewhere: items.length - tied.size,
     members,
   };

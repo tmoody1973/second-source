@@ -45,6 +45,7 @@ describe("getContributionsByLobbyist", () => {
       registrant: { id: expect.any(Number), name: "BALLARD PARTNERS" },
       lobbyist: { id: 65360, name: expect.stringContaining("BALLARD") },
       contribution_type: "feca",
+      contribution_type_display: "FECA",
       contributor_name: "SELF",
       payee_name: "RANDY FINE FOR CONGRESS",
       honoree_name: "Congressman Randy Fine",
@@ -88,24 +89,51 @@ describe("getContributionsByLobbyist", () => {
   });
 });
 
+describe("LD-203 item types", () => {
+  it("reads each item's type with lda.gov's own name for it (a K&L Gates lobbyist's 2026 mid-year report, recorded 2026-12-18)", async () => {
+    const r = await getContributionsByLobbyist(153036, [2026], { fetchImpl: (async () => json(fx("contributions-he-9b7810a6.json"))) as unknown as typeof fetch });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows.map((i) => [i.contribution_type, i.contribution_type_display, i.amount])).toEqual([
+      ["he", "Honorary Expenses", 250],
+      ["he", "Honorary Expenses", 125],
+    ]);
+  });
+});
+
 describe("lobbyistsOnClientForms", () => {
   const forms = (async (u: URL) => (new URL(String(u)).searchParams.get("filing_year") === "2026" ? json(fx("filings-client-anthropic-2026.json")) : json(EMPTY))) as unknown as typeof fetch;
 
+  const COMPANY = { search: "Anthropic", companyNames: ["Anthropic", "Anthropic, PBC"] };
+
   it("lists each lobbyist id once, with the forms that name them and the client names those forms carry", async () => {
-    const r = await lobbyistsOnClientForms("Anthropic", [2025, 2026], { fetchImpl: forms });
+    const r = await lobbyistsOnClientForms(COMPANY, [2025, 2026], { fetchImpl: forms });
     if (r.status !== "ok") throw new Error("expected ok");
     const by = Object.fromEntries(r.rows.map((l) => [l.id, l]));
     expect(by[65360]).toMatchObject({ name: "BRIAN BALLARD", firstQuarterNamed: "2026-Q1", firstNamedOn: "2026-01-01", clientNames: ["ANTHROPIC, PBC"] });
     expect(by[65360]?.forms.map((f) => f.filing_uuid).sort()).toEqual(["8db3955e-600c-4e0a-8944-91a7878ae110", "ca8b4015-a7ac-47e8-a198-9c6ffd429694"]);
     expect(by[153908]).toMatchObject({ firstQuarterNamed: "2026-Q2", firstNamedOn: "2026-04-01" });
-    // lda.gov's client search is by substring: a form filed for "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" comes back too, and
-    // says so; it is never folded into another record.
-    expect(by[96834]?.clientNames).toEqual(["AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC"]);
     expect(new Set(r.rows.map((l) => l.id)).size).toBe(r.rows.length);
   });
 
+  it("counts a client record only when its name is the company's, exactly or by family; any other client the substring search returned is a near client and its lobbyists are not counted", async () => {
+    const r = await lobbyistsOnClientForms(COMPANY, [2025, 2026], { fetchImpl: forms });
+    if (r.status !== "ok") throw new Error("expected ok");
+    // lda.gov's client search is by substring: client 54583, "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC", comes back too.
+    expect(r.nearClients).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
+    // Its lobbyist (id 96834, named only on that form) is not among the company's lobbyists.
+    expect(r.rows.map((l) => l.id)).not.toContain(96834);
+    expect(r.rows.flatMap((l) => l.forms.map((f) => f.client.id))).not.toContain(54583);
+  });
+
+  it("the match is by name family only: given just \"Anthropic\", the \"ANTHROPIC, PBC\" records are near clients too", async () => {
+    const r = await lobbyistsOnClientForms({ search: "Anthropic", companyNames: ["Anthropic"] }, [2026], { fetchImpl: forms });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.nearClients.map((c) => c.id).sort()).toEqual([54583, 70749, 72378]);
+    expect(r.rows.every((l) => l.forms.every((f) => f.client.id === 59201))).toBe(true);
+  });
+
   it("could not check when a year's forms do not answer", async () => {
-    const r = await lobbyistsOnClientForms("Anthropic", [2025, 2026], {
+    const r = await lobbyistsOnClientForms(COMPANY, [2025, 2026], {
       sleepImpl: noSleep,
       fetchImpl: (async (u: URL) => (new URL(String(u)).searchParams.get("filing_year") === "2025" ? json("{}", 500) : forms(u))) as typeof fetch,
     });

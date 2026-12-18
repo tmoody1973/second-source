@@ -1,5 +1,6 @@
 import { getJson, type GetJsonOpts } from "./http";
 import type { CouldNotCheck, SourceResult, Truncated } from "./result";
+import { familyKey } from "@/lib/bill/rank";
 
 const BASE = "https://lda.gov/api/v1/";
 const DEFAULT_MAX_PAGES = 20; // ponytail: 25 rows a page; raise per call for a wide search
@@ -430,7 +431,7 @@ export function amountOf(filing: LdaFiling): { usd: number | null; kind: "income
 type LdaPerson = { id: number; first_name?: string | null; middle_name?: string | null; last_name?: string | null };
 const personName = (p: LdaPerson): string => [p.first_name, p.last_name].filter((x) => x && x.trim() !== "").join(" ").trim();
 
-type RawItem = { contribution_type?: string; contributor_name?: string; payee_name?: string; honoree_name?: string; amount?: string | number; date?: string | null };
+type RawItem = { contribution_type?: string; contribution_type_display?: string; contributor_name?: string; payee_name?: string; honoree_name?: string; amount?: string | number; date?: string | null };
 type RawReport = {
   filing_uuid: string;
   filing_type: string;
@@ -454,7 +455,10 @@ export type LdaContributionItem = {
   filing_document_url: string | null;
   registrant: { id: number; name: string } | null;
   lobbyist: { id: number; name: string };
+  /** lda.gov's code: "feca" (a campaign contribution under FECA), "he", "me", "ple", "pic". */
   contribution_type: string | null;
+  /** lda.gov's own name for the type ("FECA", "Honorary Expenses", "Meeting Expenses"). */
+  contribution_type_display: string | null;
   /** "SELF" when the lobbyist gave; otherwise the name the form gives. */
   contributor_name: string | null;
   payee_name: string | null;
@@ -513,6 +517,7 @@ function toItems(f: RawReport & { amends?: string[] }): LdaContributionItem[] {
     return [{
       ...base,
       contribution_type: nonEmpty(i.contribution_type),
+      contribution_type_display: nonEmpty(i.contribution_type_display),
       contributor_name: nonEmpty(i.contributor_name),
       payee_name: nonEmpty(i.payee_name),
       honoree_name: nonEmpty(i.honoree_name),
@@ -585,32 +590,53 @@ export type ClientLobbyist = {
 
 const QUARTER: Record<string, number> = { first_quarter: 1, second_quarter: 2, mid_year: 2, third_quarter: 3, fourth_quarter: 4, year_end: 4 };
 
+/** A client record the substring search returned whose name is not the company's: listed, its lobbyists never counted. */
+export type NearClient = { id: number; name: string };
+export type ClientForms = SourceResult<ClientLobbyist> & { nearClients: readonly NearClient[] };
+
+const plainName = (s: string): string => s.toUpperCase().replace(/[^\p{L}\d]+/gu, " ").trim();
+
+/** The client record is the company's: its name equals one of the company's names, as written (case and punctuation aside) or
+ *  by name family (familyKey, lib/bill/rank.ts). Nothing looser: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" is not "Anthropic". */
+const isCompany = (clientName: string, companyNames: readonly string[]): boolean =>
+  companyNames.some((n) => plainName(n) === plainName(clientName) || familyKey(n) === familyKey(clientName));
+
 /**
- * Every lobbyist id on the client's LD-2 forms (registrations and reports, amendments applied) for these filing years. lda.gov's
- * client_name search is by substring, so the forms' own client names are returned for the person to read.
+ * Every lobbyist id on the company's LD-2 forms (registrations and reports, amendments applied) for these filing years. lda.gov's
+ * client_name search is by substring, so the forms are grouped by client id, and only client records whose name is one of
+ * `companyNames` (isCompany) count; every other client returned is in `nearClients`, and its lobbyists are in no list.
  */
-export async function lobbyistsOnClientForms(clientName: string, years: readonly number[], opts: LdaOpts = {}): Promise<SourceResult<ClientLobbyist>> {
+export async function lobbyistsOnClientForms(
+  q: { search: string; companyNames: readonly string[] },
+  years: readonly number[],
+  opts: LdaOpts = {},
+): Promise<ClientForms> {
   const filings: LdaFiling[] = [];
   let fetchedAt = "";
   let truncated: Truncated | undefined;
   for (const y of years) {
-    const r = await searchFilings({ client_name: clientName, filing_year: y }, opts);
-    if (r.status === "could_not_check") return r;
+    const r = await searchFilings({ client_name: q.search, filing_year: y }, opts);
+    if (r.status === "could_not_check") return { ...r, nearClients: [] };
     fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
     if (r.status === "ok") {
       filings.push(...r.rows);
       truncated ??= r.truncated;
     }
   }
+  const near = new Map<number, NearClient>();
   const by = new Map<number, { id: number; name: string; first: [number, number]; forms: Map<string, ClientLobbyist["forms"][number]>; clientNames: Set<string> }>();
   for (const f of filings) { // searchFilings has applied the amendments
-    const q = QUARTER[f.filing_period ?? ""];
     const client = { id: f.client?.id ?? 0, name: f.client?.name ?? "" };
+    if (!isCompany(client.name, q.companyNames)) {
+      near.set(client.id, client);
+      continue;
+    }
+    const q4 = QUARTER[f.filing_period ?? ""];
     for (const a of f.lobbying_activities ?? []) {
       for (const l of (a.lobbyists as readonly { lobbyist?: LdaPerson }[] | undefined) ?? []) {
         const p = l.lobbyist;
         if (p?.id == null) continue;
-        const at: [number, number] = [f.filing_year, q ?? 1]; // ponytail: a period lda.gov does not name counts as the year's start
+        const at: [number, number] = [f.filing_year, q4 ?? 1]; // ponytail: a period lda.gov does not name counts as the year's start
         const cur = by.get(p.id) ?? { id: p.id, name: personName(p), first: at, forms: new Map(), clientNames: new Set<string>() };
         if (at[0] < cur.first[0] || (at[0] === cur.first[0] && at[1] < cur.first[1])) cur.first = at;
         cur.forms.set(f.filing_uuid, {
@@ -622,7 +648,8 @@ export async function lobbyistsOnClientForms(clientName: string, years: readonly
       }
     }
   }
-  if (by.size === 0) return { status: "none", fetchedAt };
+  const nearClients = [...near.values()].sort((a, b) => a.id - b.id);
+  if (by.size === 0) return { status: "none", fetchedAt, nearClients };
   const rows: ClientLobbyist[] = [...by.values()].map((x) => ({
     id: x.id,
     name: x.name,
@@ -631,5 +658,5 @@ export async function lobbyistsOnClientForms(clientName: string, years: readonly
     forms: [...x.forms.values()],
     clientNames: [...x.clientNames].sort(),
   }));
-  return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated } : {}) };
+  return { status: "ok", rows, fetchedAt, nearClients, ...(truncated ? { truncated } : {}) };
 }

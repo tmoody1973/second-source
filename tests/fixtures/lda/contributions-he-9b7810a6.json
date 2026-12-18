@@ -1,0 +1,80 @@
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "url": "https://lda.gov/api/v1/contributions/9b7810a6-9f97-4106-b1f2-981812226eca/",
+      "filing_uuid": "9b7810a6-9f97-4106-b1f2-981812226eca",
+      "filing_type": "MM",
+      "filing_type_display": "Mid-Year Report",
+      "filing_year": 2026,
+      "filing_period": "mid_year",
+      "filing_period_display": "Mid-Year (Jan 1 - Jun 30)",
+      "filing_document_url": "https://lda.gov/filings/public/contribution/9b7810a6-9f97-4106-b1f2-981812226eca/print/",
+      "filing_document_content_type": "text/html",
+      "filer_type": "lobbyist",
+      "filer_type_display": "Lobbyist",
+      "dt_posted": "2026-06-30T09:18:35-04:00",
+      "comments": null,
+      "state_display": "District of Columbia",
+      "country": "US",
+      "country_display": "United States of America",
+      "registrant": {
+        "id": 32098,
+        "url": "https://lda.gov/api/v1/registrants/32098/",
+        "house_registrant_id": 31355,
+        "name": "K&L GATES, LLP",
+        "description": "Law firm",
+        "address_1": "1601 K Street, NW",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20006",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "DINA KERLEY",
+        "contact_telephone": "+1 202-661-3767",
+        "dt_updated": "2026-07-29T12:32:27.232424-04:00"
+      },
+      "lobbyist": {
+        "id": 153036,
+        "prefix": null,
+        "prefix_display": null,
+        "first_name": "MICHAEL",
+        "nickname": null,
+        "middle_name": null,
+        "last_name": "HEARD SNOW",
+        "suffix": null,
+        "suffix_display": null
+      },
+      "no_contributions": false,
+      "pacs": [],
+      "contribution_items": [
+        {
+          "contribution_type": "he",
+          "contribution_type_display": "Honorary Expenses",
+          "contributor_name": "SELF",
+          "payee_name": "ERIC CHUNG FOR MICHIGAN",
+          "honoree_name": "Eric Chung",
+          "amount": "250.00",
+          "date": "2026-04-14"
+        },
+        {
+          "contribution_type": "he",
+          "contribution_type_display": "Honorary Expenses",
+          "contributor_name": "SELF",
+          "payee_name": "ERIC CHUNG FOR MICHIGAN",
+          "honoree_name": "Eric Chung",
+          "amount": "125.00",
+          "date": "2026-02-12"
+        }
+      ]
+    }
+  ]
+}

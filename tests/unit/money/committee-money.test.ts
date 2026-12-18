@@ -47,7 +47,7 @@ const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
   // Warner's committee answers with the recorded Anthropic-employer rows; Rounds's with none.
   getEmployerGifts: (q) => getEmployerGifts(q, { fetchImpl: thenEmpty(fx("fec/schedule-a-employer-anthropic-C00438713.json")) }),
   getContributionsFrom: (q) => getContributionsFrom(q, { fetchImpl: thenEmpty(fx("fec/contributions-from-C00946111.json")) }),
-  lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist], fetchedAt: "t" }),
+  lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist], fetchedAt: "t", nearClients: [{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }] }),
   getContributionsByLobbyist: async (id, years) => {
     const j = JSON.parse(fx("lda/contributions-lobbyist-65360.json"));
     return getContributionsByLobbyist(id, years, { fetchImpl: ldaByYear(j) });
@@ -172,6 +172,7 @@ describe("committeeMoney", () => {
     expect(w.lobbyists.near.map((x) => x.amount)).toEqual([1000]);
     expect(w.lobbyists.named).toEqual([{ id: 65360, name: "BRIAN BALLARD" }]);
     expect(r.lobbyistsNamed.map((l) => l.id)).toEqual([65360]);
+    expect(r.nearClients).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
     // The other items on the reports went to people outside the committee: counted, not drawn.
     expect(r.lobbyistGiftsElsewhere).toBeGreaterThan(0);
   });
