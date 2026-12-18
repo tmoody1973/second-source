@@ -98,6 +98,9 @@ describe("POST /api/learn/bill", () => {
     expect(late.story.empty).toMatch(/^Could not check\./);
     const many = (await (await learnBill(guest(), "s1367-119", ok, Promise.resolve({ status: "not_counted", reason: "partial" }))).json()) as { story: LearnStory };
     expect(many.story.empty).toMatch(/^Too many forms name S\. 1367/);
+    // lda.gov too busy to answer every page (the CHIPS run, 2026-12-17): part was read, and the story says so.
+    const part = (await (await learnBill(guest(), "s1367-119", ok, Promise.resolve({ status: "ok", rows: [], searched: [], busy: { read: 25, of: 508 } }))).json()) as { story: LearnStory };
+    expect(part.story.empty).toMatch(/^Could not check\./);
   });
 
   it("only bills of the current Congress, and only real ids", async () => {

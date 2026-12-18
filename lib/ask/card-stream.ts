@@ -7,6 +7,7 @@ import { billCard, type BillLobbying, type BillResult } from "@/lib/bill/card";
 import type { CardStages } from "@/lib/bill/load";
 import { rosterEntry } from "@/lib/member/roster";
 import { billCardStatement } from "@/lib/panel/statements";
+import { onWait } from "@/lib/sources/http";
 import type { ActivityState, StreamEvent } from "@/lib/stream/events";
 
 export type CardStream = {
@@ -29,6 +30,8 @@ type Options = {
   modelStarted: () => boolean;
   at?: () => number;
   today?: string;
+  /** Hears each wait lda.gov asks for (lib/sources/http.ts); returns the way to stop listening. */
+  onLdaWait?: (fn: (sec: number) => void) => () => void;
 };
 
 const BILL_STATE: Record<BillResult["status"], ActivityState> = { ok: "done", none: "none", could_not_check: "could_not_check" };
@@ -41,8 +44,8 @@ export function streamCard(o: Options): CardStream {
   let result: BillResult | null = null; // set once the facts are sent
   let counted = false;
   let finished = false;
-  const activity = (id: string, step: "get_bill" | "count_bill", state: ActivityState, count?: number) =>
-    o.send({ type: "activity", atMs: at(), id, step, state, source: step === "get_bill" ? "congress" : "lda", detail: o.label, ...(count !== undefined ? { count } : {}) });
+  const activity = (id: string, step: "get_bill" | "count_bill", state: ActivityState, count?: number, more: { busy?: true; waitSec?: number } = {}) =>
+    o.send({ type: "activity", atMs: at(), id, step, state, source: step === "get_bill" ? "congress" : "lda", detail: o.label, ...(count !== undefined ? { count } : {}), ...more });
   const card = (r: BillResult, l: BillLobbying): StreamEvent => {
     const text = `${billCardStatement(billCard({ nodeId: o.nodeId, result: r, lobbying: l, today, roster: rosterEntry }))}\n`;
     o.pin("bill_card", text);
@@ -51,6 +54,10 @@ export function streamCard(o: Options): CardStream {
 
   activity("card:bill", "get_bill", "running");
   activity("card:count", "count_bill", "running");
+  // A 429 pauses every lda.gov request in this process (lib/sources/http.ts), this count's among them: its row says how long.
+  const unhear = (o.onLdaWait ?? ((fn) => onWait("lda", fn)))((sec) => {
+    if (!counted && !finished) activity("card:count", "count_bill", "running", undefined, { waitSec: sec });
+  });
 
   const first = o.stages.bill.then(
     (r) => {
@@ -69,13 +76,15 @@ export function streamCard(o: Options): CardStream {
   void first.then(() => o.stages.lobbying).then(
     (l) => {
       counted = true;
+      unhear();
       if (finished || result === null) return;
       o.send(card(result, l));
-      if (l.status === "ok") activity("card:count", "count_bill", "done", l.rows.length);
+      if (l.status === "ok") activity("card:count", "count_bill", "done", l.rows.length, l.busy ? { busy: true } : {});
       else activity("card:count", "count_bill", "could_not_check");
     },
     (e: unknown) => {
       counted = true;
+      unhear();
       console.error(`ask: the bill card's count failed (${e instanceof Error ? e.constructor.name : typeof e})`);
       if (finished) return;
       if (result !== null) o.send(card(result, { status: "not_counted", reason: "could_not_check" }));
@@ -88,6 +97,7 @@ export function streamCard(o: Options): CardStream {
     finish() {
       if (finished) return [];
       finished = true;
+      unhear();
       return result !== null && !counted ? [card(result, LATE)] : [];
     },
   };

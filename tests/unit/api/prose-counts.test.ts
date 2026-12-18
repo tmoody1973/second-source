@@ -19,6 +19,14 @@ describe("the server's coverage line", () => {
   });
 });
 
+// The CHIPS run (2026-12-17): lda.gov too busy to answer every page. The line says what was read and that it is not all.
+describe("the coverage line when lda.gov was busy", () => {
+  it("says the forms read are not all there are, in both wordings", () => {
+    expect(coverageLine({ filings: 120, truncated: true, busy: true, hunted: null }, false)).toBe("What the app read: 120 filings from the Senate LDA search before lda.gov was busy; the rest were not read, so this is not the full count.");
+    expect(coverageLine({ filings: 120, truncated: true, busy: true, hunted: 40 }, true)).toBe("What the app read: 120 government forms from the lobbying search before lda.gov was busy; the rest were not read, so this is not the full count. 40 of them were checked for possible leads.");
+  });
+});
+
 describe("a first answer's TextBlock", () => {
   const line = coverageLine({ filings: 41, truncated: false, hunted: 40 }, false);
 

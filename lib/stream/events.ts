@@ -18,6 +18,10 @@ export type Activity = {
   detail?: string;
   /** A search the source cut short: `count` is the filings returned, not all there are. */
   truncated?: true;
+  /** lda.gov was too busy to answer every page: `count` is what was read, and the rest was not (the CHIPS run, 2026-12-17). */
+  busy?: true;
+  /** A running step: lda.gov answered 429 and asked the app to wait this many seconds before asking again. */
+  waitSec?: number;
   /** Lead hunts: the filings they ran over, of those they were given. */
   hunted?: number;
   of?: number;

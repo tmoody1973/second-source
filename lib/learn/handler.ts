@@ -130,11 +130,13 @@ export async function handleLearnBill(req: Request, deps: LearnBillDeps): Promis
     question: null,
     bill: walkBill,
     rows: lobbying.status === "ok" ? lobbying.rows : [],
-    onRecord: lobbying.status === "ok" ? lobbying.rows.length : null,
+    // A list lda.gov was too busy to finish is not every form on record (the CHIPS run, 2026-12-17).
+    onRecord: lobbying.status === "ok" && !lobbying.busy ? lobbying.rows.length : null,
     searchCut: null,
+    busy: lobbying.status === "ok" && lobbying.busy ? { ...lobbying.busy } : null,
     leftOff: 0,
     otherBills: [],
-    none: bill.status !== "ok" || lobbying.status !== "ok" ? (lobbying.status === "not_counted" && lobbying.reason === "partial" ? "too_many" : "could_not_check") : "no_records",
+    none: bill.status !== "ok" || lobbying.status !== "ok" || lobbying.busy ? (lobbying.status === "not_counted" && lobbying.reason === "partial" ? "too_many" : "could_not_check") : "no_records",
     today,
     search: { href: `/?q=${encodeURIComponent(searchQuestion(label, walkBill.title))}`, label: "Search the records yourself" },
   };

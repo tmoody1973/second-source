@@ -167,8 +167,12 @@ export function investigationInput(s: InvestigationState, o: { today: string; qu
   const cards = s.code.filter((c) => c.target === "panel" && /^\s*bill_card\s*=\s*BillTimeline\(/.test(c.text)).flatMap((c) => readBillCard(c.text) ?? []);
   const card = billId ? ([...cards].reverse().find((c) => c.bill.label === billLabelOf(billId)) ?? null) : null;
   const rows = rowsOf(billId ? lda.filter((l) => touches(l, billId)) : lda, label);
-  const counted = card?.lobbying && "counted" in card.lobbying ? card.lobbying.counted : null;
-  const cut = s.work?.entries.find((e) => e.step === "search_lobbying" && e.truncated && e.count !== undefined)?.count ?? null;
+  const cardBusy = card?.lobbying && "counted" in card.lobbying ? (card.lobbying.busy ?? null) : null;
+  const counted = card?.lobbying && "counted" in card.lobbying && !cardBusy ? card.lobbying.counted : null;
+  const searched = s.work?.entries.find((e) => e.step === "search_lobbying" && e.truncated && e.count !== undefined);
+  // lda.gov too busy to finish (the CHIPS run, 2026-12-17): part was read, which is not "its first N".
+  const busy = cardBusy ?? (searched?.busy ? {} : null);
+  const cut = searched && !searched.busy ? (searched.count ?? null) : null;
   const leftOff = new Set(s.notices.flatMap((n) => (n.event.type === "node_capped" ? [n.event.nodeId] : []))).size;
   const couldNot = s.notices.some((n) => n.event.type === "could_not_check" && n.event.source === "lda");
   const anySolid = links.some((l) => isSolid(l.tier));
@@ -179,6 +183,7 @@ export function investigationInput(s: InvestigationState, o: { today: string; qu
     rows,
     onRecord: counted,
     searchCut: cut,
+    busy,
     leftOff,
     otherBills: bills.filter((b) => b.id !== billId).map((b) => billLabelOf(b.id)),
     none: couldNot ? "could_not_check" : lda.length === 0 && anySolid ? "not_lobbying" : "no_records",

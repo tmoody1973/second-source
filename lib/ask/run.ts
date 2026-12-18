@@ -221,7 +221,7 @@ function cardStages(deps: AskDeps, nodeId: string): CardStages | null {
 /** The coverage line's facts: every search's filings and the filings the hunts ran over, as the activity reported them. */
 function readFrom(r: Read, a: Activity): Read {
   if (a.state !== "done") return r;
-  if (a.step === "search_lobbying") return { ...r, filings: r.filings + (a.count ?? 0), truncated: r.truncated || a.truncated === true };
+  if (a.step === "search_lobbying") return { ...r, filings: r.filings + (a.count ?? 0), truncated: r.truncated || a.truncated === true, ...(r.busy || a.busy === true ? { busy: true } : {}) };
   if ((a.step === "hunts" || a.step === "run_hunts") && a.hunted !== undefined) return { ...r, hunted: (r.hunted ?? 0) + a.hunted };
   return r;
 }

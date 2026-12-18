@@ -36,7 +36,7 @@ const closeModel = (es: readonly Entry[], at: number): readonly Entry[] => es.ma
 const stopRunning = (es: readonly Entry[], at: number): readonly Entry[] => es.map((x) => (x.endMs === null ? { ...x, state: "failed", endMs: at, stopped: true } : x));
 
 function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
-  const { id, step, state, source, count, detail, truncated, hunted, of } = a;
+  const { id, step, state, source, count, detail, truncated, busy, waitSec, hunted, of } = a;
   const was = l.entries.find((x) => x.id === id);
   const next: Entry = {
     id, step, state,
@@ -44,6 +44,9 @@ function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
     ...(count !== undefined ? { count } : {}),
     ...((detail ?? was?.detail) ? { detail: detail ?? was?.detail } : {}),
     ...(truncated ? { truncated } : {}),
+    ...(busy ? { busy } : {}),
+    // A wait lda.gov asked for is said while the step runs; an update without one keeps the last.
+    ...(state === "running" && (waitSec ?? was?.waitSec) !== undefined ? { waitSec: waitSec ?? was?.waitSec } : {}),
     ...(hunted !== undefined && of !== undefined ? { hunted, of } : {}),
     startMs: was?.startMs ?? at,
     endMs: state === "running" ? null : at,
@@ -113,8 +116,11 @@ function words(x: Entry): [string, string, string] {
 }
 
 // Hunts raise possible leads; "leads" alone is what the map's status line counts (fix round 1: "18 leads" beside "0 leads").
+const BUSY = "lda.gov was busy, the rest not read";
 function countWords(x: Entry): string {
   if (x.count === undefined) return "";
+  if (x.busy && x.step === "search_lobbying") return ` · ${x.count} read; ${BUSY}`;
+  if (x.busy && x.step === "count_bill") return ` · ${plural(x.count, "filing", "filings")} read; ${BUSY}`;
   if (x.step === "search_lobbying") return x.count === 0 ? " · no records found" : x.truncated ? ` · first ${x.count} returned` : ` · ${x.count} found`;
   if (x.step === "hunts" || x.step === "run_hunts") return ` · ${x.count === 0 ? "no possible leads" : plural(x.count, "possible lead", "possible leads")}`;
   if (x.step === "count_bill") return x.count === 0 ? " · no records found" : ` · ${plural(x.count, "filing", "filings")}`;
@@ -131,7 +137,7 @@ function entryRow(x: Entry, now: number): WorkRow {
   const [running, done, thing] = words(x);
   const state: RowState = x.state === "done" && x.count === 0 && x.step === "search_lobbying" ? "none" : x.state;
   const label =
-    state === "running" ? `${running}${where(x)}`
+    state === "running" ? `${running}${where(x)}${x.waitSec !== undefined ? ` · lda.gov asked us to wait ${x.waitSec} s` : ""}`
     : state === "done" ? `${done}${covered(x)}${where(x)}${countWords(x)}`
     : state === "none" ? `${done}${where(x)} · no records found`
     : state === "could_not_check" ? `Could not check ${thing}${where(x)}`

@@ -108,6 +108,12 @@ describe("results cut short", () => {
     expect(walkStory(base({ from: "map" })).count.shown).toBe("These are the forms drawn on this map. Other forms on record may name S. 1367 too.");
     expect(walkStory(base({ from: "map", onRecord: 3 })).count.shown).toBeNull();
   });
+  // The CHIPS run (2026-12-17): lda.gov too busy to answer every page. The walkthrough says it read only part.
+  it("lda.gov busy: says part was read and never gives a count as the whole; nothing read is could not check, not no records", () => {
+    expect(walkStory(base({ busy: { read: 50, of: 508 } })).count.shown).toBe("lda.gov was busy, so the app read 50 of 508 search results for S. 1367 and the rest were not read. More organizations may have lobbied on it.");
+    expect(walkStory(base({ busy: {} })).count.shown).toBe("lda.gov was busy, so the app read only part of the search results for S. 1367 and the rest were not read. More organizations may have lobbied on it.");
+    expect(walkStory(base({ rows: [], busy: {}, none: "could_not_check" })).empty).toMatch(/^Could not check\./);
+  });
   it("asks about the map when the forms are the map's", () => {
     expect(walkStory(base({ from: "map" })).ask).toBe("How many companies and groups on this map lobbied on it?");
   });

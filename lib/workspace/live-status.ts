@@ -37,6 +37,8 @@ function phrase(x: Step): [string, string] {
 export function liveStatus(l: WorkLog, plain: boolean): string | null {
   if (l.phase !== "running") return null;
   const parts = new Set(l.entries.filter((x) => x.endMs === null).map((x) => phrase(x)[plain ? 1 : 0]));
+  const wait = Math.max(-1, ...l.entries.filter((x) => x.endMs === null && x.waitSec !== undefined).map((x) => x.waitSec as number));
+  if (wait >= 0) parts.add(`lda.gov asked us to wait ${wait} s`);
   if (l.mapStartMs !== null && l.panelStartMs === null) parts.add(plain ? "Drawing the map" : "Writing the map");
   if (l.panelStartMs !== null) parts.add(plain ? "Filling your panel" : "Filling the panel");
   return parts.size > 0 ? [...parts].join(" · ") : "Starting";

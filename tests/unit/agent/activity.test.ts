@@ -45,6 +45,11 @@ describe("activityTracker", () => {
     ]);
   });
 
+  it("a bill search lda.gov was too busy to finish says so (the CHIPS run, 2026-12-17)", () => {
+    const out = run(req("c1", "search_lobbying"), settled("c1", { status: "ok", source: "lda", records: [{}, {}], truncated: true, busy: true }));
+    expect(out.at(-1)).toEqual({ id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 2, truncated: true, busy: true });
+  });
+
   it("run_hunts: the filings it could hunt out of those it was given", () => {
     const out = run(req("c2", "run_hunts", { filingUuids: ["a", "b", "c"] }), settled("c2", { status: "ok", hunted: 2, notInCache: ["c"], leadCount: 4, leads: [] }));
     expect(out.at(-1)).toEqual({ id: "c2", step: "run_hunts", state: "done", count: 4, hunted: 2, of: 3 });

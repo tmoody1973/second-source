@@ -18,7 +18,7 @@ function billDetail(input: unknown): string | undefined {
 }
 
 type Hunted = { hunted?: unknown; notInCache?: unknown };
-type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
+type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; busy?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
 const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 function settledState(outcome: unknown, status: unknown): ActivityState {
@@ -74,7 +74,7 @@ export function activityTracker(): (e: Ev) => Activity[] {
       const state = settledState(d.outcome, o.status);
       const source = typeof o.source === "string" && SOURCES.has(o.source) ? (o.source as SourceName) : SOURCE[call.step];
       const done = state === "done";
-      const extra = done && call.step === "search_lobbying" && o.truncated === true ? { truncated: true as const } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
+      const extra = done && call.step === "search_lobbying" && o.truncated === true ? { truncated: true as const, ...(o.busy === true ? { busy: true as const } : {}) } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
       const out: Activity[] = [tidy({ id, step: call.step, state, source, count: done ? countOf(call.step, o) : undefined, detail: call.detail, ...extra })];
       if (call.step === "search_lobbying" && done && o.hunts) {
         const h = o.hunts;

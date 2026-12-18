@@ -5,7 +5,8 @@
 import { withoutBills } from "@/lib/sources/lda";
 
 /** What the first answer's searches returned, summed from the agent's own activity (lib/ask/activity.ts). */
-export type Read = { filings: number; truncated: boolean; hunted: number | null };
+/** `busy`: lda.gov was too busy to answer every page, so `filings` is what was read, not all there are. */
+export type Read = { filings: number; truncated: boolean; busy?: boolean; hunted: number | null };
 
 const filingsWord = (n: number, plain: boolean) => `${n} ${plain ? (n === 1 ? "government form" : "government forms") : n === 1 ? "filing" : "filings"}`;
 
@@ -13,6 +14,11 @@ const filingsWord = (n: number, plain: boolean) => `${n} ${plain ? (n === 1 ? "g
 export function coverageLine(r: Read, plain: boolean): string {
   if (r.filings <= 0) return "";
   const search = plain ? "the lobbying search" : "the Senate LDA search";
+  if (r.busy) {
+    const head = `What the app read: ${filingsWord(r.filings, plain)} from ${search} before lda.gov was busy; the rest were not read, so this is not the full count.`;
+    if (r.hunted === null || r.hunted <= 0) return head;
+    return plain ? `${head} ${r.hunted} of them were checked for possible leads.` : `${head} The lead hunts ran on ${r.hunted} of them.`;
+  }
   const head = r.truncated ? `What the app read: the first ${filingsWord(r.filings, plain)} ${search} returned` : `What the app read: ${filingsWord(r.filings, plain)} from ${search}`;
   if (r.hunted === null || r.hunted <= 0) return `${head}.`;
   return plain ? `${head}; ${r.hunted} of them were checked for possible leads.` : `${head}; the lead hunts ran on ${r.hunted} of them.`;

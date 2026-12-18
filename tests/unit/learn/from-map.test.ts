@@ -99,4 +99,11 @@ describe("missing pieces read from the map", () => {
     const story = walkStory(investigationInput({ ...s, work } as InvestigationState, { today: TODAY }));
     expect(story.count.shown).toMatch(/^The search sent back only its first 41 forms/);
   });
+  it("a search lda.gov was too busy to finish says part was read, not that it sent back its first ones (the CHIPS run)", () => {
+    const s = stateOf(live);
+    const work = { question: "q", t0: 0, phase: "done" as const, entries: [{ id: "t", step: "search_lobbying" as const, state: "done" as const, source: "lda" as const, count: 41, truncated: true, busy: true, startMs: 0, endMs: 1, first: false }], boxes: 0, mapStartMs: null, panelStartMs: null, endMs: 1, serverMs: null };
+    const story = walkStory(investigationInput({ ...s, work } as InvestigationState, { today: TODAY }));
+    expect(story.count.shown).toMatch(/^lda\.gov was busy, so the app read only part of the search results/);
+    expect(story.count.shown).not.toMatch(/first 41/);
+  });
 });

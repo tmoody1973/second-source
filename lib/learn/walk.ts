@@ -39,6 +39,8 @@ export type WalkInput = {
   readonly onRecord: number | null;
   /** The search sent back only its first N filings. */
   readonly searchCut: number | null;
+  /** lda.gov was too busy to answer every page: search results read of those listed, when known (the CHIPS run, 2026-12-17). */
+  readonly busy?: { readonly read?: number; readonly of?: number } | null;
   /** Boxes the map left off (its cap). */
   readonly leftOff: number;
   /** Other bills on the map, by label. */
@@ -151,11 +153,18 @@ function emptyText(i: WalkInput): string {
 
 function shownText(i: WalkInput, forms: number, bill: string | null): string | null {
   const ofRecord = bill && i.onRecord !== null && i.onRecord > forms;
+  const what = bill ? ` for ${bill}` : "";
+  const busy = i.busy
+    ? i.busy.read !== undefined && i.busy.of !== undefined
+      ? `lda.gov was busy, so the app read ${i.busy.read.toLocaleString("en-US")} of ${i.busy.of.toLocaleString("en-US")} search results${what} and the rest were not read. More organizations may have lobbied on it.`
+      : `lda.gov was busy, so the app read only part of the search results${what} and the rest were not read. More organizations may have lobbied on it.`
+    : null;
   const parts = [
+    ...(busy ? [busy] : []),
     ...(ofRecord ? [`These are ${forms.toLocaleString("en-US")} of the ${(i.onRecord as number).toLocaleString("en-US")} forms on record that name ${bill}, so more organizations may have lobbied on it.`] : []),
-    ...(i.searchCut !== null ? [`The search sent back only its first ${i.searchCut.toLocaleString("en-US")} forms, and there are more on record, so this is not every organization.`] : []),
+    ...(i.searchCut !== null && !busy ? [`The search sent back only its first ${i.searchCut.toLocaleString("en-US")} forms, and there are more on record, so this is not every organization.`] : []),
     ...(i.leftOff > 0 ? [`${plural(i.leftOff, "more box was", "more boxes were")} left off the map.`] : []),
-    ...(!ofRecord && i.searchCut === null && i.from === "map" && i.onRecord === null ? [`These are the forms drawn on this map. Other forms on record may name ${bill ?? "the same organizations"} too.`] : []),
+    ...(!busy && !ofRecord && i.searchCut === null && i.from === "map" && i.onRecord === null ? [`These are the forms drawn on this map. Other forms on record may name ${bill ?? "the same organizations"} too.`] : []),
   ];
   return parts.length > 0 ? parts.join(" ") : null;
 }

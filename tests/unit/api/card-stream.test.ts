@@ -24,6 +24,7 @@ const what = (e: StreamEvent) =>
   : e.type;
 
 function setup(modelStarted = false) {
+  const waits = new Set<(sec: number) => void>();
   const bill = deferred<BillResult>();
   const lobbying = deferred<BillLobbying>();
   const sent: StreamEvent[] = [];
@@ -31,8 +32,9 @@ function setup(modelStarted = false) {
   const card = streamCard({
     nodeId: "bill:s1367-119", label: "S. 1367", title: "Who lobbied on the NO FAKES Act (S. 1367)?", stages: { bill: bill.promise, lobbying: lobbying.promise },
     send: (e) => sent.push(e), pin: (name, text) => pins.set(name, text), modelStarted: () => modelStarted, today: "2026-12-17",
+    onLdaWait: (fn) => (waits.add(fn), () => waits.delete(fn)),
   });
-  return { bill, lobbying, sent, pins, card };
+  return { bill, lobbying, sent, pins, card, wait: (sec: number) => waits.forEach((fn) => fn(sec)), waits };
 }
 
 describe("the bill card, streamed in two steps", () => {
@@ -83,5 +85,18 @@ describe("the bill card, streamed in two steps", () => {
     expect(s.sent.map(what)).toEqual(["activity get_bill running", "activity count_bill running", "activity get_bill failed", "activity count_bill failed"]);
     expect(s.card.finish()).toEqual([]);
     expect(s.pins.size).toBe(0);
+  });
+
+  // The CHIPS run (2026-12-17): lda.gov answered 429 with a 46 s wait. The row and the status line say so while the count waits.
+  it("while the count runs, a wait lda.gov asked for is said on its row; it stops listening once the count lands", async () => {
+    const s = setup();
+    s.bill.resolve(ok);
+    await s.card.first;
+    s.wait(46);
+    expect(s.sent.at(-1)).toMatchObject({ type: "activity", id: "card:count", step: "count_bill", state: "running", waitSec: 46 });
+    s.lobbying.resolve({ ...counted, busy: { read: 50, of: 508 } } as BillLobbying);
+    await tick();
+    expect(s.sent.at(-1)).toMatchObject({ type: "activity", id: "card:count", state: "done", count: 2, busy: true });
+    expect(s.waits.size).toBe(0);
   });
 });

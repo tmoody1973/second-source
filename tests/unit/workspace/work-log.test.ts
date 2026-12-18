@@ -83,6 +83,25 @@ describe("the working view's rows", () => {
   });
 });
 
+// The CHIPS run (2026-12-17): lda.gov asked the app to wait, then was too busy to answer every page.
+describe("lda.gov busy", () => {
+  it("a running count says how long lda.gov asked us to wait; a finished one says what was read is not all", () => {
+    const waiting = feed([
+      [act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }), 0],
+      [act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346", waitSec: 46 }), 900],
+    ]);
+    expect(rows(waiting)[0]).toMatch(/^running \| .*H\.R\. 4346.* · lda\.gov asked us to wait 46 s/);
+    const done = feed([
+      [act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }), 0],
+      [act("card:count", "count_bill", "done", { source: "lda", detail: "H.R. 4346", count: 120, busy: true }), 900],
+      [act("c1", "search_lobbying", "done", { source: "lda", count: 40, truncated: true, busy: true }), 900],
+    ]);
+    expect(rows(done)[0]).toMatch(/· 120 filings read; lda\.gov was busy, the rest not read/);
+    expect(rows(done)[0]).not.toMatch(/wait/);
+    expect(rows(done)[1]).toMatch(/· 40 read; lda\.gov was busy, the rest not read/);
+  });
+});
+
 describe("fix round 1", () => {
   it("hunt counts read 'possible leads', so they never contradict the map's leads; partial coverage is named", () => {
     const l = feed([

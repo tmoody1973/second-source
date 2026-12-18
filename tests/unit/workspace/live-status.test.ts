@@ -42,6 +42,12 @@ describe("the one-line status", () => {
     expect(liveStatus(l, false)).toBe("Reading what came back");
   });
 
+  it("says when lda.gov asked us to wait, for as long as the step still runs (the CHIPS run, 2026-12-17)", () => {
+    const l = feed([act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }), act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346", waitSec: 46 })]);
+    expect(liveStatus(l, false)).toBe("Counting the filings that name H.R. 4346 · lda.gov asked us to wait 46 s");
+    expect(liveStatus(l, true)).toBe("Counting the forms that name H.R. 4346 · lda.gov asked us to wait 46 s");
+  });
+
   it("goes away when the answer is done or stops", () => {
     expect(liveStatus(feed([act("c1", "search_lobbying", "running"), { type: "done" }]), false)).toBeNull();
     expect(liveStatus(feed([act("c1", "search_lobbying", "running"), { type: "error", message: "x" }]), false)).toBeNull();
