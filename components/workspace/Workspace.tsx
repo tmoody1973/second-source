@@ -7,6 +7,7 @@ import { Renderer, type OpenUIError } from "@openuidev/react-lang";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Legend } from "@/components/map/Legend";
 import { MapProvider } from "@/components/map/map-context";
+import { useSimilarAnswers } from "./use-similar-answers";
 import { ToolProvider } from "@/components/testing/tool-context";
 import { mapUiLibrary } from "@/lib/openui/library";
 import { libraryFor, PERSON_LABELS } from "@/lib/openui/persons";
@@ -177,7 +178,11 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): above the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
   // A bill question's rank order travels in its client boxes' own statements (decision 039), so the map reads it from them.
-  const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown }), [inv.tap, inv.selectedNodeId, drawing]);
+  const similar = useSimilarAnswers(saved ? null : inv.investigationId, liveTools);
+  const mapCtx = useMemo(
+    () => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, ...(similar ? { similar } : {}) }),
+    [inv.tap, inv.selectedNodeId, drawing, similar],
+  );
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = !saved && inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);

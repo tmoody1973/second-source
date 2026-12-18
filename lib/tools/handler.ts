@@ -60,7 +60,7 @@ const SCHEMAS = {
   get_lead: z.object({ id }),
   get_links: z.object({ uuids: z.array(z.guid()).min(1).max(50) }),
   run_check: z.object({ leadId: id, investigationId: z.uuid(), checkId: z.string().min(1).max(100), personAnswer: z.enum(["rules_it_out", "does_not_rule_it_out"]).optional() }),
-  resolve_near_match: z.object({ investigationId: z.uuid(), a: nodeIdArg, b: nodeIdArg, decision: z.enum(NEAR_MATCH_DECISIONS), evidenceRefs: z.array(recordRefArg).max(50) }),
+  resolve_near_match: z.object({ investigationId: z.uuid(), a: nodeIdArg, b: nodeIdArg, decision: z.enum(NEAR_MATCH_DECISIONS), evidenceRefs: z.array(recordRefArg).max(50), displayOnly: z.boolean().optional() }),
   // Exactly one box: a box on the map, or the lead whose subject it is. Results come back as ids the server signed (SSRF).
   web_coverage: z.object(webBox).refine(oneBox, { message: "exactly one of nodeId and leadId" }),
   check_article: z.object({ ...webBox, resultId: z.string().min(3).max(4000) }).refine(oneBox, { message: "exactly one of nodeId and leadId" }),
@@ -91,7 +91,7 @@ async function nearMatchCall(a: Args<"resolve_near_match">, c: Ctx): Promise<Res
   if (!onMap.includes(a.a) || !onMap.includes(a.b)) return json(400, "Invalid request. Both boxes must be on this map.", c.cookie);
   if (a.decision === "confirm" && a.evidenceRefs.length === 0) return json(400, "Invalid request. evidenceRefs: a confirm needs at least one filing.", c.cookie);
   try {
-    await resolveNearMatch(c.db, { investigationId: a.investigationId, a: a.a as NodeId, b: a.b as NodeId, decision: a.decision, evidenceRefs: a.evidenceRefs as RecordRef[] });
+    await resolveNearMatch(c.db, { investigationId: a.investigationId, a: a.a as NodeId, b: a.b as NodeId, decision: a.decision, evidenceRefs: a.evidenceRefs as RecordRef[], displayOnly: a.displayOnly });
   } catch {
     return json(409, "That pair could not be changed: a confirmed or rejected pair is final.", c.cookie);
   }

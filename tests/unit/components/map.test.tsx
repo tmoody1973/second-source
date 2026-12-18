@@ -494,6 +494,41 @@ describe("unique accessible names on a map of same-name records", () => {
     expect(screen.getByRole("link", { name: `From ACME CORPORATION (client record 3) to H.R. 4346 CHIPS and Science Act, lobbied on, Q4 2022, form ending ${ref(4).slice(-8)}` })).toBeTruthy();
   });
 
+  // Ruling 6 (decision 039; rule 3): the dashed similar-name line opens the near-match choice, by keyboard, for display only.
+  const withSimilar = (decided: ReadonlyMap<string, "confirm" | "reject">, decide = vi.fn(async () => {})) => {
+    render(
+      <RecordProvider value={{ recordFor: () => null, onRetry: () => {} }}>
+        <MapProvider value={{ onSelectNode: () => {}, similar: { decided, decide } }}>
+          <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={same} links={links} /></div>
+        </MapProvider>
+      </RecordProvider>,
+    );
+    return decide;
+  };
+  const SIMILAR_1_2 = "From ACME CORPORATION (client record 1) to ACME CORPORATION (client record 2), similar name, not confirmed to be one organization";
+
+  it("focusing a similar-name line's square opens its choice; a button press sends the person's answer for that line", async () => {
+    const decide = withSimilar(new Map());
+    act(() => screen.getByRole("button", { name: SIMILAR_1_2 }).focus());
+    const choice = screen.getByRole("group", { name: "Is this one organization?" });
+    const confirm = within(choice).getByRole("button", { name: "Same organization" });
+    expect(within(choice).getByRole("button", { name: "Not the same" })).toBeTruthy();
+    act(() => confirm.focus()); // Tab into the receipt keeps it open
+    expect(screen.queryByRole("group", { name: "Is this one organization?" })).not.toBeNull();
+    await act(async () => fireEvent.click(confirm));
+    expect(decide).toHaveBeenCalledWith(expect.objectContaining({ from: "client:1", to: "client:2", relationship: "same_as" }), "confirm");
+  });
+
+  it("a confirmed line stays dashed and says the person marked it, for display only; a rejected one is hidden, both boxes kept", () => {
+    withSimilar(new Map([["client:1|client:2", "confirm"], ["client:2|client:3", "reject"]]));
+    const marked = screen.getByRole("button", { name: /^From ACME CORPORATION \(client record 1\) to ACME CORPORATION \(client record 2\), similar name.*You marked these as one organization, for this map's display only/ });
+    act(() => marked.focus());
+    expect(screen.getByText(/No shared ID: each client record keeps its own box/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Same organization" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /client record 2\) to ACME CORPORATION \(client record 3\), similar name/ })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^ACME CORPORATION, client record/ })).toHaveLength(3);
+  });
+
   it("the family's last drawn box says how many of its records are not drawn, and its name points to that note", () => {
     draw(links, { nodes: same });
     const note = screen.getByText("1 more record with similar names not drawn");

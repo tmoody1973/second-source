@@ -248,4 +248,15 @@ describe("resolve_near_match (rule 3)", () => {
     const id = await owned();
     expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "confirm", evidenceRefs: [] })).status).toBe(400);
   });
+
+  // Ruling 6 of 2026-12-18 (decision 039): a dashed similar-name line on a bill map is confirmed for this map's display only.
+  it("a display-only confirm records the person's answer for this investigation and adds no same_as edge", async () => {
+    const C = "client:70608";
+    const id = await createInvestigation(db, `guest:${OWNER}`, { title: "t", startQuestion: "q", personSetting: "reporter" });
+    await persistMap(db, id, [A, C].map((n) => ({ id: n, kind: "organization" as const, label: n, tier: "tentative" as const })), []);
+    const res = await call("resolve_near_match", { investigationId: id, a: A, b: C, decision: "confirm", evidenceRefs: [`lda:${UUIDS[0]}`], displayOnly: true });
+    expect(res.status).toBe(200);
+    expect((await db.select().from(nearMatchDecisions).where(eq(nearMatchDecisions.investigationId, id))).map((d) => d.decision)).toEqual(["confirm"]);
+    expect(await db.select().from(edges).where(and(eq(edges.relationship, "same_as"), eq(edges.source, A), eq(edges.target, C)))).toEqual([]);
+  });
 });

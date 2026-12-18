@@ -8,6 +8,8 @@ import { isSolid, linkWidth, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
 import { LinkReceipt } from "./LinkReceipt";
+import { useMapContext } from "./map-context";
+import { CONFIRMED_TEXT, SimilarDecision, similarKey } from "./SimilarDecision";
 import { usePlain, useWords } from "@/lib/plain/wording-context";
 
 /**
@@ -57,6 +59,7 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const receiptId = useId();
   const words = useWords();
   const plain = usePlain();
+  const { similar } = useMapContext();
   if (!data) return null;
   const points = data.points ?? [{ x: sourceX, y: sourceY }, { x: targetX, y: targetY }];
   const at = data.marker ?? { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 };
@@ -67,7 +70,10 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const square = <span aria-hidden="true" className={`block h-2.5 w-2.5 border-2 ${solid ? "bg-bone" : "bg-ground"} ${data.dropped ? "border-dim" : "border-bone"}`} />;
   const opacity = data.dim ? 0.15 : 1;
   const size = { width: data.hit ?? 44, height: data.hit ?? 44 };
-  const status = url ? null : solid ? NO_RECORD_TEXT : similarName(data.link) ? SIMILAR_NAME_TEXT[plain ? "plain" : "official"] : INFERRED_TEXT;
+  const isSimilar = similarName(data.link);
+  const marked = isSimilar && similar?.decided.get(similarKey(data.link)) === "confirm";
+  const fullName = marked ? `${name}. ${CONFIRMED_TEXT[plain ? "plain" : "official"]}` : name;
+  const status = url ? null : solid ? NO_RECORD_TEXT : isSimilar ? SIMILAR_NAME_TEXT[plain ? "plain" : "official"] : INFERRED_TEXT;
   const press = {
     "aria-describedby": open ? receiptId : undefined,
     onPointerDown: (e: React.PointerEvent) => void (pointer.current = e.pointerType),
@@ -118,9 +124,13 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
               {square}
             </a>
           ) : (
-            <button type="button" aria-label={name} title={name} onClick={() => setOpen(true)} {...press}>{square}</button>
+            <button type="button" aria-label={fullName} title={fullName} onClick={() => setOpen(true)} {...press}>{square}</button>
           )}
-          {open ? <LinkReceipt id={receiptId} link={data.link} url={url} status={status} /> : null}
+          {open ? (
+            <LinkReceipt id={receiptId} link={data.link} url={url} status={marked ? null : status}>
+              {isSimilar ? <SimilarDecision link={data.link} /> : null}
+            </LinkReceipt>
+          ) : null}
         </div>
       </EdgeLabelRenderer>
     </>

@@ -9,6 +9,7 @@ import { boxAliases, lineSuffixes, namedLabel } from "@/lib/map/names";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
 import { linkName, MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
+import { similarKey } from "./SimilarDecision";
 import { MapMoreView, MapNodeView, type MapFlowNode, type MapMoreNode } from "./MapNodeView";
 
 const nodeTypes: NodeTypes = { mapnode: MapNodeView, mapmore: MapMoreView };
@@ -96,10 +97,12 @@ const SETTLE_MS = 700;
 /** "id:x,y" for every box: a stable value to tell whether the positions changed. */
 const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
-export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasProps) {
+export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCanvasProps) {
+  const { selectedNodeId, streaming = false, onShown, similar } = useMapContext();
+  // A similar-name line the person said is not the same is hidden (decision 039); both boxes stay.
+  const links = useMemo(() => (similar ? drawn.filter((l) => similar.decided.get(similarKey(l)) !== "reject") : drawn), [drawn, similar]);
   // A box is named as its filing names it where a solid line carries the name: the model's label is only the fallback.
   const nodes = useMemo(() => withFiledNames(typed, links), [typed, links]);
-  const { selectedNodeId, streaming = false, onShown } = useMapContext();
   const pannedMidStreamRef = useRef(false);
   // Fit frames every map, a saved one included (T30a). React Flow's own fitView centred a map too big for the screen, so its
   // subject, the top-left box, sat above the canvas; it also ran again whenever `streaming` turned false.

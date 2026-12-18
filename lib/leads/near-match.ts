@@ -13,6 +13,9 @@ export type NearMatchInput = {
   b: NodeId;
   decision: NearMatchDecision;
   evidenceRefs: readonly RecordRef[];
+  /** A bill map's similar-name line (decision 039): the answer is kept for this investigation's display only, so a confirm
+   *  adds no app-wide same_as edge. */
+  displayOnly?: boolean;
 };
 
 /**
@@ -52,7 +55,7 @@ export async function resolveNearMatch(db: Db, input: NearMatchInput): Promise<v
       .set({ decision, evidenceRefs: [...evidenceRefs], decidedAt: new Date() })
       .where(eq(nearMatchDecisions.id, row.id));
 
-    if (decision === "confirm") {
+    if (decision === "confirm" && input.displayOnly !== true) {
       const [existing] = await tx
         .select({ id: edges.id })
         .from(edges)

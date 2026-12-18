@@ -61,6 +61,14 @@ describe("resolveNearMatch (PGlite, real migrations)", () => {
     await expect(resolveNearMatch(db, { investigationId: inv, a: A, b: B, decision: "reject", evidenceRefs: [] })).rejects.toThrow("Already decided: confirm");
   });
 
+  it("a display-only confirm records the answer for this investigation and adds no edge (decision 039)", async () => {
+    const [{ id: other }] = await db.insert(investigations).values({ owner: "guest:t", title: "t", startQuestion: "q" }).returning({ id: investigations.id });
+    const before = (await sameAs()).length;
+    await resolveNearMatch(db, { investigationId: other, a: A, b: C, decision: "confirm", evidenceRefs: [REF], displayOnly: true });
+    expect((await db.select().from(nearMatchDecisions).where(eq(nearMatchDecisions.investigationId, other))).map((d) => d.decision)).toEqual(["confirm"]);
+    expect(await sameAs()).toHaveLength(before);
+  });
+
   it("validates its input", async () => {
     const base = { investigationId: inv, a: A, b: B, decision: "open" as const, evidenceRefs: [] };
     await expect(resolveNearMatch(db, { ...base, b: A })).rejects.toThrow(/different/);
