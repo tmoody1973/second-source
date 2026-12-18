@@ -22,6 +22,8 @@ export type Activity = {
   busy?: true;
   /** With `busy`: the first and last day the filings read were posted (YYYY-MM-DD, as filed), from the records (Job C). */
   posted?: { from: string; to: string };
+  /** A bill search (ruling 2): the map ids of the clients it ranked by forms naming the bill, and how many clients there were. */
+  ranked?: { ids: readonly string[]; clients: number };
   /** A running step: lda.gov answered 429 and asked the app to wait this many seconds before asking again. */
   waitSec?: number;
   /** Lead hunts: the filings they ran over, of those they were given. */
@@ -59,6 +61,9 @@ export type StreamEvent =
   // The model could not answer, so the server drew the map from the records alone (Job C): `drawn` boxes for filers and clients,
   // `notDrawn` more on the forms read left off. Its lines passed the same record check as the model's.
   | { type: "records_map"; drawn: number; notDrawn: number }
+  // A bill question's boxes are its clients ranked by how many forms name the bill (ruling 2, lib/bill/rank.ts): `shown` of them
+  // are on the map, `others` clients on the forms are not. A count of forms, never of money or importance.
+  | { type: "ranked"; shown: number; others: number }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers

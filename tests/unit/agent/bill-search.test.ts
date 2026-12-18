@@ -243,8 +243,41 @@ describe("a report replaced by an amendment that no longer names the bill", () =
     const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as { bill?: { note: string }; posted?: unknown };
     const note = out.bill?.note ?? "";
     expect(out.posted).toEqual({ from: "2026-04-20", to: "2026-04-20" }); // the days the filings read were posted (Job C)
-    expect(note).toMatch(/the 40 newest of the 45 filings read so far/);
-    expect(note).not.toMatch(/the 40 newest of 45 filings/);
+    expect(note).toMatch(/45 forms read so far/);
+    expect(note).not.toMatch(/newest/);
+  });
+});
+
+// Ruling 2 (2026-12-18): the model is given the clients with the most forms naming the bill, ranked in code, with their counts,
+// in place of "the 40 newest" filings; the records map draws the same ranked set.
+describe("a bill search returns the clients ranked by forms naming the bill", () => {
+  const form = (i: number, client: number, posted: string) => ({ ...NOW_SPACE, filing_uuid: `00000000-0000-4000-8000-${String(700 + i).padStart(12, "0")}`, dt_posted: posted, client: { id: client, name: `CLIENT ${client}` } });
+  // 14 clients: client 1 on three forms, client 2 on two, the rest on one each (newest posted first among those).
+  const forms = [form(1, 1, "2026-01-20T10:00:00-05:00"), form(2, 1, "2026-04-20T10:00:00-04:00"), form(3, 1, "2026-07-20T10:00:00-04:00"), form(4, 2, "2026-02-20T10:00:00-05:00"), form(5, 2, "2026-03-20T10:00:00-04:00"),
+    ...Array.from({ length: 12 }, (_, i) => form(10 + i, 100 + i, `2026-05-${String(10 + i).padStart(2, "0")}T10:00:00-04:00`))];
+  type Out = { records: { ref: string }[]; total?: number; ranked?: { clients: number; top: { client: { id: number }; forms: number; ref: string }[] }; bill?: { note: string } };
+
+  it("ranks the top 12 clients by forms, most first, ties by newest, and says how many clients there were", async () => {
+    const { deps } = fakeLda(forms);
+    const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
+    expect(out.total).toBe(17);
+    expect(out.ranked?.clients).toBe(14);
+    expect(out.ranked?.top.map((c) => [c.client.id, c.forms]).slice(0, 4)).toEqual([[1, 3], [2, 2], [111, 1], [110, 1]]);
+    expect(out.ranked?.top).toHaveLength(12);
+    expect(out.ranked?.top[0]?.ref).toBe("lda:00000000-0000-4000-8000-000000000703"); // client 1's newest form
+  });
+
+  it("sends only the ranked clients' forms, each one's newest first, and the note says the ranking is a count of forms", async () => {
+    const { deps } = fakeLda(forms);
+    const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
+    const top = new Set(out.ranked?.top.map((c) => c.ref));
+    expect(out.records.slice(0, 12).every((r) => top.has(r.ref))).toBe(true);
+    expect(out.records.map((r) => r.ref)).not.toContain("lda:00000000-0000-4000-8000-000000000710"); // client 100: 13th and 14th are not drawn
+    expect(out.records).toHaveLength(15); // the 12 clients' 15 forms
+    expect(out.bill?.note).toMatch(/12 clients with the most forms naming S\. 1367/);
+    expect(out.bill?.note).toMatch(/2 other clients/);
+    expect(out.bill?.note).toMatch(/count of forms/);
+    expect(out.bill?.note).not.toMatch(/newest/);
   });
 });
 

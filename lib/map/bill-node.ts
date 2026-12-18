@@ -2,7 +2,7 @@
 // it from the bill's own record, with a lobbied_on line from each drawn filing that names the bill's number. The lines go out
 // tentative: checkStream decides solid with checkLink, exactly as for the model's lines.
 import type { RecordRef } from "@/lib/domain";
-import type { FactRow } from "@/lib/panel/facts";
+import type { RankedClient } from "@/lib/bill/rank";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
 import { billLabel, billMatches, type BillRef, type LdaFiling } from "@/lib/sources/lda";
@@ -33,30 +33,13 @@ export function missingBillStatements(bill: BillRef, record: CongressBill | null
 }
 
 /**
- * A plain map from the records alone, for an answer the model could not write (Job C, 2026-12-17): a box for each filer and
- * client on the forms read, newest pair first, and a hired line from each pair's newest filing. Nothing but ids, names, the
- * filing's ref and its date: the lines go out tentative and checkStream decides solid and copies the filed amount, as for the
- * model's lines; missingBillStatements then adds the bill. A pair is drawn whole or not at all, up to `max` boxes; `notDrawn`
- * counts the filers and clients on the forms read that are left off.
+ * A plain map from the records alone, for an answer the model could not write (Job C; ruling 2, 2026-12-18): one box for each
+ * ranked client (lib/bill/rank.ts: most forms naming the bill first), named as filed. Nothing but ids and names; `refs` are each
+ * client's newest form, from which missingBillStatements draws the bill's lobbied_on lines, tentative until checkStream decides
+ * solid and copies the filed amount, as for the model's lines. The filer is on the form each line opens.
  */
-export function recordsMapStatements(rows: readonly FactRow[], max: number): { text: string; drawn: number; notDrawn: number } {
+export function recordsMapStatements(ranked: readonly RankedClient[]): { text: string; refs: RecordRef[] } {
   const s = JSON.stringify;
-  const all = new Set(rows.flatMap((r) => [...(r.firm ? [`registrant:${r.firm.id}`] : []), ...(r.client ? [`client:${r.client.id}`] : [])]));
-  const drawn = new Set<string>();
-  const pairs = new Set<string>();
-  const out: string[] = [];
-  const newest = [...rows].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  for (const r of newest) {
-    if (!r.firm || !r.client) continue;
-    const [firm, client] = [`registrant:${r.firm.id}`, `client:${r.client.id}`];
-    if (pairs.has(`${firm}|${client}`)) continue;
-    const fresh = [firm, client].filter((id) => !drawn.has(id));
-    if (drawn.size + fresh.length > max) continue;
-    pairs.add(`${firm}|${client}`);
-    if (fresh.includes(firm)) out.push(`rec_n${out.length + 1} = MapNode(${s(firm)}, "lobbying_firm", ${s(r.firm.name)}, null, "tentative")`);
-    if (fresh.includes(client)) out.push(`rec_n${out.length + 1} = MapNode(${s(client)}, "organization", ${s(r.client.name)}, null, "tentative")`);
-    out.push(`rec_l${out.length + 1} = MapLink(${s(firm)}, ${s(client)}, "hired", ${s(r.ref)}, "tentative", null, null, ${s(r.date)})`);
-    fresh.forEach((id) => drawn.add(id));
-  }
-  return { text: out.map((x) => `${x}\n`).join(""), drawn: drawn.size, notDrawn: all.size - drawn.size };
+  const text = ranked.map((c, i) => `rec_n${i + 1} = MapNode(${s(`client:${c.client.id}`)}, "organization", ${s(c.client.name)}, null, "tentative")\n`).join("");
+  return { text, refs: ranked.map((c) => c.ref) };
 }

@@ -21,6 +21,9 @@ export type CheckDeps = {
   existingNodeIds: ReadonlySet<string>;
   /** For a bill question, the only bill boxes drawn (lib/ask/bill-scope.ts): the other bills its filings name are left off, with their lines. */
   onlyBills?: ReadonlySet<string>;
+  /** For a bill question, once its bill search has ranked them, the only client boxes drawn (ruling 2, lib/bill/rank.ts). Read on
+   *  each box, since the search answers while the reply streams; null means no ranked set yet and nothing is limited. */
+  onlyClients?: () => ReadonlySet<string> | null;
 };
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
@@ -128,8 +131,9 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
           yield { type: "statement_dropped", name: p.name, reason };
           continue;
         }
-        if (kind === "bill" && deps.onlyBills && !deps.onlyBills.has(id)) {
-          offScope.add(id); // not an error: the screen's bill_scope line says which bill the answer shows
+        const ranked = id.startsWith("client:") ? (deps.onlyClients?.() ?? null) : null;
+        if ((kind === "bill" && deps.onlyBills && !deps.onlyBills.has(id)) || (ranked !== null && !ranked.has(id))) {
+          offScope.add(id); // not an error: the bill_scope line says which bill the answer shows, the ranked line which clients
           continue;
         }
         if (added >= deps.maxNewNodes) {

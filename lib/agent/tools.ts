@@ -12,6 +12,9 @@ import { billNodeId } from "@/lib/map/bill-node";
 import { applyAmendments, billLabel, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
 import type { PartRead, SourceName, SourceResult, Truncated } from "@/lib/sources/result";
+import { rankClients } from "@/lib/bill/rank";
+import { FIRST_ANSWER_MAX_NEW_NODES } from "@/lib/openui/caps";
+import { factRows } from "@/lib/panel/rows";
 
 export type ToolSources = {
   /** `maxPages` raises the deps' page cap for one search; a bill search reads every page. */
@@ -95,7 +98,7 @@ export async function searchLobbying(q: LdaFilingQuery, d: ToolDeps) {
   return through(d, "lda", { source: "lda", query: JSON.stringify(q) }, () => d.sources.searchFilings(q), record, filingView);
 }
 
-/** At most this many filings reach the model, newest first; the cache keeps them all for the bill's own panel. */
+/** At most this many filings reach the model: the ranked clients' forms (ruling 2); the cache keeps them all for the bill's panel. */
 export const MAX_BILL_FILINGS = 40;
 const postedDesc = (a: LdaFiling, b: LdaFiling): number => String(b.dt_posted ?? "").localeCompare(String(a.dt_posted ?? "")) || a.filing_uuid.localeCompare(b.filing_uuid);
 
@@ -278,18 +281,32 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const total = r.status === "ok" ? r.records.length : 0;
   const partial = r.status === "ok" && r.truncated === true;
   const busy = found.result.status === "ok" && found.result.truncated?.reason === "source_busy";
+  // Who is drawn is ranked in code (ruling 2, lib/bill/rank.ts), the same way the records map ranks the bill card's rows.
+  const ranked = rankClients(factRows(kept.map(filingRecord(d))), RANKED_CLIENTS);
+  const labels = bills.map(billLabel).join(" or ");
+  const others = ranked.clients - ranked.top.length;
   const bill = {
     bills: bills.map(billLabel),
     congress,
     years,
     ids: bills.map(billNodeId),
-    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${bills.map(billLabel).join(" or ")}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${total > MAX_BILL_FILINGS ? ` The list was cut: the ${MAX_BILL_FILINGS} newest of ${busy ? `the ${total} filings read so far` : `${total} filings`}.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.top.length > 0 ? ` \`ranked\` lists the ${ranked.top.length} clients with the most forms naming ${labels}, ranked in code by a count of forms (not money, importance or side)${others > 0 ? `; ${others} other clients name it too and are not listed` : ""}. Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
   const posted = busy ? postedSpan(kept) : null;
-  return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}), ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
+  // The ranked clients' forms: each one's newest first, in rank order, then the rest of theirs, newest first (the hunts read them).
+  const byRef = new Map(r.records.map((x) => [x.ref, x]));
+  const firsts = ranked.top.map((c) => c.ref);
+  const inRank = new Set(ranked.top.map((c) => c.client.id));
+  const rest = r.records.filter((x) => x.client !== null && inRank.has(x.client.id) && !firsts.includes(x.ref));
+  const records = [...firsts.flatMap((ref) => byRef.get(ref) ?? []), ...rest].slice(0, MAX_BILL_FILINGS);
+  const top = ranked.top.map((c) => ({ client: c.client, forms: c.forms, newest: c.newest, ref: c.ref, filer: c.selfFiled ? "in-house" : (c.firm?.name ?? null) }));
+  return { ...r, records, bill, total, ranked: { clients: ranked.clients, top }, ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
 }
+
+/** How many clients a bill question draws: one box each, the first answer's whole allowance (ruling 2). */
+export const RANKED_CLIENTS = FIRST_ANSWER_MAX_NEW_NODES;
 
 const has = (v: string | null | undefined, want: string): boolean => (v ?? "").toLowerCase().includes(want.trim().toLowerCase());
 const lobbyistsOf = (f: LdaFiling) =>

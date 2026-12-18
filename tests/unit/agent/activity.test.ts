@@ -57,6 +57,16 @@ describe("activityTracker", () => {
     expect(bad.at(-1)).toEqual({ id: "c2", step: "search_lobbying", state: "done", source: "lda", count: 1, busy: true });
   });
 
+  // Ruling 2 (2026-12-18): a bill search sends the ranked clients' forms only; the count is every form it read, and the ranked
+  // clients' boxes and how many clients there were ride along, so the map's line can say who was drawn and who was not.
+  it("a ranked bill search counts every form read, not the forms sent, and carries the ranked clients", () => {
+    const ranked = { clients: 315, top: [{ client: { id: 52864, name: "SK HYNIX" }, forms: 3 }, { client: { id: 7, name: "X" }, forms: 2 }] };
+    const out = run(req("c1", "search_lobbying"), settled("c1", { status: "ok", source: "lda", records: [{}, {}, {}], total: 507, ranked }));
+    expect(out.at(-1)).toEqual({ id: "c1", step: "search_lobbying", state: "done", source: "lda", count: 507, ranked: { ids: ["client:52864", "client:7"], clients: 315 } });
+    const odd = run(req("c2", "search_lobbying"), settled("c2", { status: "ok", source: "lda", records: [{}], total: -1, ranked: { clients: "x", top: [] } }));
+    expect(odd.at(-1)).toEqual({ id: "c2", step: "search_lobbying", state: "done", source: "lda", count: 1 });
+  });
+
   it("run_hunts: the filings it could hunt out of those it was given", () => {
     const out = run(req("c2", "run_hunts", { filingUuids: ["a", "b", "c"] }), settled("c2", { status: "ok", hunted: 2, notInCache: ["c"], leadCount: 4, leads: [] }));
     expect(out.at(-1)).toEqual({ id: "c2", step: "run_hunts", state: "done", count: 4, hunted: 2, of: 3 });

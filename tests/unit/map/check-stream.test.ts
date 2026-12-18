@@ -26,6 +26,24 @@ describe("checkStream", () => {
     expect(statementText(es, "panel").some((s) => s.startsWith("panel = Panel("))).toBe(true);
   });
 
+  // Ruling 2 (2026-12-18): for a bill question the clients drawn are the ranked set the bill search gave the model; a client box
+  // outside it is left off with its lines, the way an off-scope bill is. Filers and the rest are not limited.
+  it("keeps only the ranked clients when a ranked set is given, and leaves the others off with their lines", async () => {
+    const all = nodeIdsOf(reply(REPORTER)).filter((id) => id.startsWith("client:"));
+    expect(all.length).toBeGreaterThan(1);
+    const keep = new Set([all[0]!]);
+    const out: StreamEvent[] = [];
+    for await (const e of checkStream(chunked(reply(REPORTER), 9999), { lookup: lookupFromCache, maxNewNodes: 12, existingNodeIds: new Set(), onlyClients: () => keep })) out.push(e);
+    const map = statementText(out, "map");
+    for (const id of all.slice(1)) expect(map.some((t) => t.includes(`"${id}"`))).toBe(false);
+    expect(map.some((t) => t.includes(`MapNode("${all[0]}"`))).toBe(true);
+    expect(out.some((e) => e.type === "statement_dropped" && e.reason === "malformed")).toBe(false);
+    // No ranked set yet (no bill search): nothing is limited.
+    const free: StreamEvent[] = [];
+    for await (const e of checkStream(chunked(reply(REPORTER), 9999), { lookup: lookupFromCache, maxNewNodes: 12, existingNodeIds: new Set(), onlyClients: () => null })) free.push(e);
+    expect(statementText(free, "map").filter((t) => t.includes("MapNode(")).length).toBe(12);
+  });
+
   it("gives the same events however the text is cut into chunks (timing of a link's turn may differ, its content may not)", async () => {
     const key = (es: StreamEvent[]) => es.map((e) => JSON.stringify(e)).sort();
     const whole = key(await run(reply(REPORTER)));

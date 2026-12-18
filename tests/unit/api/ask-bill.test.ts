@@ -231,6 +231,24 @@ describe("POST /api/ask: the bill's facts before the model writes (streaming wav
   });
 });
 
+// Ruling 2 (2026-12-18): the model's bill search ranks the clients; the model may draw only those, and the map's line says how
+// many of the ranked set it drew and how many clients were not.
+describe("POST /api/ask: the model draws from the ranked clients only", () => {
+  const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on the NO FAKES Act (S. 1367)?" } as const;
+  const ranked = (ids: string[]): SessionFn => async function* (req) {
+    req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 30, ranked: { ids, clients: 9 } });
+    yield `${REPLY}\nn3 = MapNode("client:999", "organization", "NOT RANKED", null, "tentative")\n`;
+  };
+
+  it("keeps the ranked client, leaves an unranked one off, and says the ranked count on the map's line", async () => {
+    const es = await events(await post(db, ranked(["client:155665"]), ASKED));
+    const text = mapText(es);
+    expect(text).toContain('"client:155665"');
+    expect(text).not.toContain('"client:999"');
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, others: 8 });
+  });
+});
+
 // Job C (2026-12-17): when the model cannot answer, the map stayed "Map · 0 nodes" though the server held the filings. It now draws
 // a plain map from the records alone, through the same check as the model's statements: solid lines only for filed records.
 describe("POST /api/ask: a map from the records when the model cannot answer", () => {
@@ -239,7 +257,7 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
   const counted = { status: "ok", rows: [factRow(RIAA.payload as LdaFiling, RIAA.ref as RecordRef)], searched: ['"S. 1367"'] };
   const stages = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve(counted) as never });
 
-  it("AI Gateway refused: the filer, the client and the bill are drawn from the filing, solid, with its filed amount, tagged as the app's", async () => {
+  it("AI Gateway refused: the ranked client and the bill are drawn from its newest form, solid, with its filed amount, tagged as the app's", async () => {
     const session: SessionFn = async function* () {
       throw new ModelPaused();
     };
@@ -248,11 +266,12 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
     expect(map.length).toBeGreaterThan(0);
     expect(map.every((e) => e.type === "statements" && e.by === "app")).toBe(true);
     const text = mapText(es);
-    expect(text).toContain('MapNode("registrant:48827", "lobbying_firm", "OGR"');
+    // Ruling 2 (2026-12-18): the boxes are the clients with the most forms naming the bill; the filer is on the form the line opens.
+    expect(text).not.toContain('MapNode("registrant:48827"');
     expect(text).toContain('MapNode("client:155665", "organization", "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC"'); // the name as filed
-    expect(text).toMatch(/MapLink\("registrant:48827", "client:155665", "hired", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth", null, null, "[0-9-]+", [0-9.]+,/); // the amount is the filing's
-    expect(text).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
-    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 3, notDrawn: 0 });
+    expect(text).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth", null, null, "[0-9-]+", [0-9.]+,/); // the amount is the filing's
+    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 2, notDrawn: 0 });
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, others: 0 });
     expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
     expect(es.findIndex((e) => e.type === "records_map")).toBeLessThan(es.findIndex((e) => e.type === "model_paused"));
   });
@@ -314,7 +333,7 @@ describe("POST /api/ask: the model could not answer and the count runs past the 
     expect(es[waiting]).toMatchObject({ detail: "Live answers are paused" });
     expect(at((e) => e.type === "activity" && e.id === "model:1" && e.state === "failed")).toBeLessThan(waiting); // no "Reading the question" while it waits
     expect(es.some((e) => e.type === "statements" && /notCounted: "late"/.test(e.text))).toBe(false);
-    expect(mapText(es)).toMatch(/MapLink\("registrant:48827", "client:155665", "hired", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
+    expect(mapText(es)).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
     expect(at((e) => e.type === "activity" && e.step === "records_map" && e.state === "done")).toBeGreaterThan(waiting);
     expect(at((e) => e.type === "records_map")).toBeLessThan(at((e) => e.type === "model_paused"));
     expect(es.at(-1)?.type).toBe("done");

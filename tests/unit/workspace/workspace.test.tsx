@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { BillScopeLine, MapStatus, PanelNotices } from "@/components/workspace/Notices";
+import { WordingProvider } from "@/lib/plain/wording-context";
 import { Workspace } from "@/components/workspace/Workspace";
 import { EXAMPLES } from "@/lib/examples";
 import { evidence } from "@/lib/openui/library";
@@ -62,6 +63,22 @@ describe("a map drawn from the records without the model", () => {
   it("says nothing of it on a model's map", () => {
     render(<MapStatus map={MAP} notices={[]} />);
     expect(screen.queryByText(/without the model/)).toBeNull();
+  });
+});
+
+// Ruling 2 (2026-12-18): a bill question's boxes are the clients with the most forms naming the bill, and the map's line says so,
+// as a count of forms, in either voice.
+describe("the clients drawn for a bill, ranked by forms", () => {
+  const e = { type: "ranked", shown: 12, others: 303 } as const;
+  it("goes on the map's line in the official wording, in place of the filers-and-clients count", () => {
+    expect(channelOf(e)).toBe("map");
+    render(<MapStatus map={MAP} notices={[notice({ type: "records_map", drawn: 13, notDrawn: 303 }), notice(e)]} />);
+    expect(screen.getByText("The 12 clients with the most filings naming this bill; 303 other clients not drawn")).toBeTruthy();
+    expect(screen.queryByText(/filers and clients on the forms read/)).toBeNull();
+  });
+  it("and in plain words", () => {
+    render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice(e)]} /></WordingProvider>);
+    expect(screen.getByText("The 12 organizations with the most forms naming this bill; 303 others not drawn")).toBeTruthy();
   });
 });
 

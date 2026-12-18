@@ -18,7 +18,7 @@ function billDetail(input: unknown): string | undefined {
 }
 
 type Hunted = { hunted?: unknown; notInCache?: unknown };
-type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; busy?: unknown; posted?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
+type Output = Hunted & { status?: unknown; source?: unknown; records?: unknown; total?: unknown; ranked?: unknown; links?: unknown; leadCount?: unknown; truncated?: unknown; busy?: unknown; posted?: unknown; hunts?: Hunted & { status?: unknown; leadCount?: unknown } };
 const isCount = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 function settledState(outcome: unknown, status: unknown): ActivityState {
@@ -31,6 +31,7 @@ function settledState(outcome: unknown, status: unknown): ActivityState {
 function countOf(step: ActivityStep, o: Output): number | undefined {
   if (step === "get_links") return Array.isArray(o.links) ? o.links.length : undefined;
   if (step === "run_hunts") return isCount(o.leadCount) ? o.leadCount : undefined;
+  if (step === "search_lobbying" && isCount(o.total)) return o.total; // a ranked bill search: every form read, not the forms sent
   return Array.isArray(o.records) ? o.records.length : undefined;
 }
 
@@ -74,7 +75,7 @@ export function activityTracker(): (e: Ev) => Activity[] {
       const state = settledState(d.outcome, o.status);
       const source = typeof o.source === "string" && SOURCES.has(o.source) ? (o.source as SourceName) : SOURCE[call.step];
       const done = state === "done";
-      const extra = done && call.step === "search_lobbying" ? { ...(o.truncated === true ? { truncated: true as const } : {}), ...(o.busy === true ? { busy: true as const, ...postedOf(o.posted) } : {}) } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
+      const extra = done && call.step === "search_lobbying" ? { ...(o.truncated === true ? { truncated: true as const } : {}), ...(o.busy === true ? { busy: true as const, ...postedOf(o.posted) } : {}), ...rankedOf(o.ranked) } : done && call.step === "run_hunts" ? coverage(o, givenToRunHunts(o)) : {};
       const out: Activity[] = [tidy({ id, step: call.step, state, source, count: done ? countOf(call.step, o) : undefined, detail: call.detail, ...extra })];
       if (call.step === "search_lobbying" && done && o.hunts) {
         const h = o.hunts;
@@ -85,6 +86,14 @@ export function activityTracker(): (e: Ev) => Activity[] {
     }
     return [];
   };
+}
+
+/** A ranked bill search's clients as map ids, and how many clients there were; nothing unless every part has its shape. */
+function rankedOf(r: unknown): { ranked?: { ids: string[]; clients: number } } {
+  const x = r as { clients?: unknown; top?: unknown } | null;
+  if (!x || !isCount(x.clients) || !Array.isArray(x.top)) return {};
+  const ids = x.top.map((c: { client?: { id?: unknown } }) => c?.client?.id);
+  return ids.length > 0 && ids.every((id) => Number.isInteger(id)) ? { ranked: { ids: ids.map((id) => `client:${id as number}`), clients: x.clients } } : {};
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

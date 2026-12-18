@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { RecordRef } from "@/lib/domain";
 import { missingBillStatements, recordsMapStatements } from "@/lib/map/bill-node";
+import { rankClients } from "@/lib/bill/rank";
 import type { FactRow } from "@/lib/panel/facts";
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import type { SourceRecord } from "@/lib/records/cache";
@@ -45,7 +46,8 @@ describe("missingBillStatements", () => {
   });
 });
 
-// Job C (2026-12-17): the model could not answer, so the server draws the parties from the forms read, newest first, capped.
+// Ruling 2 (2026-12-18): the model could not answer, so the server draws the ranked clients (lib/bill/rank.ts), one box each, and
+// the bill's lines come from each one's newest form (missingBillStatements). No filer boxes: the line's form names the filer.
 describe("recordsMapStatements", () => {
   // Test rows only (never shown in the app): ids and names stand in for filed parties.
   const row = (i: number, firm: number, client: number, date: string): FactRow => ({
@@ -53,27 +55,17 @@ describe("recordsMapStatements", () => {
     noActivity: false, replaces: 0, firm: { id: firm, name: `FIRM ${firm}` }, client: { id: client, name: `CLIENT ${client}` }, amountUsd: 10000, amountKind: "income", onBehalfOf: false, lobbyists: [],
   });
 
-  it("one box per filer and client and a hired line from each pair's newest filing, never an amount typed in", () => {
-    const r = recordsMapStatements([row(1, 7, 70, "2022-07-20"), row(2, 7, 70, "2022-10-20"), row(3, 8, 80, "2022-04-20")], 12);
-    expect(r.drawn).toBe(4);
-    expect(r.notDrawn).toBe(0);
+  it("one box per ranked client, most forms first, with the ref of its newest form; never an amount typed in", () => {
+    const ranked = rankClients([row(1, 7, 70, "2022-07-20"), row(2, 7, 70, "2022-10-20"), row(3, 8, 80, "2022-04-20")], 12);
+    const r = recordsMapStatements(ranked.top);
     const lines = r.text.trim().split("\n").map((l) => parseStatement(l));
-    expect(lines.filter((p) => p?.component === "MapNode").map((p) => stringArg(p!.args[0]))).toEqual(["registrant:7", "client:70", "registrant:8", "client:80"]);
-    expect(r.text).toContain('MapLink("registrant:7", "client:70", "hired", "lda:00000000-0000-4000-8000-000000000002", "tentative", null, null, "2022-10-20")');
+    expect(lines.map((p) => p?.component)).toEqual(["MapNode", "MapNode"]);
+    expect(lines.map((p) => stringArg(p!.args[0]))).toEqual(["client:70", "client:80"]);
+    expect(r.refs).toEqual(["lda:00000000-0000-4000-8000-000000000002", "lda:00000000-0000-4000-8000-000000000003"]);
     expect(r.text).not.toMatch(/10000/);
   });
 
-  it("stops at the cap, newest pairs first, and counts the filers and clients left off", () => {
-    const rows = Array.from({ length: 10 }, (_, i) => row(i + 1, 100 + i, 200 + i, `2022-${String(i + 1).padStart(2, "0")}-15`));
-    const r = recordsMapStatements(rows, 5);
-    expect(r.drawn).toBe(4); // two whole pairs: a pair is never split
-    expect(r.notDrawn).toBe(16);
-    expect(r.text).toContain('"registrant:109"'); // the newest
-    expect(r.text).not.toContain('"registrant:100"');
-  });
-
-  it("a row with no filer or no client draws nothing for it; no rows is no statements", () => {
-    expect(recordsMapStatements([{ ...row(1, 7, 70, "2022-07-20"), client: null }], 12)).toEqual({ text: "", drawn: 0, notDrawn: 1 });
-    expect(recordsMapStatements([], 12)).toEqual({ text: "", drawn: 0, notDrawn: 0 });
+  it("no ranked clients is no statements", () => {
+    expect(recordsMapStatements([])).toEqual({ text: "", refs: [] });
   });
 });

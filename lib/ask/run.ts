@@ -19,6 +19,7 @@ import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { Activity, StreamEvent } from "@/lib/stream/events";
 import type { BillLobbying } from "@/lib/bill/card";
+import { rankClients } from "@/lib/bill/rank";
 import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
@@ -50,7 +51,7 @@ export type AskStart =
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
 /** `read`: what the searches returned (activity), for the coverage line. `scrub`: a first answer's prose counts go (prose-counts.ts). */
-type Tally = { read: Read; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+type Tally = { read: Read; ranked?: { ids: ReadonlySet<string>; clients: number }; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -131,6 +132,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
         else openModels.delete(a.id);
       }
       tally.read = readFrom(tally.read, a);
+      if (a.ranked && body.kind === "first_answer" && tally.ranked === undefined) tally.ranked = { ids: new Set(a.ranked.ids), clients: a.ranked.clients };
       side.push({ type: "activity", atMs: since(clock), ...a });
     };
     // A bill question's card is read while the agent works (the question's bill, else the first it looks up), and opens the panel.
@@ -159,6 +161,10 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const first = yield* pass(tally, deps, heard(reply, () => (answered = true)), new Set(known), maxNew, clock, side);
     if (first.cutOff && !answered) unanswered = true;
     if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
+    if (tally.ranked) {
+      const shown = [...tally.ranked.ids].filter((id) => tally.nodes.has(id)).length;
+      if (shown > 0) yield { type: "ranked", shown, others: tally.ranked.clients - shown };
+    }
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -282,7 +288,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
     }
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
-  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}) }), side)) {
+  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}), onlyClients: () => t.ranked?.ids ?? null }), side)) {
     if ("side" in x) {
       yield x.side;
       continue;
@@ -323,12 +329,13 @@ function note(t: Tally, e: StreamEvent): void {
   if (link) t.links.push(link);
 }
 
-/** The asked bill (the question's, else the first the agent looked up), added from its record when the model left its box out (Task 24b, rule 2). */
-async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+/** The asked bill (the question's, else the first the agent looked up), added from its record when the model left its box out (Task 24b, rule 2).
+ *  `refs`: the forms its lines come from; by default the solid lines already drawn (the records map gives each ranked client's newest form). */
+async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], known: readonly string[], clock: Clock, refs?: readonly RecordRef[]): AsyncGenerator<StreamEvent> {
   const bill = bills[0]; // ponytail: the first bill is the asked-about one; a question about two bills gets only the first
   if (!bill) return;
   const nodeIds = new Set([...known, ...t.nodes.keys()]);
-  const solidRefs = t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
+  const solidRefs = refs ?? t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
   // The agent may have looked up another Congress's bill of the same number: the asked one is fetched here (cached).
   if (deps.sources && (await getRecords(deps.db, [billRecordRef(bill)])).size === 0) await getBillTool(bill, { db: deps.db, sources: deps.sources });
   const records = await getRecords(deps.db, [billRecordRef(bill), ...solidRefs]);
@@ -388,21 +395,26 @@ async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEve
 }
 
 /**
- * The model could not answer and the map is empty (Job C): a plain map from the bill card's rows, through the same checks as the
- * model's statements (pass: checkStream decides solid and copies the filed amount), then the bill box from its record
- * (askedBill). Every statement is the app's. Says how many boxes were drawn and how many filers and clients were left off.
+ * The model could not answer and the map is empty (Job C; ruling 2): the clients with the most forms naming the bill (rankClients,
+ * the same ranked set the agent's bill search returns), through the same checks as the model's statements (pass), then the bill
+ * box with a lobbied_on line from each one's newest form (askedBill: checkStream decides solid and copies the filed amount).
+ * Every statement is the app's. Says how many boxes were drawn and how many clients on the forms were not.
  */
 async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
   if (t.nodes.size > 0 || rows.length === 0) return;
-  const plain = recordsMapStatements(rows, FIRST_ANSWER_MAX_NEW_NODES);
+  const ranked = rankClients(rows, FIRST_ANSWER_MAX_NEW_NODES);
+  const plain = recordsMapStatements(ranked.top);
   if (plain.text === "") return;
   const asApp = async function* (g: AsyncGenerator<StreamEvent, unknown>) {
     for await (const e of g) yield e.type === "statements" ? { ...e, by: "app" as const } : e;
   };
   yield* asApp(pass(t, deps, (async function* () { yield plain.text; })(), new Set(known), FIRST_ANSWER_MAX_NEW_NODES, clock));
-  yield* asApp(askedBill(t, deps, bills, known, clock));
-  const parties = [...t.nodes.keys()].filter((id) => id.startsWith("registrant:") || id.startsWith("client:")).length;
-  if (t.nodes.size > 0) yield { type: "records_map", drawn: t.nodes.size, notDrawn: plain.notDrawn + plain.drawn - parties };
+  yield* asApp(askedBill(t, deps, bills, known, clock, plain.refs));
+  const shown = ranked.top.filter((c) => t.nodes.has(`client:${c.client.id}`)).length;
+  if (t.nodes.size > 0) {
+    yield { type: "records_map", drawn: t.nodes.size, notDrawn: ranked.clients - shown };
+    yield { type: "ranked", shown, others: ranked.clients - shown };
+  }
 }
 
 /** Yields drops and notes each one, so the final panel check does not report the same statement again. */

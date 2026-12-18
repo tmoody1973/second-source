@@ -8,6 +8,7 @@ import type { StreamEvent } from "@/lib/stream/events";
 import { mapCounts, type Notice } from "@/lib/workspace/investigation";
 import { useId } from "react";
 import { SavedExamples } from "./SavedExamples";
+import { usePlain } from "@/lib/plain/wording-context";
 
 const NOTE = "m-0 text-[13px] text-bone";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -22,15 +23,16 @@ function droppedByComponent(notices: readonly Notice[]): ReadonlyMap<string, Rea
   return out;
 }
 
-type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null };
+type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null; ranked: { shown: number; others: number } | null };
 function tally(notices: readonly Notice[]): MapTally {
-  const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null };
+  const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null, ranked: null };
   for (const n of notices.filter((x) => x.channel === "map")) {
     const e = n.event;
     if (e.type === "link_dropped") t.lines += 1;
     else if (e.type === "node_capped") t.boxes += 1;
     else if (e.type === "statement_dropped") t.parts.add(e.name);
     else if (e.type === "records_map") t.records = { notDrawn: e.notDrawn };
+    else if (e.type === "ranked") t.ranked = { shown: e.shown, others: e.others };
   }
   return t;
 }
@@ -52,6 +54,7 @@ export function BillScopeLine({ notices }: { notices: readonly Notice[] }) {
 
 /** `shown`: how many nodes the canvas draws (it folds some away); the line then says "N of M shown", never more than the screen. */
 export function MapStatus({ map, notices, shown = null }: { map: string; notices: readonly Notice[]; shown?: number | null }) {
+  const plain = usePlain();
   const { nodes, leads } = mapCounts(map);
   const t = tally(notices);
   const count = shown !== null && shown < nodes ? `${shown} of ${nodes} nodes shown` : plural(nodes, "node", "nodes");
@@ -62,9 +65,18 @@ export function MapStatus({ map, notices, shown = null }: { map: string; notices
       {t.boxes > 0 ? <span>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</span> : null}
       {t.parts.size > 0 ? <span>{plural(t.parts.size, "part", "parts")} of the reply not shown</span> : null}
       {t.records ? <span>Drawn from the records alone, without the model</span> : null}
-      {t.records && t.records.notDrawn > 0 ? <span>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</span> : null}
+      {t.records && !t.ranked && t.records.notDrawn > 0 ? <span>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</span> : null}
+      {t.ranked ? <span>{rankedLine(t.ranked, plain)}</span> : null}
     </p>
   );
+}
+
+/** Ruling 2 (2026-12-18): who a bill question draws is ranked by a count of forms, and the line says so in either voice. */
+export function rankedLine(r: { shown: number; others: number }, plain: boolean): string {
+  const who = plain
+    ? r.shown === 1 ? "The organization with the most forms naming this bill" : `The ${r.shown} organizations with the most forms naming this bill`
+    : r.shown === 1 ? "The client with the most filings naming this bill" : `The ${r.shown} clients with the most filings naming this bill`;
+  return r.others > 0 ? `${who}; ${r.others} ${plain ? (r.others === 1 ? "other" : "others") : r.others === 1 ? "other client" : "other clients"} not drawn` : who;
 }
 
 const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"], string> = {
@@ -120,6 +132,7 @@ function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject
     case "panel_rows":
     case "bill_scope": // BillScopeLine, at the top of the panel
     case "records_map": // MapStatus, on the map
+    case "ranked": // MapStatus, on the map
       return null;
     default: {
       const never: never = e;
