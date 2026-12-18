@@ -1,6 +1,6 @@
 "use client";
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { formatUsd } from "@/components/evidence/style";
 import type { NodeView } from "@/lib/map/display";
 import { TOP_ORGS, type MapBox } from "@/lib/map/layout";
@@ -57,6 +57,13 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   // Ruling 1 (decision 039): a name family's last drawn box says how many of its records, counted from the forms, are not drawn.
   const note = node.notDrawn ? familyNote(node.notDrawn) : null;
   const noteId = useId();
+  // A name past two lines is cut by the clamp; then the full name shows beside the box on keyboard focus (Task 30b, d).
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const el = nameRef.current;
+    if (el) setCut(el.scrollHeight > el.clientHeight + 1);
+  }, [node.label]);
   // The In-house tag opens the box's own filing. A link cannot sit inside a button, so it is the button's sibling, over its corner.
   const ownUrl = inHouse && box?.inHouseRef ? openableUrl(recordFor(box.inHouseRef)?.url) : null;
   return (
@@ -82,12 +89,13 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         onMouseLeave={() => onHover?.(null)}
         onFocus={() => onHover?.(node.id)}
         onBlur={() => onHover?.(null)}
-        className={`map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col gap-1 rounded-none ${ownUrl ? "justify-between py-2" : "justify-center"} border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
+        className={`peer map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col gap-1 rounded-none ${ownUrl ? "justify-between py-1.5" : "justify-center"} border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
       >
-        <span className="line-clamp-2 break-words font-body text-[13px] font-bold leading-tight">{node.label}{alias ? <span className="sr-only">, {alias}</span> : null}</span>
+        <span ref={nameRef} data-box-name className="line-clamp-2 shrink-0 break-words font-body text-[13px] font-bold leading-tight">{node.label}{alias ? <span className="sr-only">, {alias}</span> : null}</span>
         {figure ? <span className="font-body text-xs leading-tight">{figure}</span> : null}
         {sublabel ? <span className="truncate font-body text-xs italic text-mute">{sublabel}</span> : null}
-        <span className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
+        {/* One line: beside an In-house tag the kind is set tighter, so "COMPANY OR GROUP" never wraps under it (Task 30b, g). */}
+        <span data-kind-row className={`flex items-center gap-2 whitespace-nowrap font-mono text-xs uppercase ${inHouse ? "tracking-normal" : "tracking-wider"}`}>
           <span>{kind}</span>
           {inHouse && !ownUrl ? <span className="border border-current px-1">In-house</span> : null}
           {folded ? <span className="truncate normal-case tracking-normal">· {folded}</span> : null}
@@ -106,6 +114,11 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         >
           In-house
         </a>
+      ) : null}
+      {cut ? (
+        <span data-full-name aria-hidden="true" className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 hidden w-max max-w-[320px] border-2 border-bone bg-ground px-2 py-1 font-body text-[13px] font-bold leading-tight text-bone peer-focus-visible:block">
+          {node.label}
+        </span>
       ) : null}
       {note ? <p id={noteId} data-family-note className={`m-0 absolute left-0 top-full mt-0.5 w-full font-body text-xs leading-[14px] text-mute ${dim ? "opacity-25" : ""}`}>{note}</p> : null}
       <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />

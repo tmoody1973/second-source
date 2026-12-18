@@ -554,3 +554,40 @@ describe("unique accessible names on a map of same-name records", () => {
     expect(document.querySelectorAll("[data-family-note]")).toHaveLength(1);
   });
 });
+
+describe("a box's name and kind line (Task 30b, d and g)", () => {
+  const LONG = "NATIONAL ASSOCIATION OF INDEPENDENT RECORD LABELS AND MUSIC PUBLISHERS OF THE UNITED STATES";
+  const org: NodeView = { id: "client:9", kind: "organization", label: LONG, tier: "tentative" };
+
+  it("the name never shrinks below two lines, and the full name is the accessible name and the hover title", () => {
+    draw([], { nodes: [org] });
+    const b = screen.getByRole("button", { name: new RegExp(`^${LONG}`) });
+    const name = b.querySelector("[data-box-name]")!;
+    expect(name.className).toContain("line-clamp-2");
+    expect(name.className).toContain("shrink-0");
+    expect(b.getAttribute("title")?.startsWith(LONG)).toBe(true);
+  });
+
+  it("a name cut short shows in full beside the box on keyboard focus; a name that fits shows nothing extra", () => {
+    const tall = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get() { return (this as HTMLElement).hasAttribute("data-box-name") && this.textContent?.startsWith("NATIONAL") ? 48 : 0; } });
+    try {
+      draw([], { nodes: [org, { id: "client:8", kind: "organization", label: "ACME", tier: "tentative" }] });
+      const full = document.querySelectorAll("[data-full-name]");
+      expect(full).toHaveLength(1);
+      expect(full[0]!.textContent).toBe(LONG);
+      expect(full[0]!.getAttribute("aria-hidden")).toBe("true"); // the button's own name already carries it
+      expect(full[0]!.className).toContain("peer-focus-visible:block");
+    } finally {
+      if (tall) Object.defineProperty(HTMLElement.prototype, "scrollHeight", tall);
+    }
+  });
+
+  it("an in-house box's kind line stays on one line beside its tag", () => {
+    const R: NodeView = { id: "registrant:76855", kind: "lobbying_firm", label: "DLA PIPER LLP (US)", tier: "tentative" };
+    const C: NodeView = { id: "client:70592", kind: "organization", label: "FANUC AMERICA CORPORATION", tier: "tentative" };
+    draw([{ ...solid, filedUsd: 200000, filedKind: "expenses", filedFirm: 76855, filedClient: 70592, selfFiled: true }], { nodes: [R, C] });
+    const row = screen.getByRole("button", { name: /^FANUC/ }).querySelector("[data-kind-row]")!;
+    expect(row.className).toContain("whitespace-nowrap");
+  });
+});
