@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { SourceChip } from "@/components/evidence/SourceChip";
 import { CELL, HEAD, LABEL, NOTE, TABLE } from "@/components/evidence/style";
+import { useEvidenceSize } from "@/components/evidence/size";
 import { useCallTool } from "@/components/testing/tool-context";
 import { BTN } from "@/components/testing/style";
 import type { CheckState } from "@/lib/web/compare";
@@ -86,12 +87,14 @@ function Result({ reply }: { reply: CheckReply }) {
 export function ArticleCheck({ box, resultId, title }: { box: WebBox; resultId: string; title: string }) {
   const callTool = useCallTool();
   const [state, setState] = useState<{ s: "idle" } | { s: "busy" } | { s: "done"; reply: CheckReply } | { s: "error"; message: string }>({ s: "idle" });
+  const onAir = useEvidenceSize() === "large"; // broadcast: read on air, no Check against the filings (Task 28)
   const run = () => {
     setState({ s: "busy" });
     callTool("check_article", { ...box, resultId })
       .then((reply) => setState({ s: "done", reply: reply as CheckReply }))
       .catch((e: unknown) => setState({ s: "error", message: e instanceof Error ? e.message : "The request could not be completed." }));
   };
+  if (onAir) return null;
   if (state.s === "done") return <Result reply={state.reply} />;
   return (
     <div className="flex flex-col gap-1">

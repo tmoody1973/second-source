@@ -5,6 +5,7 @@
 import { useState, type ReactNode } from "react";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { H3, LABEL, NOTE } from "@/components/evidence/style";
+import { useEvidenceSize } from "@/components/evidence/size";
 import { useCallTool, useHasTool } from "@/components/testing/tool-context";
 import { BTN } from "@/components/testing/style";
 import { billDate } from "@/lib/bill/words";
@@ -152,7 +153,8 @@ export function MemberSaid({ m }: { m: MemberProfileProps }) {
   const callTool = useCallTool();
   const can = useHasTool("member_said");
   const [state, setState] = useState<State>({ s: "idle" });
-  if (!can) return null;
+  const onAir = useEvidenceSize() === "large"; // broadcast's large panel is read on air: no buttons (Task 28)
+  if (!can || onAir) return null;
   const who = m.lastName ?? m.name;
   const ask = () => {
     setState({ s: "busy" });

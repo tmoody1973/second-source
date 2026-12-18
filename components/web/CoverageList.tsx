@@ -5,6 +5,7 @@
 import { useState, type ReactNode } from "react";
 import { openableUrl } from "@/components/evidence/SourceChip";
 import { LABEL, NOTE } from "@/components/evidence/style";
+import { useEvidenceSize } from "@/components/evidence/size";
 import { useCallTool, useHasTool } from "@/components/testing/tool-context";
 import { BTN } from "@/components/testing/style";
 import type { CoverageReply } from "@/lib/web/tools";
@@ -75,7 +76,9 @@ export function CoverageList({ nodeId, leadId }: WebBox) {
   const canSearch = useHasTool("web_coverage");
   const canCheck = useHasTool("check_article");
   const [state, setState] = useState<State>({ s: "idle" });
-  if (!canSearch) return null;
+  // Broadcast's large panel is read on air: no buttons, so no web search there (Task 28).
+  const onAir = useEvidenceSize() === "large";
+  if (!canSearch || onAir) return null;
   const box: WebBox = nodeId !== undefined ? { nodeId } : { leadId };
   const search = () => {
     setState({ s: "busy" });

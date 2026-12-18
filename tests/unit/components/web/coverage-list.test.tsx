@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { LargeFrame } from "@/components/evidence/size";
+import { ArticleCheck } from "@/components/web/ArticleCheck";
 import { CoverageList } from "@/components/web/CoverageList";
 import type { CheckReply, CoverageReply } from "@/lib/web/tools";
 import { expectNoAxeViolations, LDA_REF, LDA_REF_2, renderTesting, stubTools } from "../testing/helpers";
@@ -38,6 +40,12 @@ const check = (over: Partial<CheckReply> = {}): CheckReply => ({
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Has this been reported?" }));
 
 describe("CoverageList", () => {
+  it("broadcast's large panel is read on air: no search and no Check against the filings, even with the tools (Task 28)", () => {
+    const { tools } = stubTools({ web_coverage: () => coverage(), check_article: () => check() });
+    renderTesting(<LargeFrame><CoverageList nodeId={NODE} /><ArticleCheck box={{ nodeId: NODE }} resultId="id-0" title="t" /></LargeFrame>, tools);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("shows no control when the server cannot search", () => {
     renderTesting(<CoverageList nodeId={NODE} />, {});
     expect(screen.queryByRole("button")).toBeNull();

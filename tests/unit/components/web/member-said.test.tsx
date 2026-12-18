@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { LargeFrame } from "@/components/evidence/size";
 import { MemberSaid } from "@/components/web/MemberSaid";
 import type { MemberProfileProps } from "@/lib/openui/member-schema";
 import { WordingProvider } from "@/lib/plain/wording-context";
@@ -27,6 +28,12 @@ const reply = (over: Partial<SaidReply> = {}): SaidReply => ({
 const press = () => fireEvent.click(screen.getByRole("button", { name: "What is Coons saying about this bill?" }));
 
 describe("MemberSaid", () => {
+  it("broadcast's large panel is read on air: no web button on the member card (Task 28)", () => {
+    const { tools } = stubTools({ member_said: () => reply() });
+    renderTesting(<LargeFrame><MemberSaid m={M} /></LargeFrame>, tools);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("shows no control when the server cannot run it", () => {
     renderTesting(<MemberSaid m={M} />, {});
     expect(screen.queryByRole("button")).toBeNull();
