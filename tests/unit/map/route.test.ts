@@ -143,6 +143,13 @@ describe("the target around each square (DESIGN.md: 44px touch targets)", () => 
   });
 });
 
+describe("44px targets on a busy map (quality review 11)", () => {
+  it("squares are spread along their lines so every target keeps 44px", () => {
+    const small = busy().routes.filter((r) => r.hit < 44).map((r) => `${r.key}: ${r.hit}`);
+    expect(small).toEqual([]);
+  });
+});
+
 describe("a family note under a box (Task 30b, b)", () => {
   it("no line crosses the note: a line that skips the organization column takes another row", () => {
     const bill = node("bill:hr4346-117", "bill");

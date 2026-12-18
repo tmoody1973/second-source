@@ -109,9 +109,12 @@ export function routeLinks(rects: readonly Rect[], links: readonly DrawnLink[], 
     const marker = { x: stretch.box + dir * Math.min(14, Math.abs(stretch.turn - stretch.box) / 2), y: stretch.y };
     return { ...j.l, points, marker, hit: TARGET, start: j.a.id, stretch, dir };
   });
-  const placed = routed.map(({ stretch, dir, ...r }) => ({ ...r, marker: clearSpot(r, stretch, dir, routed) }));
+  // One at a time, shortest stretch first (it has the least room), so each square can step along its line away from the squares
+  // already placed (quality review 11); the routes keep their order.
+  const room = (x: (typeof routed)[number]) => Math.abs(x.stretch.turn - x.stretch.box);
+  const spots = [...routed].sort((p, q) => room(p) - room(q)).reduce((done, { stretch, dir, ...r }) => done.set(r.key, clearSpot(r, stretch, dir, routed, [...done.values()])), new Map<string, Point>());
+  const placed = routed.map((r) => ({ key: r.key, link: r.link, from: r.from, to: r.to, points: r.points, start: r.start, marker: spots.get(r.key) ?? r.marker }));
   // Two targets of side t centred d apart (the larger of dx and dy) overlap when t > d, so each is at most its nearest neighbour's d.
-  const apart = (p: Point, q: Point) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
   return placed.map((r) => ({ ...r, hit: Math.max(SQUARE, Math.min(TARGET, ...placed.filter((o) => o.key !== r.key).map((o) => apart(r.marker, o.marker)))) }));
 }
 
@@ -121,8 +124,14 @@ const SQUARE = 10; // the drawn square: a target is never smaller
 const SQUARE_CLEAR = 12; // the least distance from a square to another line's vertical stretch (review I5)
 const EDGE = 6; // a square keeps this far from the box and from its own turn
 
-/** The square's spot on its stretch nearest the usual one, at least SQUARE_CLEAR from every other line running across it. */
-function clearSpot(r: Omit<MapRoute, "hit">, s: { box: number; turn: number; y: number }, dir: number, all: readonly Omit<MapRoute, "hit">[]): Point {
+const apart = (p: Point, q: Point) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
+
+/**
+ * The square's spot on its stretch nearest the usual one, at least SQUARE_CLEAR from every other line running across it and, where
+ * the stretch has room, a full 44px target from every square already placed. ponytail: greedy in route order; where no spot keeps
+ * 44px, the target shrinks so two never overlap (routeLinks).
+ */
+function clearSpot(r: Omit<MapRoute, "hit">, s: { box: number; turn: number; y: number }, dir: number, all: readonly Omit<MapRoute, "hit">[], taken: readonly Point[]): Point {
   const verticals = all.filter((o) => o.key !== r.key).flatMap((o) =>
     o.points.slice(1).flatMap((q, i) => {
       const p = o.points[i] as Point;
@@ -130,9 +139,11 @@ function clearSpot(r: Omit<MapRoute, "hit">, s: { box: number; turn: number; y: 
     }),
   );
   const clear = (x: number) => verticals.every((v) => Math.abs(v - x) >= SQUARE_CLEAR);
-  if (clear(r.marker.x)) return r.marker;
+  const roomy = (x: number) => taken.every((t) => apart({ x, y: s.y }, t) >= TARGET);
+  if (clear(r.marker.x) && roomy(r.marker.x)) return r.marker;
   const length = Math.abs(s.turn - s.box);
-  const spots = Array.from({ length: Math.max(0, Math.floor(length - 2 * EDGE) + 1) }, (_, i) => s.box + dir * (EDGE + i));
-  const best = spots.filter(clear).sort((a, b) => Math.abs(a - r.marker.x) - Math.abs(b - r.marker.x))[0];
+  const spots = Array.from({ length: Math.max(0, Math.floor(length - 2 * EDGE) + 1) }, (_, i) => s.box + dir * (EDGE + i)).filter(clear);
+  const near = (xs: number[]) => xs.sort((a, b) => Math.abs(a - r.marker.x) - Math.abs(b - r.marker.x))[0];
+  const best = near(spots.filter(roomy)) ?? (clear(r.marker.x) ? r.marker.x : near(spots));
   return best === undefined ? r.marker : { x: best, y: s.y }; // ponytail: no clear spot on a very short stretch keeps the usual one
 }
