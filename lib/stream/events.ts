@@ -56,6 +56,9 @@ export type StreamEvent =
   // AI Gateway would not take the model call (no credit, or the key refused): the screen says live answers are paused and offers
   // the saved examples. What the app read from the records (a bill card's filings) still arrives.
   | { type: "model_paused" }
+  // The model could not answer, so the server drew the map from the records alone (Job C): `drawn` boxes for filers and clients,
+  // `notDrawn` more on the forms read left off. Its lines passed the same record check as the model's.
+  | { type: "records_map"; drawn: number; notDrawn: number }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers

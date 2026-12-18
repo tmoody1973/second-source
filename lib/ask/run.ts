@@ -7,7 +7,8 @@ import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { charge, chargeActual, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
-import { billRecordRef, missingBillStatements } from "@/lib/map/bill-node";
+import { billRecordRef, missingBillStatements, recordsMapStatements } from "@/lib/map/bill-node";
+import type { FactRow } from "@/lib/panel/facts";
 import type { RecordRef } from "@/lib/domain";
 import type { CongressBill } from "@/lib/sources/congress";
 import { billLabel, type BillRef } from "@/lib/sources/lda";
@@ -108,6 +109,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   if (body.kind === "first_answer") tally.scrub = onceScrubber(() => coverageLine(tally.read, plainFor(body.person)));
+  const bills: BillRef[] = []; // the bills the agent looked up, for the asked bill's box
   let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
   try {
     if (scope) yield scopeEvent(scope);
@@ -119,7 +121,6 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       tally.read = readFrom(tally.read, a);
       side.push({ type: "activity", atMs: since(clock), ...a });
     };
-    const bills: BillRef[] = [];
     // A bill question's card is read while the agent works (the question's bill, else the first it looks up), and opens the panel.
     const startCard = (b: BillRef) => {
       if (body.kind !== "first_answer" || tally.card !== undefined) return;
@@ -156,15 +157,19 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
     }
   } catch (e) {
-    if (e instanceof ModelPaused) {
-      console.error("ask: AI Gateway refused the model call (credit or key)");
-      await tally.card?.counted; // the bill card's filings are free: they still reach the screen
-      yield { type: "model_paused" };
-    } else {
-      // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
-      console.error(`ask: stream failed (${errorClass(e)})`);
-      yield { type: "error", message: "The answer could not be completed. Try again." };
+    const paused = e instanceof ModelPaused;
+    // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
+    console.error(paused ? "ask: AI Gateway refused the model call (credit or key)" : `ask: stream failed (${errorClass(e)})`);
+    // The bill card's filings are free: they still reach the screen, and an empty map is drawn from them (Job C).
+    const counted = await tally.card?.counted;
+    if (body.kind === "first_answer" && counted?.status === "ok") {
+      try {
+        yield* recordsMap(tally, deps, counted.rows, scope?.bills ?? bills, known, clock);
+      } catch (m) {
+        console.error(`ask: drawing the map from the records failed (${errorClass(m)})`);
+      }
     }
+    yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     try {
       if (costUsd > 0) await chargeActual(deps.db, deps.who, body.kind, costUsd);
@@ -310,6 +315,24 @@ async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], kn
   const text = missingBillStatements(bill, record?.source === "congress" ? (record.payload as CongressBill) : null, { nodeIds, solidRefs }, records);
   // The bill is the server's box, not the model's: it has its own allowance of one past the model's cap.
   if (text !== "") yield* pass(t, deps, (async function* () { yield text; })(), nodeIds, 1, clock);
+}
+
+/**
+ * The model could not answer and the map is empty (Job C): a plain map from the bill card's rows, through the same checks as the
+ * model's statements (pass: checkStream decides solid and copies the filed amount), then the bill box from its record
+ * (askedBill). Every statement is the app's. Says how many boxes were drawn and how many filers and clients were left off.
+ */
+async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+  if (t.nodes.size > 0 || rows.length === 0) return;
+  const plain = recordsMapStatements(rows, FIRST_ANSWER_MAX_NEW_NODES);
+  if (plain.text === "") return;
+  const asApp = async function* (g: AsyncGenerator<StreamEvent, unknown>) {
+    for await (const e of g) yield e.type === "statements" ? { ...e, by: "app" as const } : e;
+  };
+  yield* asApp(pass(t, deps, (async function* () { yield plain.text; })(), new Set(known), FIRST_ANSWER_MAX_NEW_NODES, clock));
+  yield* asApp(askedBill(t, deps, bills, known, clock));
+  const parties = [...t.nodes.keys()].filter((id) => id.startsWith("registrant:") || id.startsWith("client:")).length;
+  if (t.nodes.size > 0) yield { type: "records_map", drawn: t.nodes.size, notDrawn: plain.notDrawn + plain.drawn - parties };
 }
 
 /** Yields drops and notes each one, so the final panel check does not report the same statement again. */

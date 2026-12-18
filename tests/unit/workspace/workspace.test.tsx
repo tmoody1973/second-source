@@ -50,6 +50,21 @@ describe("a bill question says which Congress it shows (the owner's S. 1367 bug)
   });
 });
 
+// Job C (2026-12-17): a map the server drew from the records because the model could not answer says so on the map's line.
+describe("a map drawn from the records without the model", () => {
+  it("is tagged on the map's status line, with how many filers and clients were left off", () => {
+    const e = { type: "records_map", drawn: 13, notDrawn: 172 } as const;
+    expect(channelOf(e)).toBe("map");
+    render(<MapStatus map={MAP} notices={[notice(e)]} />);
+    expect(screen.getByText("Drawn from the records alone, without the model")).toBeTruthy();
+    expect(screen.getByText("172 filers and clients on the forms read not drawn")).toBeTruthy();
+  });
+  it("says nothing of it on a model's map", () => {
+    render(<MapStatus map={MAP} notices={[]} />);
+    expect(screen.queryByText(/without the model/)).toBeNull();
+  });
+});
+
 describe("the map line says how many nodes are on screen (task 24b)", () => {
   it("says 'N of M shown' when the canvas draws fewer nodes than the map holds", () => {
     render(<MapStatus map={MAP} notices={[]} shown={1} />);

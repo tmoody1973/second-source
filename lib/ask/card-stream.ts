@@ -14,8 +14,9 @@ import type { ActivityState, StreamEvent } from "@/lib/stream/events";
 export type CardStream = {
   /** Settles once the facts are sent (or could not be read); a model panel statement waits on it so the card is pinned first. */
   readonly first: Promise<void>;
-  /** Settles once the count is sent or failed (the route bounds it); a run whose model was refused waits on it. */
-  readonly counted: Promise<void>;
+  /** Settles once the count is sent (with what was counted) or failed (null); a run whose model was refused waits on it and
+   *  draws its map from the count's rows (Job C). */
+  readonly counted: Promise<BillLobbying | null>;
   /** The answer is ending: a card still waiting on its count says the forms are still being counted. Nothing is sent after. */
   finish(): StreamEvent[];
 };
@@ -80,18 +81,20 @@ export function streamCard(o: Options): CardStream {
     (l) => {
       counted = true;
       unhear();
-      if (finished || result === null) return;
+      if (finished || result === null) return null;
       o.send(card(result, l));
       if (l.status === "ok") activity("card:count", "count_bill", "done", l.rows.length, l.busy ? { busy: true } : {});
       else activity("card:count", "count_bill", "could_not_check");
+      return l;
     },
     (e: unknown) => {
       counted = true;
       unhear();
       console.error(`ask: the bill card's count failed (${e instanceof Error ? e.constructor.name : typeof e})`);
-      if (finished) return;
+      if (finished) return null;
       if (result !== null) o.send(card(result, { status: "not_counted", reason: "could_not_check" }));
       activity("card:count", "count_bill", "failed");
+      return null;
     },
   );
 

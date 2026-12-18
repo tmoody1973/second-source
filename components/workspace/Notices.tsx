@@ -22,14 +22,15 @@ function droppedByComponent(notices: readonly Notice[]): ReadonlyMap<string, Rea
   return out;
 }
 
-type MapTally = { lines: number; boxes: number; parts: Set<string> };
+type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null };
 function tally(notices: readonly Notice[]): MapTally {
-  const t: MapTally = { lines: 0, boxes: 0, parts: new Set() };
+  const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null };
   for (const n of notices.filter((x) => x.channel === "map")) {
     const e = n.event;
     if (e.type === "link_dropped") t.lines += 1;
     else if (e.type === "node_capped") t.boxes += 1;
     else if (e.type === "statement_dropped") t.parts.add(e.name);
+    else if (e.type === "records_map") t.records = { notDrawn: e.notDrawn };
   }
   return t;
 }
@@ -60,6 +61,8 @@ export function MapStatus({ map, notices, shown = null }: { map: string; notices
       {t.lines > 0 ? <span>{plural(t.lines, "line", "lines")} not drawn: no matching filing</span> : null}
       {t.boxes > 0 ? <span>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</span> : null}
       {t.parts.size > 0 ? <span>{plural(t.parts.size, "part", "parts")} of the reply not shown</span> : null}
+      {t.records ? <span>Drawn from the records alone, without the model</span> : null}
+      {t.records && t.records.notDrawn > 0 ? <span>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</span> : null}
     </p>
   );
 }
@@ -116,6 +119,7 @@ function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject
     case "activity":
     case "panel_rows":
     case "bill_scope": // BillScopeLine, at the top of the panel
+    case "records_map": // MapStatus, on the map
       return null;
     default: {
       const never: never = e;

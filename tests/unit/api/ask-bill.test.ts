@@ -6,6 +6,8 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import type { SessionFn } from "@/lib/ask/session";
 import { ModelPaused } from "@/lib/model/paused";
 import { putRecords, type SourceRecord } from "@/lib/records/cache";
+import { factRow } from "@/lib/panel/rows";
+import type { RecordRef } from "@/lib/domain";
 import type { LdaFiling } from "@/lib/sources/lda";
 import { asRecord } from "../map/helpers";
 import { events, post } from "./ask-helpers";
@@ -226,5 +228,61 @@ describe("POST /api/ask: the bill's facts before the model writes (streaming wav
     const cards = es.flatMap((e) => (e.type === "statements" && e.text.startsWith("bill_card = ") ? [e.text] : []));
     expect(cards.at(-1)).not.toMatch(/notCounted/); // the count arrived; never "late"
     expect(es.at(-1)?.type).toBe("done");
+  });
+});
+
+// Job C (2026-12-17): when the model cannot answer, the map stayed "Map · 0 nodes" though the server held the filings. It now draws
+// a plain map from the records alone, through the same check as the model's statements: solid lines only for filed records.
+describe("POST /api/ask: a map from the records when the model cannot answer", () => {
+  const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on the NO FAKES Act (S. 1367)?" } as const;
+  const ok = { status: "ok", bill: BILL_RECORD.payload, fetchedAt: "2026-12-17T00:00:00.000Z" } as never;
+  const counted = { status: "ok", rows: [factRow(RIAA.payload as LdaFiling, RIAA.ref as RecordRef)], searched: ['"S. 1367"'] };
+  const stages = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve(counted) as never });
+
+  it("AI Gateway refused: the filer, the client and the bill are drawn from the filing, solid, with its filed amount, tagged as the app's", async () => {
+    const session: SessionFn = async function* () {
+      throw new ModelPaused();
+    };
+    const es = await events(await post(db, session, ASKED, { billStages: stages }));
+    const map = es.filter((e) => e.type === "statements" && e.target === "map");
+    expect(map.length).toBeGreaterThan(0);
+    expect(map.every((e) => e.type === "statements" && e.by === "app")).toBe(true);
+    const text = mapText(es);
+    expect(text).toContain('MapNode("registrant:48827", "lobbying_firm", "OGR"');
+    expect(text).toContain('MapNode("client:155665", "organization", "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC"'); // the name as filed
+    expect(text).toMatch(/MapLink\("registrant:48827", "client:155665", "hired", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth", null, null, "[0-9-]+", [0-9.]+,/); // the amount is the filing's
+    expect(text).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
+    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 3, notDrawn: 0 });
+    expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
+    expect(es.findIndex((e) => e.type === "records_map")).toBeLessThan(es.findIndex((e) => e.type === "model_paused"));
+  });
+
+  it("a model error draws the same map, and still says the answer could not be completed", async () => {
+    const session: SessionFn = async function* () {
+      throw new Error("gateway 500");
+    };
+    const es = await events(await post(db, session, ASKED, { billStages: stages }));
+    expect(mapText(es)).toContain('"client:155665"');
+    expect(es.some((e) => e.type === "records_map")).toBe(true);
+    expect(es.some((e) => e.type === "error")).toBe(true);
+  });
+
+  it("a map the model already drew is left as it is: nothing is added from the records", async () => {
+    const session: SessionFn = async function* () {
+      const lines = REPLY.split("\n");
+      yield `${lines.filter((l) => l.startsWith("n1 ") || l.startsWith("n2 ")).join("\n")}\n`;
+      await new Promise((r) => setTimeout(r, 20));
+      throw new ModelPaused();
+    };
+    const es = await events(await post(db, session, ASKED, { billStages: stages }));
+    expect(es.some((e) => e.type === "records_map")).toBe(false);
+    expect(mapText(es)).not.toContain("rec_n");
+  });
+
+  it("no filings counted: nothing is drawn and no tag is sent (rule 5)", async () => {
+    const none = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve({ status: "ok", rows: [], searched: ['"S. 1367"'] }) as never });
+    const es = await events(await post(db, async function* () { throw new ModelPaused(); }, ASKED, { billStages: none }));
+    expect(mapText(es)).toBe("");
+    expect(es.some((e) => e.type === "records_map")).toBe(false);
   });
 });
