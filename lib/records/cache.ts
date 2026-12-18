@@ -118,26 +118,60 @@ async function inFlight(db: Db, key: { source: SourceName; query: string }): Pro
   return run ?? null;
 }
 
-/** Waits for the marked read to finish and serves what it saved; null when it failed, died or is gone (the caller reads itself). */
-async function waitFor<T>(db: Db, id: string, pollMs: number): Promise<SourceResult<T> | null> {
+/** Waits for the marked read to finish and serves what it saved; null when it failed, died or is gone (the caller reads itself).
+ *  At `deadline` it serves what that read has saved so far, newest first and marked busy, or says it could not check in time. */
+async function waitFor<T>(db: Db, id: string, pollMs: number, deadline: number): Promise<SourceResult<T> | null> {
   for (;;) {
     const [run] = await db.select().from(syncRuns).where(eq(syncRuns.id, id)).limit(1);
     if (!run || run.startedAt.getTime() < Date.now() - RUNNING_MS) return null;
     // A busy list from the read just waited for is fresh, whatever keeping this caller asked for.
     if (run.status === "ok" || run.status === "none") return served<T>(db, run, Number.POSITIVE_INFINITY);
     if (run.status !== "running") return null;
-    await new Promise((r) => setTimeout(r, pollMs));
+    if (Date.now() >= deadline) return (await soFar<T>(db, run)) ?? late(run.source as SourceName);
+    await new Promise((r) => setTimeout(r, Math.min(pollMs, Math.max(1, deadline - Date.now()))));
   }
 }
+
+/** What a read still running has saved so far (its progress manifest), as a partial list; null when it has saved nothing. */
+async function soFar<T>(db: Db, run: Run): Promise<SourceResult<T> | null> {
+  const m = run.refs as Manifest | null | undefined;
+  if (!m || m.refs.length === 0) return null;
+  const r = await served<T>(db, { ...run, status: "ok" }, Number.POSITIVE_INFINITY);
+  if (r?.status !== "ok") return null;
+  return { status: "ok", rows: r.rows, fetchedAt: r.fetchedAt, ...(r.truncated ? { truncated: r.truncated } : {}) }; // not kept: still being read
+}
+
+const late = (source: SourceName): SourceResult<never> => ({ status: "could_not_check", source, reason: "timeout" });
+
+/** Rows a read has so far, saved with its marker so a caller in another process can serve them at its deadline. */
+export type Progress<T> = (rows: readonly T[]) => Promise<void>;
 
 export async function cached<T>(
   db: Db,
   key: { source: SourceName; query: string },
-  fetcher: () => Promise<SourceResult<T>>,
+  fetcher: (progress: Progress<T>) => Promise<SourceResult<T>>,
   toRecord: (row: T) => SourceRecord,
   maxAgeHours: number,
   busyKeepMs: number = BUSY_KEEP_MS,
   pollMs = 1_000,
+  budgetMs = Number.POSITIVE_INFINITY,
+): Promise<SourceResult<T>> {
+  return read(db, key, fetcher, toRecord, maxAgeHours, busyKeepMs, pollMs, Date.now() + budgetMs);
+}
+
+/**
+ * cached's read. `deadline` (decision 040): past it, a caller answers with what has been read so far, newest first and marked
+ * busy, or "could not check" when nothing is in yet, and the read itself goes on and fills the cache for the next caller.
+ */
+async function read<T>(
+  db: Db,
+  key: { source: SourceName; query: string },
+  fetcher: (progress: Progress<T>) => Promise<SourceResult<T>>,
+  toRecord: (row: T) => SourceRecord,
+  maxAgeHours: number,
+  busyKeepMs: number,
+  pollMs: number,
+  deadline: number,
 ): Promise<SourceResult<T>> {
   // Age 0 means "read it again": never from the cache, since a run saved in the same millisecond is not older than Date.now().
   const hit = maxAgeHours > 0 ? await fromCache<T>(db, key, maxAgeHours, busyKeepMs) : null;
@@ -149,16 +183,40 @@ export async function cached<T>(
   const first = maxAgeHours > 0 ? await inFlight(db, key) : null;
   if (first && first.id !== id) {
     await db.delete(syncRuns).where(eq(syncRuns.id, id));
-    const theirs = await waitFor<T>(db, first.id, pollMs);
+    const theirs = await waitFor<T>(db, first.id, pollMs, deadline);
     if (theirs) return theirs;
-    return cached(db, key, fetcher, toRecord, 0, busyKeepMs, pollMs); // theirs failed: read for ourselves, now
+    return read(db, key, fetcher, toRecord, 0, busyKeepMs, pollMs, deadline); // theirs failed: read for ourselves, now
   }
   // A finished run is dated when it finished, as before the marker: a busy list is kept five minutes from then.
   const finish = (v: Partial<Run>) => db.update(syncRuns).set({ ...v, startedAt: new Date() }).where(eq(syncRuns.id, id));
 
+  let latest: readonly T[] = [];
+  const saved = new Set<string>();
+  const progress: Progress<T> = async (rows) => {
+    latest = rows;
+    const records = rows.map(toRecord);
+    await putRecords(db, records.filter((r) => !saved.has(r.ref)));
+    for (const r of records) saved.add(r.ref);
+    const m: Manifest = { refs: records.map((r) => r.ref), fetchedAt: new Date().toISOString(), truncated: { fetched: records.length, reason: "source_busy" } };
+    await db.update(syncRuns).set({ refs: m }).where(and(eq(syncRuns.id, id), eq(syncRuns.status, "running")));
+  };
+  const whole = finished(db, finish, fetcher(progress), toRecord);
+  if (!Number.isFinite(deadline)) return whole;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const due = new Promise<"late">((r) => (timer = setTimeout(() => r("late"), Math.max(0, deadline - Date.now()))));
+  const settled = await Promise.race([whole, due]);
+  clearTimeout(timer);
+  if (settled !== "late") return settled;
+  whole.catch((e: unknown) => console.error(`records: a read past its caller's deadline failed (${e instanceof Error ? e.name : "unknown"})`));
+  if (latest.length === 0) return late(key.source);
+  return { status: "ok", rows: latest, fetchedAt: new Date().toISOString(), truncated: { fetched: latest.length, reason: "source_busy" } };
+}
+
+/** Saves what a read returned with its marker, and returns it. */
+async function finished<T>(db: Db, finish: (v: Partial<Run>) => Promise<unknown>, fetched: Promise<SourceResult<T>>, toRecord: (row: T) => SourceRecord): Promise<SourceResult<T>> {
   let result: SourceResult<T>;
   try {
-    result = await fetcher();
+    result = await fetched;
   } catch (e) {
     await finish({ status: "could_not_check" });
     throw e;

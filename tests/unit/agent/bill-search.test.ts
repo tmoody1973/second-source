@@ -478,3 +478,31 @@ describe("a very large bill is read to a ceiling of results, newest first", () =
     expect(r.result.truncated?.read).toBeLessThanOrEqual(RESULTS_CEILING + given.length * 25);
   });
 });
+
+// Decision 040: the agent's search must answer before its turn is cut off. With a time budget, a bill search that lda.gov holds up
+// answers at the budget with the filings read so far, newest first, marked busy, and the note tells the model to say it is partial.
+describe("a bill search with a time budget", () => {
+  it("lda.gov holds the 2025 searches past the budget: the 2026 filings already read come back at once, marked busy", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => (q.filing_year === 2025 ? new Promise(() => {}) : real(q, o)); // a Retry-After that never ends
+    const t0 = Date.now();
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, { ...deps, budgetMs: 150 });
+    expect(Date.now() - t0).toBeLessThan(1_000);
+    expect(r.status).toBe("ok");
+    const out = r as unknown as { records: { ref: string }[]; busy?: boolean; bill: { note: string } };
+    expect(out.records.map((x) => x.ref)).toEqual([`lda:${NOW_SPACE.filing_uuid}`]);
+    expect(out.busy).toBe(true);
+    expect(out.bill.note).toMatch(/This list is partial: lda.gov was busy/);
+  });
+
+  it("with no budget (the bill card), the same search waits for every answer", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => (q.filing_year === 2025 ? (await new Promise((d) => setTimeout(d, 200)), real(q, o)) : real(q, o));
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    const out = r as unknown as { records: { ref: string }[]; busy?: boolean };
+    expect(out.records.map((x) => x.ref).sort()).toEqual([`lda:${NOW_DOT.filing_uuid}`, `lda:${NOW_SPACE.filing_uuid}`].sort());
+    expect(out.busy).toBeUndefined();
+  });
+});

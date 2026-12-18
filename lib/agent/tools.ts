@@ -5,7 +5,7 @@
 import type { Db } from "@/lib/db/client";
 import type { RecordRef } from "@/lib/domain";
 import { ldaPrintUrl } from "@/lib/hunts/common";
-import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
+import { cached, refFor, type Progress, type SourceRecord } from "@/lib/records/cache";
 import type { CongressBill, CongressBillRef } from "@/lib/sources/congress";
 import type { FecReceipt } from "@/lib/sources/fec";
 import { billNodeId } from "@/lib/map/bill-node";
@@ -22,8 +22,9 @@ export type ToolSources = {
   getBill: (b: CongressBillRef) => Promise<SourceResult<CongressBill>>;
   getReceipts: (q: { committeeIds: readonly string[]; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
 };
-/** `busyKeepMs`: how long a list lda.gov was too busy to finish is served from the cache; 0 reads it again (the card's Try again). */
-export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number };
+/** `busyKeepMs`: how long a list lda.gov was too busy to finish is served from the cache; 0 reads it again (the card's Try again).
+ *  `budgetMs`: how long a bill search may take before it answers with what it has read so far (the agent's, decision 040). */
+export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number; budgetMs?: number };
 
 export type CouldNotCheckResult = { status: "could_not_check"; source: SourceName; reason: string; retryAfterSec?: number };
 export type ToolResult<T> =
@@ -147,7 +148,12 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const years = [...yearsOf(congress)].reverse();
   const asQueries = (phrases: readonly string[], filing_year: number): LdaFilingQuery[] =>
     phrases.map((p) => ({ filing_specific_lobbying_issues: p, filing_year, ordering: NEWEST_FIRST }));
-  const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
+  const keptOf = (answers: readonly (SourceResult<LdaFiling> | null)[]) => {
+    const joined = new Map<string, LdaFiling>();
+    for (const a of answers) if (a?.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
+    return joined;
+  };
+  const fetcher = async (progress: Progress<LdaFiling>): Promise<SourceResult<LdaFiling>> => {
     // Once one search gets no answer, the ones not yet sent are not sent: lda.gov is busy, and asking again and again only
     // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17). Within a year the number
     // searches finish before its title search starts: for H.R. 4346 the title search's 41 pages added 6 filings (93 for
@@ -169,15 +175,19 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
     };
     const byNumber: (SourceResult<LdaFiling> | null)[] = [];
     const byTitle: (SourceResult<LdaFiling> | null)[] = [];
+    // After each group of searches, what is read so far is saved with the read's marker: a caller whose time is up serves it
+    // (decision 040). Amendments are not looked up for it; one that names the bill already replaces its report.
+    const sofar = () => progress(applyAmendments([...keptOf([...byNumber, ...byTitle]).values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc));
     for (const year of years) {
       byNumber.push(...(await send(asQueries(numbers, year))));
+      await sofar();
       byTitle.push(...(await send(asQueries(titles, year))));
+      await sofar();
     }
     const answers = [...byNumber, ...byTitle];
     const answered = answers.filter((a): a is Answered => a !== null && a.status !== "could_not_check");
     if (answered.length === 0) return answers.find((a) => a?.status === "could_not_check") ?? { status: "could_not_check", source: "lda", reason: "server_error" };
-    const joined = new Map<string, LdaFiling>();
-    for (const a of answered) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
+    const joined = keptOf(answered);
     const { found: replacements, unchecked } = await amendmentsOf([...joined.values()], d);
     for (const f of replacements) joined.set(f.filing_uuid, f);
     // An amendment replaces its report even when it no longer names the bill; then neither is the bill's (review I8).
@@ -190,7 +200,7 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   };
   // "bills-newest": lists cached under "bills-all" were read oldest first, so a list cut at the page cap held the oldest filings.
   const key = { source: "lda" as const, query: `bills-newest/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}${named.length ? `/${named.join("+")}` : ""}` };
-  const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS, d.busyKeepMs);
+  const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS, d.busyKeepMs, undefined, d.budgetMs);
   if (r.status !== "ok") return { searched, result: r, near: [] };
   const verdicts = r.rows.map((f) => {
     const ms = bills.map((b, i) => billMatch(f, b, facts[i] ?? undefined));

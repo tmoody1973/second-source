@@ -226,3 +226,53 @@ describe("one read, shared: a second caller waits for the read in progress", () 
     expect(runs.some((r) => r.status === "running")).toBe(false);
   });
 });
+
+// Decision 040: the agent's search waited out lda.gov's Retry-After behind the card's read and the reply was cut off with an empty
+// map. A caller with a time budget answers at its deadline with what has been read so far, and the read goes on to fill the cache.
+describe("a read with a time budget", () => {
+  const other = { ...filing, filing_uuid: "9c77e617-034a-4699-9be7-000000000001" };
+  const pause = (ms: number) => new Promise((d) => setTimeout(d, ms));
+
+  it("its own read past the budget: what it has read so far, marked busy; the read finishes and is saved whole", async () => {
+    const f = async (progress: (rows: readonly (typeof filing)[]) => Promise<void>) => {
+      await progress([filing]);
+      await pause(250);
+      return ok([filing, other]);
+    };
+    const r = await cached(db, key, f, toRecord, 24, BUSY_KEEP_MS, 10, 80);
+    expect(r.status === "ok" && r.rows.map((x) => x.filing_uuid)).toEqual([filing.filing_uuid]);
+    expect(r.status === "ok" && r.truncated?.reason).toBe("source_busy");
+    await pause(400);
+    const again = await cached(db, key, async () => ok([]), toRecord, 24);
+    expect(again.status === "ok" && again.rows.length).toBe(2);
+  });
+
+  it("nothing read by the budget: could not check in time, and the read still fills the cache", async () => {
+    const r = await cached(db, key, async () => (await pause(200), ok([filing])), toRecord, 24, BUSY_KEEP_MS, 10, 50);
+    expect(r).toEqual({ status: "could_not_check", source: "lda", reason: "timeout" });
+    await pause(350);
+    const runs = await db.select().from(syncRuns);
+    expect(runs.map((x) => x.status)).toEqual(["ok"]);
+  });
+
+  it("waiting on another caller's read: at the budget, the rows that read has saved so far, marked busy, not as kept", async () => {
+    const slowRead = cached(db, key, async (progress) => {
+      await progress([filing]);
+      await pause(300);
+      return ok([filing, other]);
+    }, toRecord, 24, BUSY_KEEP_MS, 10);
+    await pause(30); // the first caller has marked its read
+    const r = await cached(db, key, async () => ok([]), toRecord, 24, BUSY_KEEP_MS, 10, 120);
+    expect(r.status === "ok" && r.rows.map((x) => x.filing_uuid)).toEqual([filing.filing_uuid]);
+    expect(r.status === "ok" && r.truncated?.reason).toBe("source_busy");
+    expect(r.status === "ok" && r.kept).toBeUndefined();
+    const whole = await slowRead;
+    expect(whole.status === "ok" && whole.rows.length).toBe(2);
+  });
+
+  it("with no budget, a caller waits for the whole read as before", async () => {
+    const r = await cached(db, key, async (progress) => (await progress([filing]), await pause(100), ok([filing, other])), toRecord, 24);
+    expect(r.status === "ok" && r.rows.length).toBe(2);
+    expect(r.status === "ok" && r.truncated).toBeUndefined();
+  });
+});
