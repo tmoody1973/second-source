@@ -20,7 +20,8 @@ import { panelFigures } from "@/lib/panel/statements";
 import { MODEL_FOR } from "./models";
 import { ReplyCutOff, type SessionFn } from "./session";
 
-export type PanelChat = (req: { model: ChatModel; messages: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<string>;
+/** `onUsage`: the cost AI Gateway reports for the call, passed on so the panel is charged it (security review I1). */
+export type PanelChat = (req: { model: ChatModel; messages: readonly ChatMessage[]; signal: AbortSignal; onUsage?: (costUsd: number) => void }) => AsyncIterable<string>;
 
 /** The id the in-process hunt is reported under; one per request, as a single run_hunts call would be. */
 export const PANEL_HUNTS_CALL = "panel:run_hunts";
@@ -94,7 +95,7 @@ export function panelSession(db: Db, chat: PanelChat, loadBill?: BillLoader): Se
     const t1 = performance.now();
     let first: number | null = null;
     try {
-      for await (const chunk of chat({ model: MODEL_FOR.panel, messages, signal: req.signal })) {
+      for await (const chunk of chat({ model: MODEL_FOR.panel, messages, signal: req.signal, onUsage: req.onUsage })) {
         first ??= Math.round(performance.now() - t1);
         yield chunk;
       }

@@ -222,3 +222,42 @@ describe("streamChat cut-off replies", () => {
     expect(text).not.toContain("secret body");
   });
 });
+
+// Fix wave 1 (security review I1): panels and taps are charged what AI Gateway says they cost, from the stream's usage chunk.
+describe("streamChat usage", () => {
+  const usage = (u: unknown, extra: Record<string, unknown> = {}) => `data: ${JSON.stringify({ choices: [], usage: u, ...extra })}\n\n`;
+
+  it("asks the gateway for the usage chunk", async () => {
+    const f = fakeFetch(["data: [DONE]\n\n"]);
+    await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl }));
+    expect(JSON.parse(String(f.calls[0]?.init.body)).stream_options).toEqual({ include_usage: true });
+  });
+
+  it("reports the cost the usage chunk carries, once, as a number of dollars", async () => {
+    const seen: number[] = [];
+    const f = fakeFetch([delta("x"), usage({ prompt_tokens: 10, completion_tokens: 2, cost: 0.0123 }), "data: [DONE]\n\n"]);
+    expect(await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl, onUsage: (c) => seen.push(c) }))).toEqual(["x"]);
+    expect(seen).toEqual([0.0123]);
+  });
+
+  it("reads the gateway's providerMetadata cost (a string) when the usage has none", async () => {
+    const seen: number[] = [];
+    const f = fakeFetch([usage({ prompt_tokens: 10 }, { providerMetadata: { gateway: { cost: "0.004" } } }), "data: [DONE]\n\n"]);
+    await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl, onUsage: (c) => seen.push(c) }));
+    expect(seen).toEqual([0.004]);
+  });
+
+  it("reports nothing when no cost was sent, or a cost that is not a sane number", async () => {
+    const seen: number[] = [];
+    const f = fakeFetch([usage({ prompt_tokens: 10, cost: -1 }), usage({ cost: "abc" }), "data: [DONE]\n\n"]);
+    await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl, onUsage: (c) => seen.push(c) }));
+    expect(seen).toEqual([]);
+  });
+
+  it("reports the cost before a cut-off error, so a reply cut off after its usage is still charged", async () => {
+    const seen: number[] = [];
+    const f = fakeFetch([delta("x"), usage({ cost: 0.01 })]);
+    await expect(collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl, onUsage: (c) => seen.push(c) }))).rejects.toBeInstanceOf(GatewayCutOffError);
+    expect(seen).toEqual([0.01]);
+  });
+});

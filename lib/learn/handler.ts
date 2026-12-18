@@ -11,7 +11,7 @@ import { json } from "@/lib/ask/handler";
 import { billCard } from "@/lib/bill/card";
 import type { BillStages } from "@/lib/bill/load";
 import type { Db } from "@/lib/db/client";
-import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
+import { guestId, chargedAs, type CookieReader } from "@/lib/limits/guest";
 import { charge, easternDay } from "@/lib/limits/spend";
 import { billNumberLabel } from "@/lib/plain/summary";
 import type { BillBrief, CongressBillRef } from "@/lib/sources/congress";
@@ -67,7 +67,7 @@ const NO_STORE = { "content-type": "application/json", "cache-control": "no-stor
 export async function paid(req: Request, deps: LearnDeps): Promise<{ cookie: HeadersInit } | Response> {
   const g = guestId(deps.cookies);
   const cookie: HeadersInit = g.setCookie ? { "set-cookie": g.setCookie } : {};
-  const r = await charge(deps.db, { kind: "guest", id: g.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, "tool");
+  const r = await charge(deps.db, { kind: "guest", id: g.id, ...chargedAs(deps.cookies, req.headers, easternDay()) }, "tool");
   return r.ok ? { cookie } : json(429, r.message, cookie);
 }
 
@@ -88,7 +88,7 @@ async function byTitle(topic: string, deps: TopicDeps): Promise<TopicAnswer | nu
   try {
     r = await (deps.searchTitles ?? ((t: string) => searchBillTitles(deps.db, t)))(topic);
   } catch (e) {
-    console.error("learn/topic: title search failed; searching GovInfo instead", e);
+    console.error(`learn/topic: title search failed; searching GovInfo instead (${e instanceof Error ? e.constructor.name : typeof e})`); // the class only (M7)
     return null;
   }
   if (r.status !== "ok") return null;

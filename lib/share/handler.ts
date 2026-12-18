@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { json } from "@/lib/ask/handler";
 import type { Db } from "@/lib/db/client";
-import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
+import { guestId, chargedAs, type CookieReader } from "@/lib/limits/guest";
 import { charge, easternDay } from "@/lib/limits/spend";
 import { readLog } from "./log";
 import { createShare, deleteShare } from "./store";
@@ -34,7 +34,7 @@ export async function handleShareCreate(req: Request, deps: ShareDeps): Promise<
   const { investigationId } = parsed.data;
   if ((await readLog(deps.db, who.owner, investigationId)) === null) return json(404, NOT_FOUND);
   // A link costs no model call: it counts one reply against the guest's and the network's daily caps, like a panel tool call.
-  const paid = await charge(deps.db, { kind: "guest", id: who.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, "tool");
+  const paid = await charge(deps.db, { kind: "guest", id: who.id, ...chargedAs(deps.cookies, req.headers, easternDay()) }, "tool");
   if (!paid.ok) return json(429, paid.message);
   const made = await createShare(deps.db, who.owner, investigationId);
   switch (made.status) {

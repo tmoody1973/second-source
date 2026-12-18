@@ -9,7 +9,15 @@ const MAX_TOKENS = 8000;
 
 export type ChatModel = "anthropic/claude-sonnet-5.5" | "google/gemini-3.8-flash";
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-export type ChatRequest = { model: ChatModel; messages: readonly ChatMessage[]; fetchImpl?: typeof fetch; /** Aborts the upstream request when the caller leaves. */ signal?: AbortSignal };
+export type ChatRequest = {
+  model: ChatModel;
+  messages: readonly ChatMessage[];
+  fetchImpl?: typeof fetch;
+  /** Aborts the upstream request when the caller leaves. */
+  signal?: AbortSignal;
+  /** Called with the cost, in dollars, AI Gateway reports for this call (its usage chunk), so it is charged (security review I1). */
+  onUsage?: (costUsd: number) => void;
+};
 
 /** Anthropic system turns become one text block marked as a cache point (Phase 0: about a third off Sonnet's cost). */
 function wireMessages(model: ChatModel, messages: readonly ChatMessage[]): readonly unknown[] {
@@ -26,11 +34,26 @@ export class GatewayCutOffError extends Error {
   }
 }
 
-type Parsed = { content: string | null; finish: string | null };
+type Parsed = { content: string | null; finish: string | null; costUsd: number | null };
+
+/** A dollar figure the gateway sent as a number or a decimal string; null when it is missing or not a sane cost. */
+function dollars(v: unknown): number | null {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/**
+ * The call's cost from its usage chunk (stream_options.include_usage). The OpenAI-compatible docs do not name the field: the usage's
+ * `cost`, else the gateway's providerMetadata cost (the generation record's figure, which the docs say the response also carries).
+ * ponytail: unverified against a live panel; when neither is sent the call keeps its estimate (lib/limits/meter.ts).
+ */
+function costOf(json: { usage?: { cost?: unknown }; providerMetadata?: { gateway?: { cost?: unknown } }; provider_metadata?: { gateway?: { cost?: unknown } } }): number | null {
+  return dollars(json.usage?.cost) ?? dollars(json.providerMetadata?.gateway?.cost) ?? dollars(json.provider_metadata?.gateway?.cost);
+}
 
 /** One `data:` payload. Throws on a bad line: a cut-off reply must be visible. */
 function parsePayload(payload: string): Parsed {
-  let json: { choices?: { delta?: { content?: unknown }; finish_reason?: unknown }[]; error?: unknown };
+  let json: { choices?: { delta?: { content?: unknown }; finish_reason?: unknown }[]; error?: unknown } & Parameters<typeof costOf>[0];
   try {
     json = JSON.parse(payload);
   } catch {
@@ -40,7 +63,7 @@ function parsePayload(payload: string): Parsed {
   const choice = json.choices?.[0];
   const content = choice?.delta?.content;
   const finish = choice?.finish_reason;
-  return { content: typeof content === "string" && content !== "" ? content : null, finish: typeof finish === "string" ? finish : null };
+  return { content: typeof content === "string" && content !== "" ? content : null, finish: typeof finish === "string" ? finish : null, costUsd: costOf(json) };
 }
 
 /** What one SSE line means: a parsed chunk, the end of the stream, or nothing (blank, comment, other field). */
@@ -61,7 +84,7 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void
       method: "POST",
       signal: req.signal ? AbortSignal.any([req.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: req.model, messages: wireMessages(req.model, req.messages), stream: true, reasoning_effort: "low", max_tokens: MAX_TOKENS }),
+      body: JSON.stringify({ model: req.model, messages: wireMessages(req.model, req.messages), stream: true, stream_options: { include_usage: true }, reasoning_effort: "low", max_tokens: MAX_TOKENS }),
     });
   } catch {
     // The cause is dropped on purpose: it could carry request headers.
@@ -90,6 +113,7 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void
         }
         if (!item) continue;
         if (item.finish) finish = item.finish;
+        if (item.costUsd !== null) req.onUsage?.(item.costUsd);
         if (item.content) yield item.content;
       }
       if (done) throw new GatewayCutOffError("no_done");

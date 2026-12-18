@@ -89,13 +89,15 @@ describe("POST /api/ask: the stream", () => {
     expect(await spentRow(db, "guest:*")).toMatchObject({ cents: 62 });
   });
 
-  it("a turn priced under the estimate keeps the estimate: nothing is refunded", async () => {
+  // Fix wave 1 (C1): a first answer reserves the $1 session cap and ends at what the Gateway said it cost.
+  it("a turn priced under the estimate ends at the reported cost: the rest of the reserve comes back", async () => {
     const cheap: SessionFn = async function* (req) {
       req.onUsage?.(0.05);
       yield* fakeSession(reply(NO_RECORDS))(req);
     };
     await events(await post(db, cheap, FIRST));
-    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 25 });
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 5 });
+    expect(await spentRow(db, "guest:*")).toMatchObject({ cents: 5 });
   });
 
   // Job D (2026-12-17): five paused runs put 125 cents on the day's rows. A call that never reached the person costs nothing.

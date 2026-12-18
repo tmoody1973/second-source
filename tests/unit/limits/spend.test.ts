@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
-import { COST_CENTS, WEB_DAILY_CENTS, WEB_CAP_MESSAGE, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, USER_DAILY_REPLIES } from "@/lib/limits/config";
-import { charge, chargeActual, easternDay, refund } from "@/lib/limits/spend";
+import { COST_CENTS, WEB_DAILY_CENTS, WEB_CAP_MESSAGE, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, PRESENTER_CAP_MESSAGE, PRESENTER_DAILY_CENTS, SESSION_CAP, USER_DAILY_REPLIES } from "@/lib/limits/config";
+import { charge, easternDay, reserveCents, settle, topUp } from "@/lib/limits/spend";
 
 const PERSON_CAP = "You've used today's free answers. They reset at midnight Eastern.";
 const OVERALL = "Second Source has reached today's limit for guests. Signing in will lift it once sign-in is built; it resets at midnight Eastern.";
@@ -12,6 +12,9 @@ const NEXT = "2026-12-16";
 const G1 = { kind: "guest", id: "3f0c1a52-8d1e-4f4b-9a57-0d6c2b8e7a11" } as const;
 const G2 = { kind: "guest", id: "a1b2c3d4-0000-4000-8000-000000000002" } as const;
 const U1 = { kind: "user", id: "user_abc" } as const;
+
+/** What a first answer takes up front: the agent session's whole cap (security review C1), settled when it ends. */
+const FA = reserveCents("first_answer");
 
 let db: Db;
 beforeEach(async () => {
@@ -40,8 +43,8 @@ describe("charge: person caps", () => {
   it("records replies and cents on the person's row and on guest:* for a guest", async () => {
     expect(await charge(db, G1, "first_answer", DAY)).toEqual({ ok: true });
     expect(await charge(db, G1, "tap_map", DAY)).toEqual({ ok: true });
-    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 26, replies: 2 });
-    expect(await row("guest:*")).toMatchObject({ cents: 26 });
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: FA + 1, replies: 2 });
+    expect(await row("guest:*")).toMatchObject({ cents: FA + 1 });
   });
 
   it("the 31st guest reply of a day is person_cap with the exact message", async () => {
@@ -102,25 +105,25 @@ describe("charge: overall guest ceiling", () => {
   });
 
   it("the ceiling is exact: it takes a charge that lands on 2500 and refuses the next that would pass it", async () => {
-    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - COST_CENTS.first_answer, 0);
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - FA, 0);
     expect(await charge(db, G2, "first_answer", DAY)).toEqual({ ok: true });
     expect((await row("guest:*"))?.cents).toBe(2500);
     expect(await charge(db, G1, "tap_map", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
   });
 
   it("the guest:* row takes first answers up to the ceiling and refuses the first one that would pass it", async () => {
-    const fits = Math.floor(GUEST_OVERALL_DAILY_CENTS / COST_CENTS.first_answer);
+    const fits = Math.floor(GUEST_OVERALL_DAILY_CENTS / FA);
     for (let i = 0; i < fits; i++) expect(await charge(db, { kind: "guest", id: `fill-${i}` }, "first_answer", DAY)).toEqual({ ok: true });
-    expect((await row("guest:*"))?.cents).toBe(fits * COST_CENTS.first_answer);
+    expect((await row("guest:*"))?.cents).toBe(fits * FA);
     expect(await charge(db, G2, "first_answer", DAY)).toEqual({ ok: false, reason: "overall_ceiling", message: OVERALL });
-    expect((await row("guest:*"))?.cents).toBe(fits * COST_CENTS.first_answer);
+    expect((await row("guest:*"))?.cents).toBe(fits * FA);
   });
 
   it("rolls back the person's row when the overall ceiling refuses: nothing is charged", async () => {
-    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - (COST_CENTS.first_answer - 1), 0); // one cent short of a first answer
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - (FA - 1), 0); // one cent short of a first answer
     expect(await charge(db, G2, "first_answer", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
     expect(await row(`guest:${G2.id}`)).toBeUndefined(); // the person row was not left behind
-    expect((await row("guest:*"))?.cents).toBe(GUEST_OVERALL_DAILY_CENTS - (COST_CENTS.first_answer - 1));
+    expect((await row("guest:*"))?.cents).toBe(GUEST_OVERALL_DAILY_CENTS - (FA - 1));
     // an existing guest's counts also survive intact
     await seed(`guest:${G1.id}`, 10, 3);
     expect(await charge(db, G1, "first_answer", DAY)).toMatchObject({ ok: false, reason: "overall_ceiling" });
@@ -137,7 +140,7 @@ describe("charge: overall guest ceiling", () => {
     await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
     expect(await charge(db, U1, "first_answer", DAY)).toEqual({ ok: true });
     expect((await row("guest:*"))?.cents).toBe(2500);
-    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: COST_CENTS.first_answer, replies: 1 });
+    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: FA, replies: 1 });
   });
 
   it("a new day resets the ceiling", async () => {
@@ -153,10 +156,10 @@ describe("charge: one network's guests", () => {
   const fresh = (i: number) => ({ kind: "guest", id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, network: NET }) as const;
 
   it("fresh cookies from one network stop at the network's cents cap; the next network is untouched", async () => {
-    const most = Math.floor(GUEST_NETWORK_DAILY_CENTS / COST_CENTS.first_answer);
+    const most = Math.floor(GUEST_NETWORK_DAILY_CENTS / FA);
     for (let i = 0; i < most; i++) expect(await charge(db, fresh(i), "first_answer", DAY)).toEqual({ ok: true });
     expect(await charge(db, fresh(999), "first_answer", DAY)).toEqual({ ok: false, reason: "network_cap", message: NETWORK_CAP_MESSAGE });
-    expect((await row("guest:*"))?.cents).toBe(most * COST_CENTS.first_answer); // the refused one charged nothing anywhere
+    expect((await row("guest:*"))?.cents).toBe(most * FA); // the refused one charged nothing anywhere
     expect(await row(`guest:${fresh(999).id}`)).toBeUndefined();
     expect(await charge(db, { ...fresh(1000), network: "net:fedcba9876543210" }, "first_answer", DAY)).toEqual({ ok: true });
   });
@@ -186,43 +189,119 @@ describe("charge: the daily web (Monid) cap", () => {
   });
 });
 
-// Job D (2026-12-17): a first answer the gateway refused still put its 25 cents and a reply on the day's rows (125 cents for five
-// paused runs). A model call that never reached the person is refunded; what the gateway reported it cost is still added.
-describe("refund: a model call that never answered", () => {
+
+// Security review C1 (fix wave 1): a first answer reserves the session's whole cap, so a burst cannot start more than the caps can pay.
+describe("reserveCents: what a call takes up front", () => {
+  it("a first answer reserves the agent session's cap; every other call its estimate", () => {
+    expect(reserveCents("first_answer")).toBe(Math.round(SESSION_CAP.costUsd * 100));
+    expect(SESSION_CAP.costUsd).toBe(1); // the owner's number
+    for (const k of ["panel", "tap_map", "repair", "tool", "web"] as const) expect(reserveCents(k)).toBe(COST_CENTS[k]);
+  });
+
+  it("one network can hold only as many first answers open as its cents cap pays for", async () => {
+    const NET = "net:0123456789abcdef";
+    const ok = [];
+    for (let i = 0; i < 20; i++) ok.push((await charge(db, { kind: "guest", id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, network: NET }, "first_answer", DAY)).ok);
+    expect(ok.filter(Boolean)).toHaveLength(Math.floor(GUEST_NETWORK_DAILY_CENTS / FA));
+    expect((await row(NET))?.cents).toBeLessThanOrEqual(GUEST_NETWORK_DAILY_CENTS);
+  });
+});
+
+describe("topUp: spend past the reserve while a session runs", () => {
   const NET = "net:0123456789abcdef";
   const G = { ...G1, network: NET } as const;
 
-  it("takes back the charge's reply and cents from the person's, the network's and the overall row", async () => {
+  it("adds cents (no reply) to the person's, the network's and the overall row while they stay within their caps", async () => {
+    await charge(db, G, "first_answer", DAY);
+    expect(await topUp(db, G, 7, DAY)).toBe(true);
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: FA + 7, replies: 1 });
+    expect(await row(NET)).toMatchObject({ cents: FA + 7, replies: 1 });
+    expect(await row("guest:*")).toMatchObject({ cents: FA + 7 });
+  });
+
+  it("refuses, adding nothing anywhere, when the network or the overall row would pass its cap", async () => {
+    await seed(NET, GUEST_NETWORK_DAILY_CENTS - 5, 1);
+    expect(await topUp(db, G, 6, DAY)).toBe(false);
+    expect(await row(`guest:${G1.id}`)).toBeUndefined();
+    expect((await row(NET))?.cents).toBe(GUEST_NETWORK_DAILY_CENTS - 5);
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0, NEXT);
+    expect(await topUp(db, G2, 1, NEXT)).toBe(false);
+  });
+});
+
+// Fix wave 1 (C1, I1): one settlement replaces refund() and chargeActual(). The call ends at the cost it really had.
+describe("settle: a call ends at what it really cost", () => {
+  const NET = "net:0123456789abcdef";
+  const G = { ...G1, network: NET } as const;
+
+  it("gives back the reserve above the measured cost on every row, keeping the reply", async () => {
+    await charge(db, G, "first_answer", DAY);
+    await settle(db, G, "first_answer", DAY, { reserved: FA, cents: 27, refundReply: false });
+    for (const who of [`guest:${G1.id}`, NET]) expect(await row(who)).toMatchObject({ cents: 27, replies: 1 });
+    expect(await row("guest:*")).toMatchObject({ cents: 27, replies: 0 });
+  });
+
+  it("adds a cost past the reserve with no cap check: it has already been spent", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS - FA, 0);
+    await charge(db, G, "first_answer", DAY);
+    await settle(db, G, "first_answer", DAY, { reserved: FA, cents: FA + 3, refundReply: false });
+    expect((await row("guest:*"))?.cents).toBe(GUEST_OVERALL_DAILY_CENTS + 3);
+  });
+
+  it("a refused or failed call gives back its reply and every cent past what it measured", async () => {
     await charge(db, G, "first_answer", DAY);
     await charge(db, G, "tap_map", DAY);
-    await refund(db, G, "first_answer", DAY);
+    await settle(db, G, "first_answer", DAY, { reserved: FA, cents: 0, refundReply: true });
     expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 1, replies: 1 });
     expect(await row(NET)).toMatchObject({ cents: 1, replies: 1 });
     expect(await row("guest:*")).toMatchObject({ cents: 1, replies: 0 });
   });
 
-  it("a user's refund touches only the user's row; a repair's gives back no reply; nothing goes below zero", async () => {
+  it("a user's settlement touches only the user's row; a repair gives back no reply; nothing goes below zero", async () => {
     await charge(db, U1, "panel", DAY);
-    await refund(db, U1, "panel", DAY);
+    await settle(db, U1, "panel", DAY, { reserved: COST_CENTS.panel, cents: 0, refundReply: true });
     expect(await row(`user:${U1.id}`)).toMatchObject({ cents: 0, replies: 0 });
     expect(await row("guest:*")).toBeUndefined();
     await charge(db, G1, "first_answer", DAY);
-    await refund(db, G1, "repair", DAY);
-    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: COST_CENTS.first_answer - COST_CENTS.repair, replies: 1 });
-    await refund(db, U1, "panel", DAY);
+    await settle(db, G1, "repair", DAY, { reserved: COST_CENTS.repair, cents: 0, refundReply: true });
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: FA - COST_CENTS.repair, replies: 1 });
+    await settle(db, U1, "panel", DAY, { reserved: COST_CENTS.panel, cents: 0, refundReply: true });
     expect(await row(`user:${U1.id}`)).toMatchObject({ cents: 0, replies: 0 });
   });
 
-  it("refunds the day it was charged, not today", async () => {
+  it("settles on the day it was charged, not today", async () => {
     await charge(db, G1, "first_answer", DAY);
-    await refund(db, G1, "first_answer", DAY);
+    await settle(db, G1, "first_answer", DAY, { reserved: FA, cents: 0, refundReply: true });
     expect(await row(`guest:${G1.id}`, DAY)).toMatchObject({ cents: 0, replies: 0 });
   });
+});
 
-  it("after a refund, the gateway's reported cost is added in full (nothing was kept to cover it)", async () => {
-    await charge(db, G1, "first_answer", DAY);
-    await refund(db, G1, "first_answer", DAY);
-    expect(await chargeActual(db, G1, "first_answer", 0.031, DAY, 0)).toBe(4);
-    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 4, replies: 0 });
+// Security review I3: the presenter's browser is charged on its own row, never on the shared guest rows.
+describe("charge: the presenter's own row", () => {
+  const P = { ...G1, presenter: true } as const;
+
+  it("is not stopped by a full overall ceiling, a full web row or any network, and touches none of them", async () => {
+    await seed("guest:*", GUEST_OVERALL_DAILY_CENTS, 0);
+    await seed("web:*", WEB_DAILY_CENTS, 0);
+    expect(await charge(db, P, "first_answer", DAY)).toEqual({ ok: true });
+    expect(await charge(db, P, "web", DAY)).toEqual({ ok: true });
+    expect((await row("guest:*"))?.cents).toBe(GUEST_OVERALL_DAILY_CENTS);
+    expect((await row("web:*"))?.cents).toBe(WEB_DAILY_CENTS);
+    expect(await row("presenter:*")).toMatchObject({ cents: FA + COST_CENTS.web });
+  });
+
+  it("stops at its own daily cap with its own message, and keeps the person cap", async () => {
+    await seed("presenter:*", PRESENTER_DAILY_CENTS - 1, 0);
+    expect(await charge(db, P, "panel", DAY)).toEqual({ ok: false, reason: "presenter_cap", message: PRESENTER_CAP_MESSAGE });
+    await seed(`guest:${G2.id}`, 0, GUEST_DAILY_REPLIES, NEXT);
+    expect(await charge(db, { ...G2, presenter: true }, "tap_map", NEXT)).toMatchObject({ ok: false, reason: "person_cap" });
+  });
+
+  it("settles and tops up on its own row", async () => {
+    await charge(db, P, "first_answer", DAY);
+    expect(await topUp(db, P, 5, DAY)).toBe(true);
+    await settle(db, P, "first_answer", DAY, { reserved: FA + 5, cents: 30, refundReply: false });
+    expect(await row("presenter:*")).toMatchObject({ cents: 30 });
+    expect(await row("guest:*")).toBeUndefined();
   });
 });

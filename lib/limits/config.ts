@@ -29,8 +29,25 @@ export type ChargeKind = keyof typeof COST_CENTS;
  */
 export const WEB_DAILY_CENTS = 300;
 
+/**
+ * The most one agent session may use (final review, Important 2): eve asks this before every model call (agent/agent.ts). The
+ * owner's number: do not change it here to make a test pass. A first answer reserves this whole amount up front (security review
+ * C1, fix wave 1) and is settled to what it really cost when it ends, so the caps bound what is spent, not only what is started.
+ */
+export const SESSION_CAP = { costUsd: 1, inputTokens: 1_000_000, outputTokens: 20_000 } as const;
+
+/**
+ * The presenter's browser (T30a) has its own daily row, "presenter:*", in place of the network row, the overall guest ceiling and
+ * the web row (security review I3): guests using up the shared ceilings never lock the demo out. $10 a day covers a full
+ * rehearsal and the demo at the measured 25 cents a first answer, with room for the $1 reserve of each first answer in flight.
+ */
+export const PRESENTER_DAILY_CENTS = 1000;
+
 export const PERSON_CAP_MESSAGE = "You've used today's free answers. They reset at midnight Eastern.";
 export const NETWORK_CAP_MESSAGE = "Your network has used today's free answers. They reset at midnight Eastern.";
 export const WEB_CAP_MESSAGE = "Today's web lookups are used up. They reset at midnight Eastern.";
+export const PRESENTER_CAP_MESSAGE = "Today's presenter budget is used up. It resets at midnight Eastern.";
+/** A second /api/ask from the same guest while one is still open (security review C1b): nothing is charged. */
+export const ONE_AT_A_TIME_MESSAGE = "One answer at a time. Wait for the answer on screen to finish, then ask again.";
 export const OVERALL_CEILING_MESSAGE =
   "Second Source has reached today's limit for guests. Signing in will lift it once sign-in is built; it resets at midnight Eastern.";

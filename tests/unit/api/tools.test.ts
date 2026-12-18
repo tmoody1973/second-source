@@ -53,6 +53,7 @@ const call = (name: string, args: unknown, o: { guest?: string; deps?: Partial<T
 
 describe("POST /api/tools/[name]: one network's guests (final review, Important 1)", () => {
   it("a script that drops its cookie gets a new guest each call, and is stopped by its network's cap; another network is not", async () => {
+    vi.stubEnv("VERCEL", "1"); // the address is read only on Vercel (security review M10)
     const from = (ip: string) => ({ guest: "not-a-cookie", headers: { "x-forwarded-for": ip } });
     const args = { uuid: UUIDS[0] };
     for (let i = 0; i < GUEST_NETWORK_DAILY_REPLIES; i++) expect((await call("get_filing", args, from("203.0.113.7"))).status).toBe(200);
@@ -60,6 +61,7 @@ describe("POST /api/tools/[name]: one network's guests (final review, Important 
     expect(refused.status).toBe(429);
     expect(await refused.json()).toEqual({ error: NETWORK_CAP_MESSAGE });
     expect((await call("get_filing", args, from("198.51.100.4"))).status).toBe(200);
+    vi.unstubAllEnvs();
   }, 120_000);
 });
 

@@ -12,7 +12,7 @@ export async function POST(req: Request): Promise<Response> {
   return handleTap(req, {
     db: getDb(),
     cookies: await cookies(),
-    chat: (r) => streamChat({ model: "google/gemini-3.8-flash", messages: r.messages, signal: r.signal }),
+    chat: (r) => streamChat({ model: "google/gemini-3.8-flash", messages: r.messages, signal: r.signal, onUsage: r.onUsage }),
     sources: { searchFilings: (q, o) => searchFilings(q, { maxPages: 2, ...o }), getFiling: (u) => getFiling(u), getBill: (b) => getBill(b), getReceipts: (q) => getReceipts(q) },
   });
 }

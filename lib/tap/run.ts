@@ -5,7 +5,8 @@ import { mapRowOf } from "@/lib/ask/map-rows";
 import { persistMap, type MapLinkRow, type MapNodeRow } from "@/lib/ask/persist";
 import { cutOffReason } from "@/lib/ask/session";
 import type { ToolSources } from "@/lib/agent/tools";
-import { charge, easternDay, refund, type Who } from "@/lib/limits/spend";
+import { charge, easternDay, type Who } from "@/lib/limits/spend";
+import { spendMeter } from "@/lib/limits/meter";
 import { checkStream } from "@/lib/map/check-stream";
 import { statementName } from "@/lib/map/statements";
 import { savedMap, tapContext, type TapContext } from "@/lib/map/tap-context";
@@ -18,7 +19,8 @@ import type { StreamEvent } from "@/lib/stream/events";
 import type { TapBody } from "./body";
 import { withContentKey } from "./keys";
 
-export type TapChat = (req: { messages: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<string>;
+/** `onUsage`: the cost AI Gateway reports for the call, so the tap is charged it (security review I1). */
+export type TapChat = (req: { messages: readonly ChatMessage[]; signal: AbortSignal; onUsage?: (costUsd: number) => void }) => AsyncIterable<string>;
 export type TapRunDeps = { db: Db; who: Who; chat: TapChat; sources?: ToolSources; signal: AbortSignal };
 export type TapStart =
   | { status: "not_found" }
@@ -61,17 +63,19 @@ async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string
   const links: MapLinkRow[] = [];
   let answered = false; // the model sent its first word; a call refused or failed before it is refunded (Job D)
   let failed = false;
+  const meter = spendMeter(deps.db, deps.who, "tap_map", day);
+  const signal = AbortSignal.any([deps.signal, meter.signal]); // the person left, or a cap would be crossed
   try {
     const messages: ChatMessage[] = [{ role: "system", content: promptFor("tap_map", body.person) }, ...ctx.messages];
     let cutOff: ReturnType<typeof cutOffReason> = null;
     async function* tee(): AsyncGenerator<string> {
       try {
-        for await (const chunk of deps.chat({ messages, signal: deps.signal })) {
+        for await (const chunk of deps.chat({ messages, signal, onUsage: (usd) => meter.onUsage(usd) })) {
           if (chunk.trim() !== "") answered = true;
           yield chunk;
         }
       } catch (e) {
-        cutOff = deps.signal.aborted ? "aborted" : cutOffReason(e);
+        cutOff = signal.aborted ? "aborted" : cutOffReason(e);
         if (cutOff === null) throw e;
       }
     }
@@ -96,9 +100,11 @@ async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string
     yield e instanceof ModelPaused ? { type: "model_paused" } : { type: "error", message: "The tap could not be completed. Try again." };
   } finally {
     try {
-      if (failed) await refund(deps.db, deps.who, "tap_map", day);
+      // Security review I1: a person who leaves is never refunded; only a refusal or a failure before the first word is.
+      const left = deps.signal.aborted || meter.signal.aborted;
+      await meter.settle({ refundable: failed && !left, aborted: left });
     } catch (e) {
-      console.error(`tap: refunding the call failed (${errorClass(e)})`);
+      console.error(`tap: settling the call failed (${errorClass(e)})`);
     }
     try {
       await persistMap(deps.db, body.investigationId, [...nodes.values()], links);

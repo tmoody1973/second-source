@@ -54,7 +54,7 @@ describe("panelSession", { timeout: 60_000 }, () => {
     expect(records.records.length).toBe(4);
     expect(calls).toHaveLength(1);
     const call = calls[0] as Calls[number];
-    expect(Object.keys(call).sort()).toEqual(["messages", "model", "signal"]); // no tool definitions go to the gateway
+    expect(Object.keys(call).sort()).toEqual(["messages", "model", "onUsage", "signal"]); // no tool definitions go to the gateway; onUsage: its cost (I1)
     expect(call.model).toBe(MODEL_FOR.panel);
     expect(call.signal).toBe(signal);
     expect(call.messages[0]).toEqual({ role: "system", content: promptFor("panel", "reporter") });

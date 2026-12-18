@@ -3,12 +3,13 @@
 // is disabled in agent/tools. The route's first message line says which request this is (lib/ask/message.ts).
 import { defineAgent, defineDynamic } from "eve";
 import { modelOf } from "../lib/ask/turn";
+import { SESSION_CAP } from "../lib/limits/config";
 
 // Final review, Important 2: eve 1.11 has no cap on steps per turn. It asks limits.sessionUsage before every model call, and each
 // step re-reads the history, so a cap on the session's whole use bounds the steps. A measured first answer is about 25 cents,
-// 120k input and 4k output tokens; these are about four times that. Sessions here are one request each, and nobody can answer
-// the continuation prompt, so the turn pauses and the route ends the reply (lib/ask/eve-events.ts turn.paused).
-export const SESSION_CAP = { costUsd: 1, inputTokens: 1_000_000, outputTokens: 20_000 } as const;
+// 120k input and 4k output tokens; SESSION_CAP is about four times that. Sessions here are one request each, and nobody can answer
+// the continuation prompt, so the turn pauses and the route ends the reply (lib/ask/eve-events.ts turn.paused). The route
+// reserves SESSION_CAP's cost before the session starts (lib/limits/spend.ts reserveCents), so the two always agree.
 
 export default defineAgent({
   defaultTools: false,

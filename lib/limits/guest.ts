@@ -18,12 +18,17 @@ export function guestId(cookies: CookieReader): { id: string; setCookie?: string
 }
 
 /**
- * The client's network as a daily key: Vercel's x-vercel-forwarded-for (Vercel sets it and overwrites x-forwarded-for, so a
- * client cannot choose it there), else the first x-forwarded-for entry. Hashed with the day: the address itself is never stored.
+ * The client's network as a daily key, from an address the platform set and a client cannot choose (security review M10):
+ * - On Vercel (VERCEL=1), the first x-forwarded-for entry only. Vercel overwrites that header and does not forward external IPs,
+ *   to prevent spoofing (Context7 /websites/vercel, request headers). x-vercel-forwarded-for is not read: the docs call it
+ *   identical but never say a client-sent one is overwritten.
+ * - Anywhere else, the route cannot read the socket address (`next start` fills x-forwarded-for from the socket only when the
+ *   client sent none), so no header is trusted: every request is one "local" network. Only local runs and e2e are hosted so.
+ * Hashed with the day: the address itself is never stored.
  * ponytail: a day-salted sha256 of an IPv4 address can be brute-forced; use a secret salt if these rows ever leave the database.
  */
-export function networkOf(headers: Headers, day: string): string {
-  const ip = (headers.get("x-vercel-forwarded-for") ?? headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+export function networkOf(headers: Headers, day: string, env: Record<string, string | undefined> = process.env): string {
+  const ip = env.VERCEL === "1" ? (headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown" : "local";
   return `net:${createHash("sha256").update(`${day}|${networkPart(ip)}`).digest("hex").slice(0, 16)}`;
 }
 
@@ -47,8 +52,9 @@ export function networkPart(raw: string): string {
 
 // ---- The presenter (T30a) ----
 // On venue wifi every guest shares one network's daily cap, so a demo could be locked out by the room. The owner sets
-// PRESENTER_KEY (at least 32 random characters) and opens /presenter?key=<it> once in the demo browser: that browser gets a
-// cookie which lifts the network cap only. Its person cap and the overall guest ceiling still apply.
+// PRESENTER_KEY (at least 32 random characters), opens /presenter once in the demo browser and types the key into its form (a
+// POST: the key never goes in a URL). That browser gets a cookie and is charged on its own "presenter:*" row (security review I3):
+// no network row, no overall guest ceiling, no web row. Its person cap still applies.
 
 const PRESENTER = "ss_presenter";
 const MIN_KEY = 32;
@@ -68,9 +74,9 @@ export function presenterCookie(given: string, key: string | undefined = process
   return `${PRESENTER}=${digest(key)}; Path=/; Max-Age=${PRESENTER_DAYS * 86_400}; HttpOnly; SameSite=Lax${secure}`;
 }
 
-/** The network key a guest is charged under (networkOf), or none for the presenter's browser. */
-export function networkFor(cookies: CookieReader, headers: Headers, day: string, key: string | undefined = process.env.PRESENTER_KEY): string | undefined {
+/** How a guest is charged (lib/limits/spend.ts Who): as the presenter's browser, or under its network key (networkOf). */
+export function chargedAs(cookies: CookieReader, headers: Headers, day: string, key: string | undefined = process.env.PRESENTER_KEY): { presenter: true } | { network: string } {
   const given = cookies.get(PRESENTER)?.value;
-  if (usable(key) && given !== undefined && same(given, digest(key))) return undefined;
-  return networkOf(headers, day);
+  if (usable(key) && given !== undefined && same(given, digest(key))) return { presenter: true };
+  return { network: networkOf(headers, day) };
 }

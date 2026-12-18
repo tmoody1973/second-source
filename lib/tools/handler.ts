@@ -15,9 +15,10 @@ import type { NodeId, RecordRef } from "@/lib/domain";
 import { getLead, runCheck } from "@/lib/leads/store";
 import { firstHuntContext, ownsLeadHunt } from "@/lib/leads/hunts";
 import { AlreadyDecided, NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
-import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
+import { guestId, chargedAs, type CookieReader } from "@/lib/limits/guest";
 import { charge, easternDay } from "@/lib/limits/spend";
 import { isRecordRef } from "@/lib/map/check-link";
+import { usableSecret } from "@/lib/env";
 import { resultUrl } from "@/lib/web/ids";
 import { webCaps } from "@/lib/web/search";
 import { checkArticle, webCoverage, webSubject, type WebDeps } from "@/lib/web/tools";
@@ -41,7 +42,7 @@ export type ToolDeps = {
   web?: WebDeps;
 };
 
-const serverWeb = (): WebDeps => ({ env: { monidKey: process.env.MONID_API_KEY, exaKey: process.env.EXA_API_KEY, resultSecret: process.env.WEB_RESULT_SECRET } });
+const serverWeb = (): WebDeps => ({ env: { monidKey: process.env.MONID_API_KEY, exaKey: process.env.EXA_API_KEY, resultSecret: usableSecret("WEB_RESULT_SECRET") } });
 
 type Said = { bill: CongressBill; member: MemberProfileProps };
 type Ctx = ToolDeps & { guest: string; cookie: HeadersInit; subject?: string; articleUrl?: string; said?: Said };
@@ -179,7 +180,7 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
       if (said === undefined) return json(404, "That member is not a sponsor or co-sponsor of this bill.", cookie);
     }
   }
-  const paid = await charge(deps.db, { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, subject === undefined ? "tool" : "web");
+  const paid = await charge(deps.db, { kind: "guest", id: guest.id, ...chargedAs(deps.cookies, req.headers, easternDay()) }, subject === undefined ? "tool" : "web");
   if (!paid.ok) return json(429, paid.message, cookie);
   const res = await call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl, said });
   if (subject !== undefined && res.status === 200 && isWebTool(name)) await saveWebReply(deps.db, name, parsed.data as Args<"web_coverage">, subject, res);

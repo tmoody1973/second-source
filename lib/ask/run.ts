@@ -5,7 +5,8 @@ import type { OpenUIError } from "@openuidev/lang-core";
 import type { Db } from "@/lib/db/client";
 import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
-import { charge, chargeActual, easternDay, refund, type Who } from "@/lib/limits/spend";
+import { charge, easternDay, reserveCents, settle, type Who } from "@/lib/limits/spend";
+import { spendMeter } from "@/lib/limits/meter";
 import { checkStream } from "@/lib/map/check-stream";
 import { billNodeId, billRecordRef, missingBillStatements, rankedStatements, similarNameStatements } from "@/lib/map/bill-node";
 import type { FactRow } from "@/lib/panel/facts";
@@ -118,9 +119,10 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
   if (body.kind === "first_answer") tally.scrub = onceScrubber(() => coverageLine(tally.read, plainFor(body.person)));
   const bills: BillRef[] = []; // the bills the agent looked up, for the asked bill's box
-  let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
+  // What AI Gateway priced this turn's model answers at: topped up past the reserve while the caps allow, settled at the end (C1).
+  const meter = spendMeter(deps.db, deps.who, body.kind, day);
   let answered = false; // the model sent its first word: from then on the call is charged, whatever happens after
-  let unanswered = false; // refused or failed before its first word: refunded (Job D)
+  let unanswered = false; // refused or failed before its first word: refunded unless the person left (Job D, I1)
   const openModels = new Set<string>(); // model steps still running, closed if the model fails (Job D)
   try {
     if (scope) yield scopeEvent(scope);
@@ -158,8 +160,9 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       bills.push(b);
       startCard(b);
     };
-    const onUsage = (usd: number) => { costUsd += usd; };
-    const reply = session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage });
+    const onUsage = (usd: number) => meter.onUsage(usd);
+    const signal = AbortSignal.any([deps.signal, meter.signal]); // the person left, or a cap would be crossed
+    const reply = session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage });
     const first = yield* pass(tally, deps, heard(reply, () => (answered = true)), new Set(known), maxNew, clock, side);
     if (first.cutOff && !answered) unanswered = true;
     if (first.cutOff) console.warn(`ask: the reply was cut off (${first.cutOff})`); // the empty S. 1367 map left no line in the log
@@ -185,10 +188,11 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     try {
-      if (unanswered) await refund(deps.db, deps.who, body.kind, day);
-      if (costUsd > 0) await chargeActual(deps.db, deps.who, body.kind, costUsd, day, unanswered ? 0 : undefined);
+      // Security review I1: a person who leaves, or a call the caps stopped, is never refunded: what ran was billed.
+      const left = deps.signal.aborted || meter.signal.aborted;
+      await meter.settle({ refundable: unanswered && !left, aborted: left });
     } catch (e) {
-      console.error(`ask: charging the turn's reported cost failed (${errorClass(e)})`);
+      console.error(`ask: settling the turn's cost failed (${errorClass(e)})`);
     }
     try {
       await persistMap(deps.db, investigationId, [...tally.nodes.values()], tally.links);
@@ -510,7 +514,7 @@ async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: strin
     const errors = replyErrors(body.kind, body.person, broken).map((e): OpenUIError => ({ source: "parser", code: e.code, message: e.message, statementId: e.statementId, component: e.component, path: e.path }));
     fixed = await deps.repair({ question: body.question ?? "", broken, errors, library: libraryForPrompt(body.person, body.kind === "first_answer" ? "full" : "panel") });
   } catch {
-    await refund(deps.db, deps.who, "repair", day).catch((e: unknown) => console.error(`ask: refunding a failed repair failed (${errorClass(e)})`)); // it never answered (Job D)
+    await settle(deps.db, deps.who, "repair", day, { reserved: reserveCents("repair"), cents: 0, refundReply: false }).catch((e: unknown) => console.error(`ask: refunding a failed repair failed (${errorClass(e)})`)); // it never answered (Job D)
     yield* noted(t, droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped));
     return t.panel;
   }
