@@ -11,6 +11,10 @@ export type Legislator = {
   /** FEC candidate ids. Empty means no campaign records, never zero dollars (data rule 6). */
   fec: readonly string[];
   name: string;
+  /** The snapshot's name parts, for an exact comparison with a name written on a form (never a merge). */
+  first?: string;
+  last?: string;
+  nickname?: string;
   party: string;
   state: string;
   chamber: "sen" | "rep";
@@ -24,7 +28,7 @@ export type Legislators = { all: readonly Legislator[] };
 type RawTerm = { type: "sen" | "rep"; how?: string; state: string; party: string; phone?: string };
 type Raw = {
   id: { bioguide: string; lis?: string; fec?: readonly string[] };
-  name: { official_full?: string; first: string; last: string };
+  name: { official_full?: string; first: string; last: string; nickname?: string };
   terms: readonly RawTerm[];
 };
 
@@ -35,6 +39,9 @@ function toLegislator(r: Raw): Legislator {
     ...(r.id.lis ? { lis: r.id.lis } : {}),
     fec: r.id.fec ?? [],
     name: r.name.official_full ?? `${r.name.first} ${r.name.last}`,
+    first: r.name.first,
+    last: r.name.last,
+    ...(r.name.nickname ? { nickname: r.name.nickname } : {}),
     party: t.party,
     state: t.state,
     chamber: t.type,

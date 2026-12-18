@@ -19,3 +19,11 @@ const DATA = data as unknown as Data;
 export const ROSTER_AS_OF = DATA.asOf;
 export const rosterEntry: Roster = (id) => (Object.hasOwn(DATA.members, id) ? DATA.members[id]! : null);
 export const committeeName = (code: string): string | null => (Object.hasOwn(DATA.committees, code) ? DATA.committees[code]! : null);
+
+/** The members the snapshot lists on one committee (thomas code, "SSBK"), each with the title the snapshot gives, if any. Seats
+ *  as of ROSTER_AS_OF: not a record of who attended or spoke at any hearing. */
+export const committeeMembers = (code: string): { bioguide: string; title: string | null }[] =>
+  Object.entries(DATA.members).flatMap(([bioguide, m]) => {
+    const seat = m.committees.find(([c]) => c === code);
+    return seat ? [{ bioguide, title: seat[1] ?? null }] : [];
+  });
