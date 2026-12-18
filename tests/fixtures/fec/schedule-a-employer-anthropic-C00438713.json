@@ -1,0 +1,145 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 5,
+    "is_count_exact": true,
+    "last_indexes": {
+      "last_contribution_receipt_date": "2025-10-18",
+      "last_index": "4051820261510631322"
+    },
+    "pages": 1,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "sub_id": "4111820261702881096",
+      "committee_id": "C00438713",
+      "committee": {
+        "committee_id": "C00438713",
+        "name": "FRIENDS OF MARK WARNER",
+        "designation": "P"
+      },
+      "contributor_name": "NORELL, THOMAS",
+      "contributor_id": null,
+      "contributor_employer": "ANTHROPIC",
+      "contributor_occupation": "MEMBER OF TECHNICAL STAFF",
+      "contribution_receipt_amount": 7000,
+      "contribution_receipt_date": "2026-08-06",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": "CONTRIBUTION PARTIALLY REFUNDED OR REDESIGNATED WITHIN 60 DAYS",
+      "receipt_type": "15",
+      "line_number": "11AI",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159914899074",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4080420261541065066",
+      "committee_id": "C00438713",
+      "committee": {
+        "committee_id": "C00438713",
+        "name": "FRIENDS OF MARK WARNER",
+        "designation": "P"
+      },
+      "contributor_name": "LUCY, MICHAEL",
+      "contributor_id": null,
+      "contributor_employer": "ANTHROPIC PBC",
+      "contributor_occupation": "MEMBER OF TECHNICAL STAFF",
+      "contribution_receipt_amount": 3500,
+      "contribution_receipt_date": "2026-06-30",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": "X",
+      "memo_text": null,
+      "receipt_type": "15J",
+      "line_number": "12",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875926939",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4080420261541062148",
+      "committee_id": "C00438713",
+      "committee": {
+        "committee_id": "C00438713",
+        "name": "FRIENDS OF MARK WARNER",
+        "designation": "P"
+      },
+      "contributor_name": "EDWARDS-APPELL, ELIZABETH",
+      "contributor_id": null,
+      "contributor_employer": "ANTHROPIC, PBC",
+      "contributor_occupation": "MEMBER OF OPERATIONS STAFF",
+      "contribution_receipt_amount": 3500,
+      "contribution_receipt_date": "2026-05-28",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": null,
+      "receipt_type": "15",
+      "line_number": "11AI",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875925966",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4051820261510631771",
+      "committee_id": "C00438713",
+      "committee": {
+        "committee_id": "C00438713",
+        "name": "FRIENDS OF MARK WARNER",
+        "designation": "P"
+      },
+      "contributor_name": "THOMAS, DRAKE",
+      "contributor_id": "C00401224",
+      "contributor_employer": "ANTHROPIC",
+      "contributor_occupation": "TECHNICAL STAFF",
+      "contribution_receipt_amount": 3500,
+      "contribution_receipt_date": "2025-10-18",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": "* EARMARKED CONTRIBUTION: SEE BELOW",
+      "receipt_type": "15E",
+      "line_number": "11AI",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202604159862327940",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4080420261541065027",
+      "committee_id": "C00438713",
+      "committee": {
+        "committee_id": "C00438713",
+        "name": "FRIENDS OF MARK WARNER",
+        "designation": "P"
+      },
+      "contributor_name": "FISH, KYLE",
+      "contributor_id": null,
+      "contributor_employer": "ANTHROPIC PBC",
+      "contributor_occupation": "TPM",
+      "contribution_receipt_amount": 3500,
+      "contribution_receipt_date": "2026-06-30",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": "X",
+      "memo_text": null,
+      "receipt_type": "15J",
+      "line_number": "12",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875926926",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    }
+  ]
+}

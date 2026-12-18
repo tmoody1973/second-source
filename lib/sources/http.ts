@@ -1,10 +1,11 @@
 import type { SourceName, SourceResult } from "./result";
 
 type Bucket = { tokens: number; updatedAt: number };
-// Requests allowed per window, per source (lda.gov 120/min with a key; OpenFEC 1000/hour).
+// Requests allowed per window, per source. lda.gov: 120/min with a key. OpenFEC: this key's answers carry X-RateLimit-Limit 60,
+// and X-RateLimit-Remaining comes back to 59 a minute later (checked 2026-12-18), so 60 a minute, not 1,000 an hour.
 const LIMITS: Partial<Record<SourceName, { max: number; windowMs: number }>> = {
   lda: { max: 120, windowMs: 60_000 },
-  fec: { max: 1000, windowMs: 3_600_000 },
+  fec: { max: 60, windowMs: 60_000 },
 };
 const buckets = new Map<SourceName, Bucket>();
 /**

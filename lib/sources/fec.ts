@@ -62,7 +62,12 @@ export type FecReceipt = {
   committee_name: string | null;
   contributor_name: string | null;
   contributor_id: string | null;
+  /** The giver's employer exactly as filed: the record only says the person "lists X as employer". */
+  contributor_employer: string | null;
+  contributor_occupation: string | null;
   entity_type: string | null;
+  /** "X" marks a memo line: it explains another line (a joint fundraising committee's transfer), it is not a gift of its own. */
+  memo_code: string | null;
   amount: number;
   date: string | null;
   filing_form: string | null;
@@ -88,7 +93,10 @@ function toReceipt(r: RawReceipt): FecReceipt | null {
     committee_name: r.committee?.name ?? str(r.committee_name),
     contributor_name: str(r.contributor_name),
     contributor_id: str(r.contributor_id),
+    contributor_employer: str(r.contributor_employer),
+    contributor_occupation: str(r.contributor_occupation),
     entity_type: str(r.entity_type),
+    memo_code: str(r.memo_code),
     amount,
     date: str(r.contribution_receipt_date),
     filing_form: form,
@@ -99,7 +107,17 @@ function toReceipt(r: RawReceipt): FecReceipt | null {
 
 type Page = { results?: RawReceipt[]; pagination?: { last_indexes?: Record<string, string> | null } };
 
-type SchedA = { committeeIds?: readonly string[]; contributorId?: string; twoYearPeriod: number; minAmount?: number };
+type SchedA = {
+  committeeIds?: readonly string[];
+  contributorId?: string;
+  /** OpenFEC matches this as words, not as the exact string: "ANTHROPIC" also returns "ANTHROPIC PBC" (checked live 2026-12-18). */
+  contributorEmployer?: string;
+  individualsOnly?: boolean;
+  twoYearPeriod: number;
+  minAmount?: number;
+  /** Earliest contribution date, YYYY-MM-DD. */
+  minDate?: string;
+};
 
 /** One Schedule A query, paged by last_indexes. Shared by getReceipts and getContributionsFrom. */
 async function scheduleA(q: SchedA, opts: { maxPages?: number } & HttpOpts): Promise<SourceResult<FecReceipt>> {
@@ -115,6 +133,9 @@ async function scheduleA(q: SchedA, opts: { maxPages?: number } & HttpOpts): Pro
     const url = new URL("schedules/schedule_a/", BASE);
     for (const id of q.committeeIds ?? []) url.searchParams.append("committee_id", id);
     if (q.contributorId) url.searchParams.set("contributor_id", q.contributorId);
+    if (q.contributorEmployer) url.searchParams.set("contributor_employer", q.contributorEmployer);
+    if (q.individualsOnly) url.searchParams.set("is_individual", "true");
+    if (q.minDate) url.searchParams.set("min_date", q.minDate);
     url.searchParams.set("two_year_transaction_period", String(q.twoYearPeriod));
     if (q.minAmount !== undefined) url.searchParams.set("min_amount", String(q.minAmount));
     url.searchParams.set("per_page", String(PER_PAGE));
@@ -162,6 +183,130 @@ export async function getContributionsFrom(
   opts: HttpOpts = {},
 ): Promise<SourceResult<FecReceipt>> {
   return scheduleA({ contributorId: q.committeeId, twoYearPeriod: q.twoYearPeriod }, { maxPages: q.maxPages, ...opts });
+}
+
+/** `xs` in runs of at most `n`. */
+const chunks = <T>(xs: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
+
+export type EmployerGifts = {
+  /** Individuals' gifts on the asked committees' own reports, once each (by sub_id). Memo lines included, marked by memo_code. */
+  rows: readonly FecReceipt[];
+  /** Every employer string the rows carry, as filed, with how many rows carry it: OpenFEC's employer match is by words, so a
+   *  look-alike employer can come back too, and the person sees each spelling rather than one merged name. */
+  employersAsFiled: readonly { employer: string; rows: number }[];
+  /** Committees whose every query answered in full. */
+  checked: readonly string[];
+  /** Committees whose rows stopped at the page cap with more left: a partial list. */
+  truncated: readonly string[];
+  /** Committees a query could not read: their rows, if any, are unknown. */
+  unchecked: readonly { committeeIds: readonly string[]; reason: CouldNotCheck }[];
+  fetchedAt: string;
+};
+
+/**
+ * Individuals' gifts to these committees where the giver's filed employer matches one of `employers` (Schedule A, OpenFEC).
+ * Asked per employer spelling, per two-year period, per run of at most 10 committee ids. A row is kept only when it sits on
+ * one of the asked committees' reports and is an individual's: a conduit's own copy (ActBlue, WinRed) is never counted twice.
+ */
+export async function getEmployerGifts(
+  q: { committeeIds: readonly string[]; employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string },
+  opts: { maxPages?: number } & HttpOpts = {},
+): Promise<EmployerGifts> {
+  const asked = new Set(q.committeeIds);
+  const seen = new Map<string, FecReceipt>();
+  const truncated = new Set<string>();
+  const unchecked: { committeeIds: readonly string[]; reason: CouldNotCheck }[] = [];
+  const failed = new Set<string>();
+  let fetchedAt = "";
+  for (const batch of chunks([...asked], MAX_COMMITTEES)) {
+    for (const employer of q.employers) {
+      for (const twoYearPeriod of q.twoYearPeriods) {
+        // ponytail: one query at a time; OpenFEC's per-minute limit is the ceiling, not our concurrency.
+        const r = await scheduleA({ committeeIds: batch, contributorEmployer: employer, individualsOnly: true, twoYearPeriod, minDate: q.minDate }, opts);
+        if (r.status === "could_not_check") {
+          if (!batch.some((id) => failed.has(id))) unchecked.push({ committeeIds: batch, reason: r });
+          batch.forEach((id) => failed.add(id));
+          continue;
+        }
+        fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
+        if (r.status === "none") continue;
+        if (r.truncated) batch.forEach((id) => truncated.add(id));
+        for (const row of r.rows) if (asked.has(row.committee_id) && row.entity_type === "IND") seen.set(row.sub_id, row);
+      }
+    }
+  }
+  const rows = [...seen.values()];
+  const spellings = new Map<string, number>();
+  for (const r of rows) if (r.contributor_employer) spellings.set(r.contributor_employer, (spellings.get(r.contributor_employer) ?? 0) + 1);
+  return {
+    rows,
+    employersAsFiled: [...spellings].map(([employer, n]) => ({ employer, rows: n })).sort((a, b) => a.employer.localeCompare(b.employer)),
+    checked: [...asked].filter((id) => !failed.has(id) && !truncated.has(id)),
+    truncated: [...truncated].filter((id) => !failed.has(id)),
+    unchecked,
+    fetchedAt: fetchedAt || new Date().toISOString(),
+  };
+}
+
+export type FecCandidateCommittee = {
+  committee_id: string;
+  name: string;
+  /** P principal campaign, A authorized, J joint fundraising, D leadership PAC: FEC's own codes. */
+  designation: string | null;
+  committee_type: string | null;
+  /** candidate: the committee is filed as the candidate's (P, A, J). sponsor: the candidate is its sponsor (a leadership PAC). */
+  link: "candidate" | "sponsor";
+  /** The candidate ids the committee record names, as filed: a shared identifier, never a name match. */
+  candidate_ids: readonly string[];
+};
+
+/**
+ * Committees active in `cycle` that FEC links to these candidate ids: by candidate_id (campaign, authorized, joint fundraising)
+ * and by sponsor_candidate_id (leadership PACs). Both lists must answer: a leadership PAC that went unread is not "none".
+ */
+export async function getCandidateCommittees(
+  candidateIds: readonly string[],
+  cycle: number,
+  opts: HttpOpts = {},
+): Promise<SourceResult<FecCandidateCommittee>> {
+  const key = process.env.FEC_API_KEY;
+  if (!key) return NO_KEY;
+  const out = new Map<string, FecCandidateCommittee>();
+  let fetchedAt = "";
+  for (const [param, link] of [["candidate_id", "candidate"], ["sponsor_candidate_id", "sponsor"]] as const) {
+    for (const batch of chunks([...new Set(candidateIds)], MAX_COMMITTEES)) {
+      for (let page = 1; page <= DEFAULT_MAX_PAGES; page++) {
+        const url = new URL("committees/", BASE);
+        for (const id of batch) url.searchParams.append(param, id);
+        url.searchParams.set("cycle", String(cycle));
+        url.searchParams.set("per_page", String(PER_PAGE));
+        url.searchParams.set("page", String(page));
+        url.searchParams.set("api_key", key);
+        const r = await getJson("fec", url, {}, { ...opts, list: true });
+        if (r.status === "could_not_check") return r;
+        fetchedAt = r.fetchedAt;
+        if (r.status === "none") break;
+        const body = r.rows[0] as { results: Record<string, unknown>[]; pagination?: { pages?: number } };
+        for (const c of body.results) {
+          const id = str(c.committee_id);
+          if (!id) continue;
+          const ids = (link === "candidate" ? c.candidate_ids : c.sponsor_candidate_ids) as unknown;
+          out.set(id, {
+            committee_id: id,
+            name: String(c.name ?? ""),
+            designation: str(c.designation),
+            committee_type: str(c.committee_type),
+            link,
+            candidate_ids: Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [],
+          });
+        }
+        if (page >= (body.pagination?.pages ?? 1)) break;
+        // ponytail: more than 10 pages (1,000 committees for 10 candidates) is not a real case; it would stop here unmarked.
+      }
+    }
+  }
+  if (out.size === 0) return { status: "none", fetchedAt };
+  return { status: "ok", rows: [...out.values()], fetchedAt };
 }
 
 export type FecForm1 = {

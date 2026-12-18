@@ -1,0 +1,70 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 3,
+    "is_count_exact": true,
+    "page": 1,
+    "pages": 1,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "committee_id": "C00577999",
+      "name": "BANKS FOR SENATE",
+      "designation": "P",
+      "committee_type": "S",
+      "cycles": [
+        2016,
+        2018,
+        2020,
+        2022,
+        2024,
+        2026
+      ],
+      "candidate_ids": [
+        "H6IN03229",
+        "S4IN00196"
+      ],
+      "sponsor_candidate_ids": null,
+      "affiliated_committee_name": "BANKS VICTORY FUND"
+    },
+    {
+      "committee_id": "C00438713",
+      "name": "FRIENDS OF MARK WARNER",
+      "designation": "P",
+      "committee_type": "S",
+      "cycles": [
+        2008,
+        2010,
+        2012,
+        2014,
+        2016,
+        2018,
+        2020,
+        2022,
+        2024,
+        2026
+      ],
+      "candidate_ids": [
+        "S6VA00093"
+      ],
+      "sponsor_candidate_ids": null,
+      "affiliated_committee_name": "ONE VIRGINIA FUND"
+    },
+    {
+      "committee_id": "C00832436",
+      "name": "PETE RICKETTS FOR SENATE",
+      "designation": "P",
+      "committee_type": "S",
+      "cycles": [
+        2024,
+        2026
+      ],
+      "candidate_ids": [
+        "S6NE00129"
+      ],
+      "sponsor_candidate_ids": null,
+      "affiliated_committee_name": "PETE RICKETTS VICTORY FUND"
+    }
+  ]
+}
