@@ -441,6 +441,8 @@ type RawReport = {
   filing_document_url?: string | null;
   registrant?: { id: number; name?: string } | null;
   lobbyist?: LdaPerson | null;
+  /** The PAC names the filer lists, as typed (plain strings; lda.gov carries no FEC id). */
+  pacs?: readonly unknown[];
   contribution_items?: readonly RawItem[];
 };
 
@@ -547,6 +549,57 @@ async function readAll<T>(first: URL, h: HeadersInit, opts: LdaOpts, maxPages = 
   return { status: "ok", rows: out, fetchedAt, ...(url ? { truncated: { fetched: out.length, reason: "page_cap" as const } } : {}) };
 }
 
+/** One of a company's OWN LD-203 reports (filed by the organization, not a lobbyist), with the PAC names it lists as typed. */
+export type OwnContributionReport = {
+  filing_uuid: string;
+  filing_type: string;
+  filing_year: number;
+  filing_period: string | null;
+  dt_posted: string | null;
+  url: string | null;
+  registrant: { id: number; name: string };
+  pacs: readonly string[];
+};
+
+/**
+ * The company's own LD-203 reports for these filing years (/contributions/, registrant_name search with lobbyist_exclude=true:
+ * only the organization's reports). The search is by substring, so only registrants whose name is one of `companyNames`
+ * (isCompany) are kept. The `pacs` list is free text, so what it holds is a NAME (rule 3): evidence for a person, never a link.
+ * Reports are not amendment-collapsed (no lobbyist id to group on); each is listed with its own uuid. Could not check when a year fails.
+ */
+export async function getOwnContributionReports(companyNames: readonly string[], years: readonly number[], opts: LdaOpts = {}): Promise<SourceResult<OwnContributionReport>> {
+  const h = headers();
+  if (!h) return NO_KEY;
+  const search = [...companyNames].sort((a, b) => a.length - b.length)[0];
+  if (!search) return { status: "none", fetchedAt: new Date().toISOString() };
+  const rows: OwnContributionReport[] = [];
+  let fetchedAt = "";
+  let truncated = false;
+  for (const y of years) {
+    const u = new URL("contributions/", BASE);
+    u.searchParams.set("registrant_name", search);
+    u.searchParams.set("lobbyist_exclude", "true");
+    u.searchParams.set("filing_year", String(y));
+    u.searchParams.set("page_size", String(PAGE_SIZE));
+    const r = await readAll<RawReport>(u, h, opts);
+    if (r.status === "could_not_check") return r;
+    fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
+    if (r.status !== "ok") continue;
+    truncated ||= Boolean(r.truncated);
+    for (const f of r.rows) {
+      if (!f.registrant?.name || !isCompany(f.registrant.name, companyNames)) continue;
+      rows.push({
+        filing_uuid: f.filing_uuid, filing_type: f.filing_type, filing_year: f.filing_year,
+        filing_period: nonEmpty(f.filing_period), dt_posted: nonEmpty(f.dt_posted), url: nonEmpty(f.filing_document_url),
+        registrant: { id: f.registrant.id, name: f.registrant.name },
+        pacs: (f.pacs ?? []).filter((p): p is string => typeof p === "string" && p.trim() !== ""),
+      });
+    }
+  }
+  if (rows.length === 0) return { status: "none", fetchedAt };
+  return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
+}
+
 /**
  * The lobbyist's LD-203 reports for these filing years (lda.gov /contributions/, by lobbyist_id: exact, a shared id), their
  * amendments applied, as one row per contribution item. Could not check when any year does not answer.
@@ -598,7 +651,7 @@ const plainName = (s: string): string => s.toUpperCase().replace(/[^\p{L}\d]+/gu
 
 /** The client record is the company's: its name equals one of the company's names, as written (case and punctuation aside) or
  *  by name family (familyKey, lib/bill/rank.ts). Nothing looser: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" is not "Anthropic". */
-const isCompany = (clientName: string, companyNames: readonly string[]): boolean =>
+export const isCompany = (clientName: string, companyNames: readonly string[]): boolean =>
   companyNames.some((n) => plainName(n) === plainName(clientName) || familyKey(n) === familyKey(clientName));
 
 /**
