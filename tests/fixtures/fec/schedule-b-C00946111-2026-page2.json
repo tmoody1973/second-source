@@ -1,0 +1,63 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 118,
+    "is_count_exact": true,
+    "last_indexes": {
+      "last_disbursement_date": "2026-05-29",
+      "last_index": "4063020261523247942"
+    },
+    "pages": 2,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "sub_id": "4090120261595617355",
+      "committee_id": "C00946111",
+      "recipient_committee_id": "C00532465",
+      "recipient_name": "ROUNDS FOR SENATE",
+      "disbursement_amount": 1500,
+      "disbursement_date": "2026-07-07",
+      "disbursement_description": "DIRECT CONTRIBUTION",
+      "entity_type": "CCM",
+      "memo_code": null,
+      "line_number": "23",
+      "filing_form": "F3X",
+      "image_number": "202608189899548971",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202608189899548971",
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4090120261595617354",
+      "committee_id": "C00946111",
+      "recipient_committee_id": "C00475392",
+      "recipient_name": "CHRIS COONS FOR DELAWARE",
+      "disbursement_amount": 2500,
+      "disbursement_date": "2026-07-07",
+      "disbursement_description": "DIRECT CONTRIBUTION",
+      "entity_type": "CCM",
+      "memo_code": null,
+      "line_number": "23",
+      "filing_form": "F3X",
+      "image_number": "202608189899548971",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202608189899548971",
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4063020261523247942",
+      "committee_id": "C00946111",
+      "recipient_committee_id": null,
+      "recipient_name": "PAYPAL",
+      "disbursement_amount": 732.31,
+      "disbursement_date": "2026-05-29",
+      "disbursement_description": "MERCHANT FEE",
+      "entity_type": "ORG",
+      "memo_code": null,
+      "line_number": "21B",
+      "filing_form": "F3X",
+      "image_number": "202606169870694304",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202606169870694304",
+      "two_year_transaction_period": 2026
+    }
+  ]
+}

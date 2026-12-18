@@ -105,7 +105,56 @@ function toReceipt(r: RawReceipt): FecReceipt | null {
   };
 }
 
-type Page = { results?: RawReceipt[]; pagination?: { last_indexes?: Record<string, string> | null } };
+type Page = { results?: RawReceipt[]; pagination?: { count?: number; is_count_exact?: boolean; last_indexes?: Record<string, string> | null } };
+
+/**
+ * One OpenFEC itemized query (Schedule A or B), paged by last_indexes until a page comes back empty. Rows are kept once each by
+ * sub_id; a row `toRow` cannot read is dropped. `truncated` when the page cap stopped it with more left; with `countOf`, it also
+ * carries the count FEC gave, when FEC says that count is exact.
+ */
+async function pagedItems<T extends { sub_id: string }>(
+  path: string,
+  params: readonly (readonly [string, string])[],
+  toRow: (r: RawReceipt) => T | null,
+  opts: { maxPages?: number; countOf?: boolean } & HttpOpts,
+): Promise<SourceResult<T>> {
+  const key = process.env.FEC_API_KEY;
+  if (!key) return NO_KEY;
+  const { maxPages = DEFAULT_MAX_PAGES, countOf = false, ...httpOpts } = opts;
+  const seen = new Map<string, T>();
+  let cursor: Record<string, string> = {};
+  let fetchedAt = "";
+  let more = false;
+  let of: number | undefined;
+  for (let page = 0; page < maxPages; page++) {
+    const url = new URL(path, BASE);
+    for (const [k, v] of params) url.searchParams.append(k, v);
+    url.searchParams.set("per_page", String(PER_PAGE));
+    url.searchParams.set("api_key", key);
+    for (const [k, v] of Object.entries(cursor)) url.searchParams.set(k, v);
+
+    const r = await getJson("fec", url, {}, { ...httpOpts, list: true });
+    if (r.status === "could_not_check") return r;
+    fetchedAt = r.fetchedAt;
+    if (r.status === "none") {
+      more = false;
+      break;
+    }
+    const body = r.rows[0] as Page;
+    if (countOf && body.pagination?.is_count_exact === true) of ??= body.pagination.count;
+    for (const row of body.results ?? []) {
+      const rec = toRow(row);
+      if (rec) seen.set(rec.sub_id, rec);
+    }
+    const next = body.pagination?.last_indexes;
+    more = Boolean(next) && Object.keys(next as object).length > 0 && (body.results?.length ?? 0) > 0;
+    if (!more) break;
+    cursor = next as Record<string, string>;
+  }
+  if (seen.size === 0) return { status: "none", fetchedAt: fetchedAt || new Date().toISOString() };
+  const rows = [...seen.values()];
+  return { status: "ok", rows, fetchedAt, ...(more ? { truncated: { fetched: rows.length, reason: "page_cap" as const, ...(of !== undefined ? { of } : {}) } } : {}) };
+}
 
 type SchedA = {
   committeeIds?: readonly string[];
@@ -119,49 +168,63 @@ type SchedA = {
   minDate?: string;
 };
 
-/** One Schedule A query, paged by last_indexes. Shared by getReceipts and getContributionsFrom. */
-async function scheduleA(q: SchedA, opts: { maxPages?: number } & HttpOpts): Promise<SourceResult<FecReceipt>> {
-  const key = process.env.FEC_API_KEY;
-  if (!key) return NO_KEY;
-  const { maxPages = DEFAULT_MAX_PAGES, ...httpOpts } = opts;
+/** One Schedule A query. Shared by getReceipts, getContributionsFrom and getEmployerGifts. */
+function scheduleA(q: SchedA, opts: { maxPages?: number } & HttpOpts): Promise<SourceResult<FecReceipt>> {
+  const params: [string, string][] = (q.committeeIds ?? []).map((id) => ["committee_id", id]);
+  if (q.contributorId) params.push(["contributor_id", q.contributorId]);
+  if (q.contributorEmployer) params.push(["contributor_employer", q.contributorEmployer]);
+  if (q.individualsOnly) params.push(["is_individual", "true"]);
+  if (q.minDate) params.push(["min_date", q.minDate]);
+  params.push(["two_year_transaction_period", String(q.twoYearPeriod)]);
+  if (q.minAmount !== undefined) params.push(["min_amount", String(q.minAmount)]);
+  return pagedItems("schedules/schedule_a/", params, toReceipt, opts);
+}
 
-  const seen = new Map<string, FecReceipt>();
-  let cursor: Record<string, string> = {};
-  let fetchedAt = "";
-  let more = false;
-  for (let page = 0; page < maxPages; page++) {
-    const url = new URL("schedules/schedule_a/", BASE);
-    for (const id of q.committeeIds ?? []) url.searchParams.append("committee_id", id);
-    if (q.contributorId) url.searchParams.set("contributor_id", q.contributorId);
-    if (q.contributorEmployer) url.searchParams.set("contributor_employer", q.contributorEmployer);
-    if (q.individualsOnly) url.searchParams.set("is_individual", "true");
-    if (q.minDate) url.searchParams.set("min_date", q.minDate);
-    url.searchParams.set("two_year_transaction_period", String(q.twoYearPeriod));
-    if (q.minAmount !== undefined) url.searchParams.set("min_amount", String(q.minAmount));
-    url.searchParams.set("per_page", String(PER_PAGE));
-    url.searchParams.set("api_key", key);
-    for (const [k, v] of Object.entries(cursor)) url.searchParams.set(k, v);
+/** One line of a committee's Schedule B (its disbursements), as that committee filed it. */
+export type FecDisbursement = {
+  sub_id: string;
+  /** The committee that paid, whose report this line is on. */
+  committee_id: string;
+  /** The receiving committee's FEC id as the payer filed it: an identifier, null for a payee that is not a committee. */
+  recipient_committee_id: string | null;
+  recipient_name: string | null;
+  amount: number;
+  date: string | null;
+  description: string | null;
+  memo_code: string | null;
+  line_number: string | null;
+  /** This line's filing image on docquery.fec.gov; null when the record carries none. */
+  pdf_url: string | null;
+};
 
-    const r = await getJson("fec", url, {}, { ...httpOpts, list: true });
-    if (r.status === "could_not_check") return r;
-    fetchedAt = r.fetchedAt;
-    if (r.status === "none") {
-      more = false;
-      break;
-    }
-    const body = r.rows[0] as Page;
-    for (const row of body.results ?? []) {
-      const rec = toReceipt(row);
-      if (rec) seen.set(rec.sub_id, rec);
-    }
-    const next = body.pagination?.last_indexes;
-    more = Boolean(next) && Object.keys(next as object).length > 0 && (body.results?.length ?? 0) > 0;
-    if (!more) break;
-    cursor = next as Record<string, string>;
-  }
-  if (seen.size === 0) return { status: "none", fetchedAt: fetchedAt || new Date().toISOString() };
-  const rows = [...seen.values()];
-  return { status: "ok", rows, fetchedAt, ...(more ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
+function toDisbursement(r: RawReceipt): FecDisbursement | null {
+  const subId = r.sub_id == null || r.sub_id === "" ? null : String(r.sub_id);
+  const committeeId = str(r.committee_id);
+  const raw = r.disbursement_amount;
+  const amount = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+  if (!subId || !committeeId || !Number.isFinite(amount)) return null;
+  return {
+    sub_id: subId,
+    committee_id: committeeId,
+    recipient_committee_id: str(r.recipient_committee_id),
+    recipient_name: str(r.recipient_name),
+    amount,
+    date: str(r.disbursement_date),
+    description: str(r.disbursement_description),
+    memo_code: str(r.memo_code),
+    line_number: str(r.line_number),
+    pdf_url: str(r.pdf_url),
+  };
+}
+
+/** A committee's own Schedule B for one two-year period, every page (up to `maxPages`), as that committee filed it. */
+export function getDisbursements(
+  q: { committeeId: string; twoYearPeriod: number; minDate?: string; maxPages?: number },
+  opts: HttpOpts = {},
+): Promise<SourceResult<FecDisbursement>> {
+  const params: [string, string][] = [["committee_id", q.committeeId], ["two_year_transaction_period", String(q.twoYearPeriod)]];
+  if (q.minDate) params.push(["min_date", q.minDate]);
+  return pagedItems("schedules/schedule_b/", params, toDisbursement, { maxPages: q.maxPages, countOf: true, ...opts });
 }
 
 /** Money received BY these committees (Schedule A, committee_id = the receiver). */
