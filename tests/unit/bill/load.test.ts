@@ -89,10 +89,12 @@ describe("billLoader", () => {
     expect(r.lobbying.searched).toEqual(['"S. 1367"', '"S.1367"', '"S 1367"', '"TRAIN Act"']); // the record's short title is searched too
   });
 
-  it("a search cut off by the page cap: not counted, and says the list was partial", async () => {
-    const cut = async () => ({ status: "ok" as const, rows: [filing(1, 2026, 3)], fetchedAt: "x", truncated: { fetched: 500, reason: "page_cap" as const } });
-    const r = await billLoader({ db, sources: sources(bill("1368"), cut) })("bill:s1368-119");
-    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "partial" });
+  // Fix 4d (2026-12-18): a list read to the bill's ceiling of results is its newest part: counted, and the card says so.
+  it("a list read to the ceiling: counted from the newest results read, marked as the ceiling", async () => {
+    const cut: ToolSources["searchFilings"] = async (q) =>
+      q.filing_specific_lobbying_issues === undefined ? { status: "none", fetchedAt: "x" } : { status: "ok", rows: [filing(1, 2026, 3, 1366)], fetchedAt: "x", truncated: { fetched: 1, reason: "page_cap", read: 825, of: 9_000 } };
+    const r = await billLoader({ db, sources: sources(bill("1366"), cut) })("bill:s1366-119");
+    expect(r?.lobbying).toMatchObject({ status: "ok", busy: { ceiling: true } });
   });
 
   // The CHIPS run (2026-12-17): lda.gov was too busy to answer every page. What was read is counted, and the card says how much

@@ -154,13 +154,20 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
     // searches finish before its title search starts: for H.R. 4346 the title search's 41 pages added 6 filings (93 for
     // S. 1367), so a busy lda.gov spends what it answers on the numbers (Job C).
     let busy = false;
-    const send = (qs: readonly LdaFilingQuery[]) =>
-      inBatches(qs, LDA_CONCURRENCY, async (x) => {
+    // A ceiling of results for the whole read, newest first (fix 4d): each group of searches shares what is left; past it, each
+    // search reads its newest page only, which also gives its count. H.R. 3684 has about 20,600 results; reading them took the
+    // whole 270 s a records map waits.
+    let pagesLeft = RESULTS_CEILING / LDA_PAGE;
+    const send = (qs: readonly LdaFilingQuery[]) => {
+      const each = Math.max(1, Math.min(BILL_MAX_PAGES, Math.floor(pagesLeft / Math.max(1, qs.length))));
+      return inBatches(qs, LDA_CONCURRENCY, async (x) => {
         if (busy) return null;
-        const a = await d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES });
+        const a = await d.sources.searchFilings(x, { maxPages: each });
         if (a.status === "could_not_check") busy = true;
+        pagesLeft -= a.status === "ok" ? Math.min(each, Math.max(1, Math.ceil((a.truncated?.read ?? a.rows.length) / LDA_PAGE))) : 1;
         return a;
       });
+    };
     const byNumber: (SourceResult<LdaFiling> | null)[] = [];
     const byTitle: (SourceResult<LdaFiling> | null)[] = [];
     for (const year of years) {
@@ -246,6 +253,10 @@ async function amendmentsOf(found: readonly LdaFiling[], d: ToolDeps): Promise<{
 
 /** Why the joined list is partial, if it is: searches read in part or cut at the page cap, searches with no answer, and report
  * groups whose amendments could not be looked up. A busy source anywhere makes the reason "source_busy". Null when whole. */
+/** A bill's read stops at this many results, newest first, across all its searches (fix 4d): 100 pages of lda.gov's 25. */
+export const RESULTS_CEILING = 2_500;
+const LDA_PAGE = 25;
+
 function partOf(answered: readonly SourceResult<LdaFiling>[], unanswered: number, unchecked: number, fetched: number): Truncated | null {
   const cut = answered.flatMap((a) => (a.status === "ok" && a.truncated ? [a.truncated] : []));
   if (cut.length === 0 && unanswered === 0 && unchecked === 0) return null;
@@ -254,7 +265,8 @@ function partOf(answered: readonly SourceResult<LdaFiling>[], unanswered: number
   const [read, of] = [sum((t) => t.read), sum((t) => t.of)];
   return {
     fetched,
-    reason: busy ? "source_busy" : "page_cap",
+    // A bill's searches are read newest first to a ceiling (fix 4d): a search cut there holds its newest results, said as such.
+    reason: busy ? "source_busy" : "ceiling",
     ...(cut.length > 0 && read !== undefined && of !== undefined ? { read, of, searches: cut.length } : {}),
     ...(unanswered > 0 ? { unanswered } : {}),
     ...(unchecked > 0 ? { unchecked } : {}),
@@ -290,7 +302,7 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
     congress,
     years,
     ids: bills.map(billNodeId),
-    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.top.length > 0 ? ` \`ranked\` lists the ${ranked.top.length} clients with the most forms naming ${labels}, ranked in code by a count of forms (not money, importance or side)${others > 0 ? `; ${others} other clients name it too and are not listed` : ""}. Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.top.length > 0 ? ` \`ranked\` lists the ${ranked.top.length} clients with the most forms naming ${labels}, ranked in code by a count of forms (not money, importance or side)${others > 0 ? `; ${others} other clients name it too and are not listed` : ""}. Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: the bill has more results on lda.gov than the app reads, and the newest were read (the list is its newest part), so give no count or total for the bill and say the list is partial." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
@@ -302,7 +314,7 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const rest = r.records.filter((x) => x.client !== null && inRank.has(x.client.id) && !firsts.includes(x.ref));
   const records = [...firsts.flatMap((ref) => byRef.get(ref) ?? []), ...rest].slice(0, MAX_BILL_FILINGS);
   const top = ranked.top.map((c) => ({ client: c.client, forms: c.forms, newest: c.newest, ref: c.ref, filer: c.selfFiled ? "in-house" : (c.firm?.name ?? null) }));
-  return { ...r, records, bill, total, ranked: { clients: ranked.clients, top }, ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
+  return { ...r, records, bill, total, ranked: { clients: ranked.clients, top }, ...(partial || busy ? { truncated: true } : {}), ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
 }
 
 /** How many clients a bill question draws: one box each, the first answer's whole allowance (ruling 2). */

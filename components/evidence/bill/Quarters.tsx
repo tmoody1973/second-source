@@ -47,6 +47,7 @@ const num = (n: number): string => n.toLocaleString("en-US");
 /** lda.gov was too busy to answer every page (the CHIPS run, 2026-12-17): what was read, what was not, and that the full count
  * is not known. Never worded as the whole record. */
 function busyNote(b: Busy, terms: string, plain: boolean): string {
+  if (b.ceiling) return ceilingNote(b, terms, plain);
   const n = b.searches ?? 1;
   const which = n === 1 ? "one search" : `${n} searches`;
   const parts = [
@@ -61,6 +62,13 @@ function busyNote(b: Busy, terms: string, plain: boolean): string {
   const window = readWindow(b, plain);
   const kept = b.readAt ? ` ${keptNote(b.readAt, plain)}` : "";
   return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}.${window ? ` ${window}` : ""}${kept} The counts are of what was read; the full count is not known.`;
+}
+
+/** A very large bill read to its ceiling of results, newest first (fix 4d): how many it has and how many were read. */
+function ceilingNote(b: Busy, terms: string, plain: boolean): string {
+  const size = b.read !== undefined && b.of !== undefined ? `This bill has about ${num(b.of)} results on lda.gov; the newest ${num(b.read)} were read.` : "This bill has more results on lda.gov than the app reads; the newest were read.";
+  const window = readWindow(b, plain);
+  return `Found by searching lda.gov for ${terms}. ${size}${window ? ` ${window}` : ""} The counts are of what was read; the full count is not known.`;
 }
 
 /** "4 minutes ago", from when the kept list was read to now (a saved copy opened later says the longer time, which is true). */

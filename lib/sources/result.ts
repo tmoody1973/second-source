@@ -33,7 +33,8 @@ export type SourceResult<T> =
  */
 export type Truncated = {
   fetched: number;
-  reason: "page_cap" | "source_busy";
+  /** ceiling: a bill's read stopped at its ceiling of results, newest first (lib/agent/tools.ts RESULTS_CEILING). */
+  reason: "page_cap" | "source_busy" | "ceiling";
   read?: number;
   of?: number;
   unanswered?: number;

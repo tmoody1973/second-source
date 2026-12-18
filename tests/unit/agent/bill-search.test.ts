@@ -414,3 +414,29 @@ describe("a bill search that lda.gov is too busy to answer in full", () => {
     expect(asked.length).toBeGreaterThan(first);
   });
 });
+
+// Fix 4d (2026-12-18): H.R. 3684 has about 20,600 results; the person waited 270 s and got no map. A bill's read now stops at a
+// ceiling of results, newest first, shared by all its searches; past it each search reads its newest page only (which also gives
+// its count). The list is counted from what was read and says so: never the whole record, never "not counted".
+describe("a very large bill is read to a ceiling of results, newest first", () => {
+  it("spends at most the ceiling's pages, reads one page of the searches past it, and says it read the newest part", async () => {
+    const { billFilings, RESULTS_CEILING } = await import("@/lib/agent/tools");
+    const given: number[] = [];
+    const { deps } = fakeLda([]);
+    deps.sources.searchFilings = async (q, o) => {
+      const pages = o?.maxPages ?? 1;
+      if (q.filing_specific_lobbying_issues === undefined) return { status: "none", fetchedAt: "x" }; // amendment lookups
+      given.push(pages);
+      const f = { ...NOW_SPACE, filing_uuid: `00000000-0000-4000-8000-${String(given.length).padStart(12, "0")}`, filing_year: q.filing_year ?? 2026 };
+      return { status: "ok", rows: [f], fetchedAt: "2026-12-17T12:00:00.000Z", truncated: { fetched: 1, reason: "page_cap", read: pages * 25, of: 3_000 } };
+    };
+    const r = await billFilings([{ type: "s", number: 1367, congress: 119 }], deps, [null]);
+    const budget = RESULTS_CEILING / 25;
+    expect(given.reduce((n, p) => n + p, 0)).toBeLessThanOrEqual(budget + given.length);
+    expect(given.at(-1)).toBe(1); // past the ceiling: the newest page only
+    expect(r.result.status).toBe("ok");
+    if (r.result.status !== "ok") return;
+    expect(r.result.truncated).toMatchObject({ reason: "ceiling", of: 3_000 * given.length });
+    expect(r.result.truncated?.read).toBeLessThanOrEqual(RESULTS_CEILING + given.length * 25);
+  });
+});

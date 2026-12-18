@@ -192,6 +192,19 @@ describe("BillTimeline", () => {
 
   // The CHIPS run (2026-12-17): lda.gov too busy to answer every page. The bars count what was read, the card says plainly
   // how much was not, and nothing on it reads as the whole count.
+  // Fix 4d (2026-12-18): a very large bill is read to a ceiling, newest first, and the card says so plainly.
+  it("a list read to the ceiling: 'this bill has about N results; the newest X were read', in both wordings", () => {
+    const busy = { read: 2_500, of: 20_588, searches: 3, ceiling: true as const };
+    for (const plain of [false, true]) {
+      cleanup();
+      draw(billCard({ nodeId: "bill:hr3684-117", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy }, today: "2026-12-17" }), plain);
+      const note = within(screen.getByRole("figure")).getByRole("note").textContent ?? "";
+      expect(note).toMatch(/This bill has about 20,588 results on lda\.gov; the newest 2,500 were read/);
+      expect(note).not.toMatch(/busy/);
+      expect(note).toMatch(/full count is not known/i);
+    }
+  });
+
   it("lda.gov too busy to finish: bars of what was read, and how much was not, in both wordings", () => {
     const busy = { read: 300, of: 1770, searches: 1, unanswered: 2, unchecked: 5 };
     for (const plain of [false, true]) {

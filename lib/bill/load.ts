@@ -93,7 +93,8 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
   }
   // A list cut at the page cap is not charted (decision 027). One cut short because lda.gov was busy is counted from what was
   // read, and the card says how much was not (the CHIPS run, 2026-12-17).
-  if (r.truncated && r.truncated.reason !== "source_busy") return { status: "not_counted", reason: "partial" };
+  // A list read to the bill's ceiling of results is its newest part, counted and said so (fix 4d).
+  if (r.truncated && r.truncated.reason === "page_cap") return { status: "not_counted", reason: "partial" };
   const { rows, alsoHeld } = await withHeld(d, nodeId, r.rows);
   // A busy list kept from an earlier read says when it was read (decision 036); one read just now says nothing more.
   // The read window is the posted days of the rows counted here, held ones included (fix 4a): never another list's.
@@ -108,6 +109,7 @@ const postedOf = (rows: readonly FactRow[]): { from: string; to: string } | null
 };
 
 const busyOf = (t: Truncated): BusyRead => ({
+  ...(t.reason === "ceiling" ? { ceiling: true as const } : {}),
   ...(t.read !== undefined && t.of !== undefined ? { read: t.read, of: t.of, searches: t.searches ?? 1 } : {}),
   ...(t.unanswered ? { unanswered: t.unanswered } : {}),
   ...(t.unchecked ? { unchecked: t.unchecked } : {}),
