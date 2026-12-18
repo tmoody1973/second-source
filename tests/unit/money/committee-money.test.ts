@@ -1,96 +1,15 @@
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { committeeMoney, recipientTier, twoYearPeriodsSince, type MoneyDeps } from "@/lib/money/committee-money";
-import { getCandidateCommittees, getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, getUnlinkedJointGifts, type FecCandidateCommittee } from "@/lib/sources/fec";
+import { getCandidateCommittees, getDisbursements, getEmployerGifts, getJointTransfers, getUnlinkedJointGifts, type FecCandidateCommittee } from "@/lib/sources/fec";
 import { getContributionsByLobbyist, type ClientLobbyist, type LdaContributionItem } from "@/lib/sources/lda";
 import { resetHttpState } from "@/lib/sources/http";
 import type { Legislator } from "@/lib/sources/legislators";
+import {
+  committees, deps, employerByCommittee, FOUR, fx, json, ldaByYear, lobbyist, once, PEOPLE, Q, ROUNDS, scheduleB, thenEmpty, unlinkedJointRows, WARNER,
+} from "./recorded";
 
-// Real recordings (tests/fixtures/fec, tests/fixtures/lda, 2026-12-18) read through the real source functions; only the
-// roster and the people are small stand-ins for the 24-seat snapshot.
-const fx = (p: string) => readFileSync(`tests/fixtures/${p}`, "utf8");
-const json = (body: string, status = 200) => new Response(body, { status });
-const EMPTY_FEC = JSON.stringify({ results: [], pagination: { last_indexes: null } });
-const thenEmpty = (body: string) => {
-  let n = 0;
-  return (async () => json(n++ % 2 === 0 ? body : EMPTY_FEC)) as unknown as typeof fetch;
-};
-
-const WARNER: Legislator = { bioguide: "W000805", fec: ["S6VA00093"], name: "Mark R. Warner", first: "Mark", last: "Warner", party: "Democrat", state: "VA", chamber: "sen", appointed: false };
-const ROUNDS: Legislator = { bioguide: "R000605", fec: ["S4SD00049"], name: "Mike Rounds", first: "Marion", last: "Rounds", nickname: "Mike", party: "Republican", state: "SD", chamber: "sen", appointed: false };
-const RICKETTS: Legislator = { bioguide: "R000618", fec: ["S6NE00129"], name: "Pete Ricketts", first: "Pete", last: "Ricketts", party: "Republican", state: "NE", chamber: "sen", appointed: false };
-const SCOTT: Legislator = { bioguide: "S001184", fec: ["H0SC01279", "S4SC00240"], name: "Tim Scott", first: "Tim", last: "Scott", party: "Republican", state: "SC", chamber: "sen", appointed: false };
-const PEOPLE: Record<string, Legislator> = { W000805: WARNER, R000605: ROUNDS, R000618: RICKETTS, S001184: SCOTT };
-
-const committees: FecCandidateCommittee[] = [
-  { committee_id: "C00438713", name: "FRIENDS OF MARK WARNER", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S6VA00093"] },
-  { committee_id: "C00412791", name: "FORWARD TOGETHER PAC", designation: "D", committee_type: "Q", link: "sponsor", candidate_ids: ["S6VA00093"] },
-  { committee_id: "C00532465", name: "ROUNDS FOR SENATE", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S4SD00049"] },
-  { committee_id: "C00832436", name: "PETE RICKETTS FOR SENATE", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S6NE00129"] },
-  { committee_id: "C00540302", name: "TIM SCOTT FOR SENATE", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S4SC00240"] },
-];
-
-const lobbyist: ClientLobbyist = {
-  id: 65360, name: "BRIAN BALLARD", firstQuarterNamed: "2026-Q1", firstNamedOn: "2026-01-01", clientNames: ["ANTHROPIC, PBC"],
-  forms: [{ filing_uuid: "ca8b4015-a7ac-47e8-a198-9c6ffd429694", filing_type: "Q1", filing_year: 2026, filing_period: "first_quarter", client: { id: 72378, name: "ANTHROPIC, PBC" }, registrant: { id: 401104288, name: "BALLARD PARTNERS" } }],
-};
-
-/** lda.gov answers each filing_year with that year's reports only. */
-const ldaByYear = (j: { results: { filing_year: number }[] }) =>
-  (async (u: URL) => {
-    const y = Number(new URL(String(u)).searchParams.get("filing_year"));
-    const results = j.results.filter((f) => f.filing_year === y);
-    return json(JSON.stringify({ count: results.length, next: null, results }));
-  }) as unknown as typeof fetch;
-
-/** The PAC's own Schedule B: page 1, then page 2 when asked with page 1's last_indexes, then an empty page. */
-const scheduleB = (async (u: URL) => {
-  const at = new URL(String(u)).searchParams.get("last_index");
-  return json(at === null ? fx("fec/schedule-b-C00946111-2026-page1.json") : at === "4090120261595617356" ? fx("fec/schedule-b-C00946111-2026-page2.json") : EMPTY_FEC);
-}) as unknown as typeof fetch;
-
-/** Employer rows by committee: Warner's committee and the Pete Ricketts Victory Fund answer with their recordings. */
-const employerByCommittee = (async (u: URL) => {
-  const ids = new URL(String(u)).searchParams.getAll("committee_id");
-  const has = (id: string) => ids.includes(id);
-  return json(has("C00832949") ? fx("fec/schedule-a-employer-anthropic-C00832949.json") : has("C00438713") ? fx("fec/schedule-a-employer-anthropic-C00438713.json") : EMPTY_FEC);
-}) as unknown as typeof fetch;
-/** The recorded Anthropic-employer gifts to two J committees, answered as one page of the query that names no committee. */
-const unlinkedJointRows = (async () => {
-  const [a, b] = ["C00772228", "C00487207"].map((id) => JSON.parse(fx(`fec/schedule-a-joint-employer-anthropic-${id}.json`)) as { results: unknown[] });
-  return json(JSON.stringify({ results: [...a!.results, ...b!.results], pagination: { last_indexes: { last_index: "1" } } }));
-}) as unknown as typeof fetch;
-const once = (f: typeof fetch) => {
-  const seen = new Set<string>();
-  return (async (u: URL) => {
-    const k = String(u);
-    if (seen.has(k)) return json(EMPTY_FEC);
-    seen.add(k);
-    return f(u);
-  }) as unknown as typeof fetch;
-};
-
-const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
-  members: () => [{ bioguide: "W000805", title: null }, { bioguide: "R000605", title: null }],
-  legislator: async (id) => PEOPLE[id] ?? null,
-  today: () => "2026-12-18",
-  getCandidateCommittees: async () => ({ status: "ok", rows: committees, fetchedAt: "t" }),
-  // Warner's committee and the Ricketts joint committee answer with the recorded Anthropic-employer rows; others with none.
-  getEmployerGifts: (q) => getEmployerGifts(q, { fetchImpl: once(employerByCommittee) }),
-  getContributionsFrom: (q) => getContributionsFrom(q, { fetchImpl: thenEmpty(fx("fec/contributions-from-C00946111.json")) }),
-  getDisbursements: (q) => getDisbursements(q, { fetchImpl: scheduleB }),
-  getJointTransfers: (q) => getJointTransfers(q, { fetchImpl: thenEmpty(fx("fec/schedule-a-transfers-line12-2026.json")) }),
-  // The recorded rows of the J committees (TEAM CRAMER, which FEC files under no candidate id, and the Van Hollen Victory Fund, which it does).
-  getUnlinkedJointGifts: (q) => getUnlinkedJointGifts(q, { fetchImpl: once(unlinkedJointRows) }),
-  lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist], fetchedAt: "t", nearClients: [{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }] }),
-  getContributionsByLobbyist: async (id, years) => {
-    const j = JSON.parse(fx("lda/contributions-lobbyist-65360.json"));
-    return getContributionsByLobbyist(id, years, { fetchImpl: ldaByYear(j) });
-  },
-  ...over,
-});
-const FOUR = { members: () => ["W000805", "R000605", "R000618", "S001184"].map((bioguide) => ({ bioguide, title: null })) };
-const Q = { committeeCode: "SSBK", company: { clientName: "Anthropic", employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" }, since: "2025-01-01" };
+// Real recordings (tests/fixtures/fec, tests/fixtures/lda, 2026-12-18) read through the real source functions (tests/unit/money/recorded.ts);
+// only the roster and the people are small stand-ins for the 24-seat snapshot.
 
 beforeEach(() => {
   vi.stubEnv("FEC_API_KEY", "test-key-not-real");
