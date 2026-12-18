@@ -44,7 +44,7 @@ export type WalkInput = {
   /** Other bills on the map, by label. */
   readonly otherBills: readonly string[];
   /** Why there are no rows, when there are none. */
-  readonly none: "no_records" | "not_lobbying" | "could_not_check";
+  readonly none: "no_records" | "not_lobbying" | "could_not_check" | "too_many";
   /** YYYY-MM-DD */
   readonly today: string;
   readonly search: LearnStory["search"];
@@ -141,7 +141,8 @@ function learnThread(r: FactRow, bill: string | null): LearnThread {
 }
 
 function emptyText(i: WalkInput): string {
-  if (i.none === "could_not_check") return "Could not check. The lobbying forms could not be read just now, so nothing is shown rather than a guess.";
+  if (i.none === "could_not_check") return "Could not check. The records could not all be read just now, so nothing is shown rather than a guess.";
+  if (i.none === "too_many") return `Too many forms name ${i.bill ? labelOf(i.bill) : "this"} to read them all at once, so nothing is shown rather than part of them.`;
   if (i.none === "not_lobbying") return "This map shows no lobbying forms, so there is nothing for this walkthrough to follow.";
   return i.bill
     ? `No records found. No lobbying form the app checked names ${labelOf(i.bill)} in the ${ordinal(i.bill.congress)} Congress, so there is nothing to walk through.`

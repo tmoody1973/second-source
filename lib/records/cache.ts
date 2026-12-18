@@ -4,7 +4,7 @@ import { sourceRecords, syncRuns } from "@/lib/db/schema";
 import type { RecordRef } from "@/lib/domain";
 import type { SourceName, SourceResult } from "@/lib/sources/result";
 
-export type RecordSource = Exclude<SourceName, "legislators">;
+export type RecordSource = Exclude<SourceName, "legislators" | "govinfo">;
 
 /** One filed record, kept with the URL the record itself carries. `url` is never built here. */
 export type SourceRecord = {

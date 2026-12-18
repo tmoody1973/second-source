@@ -1,0 +1,109 @@
+// Task 32c: "Type any topic". The topic finds real bills of the current Congress (GovInfo search) shown as Congress.gov records
+// them; nothing is taught until a bill is picked; the picked bill is loaded the way a bill question is, and its five screens are
+// built from every form that names it. Real record: S. 1367's Congress.gov detail. Each call counts one reply, at no cost.
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { BillLobbying, BillResult } from "@/lib/bill/card";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { handleLearnBill, handleTopic, type TopicAnswer } from "@/lib/learn/handler";
+import type { LearnStory } from "@/lib/learn/types";
+import { GUEST_DAILY_REPLIES } from "@/lib/limits/config";
+import { getBill, getBillBrief, type CongressBill } from "@/lib/sources/congress";
+import type { BillHit } from "@/lib/sources/govinfo";
+import type { SourceResult } from "@/lib/sources/result";
+import { BILL_ROWS } from "./learn-rows";
+import { jar, spentRow } from "./ask-helpers";
+
+let db: Db;
+beforeAll(async () => {
+  db = await createTestDb();
+}, 60_000);
+
+const TODAY = "2026-12-17";
+let n = 0;
+const guest = () => `5c2e1f63-9e2f-4a5b-8b68-1e7d3c9f${String(++n).padStart(4, "0")}`;
+const req = (url: string, body: unknown) => new Request(`http://localhost${url}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const fixture = JSON.parse(readFileSync("tests/fixtures/congress/s1367-119.json", "utf8")) as Record<string, unknown>;
+const route = async (u: URL | RequestInfo) => {
+  const p = new URL(String(u)).pathname;
+  const part = p.endsWith("/actions") ? fixture.actions : p.endsWith("/cosponsors") ? fixture.cosponsors : p.endsWith("/committees") ? fixture.committees : p.endsWith("/summaries") ? fixture.summaries : fixture.bill;
+  return new Response(JSON.stringify(part));
+};
+vi.stubEnv("CONGRESS_API_KEY", "test-key-not-real");
+
+const HITS: BillHit[] = [{ congress: 119, type: "s", number: 1367, matched: "title" }];
+const topic = (g: string, t: unknown, search: () => Promise<SourceResult<BillHit>> = async () => ({ status: "ok", rows: HITS, fetchedAt: "x" })) => {
+  const searchBills = vi.fn(search);
+  return {
+    searchBills,
+    res: handleTopic(req("/api/learn/topic", { topic: t }), { db, cookies: jar(g), today: TODAY, searchBills, getBillBrief: (b) => getBillBrief(b, { fetchImpl: route as typeof fetch }) }),
+  };
+};
+async function s1367(): Promise<CongressBill> {
+  const r = await getBill({ congress: 119, type: "s", number: 1367 }, { fetchImpl: route as typeof fetch });
+  if (r.status !== "ok") throw new Error("expected ok");
+  return r.rows[0] as CongressBill;
+}
+const learnBill = (g: string, bill: string, bills: Promise<BillResult>, lobbying: Promise<BillLobbying>) =>
+  handleLearnBill(req("/api/learn/bill", { bill }), { db, cookies: jar(g), today: TODAY, stages: () => ({ bill: bills, lobbying }) });
+
+describe("POST /api/learn/topic", () => {
+  it("shows each candidate as Congress.gov records it: number, title, latest action, sponsor, page", async () => {
+    const g = guest();
+    const { res, searchBills } = topic(g, "  deepfakes of voices and likeness ");
+    const a = (await (await res).json()) as TopicAnswer;
+    expect(searchBills).toHaveBeenCalledWith(["deepfakes", "voices", "likeness"], 119);
+    expect(a).toEqual({
+      status: "ok", words: ["deepfakes", "voices", "likeness"], congress: 119, unread: 0,
+      bills: [{ id: "s1367-119", label: "S. 1367", title: "NO FAKES Act of 2025", latest: "April 9, 2025: Read twice and referred to the Committee on the Judiciary.", sponsor: "Sen. Coons, Christopher A. [D-DE]", url: "https://www.congress.gov/bill/119th-congress/senate-bill/1367", matched: "title" }],
+    });
+    expect((await spentRow(db, `guest:${g}`))?.replies).toBe(1);
+  });
+
+  it("says no bills found, or could not check, and never guesses", async () => {
+    const none = (await (await topic(guest(), "zzqx", async () => ({ status: "none", fetchedAt: "x" })).res).json()) as TopicAnswer;
+    expect(none).toEqual({ status: "none", words: ["zzqx"], congress: 119 });
+    const down = (await (await topic(guest(), "insulin", async () => ({ status: "could_not_check", source: "govinfo", reason: "server_error" })).res).json()) as TopicAnswer;
+    expect(down).toEqual({ status: "could_not_check", source: "govinfo" });
+  });
+
+  it("refuses an empty or wordless topic without charging, and stops at the daily cap", async () => {
+    const g = guest();
+    expect((await topic(g, "").res).status).toBe(400);
+    expect((await topic(g, "the of").res).status).toBe(400);
+    expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
+    for (let i = 0; i < GUEST_DAILY_REPLIES; i++) await topic(g, "insulin").res;
+    expect((await topic(g, "insulin").res).status).toBe(429);
+  });
+});
+
+describe("POST /api/learn/bill", () => {
+  it("builds the five screens from every form that names the picked bill", async () => {
+    const res = await learnBill(guest(), "s1367-119", s1367().then((bill) => ({ status: "ok", bill, fetchedAt: "2026-12-17T10:00:00.000Z" })), Promise.resolve({ status: "ok", rows: BILL_ROWS, searched: ['"S. 1367"'] }));
+    expect(res.status).toBe(200);
+    const { story } = (await res.json()) as { story: LearnStory };
+    expect(story.heading).toBe("S. 1367: NO FAKES Act of 2025");
+    expect(story.ask).toBe("How many companies and groups lobbied on it?");
+    expect(story.count.forms).toBe(BILL_ROWS.length);
+    expect(story.count.shown).toBeNull();
+    expect(story.bill?.summary).toMatch(/^This bill creates a federal intellectual property right/);
+    expect(story.search).toEqual({ href: `/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`, label: "Search the records yourself" });
+  });
+
+  it("a bill no form names is no records found; a count that did not finish is could not check; too many is said", async () => {
+    const ok = s1367().then((bill): BillResult => ({ status: "ok", bill, fetchedAt: "2026-12-17T10:00:00.000Z" }));
+    const empty = (await (await learnBill(guest(), "s1367-119", ok, Promise.resolve({ status: "ok", rows: [], searched: [] }))).json()) as { story: LearnStory };
+    expect(empty.story.empty).toMatch(/^No records found\. No lobbying form the app checked names S\. 1367/);
+    const late = (await (await learnBill(guest(), "s1367-119", ok, Promise.resolve({ status: "not_counted", reason: "late" }))).json()) as { story: LearnStory };
+    expect(late.story.empty).toMatch(/^Could not check\./);
+    const many = (await (await learnBill(guest(), "s1367-119", ok, Promise.resolve({ status: "not_counted", reason: "partial" }))).json()) as { story: LearnStory };
+    expect(many.story.empty).toMatch(/^Too many forms name S\. 1367/);
+  });
+
+  it("only bills of the current Congress, and only real ids", async () => {
+    const never = new Promise<never>(() => {});
+    expect((await learnBill(guest(), "s1367-118", never, never)).status).toBe(400);
+    expect((await learnBill(guest(), "bogus", never, never)).status).toBe(400);
+    expect((await learnBill(guest(), "s1-119", Promise.resolve({ status: "none" }), Promise.resolve({ status: "not_counted", reason: "could_not_check" }))).status).toBe(404);
+  });
+});

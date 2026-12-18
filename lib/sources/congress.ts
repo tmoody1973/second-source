@@ -124,3 +124,31 @@ export async function getBill(b: CongressBillRef, opts: HttpOpts = {}): Promise<
   const fetched = actions.items.length + cosponsors.items.length + committees.items.length;
   return { status: "ok", rows: [row], fetchedAt: detail.fetchedAt, ...(cut ? { truncated: { fetched, reason: "page_cap" as const } } : {}) };
 }
+
+/** A bill as a "Did you mean one of these?" choice (Task 32c): its detail record only, one request. */
+export type BillBrief = {
+  congress: number;
+  type: string;
+  number: string;
+  title: string;
+  latestAction: { actionDate: string; text: string } | null;
+  /** The sponsor as Congress.gov writes the name: "Sen. Coons, Christopher A. [D-DE]". */
+  sponsor: string | null;
+  legislationUrl?: string;
+};
+
+export async function getBillBrief(b: CongressBillRef, opts: HttpOpts = {}): Promise<SourceResult<BillBrief>> {
+  const key = process.env.CONGRESS_API_KEY;
+  if (!key) return NO_KEY;
+  const detail = await getJson("congress", endpoint(`bill/${b.congress}/${encodeURIComponent(b.type.toLowerCase())}/${b.number}`, key), {}, opts);
+  if (detail.status === "could_not_check") return detail.httpStatus === 404 ? { status: "none", fetchedAt: new Date().toISOString() } : detail;
+  if (detail.status === "none") return detail;
+  const bill = (detail.rows[0] as { bill?: Record<string, unknown> }).bill;
+  if (!bill || typeof bill.title !== "string") return { status: "could_not_check", source: "congress", reason: "server_error" };
+  const sponsor = (bill.sponsors as readonly BillMember[] | undefined)?.[0]?.fullName ?? null;
+  return {
+    status: "ok",
+    rows: [{ congress: Number(bill.congress), type: String(bill.type), number: String(bill.number), title: bill.title, latestAction: (bill.latestAction as BillBrief["latestAction"]) ?? null, sponsor, ...(typeof bill.legislationUrl === "string" ? { legislationUrl: bill.legislationUrl } : {}) }],
+    fetchedAt: detail.fetchedAt,
+  };
+}

@@ -27,7 +27,7 @@ export type WorkRow = { key: string; state: RowState; label: string; elapsed: st
 
 export const startWork = (question: string, t0 = 0): WorkLog => ({ question, t0, phase: "running", entries: [], boxes: 0, mapStartMs: null, panelStartMs: null, endMs: null, serverMs: null });
 
-const SOURCE_LABEL: Record<SourceName, string> = { lda: "Senate LDA", congress: "Congress.gov", fec: "FEC", senate: "Senate votes", legislators: "congress-legislators" };
+const SOURCE_LABEL: Record<SourceName, string> = { lda: "Senate LDA", congress: "Congress.gov", fec: "FEC", senate: "Senate votes", legislators: "congress-legislators", govinfo: "GovInfo" };
 const MAP_NODE = /^\s*[A-Za-z_][\w]*\s*=\s*MapNode\(/gm;
 
 /** Closes the model steps still running at `at` as done: the model is writing now, or the answer is done. */

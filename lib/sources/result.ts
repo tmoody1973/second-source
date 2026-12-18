@@ -1,6 +1,6 @@
 // How a source answers. "none" means the source was asked and had nothing;
 // "could_not_check" means we do not know. The screen must never confuse the two.
-export type SourceName = "lda" | "fec" | "congress" | "senate" | "legislators";
+export type SourceName = "lda" | "fec" | "congress" | "senate" | "legislators" | "govinfo";
 
 export type CouldNotCheck = {
   status: "could_not_check";
