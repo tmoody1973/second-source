@@ -261,31 +261,44 @@ describe("a bill search reads the newest filings first", () => {
     expect(searches.every((q) => q.ordering === "-dt_posted")).toBe(true);
   });
 
-  it("sends the number searches, the later year first, and the title search only once they are all answered", async () => {
+  it("reads the later year whole (numbers, then title) before any search of the earlier year is sent (the CHIPS order bug)", async () => {
     const order: string[] = [];
     const { deps } = fakeLda([], () => false, CHIPS_TITLE);
     const real = deps.sources.searchFilings;
-    let open = 0;
+    const open = new Set<string>();
     deps.sources.searchFilings = async (q, o) => {
       if (q.filing_specific_lobbying_issues === undefined) return real(q, o);
       const isTitle = q.filing_specific_lobbying_issues === `"${CHIPS_TITLE}"`;
-      if (isTitle) expect(open).toBe(0); // no number search still running
-      order.push(`${isTitle ? "title" : "number"} ${q.filing_year}`);
-      if (!isTitle) open++;
+      const tag = `${isTitle ? "title" : "number"} ${q.filing_year}`;
+      // Nothing of 2021 starts while anything of 2022 runs, and a title search starts only once its year's numbers are done.
+      if (q.filing_year === 2021) expect([...open].some((x) => x.endsWith("2022"))).toBe(false);
+      if (isTitle) expect(open.has(`number ${q.filing_year}`)).toBe(false);
+      order.push(tag);
+      open.add(tag);
       await new Promise((r) => setTimeout(r, 2));
-      if (!isTitle) open--;
+      open.delete(tag);
       return real(q, o);
     };
     const { billFilings } = await import("@/lib/agent/tools");
     await billFilings([hr4346], deps);
-    const firstTitle = order.findIndex((x) => x.startsWith("title"));
-    expect(firstTitle).toBe(order.length - 2);
-    expect(order.slice(firstTitle)).toEqual(["title 2022", "title 2021"]);
-    const numbers = order.slice(0, firstTitle);
-    expect(numbers.indexOf("number 2021")).toBeGreaterThan(numbers.lastIndexOf("number 2022"));
+    expect([...new Set(order)]).toEqual(["number 2022", "title 2022", "number 2021", "title 2021"]);
   });
 
-  it("once lda.gov is busy on a number search, the title search is not sent, and the list says which part was read", async () => {
+  it("a read lda.gov cuts after the first few requests holds 2022 filings, not 2021 (ruling 1, 2026-12-18)", async () => {
+    const f22 = (n: number) => ({ ...filing(`00000000-0000-4000-8000-0000000002${n}`, 2022, "H.R. 4346, CHIPS and Science Act", `2022-10-${10 + n}T10:00:00-04:00`), filing_period: "third_quarter", filing_type: "Q3" });
+    const f21 = (n: number) => ({ ...filing(`00000000-0000-4000-8000-0000000001${n}`, 2021, "H.R. 4346, Legislative Branch Appropriations Act, 2022", `2021-10-${10 + n}T10:00:00-04:00`), filing_period: "third_quarter", filing_type: "Q3" });
+    const { deps } = fakeLda([f22(1), f22(2), f22(3), f21(1), f21(2), f21(3)]); // no bill record: no date check against the fake's 2025 one
+    const real = deps.sources.searchFilings;
+    let budget = 4; // lda.gov answers four searches, then is busy
+    deps.sources.searchFilings = async (q, o) => (budget-- > 0 ? real(q, o) : { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 60 });
+    const { billFilings } = await import("@/lib/agent/tools");
+    const r = await billFilings([hr4346], deps);
+    const years = r.result.status === "ok" ? r.result.rows.map((f) => f.filing_year) : [];
+    expect(years.length).toBeGreaterThan(0);
+    expect(years.every((y) => y === 2022)).toBe(true);
+  });
+
+  it("once lda.gov is busy on a 2021 number search, the 2021 title search is not sent, and the list says which part was read", async () => {
     const chips = { ...NOW_SPACE, filing_uuid: "00000000-0000-4000-8000-000000000041", filing_year: 2022, dt_posted: "2022-10-20T10:00:00-04:00", lobbying_activities: [{ general_issue_code: "SCI", description: "H.R. 4346, CHIPS and Science Act" }] };
     const { asked, deps } = fakeLda([chips], () => false, CHIPS_TITLE);
     const real = deps.sources.searchFilings;
@@ -293,18 +306,18 @@ describe("a bill search reads the newest filings first", () => {
       q.filing_specific_lobbying_issues === '"HR 4346"' && q.filing_year === 2021 ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o);
     const { billFilings } = await import("@/lib/agent/tools");
     const r = await billFilings([hr4346], deps);
-    expect(asked.some((q) => q.filing_specific_lobbying_issues === `"${CHIPS_TITLE}"`)).toBe(false);
-    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", numbers: "part", title: "none" });
+    expect(asked.some((q) => q.filing_specific_lobbying_issues === `"${CHIPS_TITLE}"` && q.filing_year === 2021)).toBe(false);
+    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", numbers: "part", title: "part" });
   });
 
-  it("a whole read of the numbers with the title search unanswered says the numbers were read in full", async () => {
+  it("a whole read of the numbers with the last title search unanswered says the numbers were read in full", async () => {
     const chips = { ...NOW_SPACE, filing_uuid: "00000000-0000-4000-8000-000000000042", filing_year: 2022, dt_posted: "2022-10-20T10:00:00-04:00", lobbying_activities: [{ general_issue_code: "SCI", description: "H.R. 4346, CHIPS and Science Act" }] };
     const { deps } = fakeLda([chips], () => false, CHIPS_TITLE);
     const real = deps.sources.searchFilings;
-    deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === `"${CHIPS_TITLE}"` ? { status: "could_not_check", source: "lda", reason: "timeout" } : real(q, o));
+    deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === `"${CHIPS_TITLE}"` && q.filing_year === 2021 ? { status: "could_not_check", source: "lda", reason: "timeout" } : real(q, o));
     const { billFilings } = await import("@/lib/agent/tools");
     const r = await billFilings([hr4346], deps);
-    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", numbers: "whole", title: "none", unanswered: 2 });
+    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", numbers: "whole", title: "part", unanswered: 1 });
   });
 });
 
@@ -345,7 +358,7 @@ describe("a bill search that lda.gov is too busy to answer in full", () => {
     const late = { ...NOW_SPACE, dt_posted: "2026-10-20T23:40:00-04:00" };
     const { deps } = fakeLda([early, late]);
     const real = deps.sources.searchFilings;
-    deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === '"S 1367"' ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o));
+    deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === '"S 1367"' && q.filing_year === 2025 ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o));
     const { billFilings } = await import("@/lib/agent/tools");
     const r = await billFilings([{ type: "s", number: 1367, congress: 119 }], deps);
     // The day as filed (lda.gov writes Eastern time): 23:40 on Oct 20 is Oct 20, not the UTC Oct 21.

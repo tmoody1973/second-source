@@ -139,15 +139,16 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const numbers = bills.flatMap(billSpellings);
   const titles = named.map((t) => JSON.stringify(t));
   const searched = [...numbers, ...titles];
-  // The later year first, and lda.gov's newest filings first within each search (Job C, 2026-12-17): a read lda.gov cuts short
-  // holds the newest filings, not the oldest. lda.gov orders filings by dt_posted only (its API's ordering filter, checked live).
+  // The later year first, whole, and lda.gov's newest filings first within each search (Job C; ruling 1, 2026-12-18): a read
+  // lda.gov cuts short holds the newest year's newest filings. Sending both years side by side put four 2021 searches ahead of
+  // most 2022 pages (live, H.R. 4346, ten requests: 35 of 116 forms kept were 2021's). lda.gov orders filings by dt_posted only.
   const years = [...yearsOf(congress)].reverse();
-  const asQueries = (phrases: readonly string[]): LdaFilingQuery[] =>
-    years.flatMap((filing_year) => phrases.map((p) => ({ filing_specific_lobbying_issues: p, filing_year, ordering: NEWEST_FIRST })));
+  const asQueries = (phrases: readonly string[], filing_year: number): LdaFilingQuery[] =>
+    phrases.map((p) => ({ filing_specific_lobbying_issues: p, filing_year, ordering: NEWEST_FIRST }));
   const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
     // Once one search gets no answer, the ones not yet sent are not sent: lda.gov is busy, and asking again and again only
-    // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17). The number searches go
-    // first and finish before the title search starts: for H.R. 4346 the title search's 41 pages added 6 filings (93 for
+    // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17). Within a year the number
+    // searches finish before its title search starts: for H.R. 4346 the title search's 41 pages added 6 filings (93 for
     // S. 1367), so a busy lda.gov spends what it answers on the numbers (Job C).
     let busy = false;
     const send = (qs: readonly LdaFilingQuery[]) =>
@@ -157,8 +158,12 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
         if (a.status === "could_not_check") busy = true;
         return a;
       });
-    const byNumber = await send(asQueries(numbers));
-    const byTitle = await send(asQueries(titles));
+    const byNumber: (SourceResult<LdaFiling> | null)[] = [];
+    const byTitle: (SourceResult<LdaFiling> | null)[] = [];
+    for (const year of years) {
+      byNumber.push(...(await send(asQueries(numbers, year))));
+      byTitle.push(...(await send(asQueries(titles, year))));
+    }
     const answers = [...byNumber, ...byTitle];
     const answered = answers.filter((a): a is Answered => a !== null && a.status !== "could_not_check");
     if (answered.length === 0) return answers.find((a) => a?.status === "could_not_check") ?? { status: "could_not_check", source: "lda", reason: "server_error" };
