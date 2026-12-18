@@ -3,6 +3,7 @@ import type { Db } from "@/lib/db/client";
 import { sourceRecords, syncRuns } from "@/lib/db/schema";
 import type { RecordRef } from "@/lib/domain";
 import type { SourceName, SourceResult, Truncated } from "@/lib/sources/result";
+import { keepAlive } from "@/lib/http/keep-alive";
 
 export type RecordSource = Exclude<SourceName, "legislators" | "govinfo">;
 
@@ -224,6 +225,7 @@ async function read<T>(
   clearTimeout(timer);
   if (settled !== "late") return settled;
   whole.catch((e: unknown) => console.error(`records: a read past its caller's deadline failed (${e instanceof Error ? e.name : "unknown"})`));
+  keepAlive(whole); // it fills the cache for the next caller; after the response, after() keeps it alive (quality review 3)
   if (latest.length === 0) return late(key.source);
   return { status: "ok", rows: latest, fetchedAt: new Date().toISOString(), truncated: { fetched: latest.length, reason: "source_busy" } };
 }

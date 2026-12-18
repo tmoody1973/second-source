@@ -14,6 +14,7 @@ import { cachedFor } from "@/lib/map/tap-context";
 import type { FactRow } from "@/lib/panel/facts";
 import type { Truncated } from "@/lib/sources/result";
 import type { BillLobbying, BillResult, BusyRead } from "./card";
+import { keepAlive } from "@/lib/http/keep-alive";
 
 const MAX_AGE_HOURS = 24;
 const TIMEOUT_MS = 8_000;
@@ -44,7 +45,10 @@ const guard = <T>(work: Promise<T>, failed: T, label: string): Promise<T> =>
 async function capped<T>(guarded: Promise<T>, ms: number, late: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<T>((resolve) => {
-    timer = setTimeout(() => resolve(late), ms);
+    timer = setTimeout(() => {
+      keepAlive(guarded); // the read goes on past the card's wait; after the response, after() keeps it alive (quality review 3)
+      resolve(late);
+    }, ms);
   });
   try {
     return await Promise.race([guarded, timeout]);
