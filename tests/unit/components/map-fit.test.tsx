@@ -26,6 +26,7 @@ afterEach(() => {
   fitView.mockClear();
   setViewport.mockClear();
   getNodesBounds.mockClear();
+  getNodesBounds.mockImplementation(() => bounds);
   bounds = SMALL;
 });
 
@@ -121,6 +122,27 @@ describe("the map fits what it draws", () => {
     fitView.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Fit map" }));
     expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ minZoom: 1, maxZoom: 1 }));
+  });
+
+  // Live CHIPS run, 2026-12-18: the server's completion boxes arrive in a second batch, after the model's, and the view went to
+  // that batch at the bottom of the ranking. A ranked first answer always opens on the corner where the top of the ranking sits.
+  it("a ranked bill map whose server completion arrives in a later batch still opens on its top-left corner", () => {
+    // Each box n sits 1000px below box n-1, so the new batch's bounds start far below the corner.
+    getNodesBounds.mockImplementation((ids) => {
+      const n = ids.map((id) => Number(id.split(":")[1]));
+      const [lo, hi] = [Math.min(...n), Math.max(...n)];
+      return { x: 0, y: (lo - 1) * 1000, width: 10_000, height: (hi - lo + 1) * 1000 };
+    });
+    const all = boxes(25);
+    const ranked = all.map((b) => b.id);
+    const { rerender } = render(view(all.slice(0, 6), null, true, ranked));
+    rerender(view(all.slice(0, 6), null, false, ranked));
+    rerender(view(all.slice(0, 6), null, true, ranked));
+    setViewport.mockClear();
+    getNodesBounds.mockClear();
+    rerender(view(all, null, false, ranked));
+    expect(getNodesBounds.mock.calls.map(([ids]) => ids.length)).toContain(25); // the whole map, not the new batch
+    expect(setViewport.mock.calls.at(-1)?.[0]).toEqual({ zoom: 1, x: 24, y: 24 });
   });
 
   it("a ranked bill map that fits at reading zoom is fitted whole", () => {

@@ -107,7 +107,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           In-house
         </a>
       ) : null}
-      {note ? <p id={noteId} data-family-note className={`m-0 absolute left-0 top-full mt-1 w-full truncate font-body text-xs text-mute ${dim ? "opacity-25" : ""}`}>{note}</p> : null}
+      {note ? <p id={noteId} data-family-note className={`m-0 absolute left-0 top-full mt-0.5 w-full font-body text-xs leading-[14px] text-mute ${dim ? "opacity-25" : ""}`}>{note}</p> : null}
       <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />
     </div>
   );

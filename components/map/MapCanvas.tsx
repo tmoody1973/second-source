@@ -4,7 +4,7 @@ import { Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore,
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
-import { BOX_H, BOX_W, mapScene, type Point } from "@/lib/map/layout";
+import { BOX_H, BOX_W, isRankedMap, mapScene, type Point } from "@/lib/map/layout";
 import { boxAliases, lineSuffixes, namedLabel } from "@/lib/map/names";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
@@ -22,14 +22,15 @@ export type MapCanvasProps = {
   layout?: "free" | "path"; // ponytail: both lay out left to right; "path" gets its own treatment with PathView
 };
 
-type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean> };
+/** `ranked`: a bill question's ranked map (decision 039), which opens on its top-left corner, the top of the ranking. */
+type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean>; ranked?: boolean };
 
 /**
  * Fits the map once per growth batch, when the boxes stop streaming in, so the view does not jump per box (finding 1, I1).
  * The whole map is fitted while it stays readable; past that, the tapped box and its new branch, and the rest is a pan away.
  * A pan made while the batch streamed in is kept. The chosen box is brought into view at the current zoom when it changes.
  */
-function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
+function Fit({ ids, focusId, streaming, pannedMidStreamRef, ranked = false }: FitProps) {
   const { fitView, getZoom, getNodesBounds, setViewport } = useReactFlow();
   const width = useViewportStore((s) => s.width);
   const height = useViewportStore((s) => s.height);
@@ -64,10 +65,12 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
       void fitView({ padding: FIT_PADDING, duration: 0, maxZoom: READABLE_ZOOM }); // never enlarged past reading size (T30a)
       return;
     }
-    const branch = [...new Set([...(focusId ? [focusId] : []), ...fresh])];
+    // The server's completion comes in a later batch than the model's boxes (live CHIPS run): without a tapped box, a ranked map
+    // frames the whole map from its corner, never the new batch at the bottom of the ranking.
+    const branch = ranked && !focusId ? [...ids] : [...new Set([...(focusId ? [focusId] : []), ...fresh])];
     const tapped = focusId ? getNodesBounds([focusId]) : null;
     void setViewport(branchView(getNodesBounds(branch), tapped, width, height), { duration: 0 });
-  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef]);
+  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef, ranked]);
   return null;
 }
 
@@ -221,7 +224,7 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
           elementsSelectable={false}
           minZoom={0.2}
         >
-          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} />
+          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} ranked={isRankedMap(typed)} />
         </ReactFlow>
       </div>
       {/* Outside the flow area, as in mockup 01, so neither can cover a box (finding 2). */}
