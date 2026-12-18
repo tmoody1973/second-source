@@ -4,6 +4,7 @@
 // Every value on either card is the record's or a count the code made. An answer that ends first says the forms are still
 // being counted. Activity rows say what is being read, so the working list and the status line never claim more.
 import { billCard, type BillLobbying, type BillResult } from "@/lib/bill/card";
+import { easternDay } from "@/lib/eastern-day";
 import type { CardStages } from "@/lib/bill/load";
 import { rosterEntry } from "@/lib/member/roster";
 import { billCardStatement } from "@/lib/panel/statements";
@@ -42,7 +43,7 @@ const LATE: BillLobbying = { status: "not_counted", reason: "late" };
 
 export function streamCard(o: Options): CardStream {
   const at = o.at ?? (() => 0);
-  const today = o.today ?? new Date().toISOString().slice(0, 10);
+  const today = o.today ?? easternDay();
   let result: BillResult | null = null; // set once the facts are sent
   let counted = false;
   let finished = false;

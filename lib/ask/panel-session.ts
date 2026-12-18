@@ -3,6 +3,7 @@
 // onHunts exactly as an agent's run_hunts call is, so lead vetting and lead_hunts work as on the agent path.
 import { runHuntsTool } from "@/lib/agent/lead-tools";
 import { billCard } from "@/lib/bill/card";
+import { easternDay } from "@/lib/eastern-day";
 import { rosterEntry } from "@/lib/member/roster";
 import type { BillLoader } from "@/lib/bill/load";
 import type { Db } from "@/lib/db/client";
@@ -39,7 +40,7 @@ export async function cardFor(load: BillLoader | undefined, nodeId: string | und
   if (!load || !nodeId) return null;
   try {
     const got = await load(nodeId);
-    return got ? billCard({ nodeId, result: got.bill, lobbying: got.lobbying, today: new Date().toISOString().slice(0, 10), roster: rosterEntry }) : null;
+    return got ? billCard({ nodeId, result: got.bill, lobbying: got.lobbying, today: easternDay(), roster: rosterEntry }) : null;
   } catch (e) {
     console.error(`panel: the bill card failed (${e instanceof Error ? e.constructor.name : typeof e})`);
     return null;

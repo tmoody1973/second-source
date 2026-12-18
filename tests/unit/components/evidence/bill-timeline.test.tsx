@@ -217,6 +217,15 @@ describe("BillTimeline", () => {
     }
   });
 
+  it("the day the record was read is the day in Washington: 23:30 Eastern on Dec 17 reads Dec 17, not the UTC Dec 18 (Job C)", () => {
+    const read = { ...NOFAKES, bill: { ...(NOFAKES as { bill: object }).bill, fetchedAt: "2026-12-18T04:30:00.000Z" } } as BillTimelineProps;
+    for (const [plain, want] of [[true, "Read from Congress.gov on Dec 17, 2026"], [false, "Congress.gov, read 2026-12-17"]] as const) {
+      cleanup();
+      draw(read, plain);
+      expect(document.body.textContent).toContain(want);
+    }
+  });
+
   it("lda.gov too busy: Try again reads the bill again (no model call) and says when that failed", async () => {
     const onRefetchCard = vi.fn(async () => "Could not check. The server did not answer just now. Try again in a moment.");
     const { container } = render(

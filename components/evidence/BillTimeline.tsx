@@ -6,6 +6,7 @@
 import { useMemo } from "react";
 import { useOpenPage } from "@/components/workspace/panel-page";
 import { billDate, ordinal } from "@/lib/bill/words";
+import { easternDay } from "@/lib/eastern-day";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
 import { memberProfile, type MemberProfileProps } from "@/lib/openui/member-schema";
 import { usePlain } from "@/lib/plain/wording-context";
@@ -102,7 +103,7 @@ export function BillTimeline(p: BillTimelineProps) {
         >
           {`View ${bill.label} on Congress.gov`}<span aria-hidden="true">&nbsp;↗</span><span className="sr-only"> (opens in a new tab)</span>
         </a>
-        {bill.fetchedAt ? <p className={NOTE}>{plain ? `Read from Congress.gov on ${billDate(bill.fetchedAt, true)}` : `Congress.gov, read ${bill.fetchedAt.slice(0, 10)}`}</p> : null}
+        {bill.fetchedAt ? <p className={NOTE}>{plain ? `Read from Congress.gov on ${billDate(easternDay(bill.fetchedAt), true)}` : `Congress.gov, read ${easternDay(bill.fetchedAt)}`}</p> : null}
       </footer>
     </section>
   );

@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { easternDay } from "@/lib/eastern-day";
 import type { Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
 import {
@@ -22,10 +23,8 @@ export type ChargeResult = { ok: true } | { ok: false; reason: "person_cap" | "n
 
 const OVERALL_ROW = "guest:*";
 const WEB_ROW = "web:*";
-const FORMAT = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
-
-/** The calendar day in New York as YYYY-MM-DD: the caps reset at midnight Eastern. */
-export const easternDay = (now: Date = new Date()): string => FORMAT.format(now);
+// The calendar day in New York as YYYY-MM-DD: the caps reset at midnight Eastern.
+export { easternDay };
 
 /** Thrown inside the transaction to roll it back when a shared row refuses. */
 class CeilingRefused extends Error {}

@@ -2,6 +2,7 @@
 // map lines whose record is an lda.gov filing (product rule 1: each is one filed form, with the facts the server stamped on it),
 // the bill card the server wrote (any BillTimeline that reaches the browser is the app's; the model's is dropped), the boxes
 // the map left off, and the search's own "first N returned". No model call and no fetch.
+import { easternDay } from "@/lib/eastern-day";
 import { parseExpression, split, tokenize, type ASTNode } from "@openuidev/lang-core";
 import type { RecordRef } from "@/lib/domain";
 import type { LinkView, NodeView } from "@/lib/map/display";
@@ -76,8 +77,6 @@ export function readBillCard(text: string): BillTimelineProps | null {
   }
 }
 
-/** YYYY-MM-DD in Washington: a record read at 8 pm Eastern was read that day, not the next UTC one. */
-const EASTERN = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
 
 /** The bill as the walkthrough reads it, from the server's card: its record's title, summary, actions and the day it was read. */
 export function walkBillOf(card: BillTimelineProps, nodeId: string): WalkBill | null {
@@ -103,7 +102,7 @@ export function walkBillOf(card: BillTimelineProps, nodeId: string): WalkBill | 
     summary: ok ? (card.summary?.text ?? null) : null,
     latest: ok ? latest : null,
     actions: ok && t ? dated.map((d) => ({ text: d.text })) : null,
-    read: card.bill.fetchedAt ? EASTERN.format(new Date(card.bill.fetchedAt)) : null,
+    read: card.bill.fetchedAt ? easternDay(card.bill.fetchedAt) : null,
   };
 }
 

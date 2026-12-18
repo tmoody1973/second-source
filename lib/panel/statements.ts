@@ -3,6 +3,7 @@
 // model's own `root = Panel(...)` then replaces that root and may reorder, but a StatTile or Bars it writes is dropped and a
 // statement it writes under one of these names is replaced by the server's (lib/ask/leads.ts vetPanelStatement).
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
+import { easternDay } from "@/lib/eastern-day";
 import { billTimelineProps, type BillTimelineProps } from "@/lib/openui/bill-schema";
 import { literal } from "@/lib/openui/literal";
 import { memberProfile, type MemberProfileProps } from "@/lib/openui/member-schema";
@@ -195,7 +196,7 @@ export function panelFigures(nodeId: string, rows: readonly FactRow[], cut: Fact
   if (plain?.plain) {
     const name = subject === "bill" ? billTitle(p.identifier, false) : titleOf(subject, p.identifier, rows);
     add("summary", [call("summary", "TextBlock", [`${plain.filtered ? "In the forms shown: " : ""}${summarySentence(subject, name, rows, f)}`])]);
-    if (subject === "bill" && plain.bill && !withCard) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill, plain.today ?? new Date().toISOString().slice(0, 10))])]);
+    if (subject === "bill" && plain.bill && !withCard) add("bill_line", [call("bill_line", "TextBlock", [billLine(plain.bill, plain.today ?? easternDay())])]);
   }
 
   if (subject === "lobbyist") {
