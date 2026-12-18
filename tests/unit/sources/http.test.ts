@@ -100,6 +100,33 @@ describe("getJson", () => {
     expect(r).toMatchObject({ status: "could_not_check", source: "lda", reason: "timeout" });
     expect(calls).toBe(3);
   });
+
+  it("a body that stalls after the headers ends as a timeout: the deadline covers reading the body too (quality review 1)", async () => {
+    let calls = 0;
+    const stalled: typeof fetch = async () => (calls++, new Response(new ReadableStream({ start: () => {} }), { status: 200 }));
+    const r = await getJson("lda", url, {}, { fetchImpl: stalled, timeoutMs: 20, sleepImpl: noSleep });
+    expect(r).toMatchObject({ status: "could_not_check", source: "lda", reason: "timeout" });
+    expect(calls).toBe(3);
+  });
+
+  it("a 429 with no Retry-After waits a default backoff before it is tried again, not at once (quality review 14)", async () => {
+    const waits: number[] = [];
+    const replies = [json({}, 429), json({ results: [{ a: 1 }] })];
+    const r = await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: async (ms) => void waits.push(ms) });
+    expect(r.status).toBe("ok");
+    expect(waits.some((ms) => ms >= 4_000 && ms <= 5_000)).toBe(true);
+  });
+
+  it("a Retry-After given as an HTTP date is read as the seconds until then", async () => {
+    const heard: number[] = [];
+    const off = onWait("lda", (s) => heard.push(s));
+    const when = new Date(Date.now() + 20_000).toUTCString();
+    const replies = [json({}, 429, { "Retry-After": when }), json({ results: [{ a: 1 }] })];
+    await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: noSleep });
+    off();
+    expect(heard[0]).toBeGreaterThanOrEqual(18);
+    expect(heard[0]).toBeLessThanOrEqual(21);
+  });
 });
 
 describe("redactUrl", () => {

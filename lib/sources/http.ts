@@ -82,19 +82,46 @@ async function takeToken(source: SourceName, sleep: (ms: number) => Promise<void
   await sleep(waitMs);
 }
 
+/** The wait a 429 with no usable Retry-After gets: retrying at once only meets the same limit (quality review 14). */
+export const DEFAULT_RETRY_SEC = 5;
+
+/** Retry-After as seconds, or as an HTTP date (seconds until then); DEFAULT_RETRY_SEC when it is absent or unreadable. */
 function retryAfterSec(res: Response): number {
-  const n = Number(res.headers.get("Retry-After"));
-  return Number.isFinite(n) && n >= 0 ? n : 1;
+  const h = res.headers.get("Retry-After")?.trim();
+  if (!h) return DEFAULT_RETRY_SEC;
+  if (/^\d+$/.test(h)) return Number(h);
+  const at = Date.parse(h);
+  return Number.isFinite(at) ? Math.max(0, Math.ceil((at - Date.now()) / 1000)) : DEFAULT_RETRY_SEC;
 }
 
+type Got = { res: Response; body?: { ok: true; value: unknown } | { ok: false } } | "timeout" | "network";
+
+/**
+ * One request, its body read under the same deadline (quality review 1): a source that sends its headers and then stalls the body
+ * is a timeout, not a read that never ends. A body that is not read (an error status) is cancelled so the connection is freed.
+ */
 async function attempt(
   source: SourceName, url: URL, init: RequestInit, timeoutMs: number, doFetch: typeof fetch,
-): Promise<Response | "timeout" | "network"> {
+): Promise<Got> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  const aborted = new Promise<never>((_, reject) => ctl.signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true }));
+  aborted.catch(() => {}); // only ever raced
+  let res: Response | undefined;
   try {
-    return await doFetch(url, { ...init, signal: ctl.signal });
+    res = await Promise.race([doFetch(url, { ...init, signal: ctl.signal }), aborted]);
+    if (!res.ok) {
+      res.body?.cancel().catch(() => {});
+      return { res };
+    }
+    try {
+      return { res, body: { ok: true, value: await Promise.race([res.json(), aborted]) } };
+    } catch {
+      if (ctl.signal.aborted) throw new DOMException("aborted", "AbortError");
+      return { res, body: { ok: false } };
+    }
   } catch (e) {
+    if (ctl.signal.aborted) res?.body?.cancel().catch(() => {});
     return ctl.signal.aborted || (e instanceof Error && e.name === "AbortError") ? "timeout" : "network";
   } finally {
     clearTimeout(timer);
@@ -115,7 +142,8 @@ export async function getJson(
   for (;;) {
     await gate(source, sleepImpl);
     await takeToken(source, sleepImpl);
-    const res = await attempt(source, url, init, timeoutMs, fetchImpl);
+    const got = await attempt(source, url, init, timeoutMs, fetchImpl);
+    const res = typeof got === "string" ? got : got.res;
     if (res === "timeout" || res === "network" || res.status >= 500) {
       const wait = BACKOFF_MS[failed++];
       if (wait === undefined) {
@@ -134,12 +162,9 @@ export async function getJson(
       continue;
     }
     if (!res.ok) return { status: "could_not_check", source, reason: "bad_request", httpStatus: res.status };
-    let body: unknown;
-    try {
-      body = await res.json();
-    } catch {
-      return { status: "could_not_check", source, reason: "server_error", httpStatus: res.status };
-    }
+    const read = typeof got === "string" ? undefined : got.body;
+    if (!read?.ok) return { status: "could_not_check", source, reason: "server_error", httpStatus: res.status };
+    const body = read.value;
     const fetchedAt = new Date().toISOString();
     const results = (body as { results?: unknown } | null)?.results;
     if (list && !Array.isArray(results)) {
