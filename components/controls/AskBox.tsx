@@ -21,10 +21,15 @@ export function AskBox({ onSubmit, label = "Ask or enter a name", compact = fals
   // Coming into the box selects what is in it, so typing replaces the last question (Job C). A click's mouseup would put the
   // caret down right after; it is held back only for the click that brought focus here.
   const clickedIn = useRef(false);
+  // The box still holds the last question as it was asked (Task 30b, j): a paste then replaces all of it, wherever the caret or
+  // selection is, since a right-click, a second click or Cmd+V after Enter can leave the caret inside it.
+  const untouched = useRef(initial !== "");
   const tooLong = text.length > ASK_LIMIT;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!tooLong && text.trim() !== "") onSubmit(text);
+    if (tooLong || text.trim() === "") return;
+    untouched.current = true;
+    onSubmit(text);
   };
   return (
     <form onSubmit={submit} className={`flex flex-col gap-1 text-bone ${compact ? "min-w-0 max-w-[640px] flex-1" : ""}`}>
@@ -34,7 +39,16 @@ export function AskBox({ onSubmit, label = "Ask or enter a name", compact = fals
           id={id}
           type="text"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            untouched.current = false;
+            setText(e.target.value);
+          }}
+          onPaste={(e) => {
+            if (!untouched.current) return;
+            e.preventDefault();
+            untouched.current = false;
+            setText(e.clipboardData.getData("text/plain"));
+          }}
           onMouseDown={(e) => {
             clickedIn.current = document.activeElement !== e.currentTarget;
           }}

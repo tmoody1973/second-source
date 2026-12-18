@@ -32,6 +32,33 @@ describe("AskBox", () => {
     expect(fireEvent.mouseUp(box)).toBe(true);
   });
 
+  // Task 30b (j): a paste still gave "Who Who lobbied ... lobbied on H.R. 10227?": a right-click, a second click or Cmd+V
+  // after Enter can leave the caret inside the last question, whatever the selection was. A paste into the box while it still
+  // holds the last question, untouched, replaces all of it.
+  it("a paste into the untouched last question replaces it, wherever the caret is", () => {
+    const onSubmit = vi.fn();
+    render(<AskBox onSubmit={onSubmit} initial="Who lobbied on H.R. 10227?" />);
+    const box = screen.getByLabelText("Ask or enter a name") as HTMLInputElement;
+    box.focus();
+    box.setSelectionRange(4, 4); // the caret after "Who "
+    const paste = (text: string) => fireEvent.paste(box, { clipboardData: { getData: (t: string) => (t === "text/plain" ? text : "") } });
+    expect(paste("Who lobbied on S. 1367?")).toBe(false);
+    expect(box.value).toBe("Who lobbied on S. 1367?");
+    // Once the box has been changed, a paste goes where the caret is, as usual.
+    expect(paste(" More")).toBe(true);
+    // Asked again: the asked question is the last question, and the next paste replaces it.
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(onSubmit).toHaveBeenCalledWith("Who lobbied on S. 1367?");
+    expect(paste("Who lobbied on H.R. 4346?")).toBe(false);
+    expect(box.value).toBe("Who lobbied on H.R. 4346?");
+  });
+
+  it("an empty box takes a paste as usual", () => {
+    render(<AskBox onSubmit={() => {}} />);
+    const box = screen.getByLabelText("Ask or enter a name");
+    expect(fireEvent.paste(box, { clipboardData: { getData: () => "S. 1367" } })).toBe(true);
+  });
+
   it("keeps its label and stays free of axe violations with the selection behaviour", async () => {
     const { container } = render(<AskBox onSubmit={() => {}} initial="S. 1367" />);
     (screen.getByRole("textbox", { name: "Ask or enter a name" }) as HTMLInputElement).focus();
