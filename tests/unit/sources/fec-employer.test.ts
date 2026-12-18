@@ -129,6 +129,28 @@ describe("getCandidateCommittees", () => {
     expect(by.C00412791).toMatchObject({ name: "FORWARD TOGETHER PAC", designation: "D", link: "sponsor", candidate_ids: ["S6VA00093"] });
   });
 
+  it("leaves out unauthorized (U) committees: only P, J and D are the member's (ALSOPAC is U, recorded 2026-12-18)", async () => {
+    const r = await getCandidateCommittees(["S4MD00327"], 2026, {
+      fetchImpl: (async (u: URL) =>
+        json(new URL(String(u)).searchParams.has("sponsor_candidate_id") ? fx("committees-by-sponsor-S4MD00327-2026.json") : JSON.stringify({ results: [], pagination: { pages: 1 } }))) as typeof fetch,
+    });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows.map((c) => [c.committee_id, c.designation])).toEqual([["C00944017", "D"]]);
+  });
+
+  it("a committee both lists return keeps its candidate link and designation, and gains the sponsor ids", async () => {
+    // The sponsor page is built in memory from the recorded candidate row (no real committee was found in both lists).
+    const cand = fx("committees-by-candidate-2026.json");
+    const candRows = (JSON.parse(cand) as { results: Record<string, unknown>[] }).results;
+    const warner = candRows.find((c) => c.committee_id === "C00438713")!;
+    const sponsorPage = JSON.stringify({ results: [{ ...warner, candidate_ids: [], sponsor_candidate_ids: ["S6VA00093"] }], pagination: { pages: 1 } });
+    const r = await getCandidateCommittees(["S6VA00093"], 2026, {
+      fetchImpl: (async (u: URL) => json(new URL(String(u)).searchParams.has("sponsor_candidate_id") ? sponsorPage : cand)) as typeof fetch,
+    });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows.find((c) => c.committee_id === "C00438713")).toMatchObject({ designation: "P", link: "candidate", candidate_ids: ["S6VA00093"] });
+  });
+
   it("could not check when either list does not answer: a missing leadership PAC is not 'none'", async () => {
     const r = await getCandidateCommittees(["S6VA00093"], 2026, {
       fetchImpl: (async (u: URL) => (new URL(String(u)).searchParams.has("sponsor_candidate_id") ? json("{}", 422) : json(fx("committees-by-candidate-2026.json")))) as typeof fetch,

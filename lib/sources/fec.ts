@@ -248,10 +248,14 @@ export async function getEmployerGifts(
   };
 }
 
+/** The designations that make a committee the member's (task brief): P principal campaign, J joint fundraising, D leadership
+ *  PAC. U (unauthorized) is filed as not the candidate's, so it is left out. */
+const MEMBER_DESIGNATIONS = new Set(["P", "J", "D"]);
+
 export type FecCandidateCommittee = {
   committee_id: string;
   name: string;
-  /** P principal campaign, A authorized, J joint fundraising, D leadership PAC: FEC's own codes. */
+  /** P principal campaign, J joint fundraising, D leadership PAC: FEC's own codes (MEMBER_DESIGNATIONS). */
   designation: string | null;
   committee_type: string | null;
   /** candidate: the committee is filed as the candidate's (P, A, J). sponsor: the candidate is its sponsor (a leadership PAC). */
@@ -289,16 +293,14 @@ export async function getCandidateCommittees(
         const body = r.rows[0] as { results: Record<string, unknown>[]; pagination?: { pages?: number } };
         for (const c of body.results) {
           const id = str(c.committee_id);
-          if (!id) continue;
-          const ids = (link === "candidate" ? c.candidate_ids : c.sponsor_candidate_ids) as unknown;
-          out.set(id, {
-            committee_id: id,
-            name: String(c.name ?? ""),
-            designation: str(c.designation),
-            committee_type: str(c.committee_type),
-            link,
-            candidate_ids: Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [],
-          });
+          if (!id || !MEMBER_DESIGNATIONS.has(str(c.designation) ?? "")) continue;
+          const raw = (link === "candidate" ? c.candidate_ids : c.sponsor_candidate_ids) as unknown;
+          const ids = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
+          const seen = out.get(id);
+          // Found by both lists: the first (the candidate link and its designation) stays; the ids are joined.
+          out.set(id, seen
+            ? { ...seen, candidate_ids: [...new Set([...seen.candidate_ids, ...ids])] }
+            : { committee_id: id, name: String(c.name ?? ""), designation: str(c.designation), committee_type: str(c.committee_type), link, candidate_ids: ids });
         }
         if (page >= (body.pagination?.pages ?? 1)) break;
         // ponytail: more than 10 pages (1,000 committees for 10 candidates) is not a real case; it would stop here unmarked.
