@@ -14,14 +14,14 @@ export type Example = {
 
 export const EXAMPLES: readonly Example[] = [
   {
-    question: "Who lobbies for Anthropic?",
+    question: "Whose lobbying forms name Anthropic?",
     shareId: "w_mBJMROWYKI49Ht_E-bOw",
     savedAt: "2026-12-18T02:40:42.386Z",
     // Rules review minor 5: no counts or dollars here. This file cannot compute them from the share rows, so the saved copy says them.
     shows: "The firms on Anthropic's newest lobbying forms. Tap a firm to see its reports, and a news story's figure checked against them.",
   },
   {
-    question: "Who lobbies for Ravelry?",
+    question: "Whose lobbying forms name Ravelry?",
     shareId: "oNtHCbIr3ULM9kZm9orLeA",
     savedAt: "2026-12-18T02:45:59.899Z",
     shows: "No records found, and nothing drawn: a search that finds nothing says so.",
