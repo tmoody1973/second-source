@@ -122,8 +122,9 @@ export const boardDetails = z.object({
   /** Rows with no filing link, by member and column (or by shared committee, `bioguideId` null). */
   unlinked: z.array(z.object({ bioguideId: bioguideId.nullable(), name: z.string(), column: z.enum(["employees", "viaJoint", "pac", "lobbyists", "shared"]), count, refs: z.array(recordRef) })),
   unreadLobbyists: z.array(z.object({ id: z.number().int(), name: z.string(), reason: z.string() })),
-  /** LD-203 lines since the start date that name no member of this committee: counted, not listed. */
-  giftsMatchingNoMember: count,
+  /** LD-203 lines since the start date that name no member of this committee: counted, not listed. could_not_check when some
+   *  member's lobbyists' gifts were not read or not matched (the count would be wrong); partial when a lobbyist's reports went unread. */
+  giftsMatchingNoMember: z.discriminatedUnion("kind", [z.object({ kind: z.literal("checked"), count, partial }), couldNotCheck]),
   /** The PAC's gifts as the receiving committees filed them (their Schedule A): a cross-check only, never added. Null until a
    *  person confirms the PAC. `amountUsd` null: that side could not be read. */
   pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), amountUsd: usd.nullable() })) }).nullable(),
@@ -185,7 +186,12 @@ export const committeeBoardProps = z.object({
   labels: boardLabels,
   /** Alphabetical by last name; the screen never ranks by dollars on its own. */
   rows: z.array(boardRow),
-  shared: z.object({ label: z.string(), note: z.string(), committees: z.array(sharedCommittee) }),
+  /** could_not_check when no member's joint-committee transfers were read; partial when some were not, or were cut short. */
+  shared: z.object({
+    label: z.string(),
+    note: z.string(),
+    result: z.discriminatedUnion("kind", [z.object({ kind: z.literal("checked"), committees: z.array(sharedCommittee), partial }), couldNotCheck]),
+  }),
   apart: z.object({ note: z.string(), lines: z.array(apartLine) }),
   details: boardDetails,
   pacQuestion,
@@ -203,4 +209,6 @@ export type SharedCommittee = z.infer<typeof sharedCommittee>;
 export type BoardDetails = z.infer<typeof boardDetails>;
 export type PacQuestionProps = z.infer<typeof pacQuestion>;
 export type BoardLabels = z.infer<typeof boardLabels>;
+export type SharedBlock = CommitteeBoardProps["shared"];
+export type GiftsMatchingNoMember = BoardDetails["giftsMatchingNoMember"];
 export type CaveatKey = (typeof CAVEAT_KEYS)[number];

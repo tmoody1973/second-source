@@ -115,6 +115,34 @@ describe("could not check is never 'no records' and never $0 (Review Focus 1, ru
     }
   });
 
+  it("lobbyists' gifts that matched no member: could_not_check when lda.gov's forms or the committee list could not be read, never a count", () => {
+    for (const state of ["lobbyistsUnread", "committeesUnread", "notInLegislators"]) for (const plain of [false, true]) {
+      const g = board(state, true, plain).details.giftsMatchingNoMember;
+      expect(g, state).toMatchObject({ kind: "could_not_check", reason: expect.any(String), note: expect.stringMatching(/could not/i) });
+      expect(g).not.toHaveProperty("count");
+    }
+  });
+
+  it("lobbyists' gifts that matched no member: partial when a lobbyist's reports went unread", () => {
+    expect(board("oneLobbyistUnread").details.giftsMatchingNoMember).toMatchObject({ kind: "checked", partial: true });
+    expect(board("recorded").details.giftsMatchingNoMember).not.toHaveProperty("partial");
+  });
+
+  it("the shared joint-committee block: could_not_check when no member's transfers were read, never an empty list", () => {
+    for (const state of ["jointUnread", "committeesUnread"]) for (const plain of [false, true]) {
+      const s = board(state, true, plain).shared.result;
+      expect(s, state).toMatchObject({ kind: "could_not_check", reason: expect.any(String), note: expect.stringMatching(/could not/i) });
+      expect(s).not.toHaveProperty("committees");
+    }
+  });
+
+  it("the shared joint-committee block: partial when one member's transfers could not be read, the committees found still listed", () => {
+    const s = board("noCandidateId").shared.result;
+    if (s.kind !== "checked") throw new Error("expected checked");
+    expect(s.partial).toBe(true);
+    expect(s.committees.map((c) => c.committeeId)).toEqual(["C00837518"]);
+  });
+
   it("the unattributed block that could not be read is could_not_check, with no count", () => {
     const u = board("unattributedUnread").details.unattributed.result;
     expect(u.kind).toBe("could_not_check");
@@ -154,6 +182,18 @@ describe("lobbyists' gifts and rows set apart (in-memory items on the recorded r
     const apart = p.apart.lines.filter((l) => l.column === "lobbyists").map((l) => [l.kind, l.type, l.amountUsd]);
     expect(apart).toEqual([["before_named", null, 2000], ["other_type", "Meeting Expenses", 800]]);
     expect(p.caveats.map((c) => c.key)).toEqual(expect.arrayContaining(["name_on_form", "apart"]));
+  });
+
+  it("a gift whose form has no payee names the honoree as the honoree, never as the payee (in-memory: payee blanked)", () => {
+    const m = money.lobbyistItems!;
+    const blanked: CommitteeMoney = {
+      ...m,
+      members: m.members.map((x) => x.lobbyists.status !== "checked" ? x
+        : { ...x, lobbyists: { ...x.lobbyists, rows: x.lobbyists.rows.map((r) => ({ ...r, payee_name: null })) } }),
+    };
+    const w = committeeBoard({ money: blanked, company, pac: { evidence, confirmed: true }, plain: false }).rows.find((r) => r.bioguideId === "W000805")!.lobbyists;
+    if (w.kind !== "figure") throw new Error("expected figure");
+    expect(w.sourceRefs[0]!.label).toBe("BRIAN BALLARD, honoree Senator Mark Warner");
   });
 
   it("a row with no filing link is counted nowhere and listed in details by its record", () => {
@@ -199,6 +239,14 @@ describe("recipient committees by id (decision 057)", () => {
 describe("wording (Review Focus 2, rule 4)", () => {
   const BANNED = ["received money", "donated by", "influence", "lobbied for", "lobbied against", "on behalf of the hearing", "bought", "paid off", "owned by", "controls"];
 
+  it("the shared caveat speaks of members' committees, never of money given to a person (minor fix c)", () => {
+    for (const plain of [false, true]) {
+      const t = board("recorded", true, plain).caveats.find((c) => c.key === "shared")!.text;
+      expect(t).toMatch(/committees/);
+      expect(t).not.toMatch(/transferred to more than one member\b/);
+    }
+  });
+
   it("no string the builder produces, in any state, answer or wording, holds a banned phrase", () => {
     const grades: PacEvidence[] = [
       evidence,
@@ -224,13 +272,13 @@ describe("the plain-words version (\"Everyone\")", () => {
 
   it("drops no caveat: every caveat the detailed props carry has a plain-words counterpart, and every caveat the data holds is listed", () => {
     const detected = (p: CommitteeBoardProps): string[] => {
-      const cells = JSON.stringify({ rows: p.rows, shared: p.shared, u: p.details.unattributed });
+      const cells = JSON.stringify({ rows: p.rows, shared: p.shared, u: p.details.unattributed, g: p.details.giftsMatchingNoMember });
       const u = p.details.unattributed.result;
       return [
         cells.includes('"kind":"could_not_check"') && "could_not_check",
         cells.includes('"partial":true') && "partial",
         p.details.nearClients.length > 0 && "near_client",
-        p.shared.committees.length > 0 && "shared",
+        p.shared.result.kind === "checked" && p.shared.result.committees.length > 0 && "shared",
         (u.kind === "could_not_check" || u.committeeCount > 0 || u.partial) && "unattributed",
         p.pacQuestion.answer === "waiting" && "pac_unconfirmed",
         p.pacQuestion.answer === "no" && "pac_declined",

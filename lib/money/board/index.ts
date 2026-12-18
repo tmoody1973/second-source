@@ -23,13 +23,13 @@ type Body = Omit<CommitteeBoardProps, "caveats" | "footer" | "labels" | "columns
 
 /** Which caveats the board's own content carries, read from what was built, so neither wording can leave one out. */
 function caveatKeys(b: Body): CaveatKey[] {
-  const cells = JSON.stringify({ rows: b.rows, shared: b.shared, u: b.details.unattributed });
+  const cells = JSON.stringify({ rows: b.rows, shared: b.shared, u: b.details.unattributed, g: b.details.giftsMatchingNoMember });
   const u = b.details.unattributed.result;
   const on: Record<CaveatKey, boolean> = {
     could_not_check: cells.includes('"kind":"could_not_check"'),
     partial: cells.includes('"partial":true'),
     near_client: b.details.nearClients.length > 0,
-    shared: b.shared.committees.length > 0,
+    shared: b.shared.result.kind === "checked" && b.shared.result.committees.length > 0,
     unattributed: u.kind === "could_not_check" || u.committeeCount > 0 || u.partial === true,
     pac_unconfirmed: b.pacQuestion.answer === "waiting",
     pac_declined: b.pacQuestion.answer === "no",
@@ -55,11 +55,12 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
   const { money, company, pac, plain } = input;
   const answer = pac.confirmed;
   const members = alphabetical(money.members);
+  const rows = members.map((m) => boardRow(m, answer, plain));
   const body: Body = {
-    rows: members.map((m) => boardRow(m, answer, plain)),
-    shared: sharedBlock(money, plain),
+    rows,
+    shared: sharedBlock(money, rows, plain),
     apart: apartBlock(members, answer, plain),
-    details: detailsBlock(money, members, answer, plain),
+    details: detailsBlock(money, members, rows, answer, plain),
     pacQuestion: pacQuestion(pac.evidence, company.label, answer, plain),
   };
   const ctx: Ctx = { company: company.label, seats: money.seats.count, rosterAsOf: money.rosterAsOf, nearClients: money.nearClients.length };

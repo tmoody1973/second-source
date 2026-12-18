@@ -1,7 +1,7 @@
 // Every fixed sentence the committee board says, in two wordings: detailed, and plain for the "Everyone" setting. Both say the
 // same facts; plain never drops a caveat (a key missing a plain line does not compile). Records and dates only (rule 4): never
 // "received money", "donated by", "influence", "lobbied for" or "against", nothing about a hearing or a vote. Pure.
-import { LOBBYIST_RULE, PAC_LABEL, UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE } from "@/lib/money/channels";
+import { PAC_LABEL, UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE } from "@/lib/money/channels";
 import type { BoardLabels, CaveatKey } from "@/lib/openui/committee-board-schema";
 
 type Two = readonly [detailed: string, plain: string];
@@ -23,7 +23,7 @@ const CAVEATS: Record<CaveatKey, (c: Ctx) => Two> = {
     `Some lobbying clients with names like ${c.company}'s are not counted. They are listed under how this was counted.`,
   ],
   shared: () => [
-    "Joint committees that transferred to more than one member are shown once, apart, and credited to no single member.",
+    "Joint committees that transferred to the committees of more than one member are shown once, apart, and credited to no single member.",
     "Some joint fundraising committees transferred funds to several senators' committees. They are shown once, on their own, under no one senator.",
   ],
   unattributed: () => [`${UNATTRIBUTED_LABEL}. ${UNATTRIBUTED_NOTE}`, `${UNATTRIBUTED_LABEL}. ${UNATTRIBUTED_NOTE}`],
@@ -92,6 +92,19 @@ export function columns(company: string, plain: boolean) {
   ];
 }
 
+/** The blocks under the table that are worked out from the members' cells: what each says when it could not be checked. Every
+ *  state has both wordings, or this does not compile. */
+export const BLOCK_UNCHECKED: Record<"shared" | "noMember", Two> = {
+  shared: [
+    "Could not check: the transfers onto the members' committees could not be read, so it is not known which joint committees are shared.",
+    "Could not check: some records could not be read, so we do not know which joint committees are shared.",
+  ],
+  noMember: [
+    "Could not check: some members' lobbyists' gifts could not be read or matched, so a count of gifts that matched no member would be wrong.",
+    "Could not check: some records could not be read, so this count is not known.",
+  ],
+};
+
 /** Why a cell could not be checked, for the screen: the data layer's own words, or a plain line by its fixed code. */
 export function uncheckedNote(reason: string, detail: string | undefined, plain: boolean): string {
   if (!plain) return `Could not check: ${detail ?? reason}.`;
@@ -125,7 +138,9 @@ export function howCounted(plain: boolean): string[] {
         "Employee gifts: OpenFEC matches the employer by words; every spelling found is listed with its row count.",
         "Memo lines (memo code X) and rows with no filing link are not counted.",
         "PAC: the PAC's own Schedule B, each row matched to a member's committee by the recipient committee id the PAC filed.",
-        LOBBYIST_RULE,
+        "Lobbyists' gifts: campaign contributions whose recipient names are on the lobbyist's LD-203 form, dated on or after the first day of " +
+          "the first quarter in which the company's lobbying forms name the lobbyist (matched by lobbyist id). Earlier or undated gifts, other " +
+          "kinds of report items and gifts on a report with no filing link are listed apart and never added.",
       ];
 }
 

@@ -3,14 +3,26 @@
 import type { CommitteeMoney, MemberMoney } from "@/lib/money/committee-money";
 import { UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE, type Apart, type LobbyistGift } from "@/lib/money/channels";
 import type { FecReceipt } from "@/lib/sources/fec";
-import type { ApartLine, BoardDetails, BoardSourceRow, SharedCommittee } from "@/lib/openui/committee-board-schema";
+import type {
+  ApartLine, BoardCell, BoardDetails, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
+} from "@/lib/openui/committee-board-schema";
 import { disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
-import { APART_NOTE, CROSS_CHECK_LABEL, howCounted, pick, SHARED_NOTE } from "./words";
+import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, howCounted, pick, SHARED_NOTE } from "./words";
 
 type Column = ApartLine["column"];
 const figureOf = (a: Apart<{ amount: number }>, rows: BoardSourceRow[]) => ({ amountUsd: a.total, rowCount: rows.length, sourceRefs: rows });
 
-export function sharedBlock(money: CommitteeMoney, plain: boolean) {
+const isUnread = (c: BoardCell) => c.kind === "could_not_check";
+const isPartial = (c: BoardCell) => c.kind === "could_not_check" || c.partial === true;
+const reasonOf = (cells: readonly BoardCell[]) => cells.flatMap((c) => (c.kind === "could_not_check" ? [c.reason] : []))[0] ?? "no_members";
+const partialMark = (on: boolean) => (on ? { partial: true as const } : {});
+
+/** Shared joint committees, by their own name. Whether the list is complete is read from the members' via-joint cells: unknown
+ *  when no member's transfers were read; partial when some were not, or were cut short. */
+export function sharedBlock(money: CommitteeMoney, rows: readonly BoardRow[], plain: boolean): SharedBlock {
+  const base = { label: "shared joint committee", note: pick(SHARED_NOTE, plain) };
+  const cells = rows.map((r) => r.viaJoint.cell);
+  if (cells.every(isUnread)) return { ...base, result: { kind: "could_not_check", reason: reasonOf(cells), note: pick(BLOCK_UNCHECKED.shared, plain) } };
   const committees = [...money.sharedJointCommittees]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((c): SharedCommittee => ({
@@ -22,7 +34,15 @@ export function sharedBlock(money: CommitteeMoney, plain: boolean) {
       ...(c.partial ? { partial: true as const } : {}),
       memo: c.memo.rows.length > 0 ? figureOf(c.memo, c.memo.rows.map(fecRow)) : null,
     }));
-  return { label: "shared joint committee", note: pick(SHARED_NOTE, plain), committees };
+  return { ...base, result: { kind: "checked", committees, ...partialMark(cells.some(isPartial)) } };
+}
+
+/** The count of lobbyists' gifts that matched no member is right only when every member's gifts were read and matched: unknown
+ *  otherwise (it would count an unmatched member's gifts, or none at all); partial when a lobbyist's reports went unread. */
+function noMemberCount(money: CommitteeMoney, rows: readonly BoardRow[], plain: boolean): GiftsMatchingNoMember {
+  const cells = rows.map((r) => r.lobbyists);
+  if (cells.length === 0 || cells.some(isUnread)) return { kind: "could_not_check", reason: reasonOf(cells), note: pick(BLOCK_UNCHECKED.noMember, plain) };
+  return { kind: "checked", count: money.lobbyistGiftsElsewhere, ...partialMark(cells.some(isPartial)) };
 }
 
 /** Every set-apart sum of one member, by column; the PAC's only once a person has said yes. */
@@ -87,7 +107,7 @@ function unattributed(money: CommitteeMoney, plain: boolean): BoardDetails["unat
   return { label: UNATTRIBUTED_LABEL, note: UNATTRIBUTED_NOTE, result };
 }
 
-export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], answer: PacAnswer, plain: boolean): BoardDetails {
+export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], rows: readonly BoardRow[], answer: PacAnswer, plain: boolean): BoardDetails {
   const sharedUnlinked = money.sharedJointCommittees.filter((c) => c.unlinked.count > 0)
     .map((c): Unlinked => ({ bioguideId: null, name: c.name, column: "shared", count: c.unlinked.count, refs: c.unlinked.rows.map((x) => `fec:${x.sub_id}` as const) }));
   return {
@@ -96,7 +116,7 @@ export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], 
     near: ms.flatMap(nearOf),
     unlinked: [...ms.flatMap((m) => unlinkedOf(m, answer)), ...sharedUnlinked],
     unreadLobbyists: unreadLobbyists(ms),
-    giftsMatchingNoMember: money.lobbyistGiftsElsewhere,
+    giftsMatchingNoMember: noMemberCount(money, rows, plain),
     pacCrossCheck: pacCrossCheck(ms, answer, plain),
     unattributed: unattributed(money, plain),
     howCounted: howCounted(plain),

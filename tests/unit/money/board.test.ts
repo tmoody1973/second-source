@@ -130,7 +130,9 @@ describe("committeeBoard: the PAC waits for a person (rule 3)", () => {
 describe("committeeBoard: blocks under the table", () => {
   it("a joint committee that transferred to several members appears once, in shared, never in a member row (Review Focus 7)", () => {
     const p = board(true);
-    expect(p.shared.committees.map((c) => [c.committeeId, c.name, c.membersTransferredTo])).toEqual([["C00837518", "NRSC VICTORY", 2]]);
+    if (p.shared.result.kind !== "checked") throw new Error("expected checked");
+    expect(p.shared.result).not.toHaveProperty("partial");
+    expect(p.shared.result.committees.map((c) => [c.committeeId, c.name, c.membersTransferredTo])).toEqual([["C00837518", "NRSC VICTORY", 2]]);
     expect(p.shared.label).toBe("shared joint committee");
     const rows = JSON.stringify(p.rows);
     expect(rows).not.toContain("C00837518");
@@ -157,9 +159,11 @@ describe("committeeBoard: blocks under the table", () => {
     const p = board(true);
     expect(p.details.employersAsFiled).toEqual(money.employersAsFiled);
     expect(p.details.nearClients).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
-    expect(p.details.giftsMatchingNoMember).toBe(money.lobbyistGiftsElsewhere);
+    expect(p.details.giftsMatchingNoMember).toEqual({ kind: "checked", count: money.lobbyistGiftsElsewhere });
     expect(p.details.pacCrossCheck?.rows.find((r) => r.bioguideId === "R000605")).toEqual({ bioguideId: "R000605", name: "Mike Rounds", amountUsd: 1500 });
     expect(p.details.howCounted.length).toBeGreaterThan(0);
+    // Visitors read this: no data-layer code names (minor fix a).
+    for (const plain of [false, true]) expect(board(true, plain).details.howCounted.join(" ")).not.toMatch(/before_named|otherItems|unlinked|type feca/);
   });
 
   it("footer: the seats and the roster's own date, where it comes from, and that the three are never added", () => {

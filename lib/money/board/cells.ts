@@ -21,9 +21,13 @@ export const fecRow = (x: FecReceipt): BoardSourceRow =>
 export const disbursementRow = (x: FecDisbursement, label = x.recipient_name ?? x.recipient_committee_id ?? x.committee_id): BoardSourceRow =>
   ({ ref: `fec:${x.sub_id}`, url: own(x.pdf_url, x.sub_id), amountUsd: x.amount, date: x.date, label });
 
+/** "payee X" when the form names a payee; otherwise "honoree X" (never call the honoree the payee); else "payee not given". */
+const recipientOnForm = (x: LobbyistGift): string =>
+  x.payee_name?.trim() ? `payee ${x.payee_name}` : x.honoree_name?.trim() ? `honoree ${x.honoree_name}` : "payee not given";
+
 export const lobbyistRow = (x: LobbyistGift): BoardSourceRow => ({
   ref: `lda:${x.filing_uuid}`, url: own(x.filing_document_url, x.filing_uuid), amountUsd: x.amount, date: x.date,
-  label: `${x.lobbyist.name}, payee ${x.payee_name ?? x.honoree_name ?? "not given"}`,
+  label: `${x.lobbyist.name}, ${recipientOnForm(x)}`,
 });
 
 export const unchecked = (u: Unchecked<unknown>, plain: boolean) =>
