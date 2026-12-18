@@ -220,6 +220,39 @@ describe("one read, shared: a second caller waits for the read in progress", () 
     expect(r.status).toBe("ok");
   });
 
+  it("a marker whose read stopped beating is taken for dead in under a minute, by a caller with no budget (quality review 2)", async () => {
+    // Started 20 s ago, last beat 60 s ago: the process that held it is gone. Before the heartbeat a waiter polled for 5 minutes.
+    const beat = Math.floor((Date.now() - 60_000) / 1000);
+    await db.insert(syncRuns).values({ source: key.source, query: key.query, status: "running", startedAt: new Date(Date.now() - 20_000), rows: beat });
+    let calls = 0;
+    const t = Date.now();
+    const r = await cached(db, key, async () => (calls++, ok([filing])), toRecord, 24, BUSY_KEEP_MS, 10);
+    expect(calls).toBe(1);
+    expect(r.status).toBe("ok");
+    expect(Date.now() - t).toBeLessThan(2_000);
+  });
+
+  it("a read that keeps beating is waited for, however long it has run (it is not taken for dead at five minutes)", async () => {
+    const beat = Math.floor(Date.now() / 1000);
+    const [m] = await db.insert(syncRuns).values({ source: key.source, query: key.query, status: "running", startedAt: new Date(Date.now() - 10 * 60_000), rows: beat }).returning({ id: syncRuns.id });
+    let calls = 0;
+    const waiting = cached(db, key, async () => (calls++, ok([])), toRecord, 24, BUSY_KEEP_MS, 10);
+    await new Promise((d) => setTimeout(d, 60));
+    await putRecords(db, [toRecord(filing)]);
+    await db.update(syncRuns).set({ status: "ok", refs: { refs: [refFor("lda", filing.filing_uuid)], fetchedAt: "2026-12-14T00:00:00.000Z" } }).where(eq(syncRuns.id, m!.id));
+    const r = await waiting;
+    expect(calls).toBe(0);
+    expect(r.status === "ok" && r.rows.length).toBe(1);
+  });
+
+  it("two Try agains at once (no age allowed) make one fetch: the second defers to the first's live read (quality review 2)", async () => {
+    let calls = 0;
+    const f = async () => (calls++, slow(ok([filing]))());
+    const [a, b] = await Promise.all([cached(db, key, f, toRecord, 0, BUSY_KEEP_MS, 10), cached(db, key, f, toRecord, 0, BUSY_KEEP_MS, 10)]);
+    expect(calls).toBe(1);
+    expect(a.status === "ok" && b.status === "ok").toBe(true);
+  });
+
   it("a fetcher that throws leaves no running marker behind", async () => {
     await expect(cached(db, key, async () => { throw new Error("boom"); }, toRecord, 24)).rejects.toThrow("boom");
     const runs = await db.select().from(syncRuns);

@@ -101,9 +101,18 @@ async function served<T>(db: Db, run: Run, busyKeepMs: number): Promise<SourceRe
  * One read, shared (ruling 3, 2026-12-18). The bill card and the agent run in two processes over one database and asked lda.gov for
  * the same list at the same moment; the model then waited about two minutes for a read the card had already made. A read in
  * progress is marked by its sync_runs row with status "running" (the column's default, so no migration), and a caller that finds
- * one for its key waits for it. A marker older than this was left by a read that died, and is ignored.
+ * one for its key waits for it.
+ *
+ * Heartbeat (quality review 2): while a read runs, its process writes the time into the marker every HEARTBEAT_MS. A marker whose
+ * last beat is older than STALE_MS was left by a read that died (a crash, a deploy, a frozen function), and is ignored: a waiter
+ * falls back within a minute, and a long read that keeps beating is never taken for dead.
+ * ponytail: the beat is kept in the running marker's `rows` column as epoch seconds (int4, good to 2038), so no migration; a
+ * finished run's `rows` is its row count again. startedAt stays the marker's creation time, which orders two markers.
  */
-export const RUNNING_MS = 5 * 60_000;
+export const HEARTBEAT_MS = 10_000;
+export const STALE_MS = 45_000;
+const beatNow = (): number => Math.floor(Date.now() / 1000);
+const liveSince = (): number => Math.floor((Date.now() - STALE_MS) / 1000);
 
 const keyIs = (key: { source: SourceName; query: string }) => and(eq(syncRuns.source, key.source), eq(syncRuns.query, key.query));
 
@@ -112,7 +121,7 @@ async function inFlight(db: Db, key: { source: SourceName; query: string }): Pro
   const [run] = await db
     .select()
     .from(syncRuns)
-    .where(and(keyIs(key), eq(syncRuns.status, "running"), gte(syncRuns.startedAt, new Date(Date.now() - RUNNING_MS))))
+    .where(and(keyIs(key), eq(syncRuns.status, "running"), gte(syncRuns.rows, liveSince())))
     .orderBy(syncRuns.startedAt, syncRuns.id)
     .limit(1);
   return run ?? null;
@@ -123,7 +132,7 @@ async function inFlight(db: Db, key: { source: SourceName; query: string }): Pro
 async function waitFor<T>(db: Db, id: string, pollMs: number, deadline: number): Promise<SourceResult<T> | null> {
   for (;;) {
     const [run] = await db.select().from(syncRuns).where(eq(syncRuns.id, id)).limit(1);
-    if (!run || run.startedAt.getTime() < Date.now() - RUNNING_MS) return null;
+    if (!run || (run.status === "running" && run.rows < liveSince())) return null; // its read stopped beating: it died
     // A busy list from the read just waited for is fresh, whatever keeping this caller asked for.
     if (run.status === "ok" || run.status === "none") return served<T>(db, run, Number.POSITIVE_INFINITY);
     if (run.status !== "running") return null;
@@ -177,16 +186,22 @@ async function read<T>(
   const hit = maxAgeHours > 0 ? await fromCache<T>(db, key, maxAgeHours, busyKeepMs) : null;
   if (hit) return hit;
 
-  // Mark this read, then defer to an older marked read of the same key if there is one (two callers that missed together).
-  const [mine] = await db.insert(syncRuns).values({ source: key.source, query: key.query, status: "running" }).returning({ id: syncRuns.id });
+  // Mark this read, then defer to an older live read of the same key if there is one (two callers that missed together). Age 0
+  // (Try again) defers too: a read already running is reading now, so two quick Try agains make one fetch (quality review 2).
+  const [mine] = await db.insert(syncRuns).values({ source: key.source, query: key.query, status: "running", rows: beatNow() }).returning({ id: syncRuns.id });
   const id = mine!.id;
-  const first = maxAgeHours > 0 ? await inFlight(db, key) : null;
+  const first = await inFlight(db, key);
   if (first && first.id !== id) {
     await db.delete(syncRuns).where(eq(syncRuns.id, id));
     const theirs = await waitFor<T>(db, first.id, pollMs, deadline);
     if (theirs) return theirs;
     return read(db, key, fetcher, toRecord, 0, busyKeepMs, pollMs, deadline); // theirs failed: read for ourselves, now
   }
+  const beat = setInterval(() => {
+    db.update(syncRuns).set({ rows: beatNow() }).where(and(eq(syncRuns.id, id), eq(syncRuns.status, "running")))
+      .catch((e: unknown) => console.error(`records: a read's heartbeat failed (${e instanceof Error ? e.name : "unknown"})`));
+  }, HEARTBEAT_MS);
+  beat.unref?.();
   // A finished run is dated when it finished, as before the marker: a busy list is kept five minutes from then.
   const finish = (v: Partial<Run>) => db.update(syncRuns).set({ ...v, startedAt: new Date() }).where(eq(syncRuns.id, id));
 
@@ -198,9 +213,10 @@ async function read<T>(
     await putRecords(db, records.filter((r) => !saved.has(r.ref)));
     for (const r of records) saved.add(r.ref);
     const m: Manifest = { refs: records.map((r) => r.ref), fetchedAt: new Date().toISOString(), truncated: { fetched: records.length, reason: "source_busy" } };
-    await db.update(syncRuns).set({ refs: m }).where(and(eq(syncRuns.id, id), eq(syncRuns.status, "running")));
+    await db.update(syncRuns).set({ refs: m, rows: beatNow() }).where(and(eq(syncRuns.id, id), eq(syncRuns.status, "running")));
   };
   const whole = finished(db, finish, fetcher(progress), toRecord);
+  whole.then(() => clearInterval(beat), () => clearInterval(beat));
   if (!Number.isFinite(deadline)) return whole;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const due = new Promise<"late">((r) => (timer = setTimeout(() => r("late"), Math.max(0, deadline - Date.now()))));
