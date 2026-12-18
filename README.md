@@ -42,17 +42,20 @@ The core idea: **the AI decides what the screen should be; the public records de
 
 Pinned: `@openuidev/react-lang` 1.3.0, `@openuidev/lang-core` 1.3.0.
 
-## How Monid is used
+## Best use of Monid
 
-[Monid](https://monid.ai) is the one connection the app uses for anything from the open web. It is called server-side over Monid's HTTP API (`lib/web/monid.ts`, `POST /v1/run`); the key never reaches the browser.
+[Monid](https://monid.ai) is the app's one connection to the open web. The server calls Monid's HTTP API (`lib/web/monid.ts`, `POST /v1/run`, then polling the run); the key never reaches the browser. Nothing runs until a person presses a button, and every press goes through `POST /api/tools/<tool>` (`lib/tools/handler.ts`).
 
-| Where | What Monid runs |
-|---|---|
-| **Outside the filings** tab | Exa news and web search about the company, bill or person on screen |
-| **Check against the filings** | Reads a news article (TinyFish or Firecrawl), pulls out its claims, and sets them next to the filed numbers |
-| **"What is `<member>` saying about this bill?"** | Three searches at once: the member's posts on X (crawl4ai), their official website (Exa, limited to that domain), and news (Exa) |
+| Button (route) | Monid calls | What the app does with the answer |
+|---|---|---|
+| **Has this been reported?** (`/api/tools/web_coverage`, `lib/web/search.ts`) | Exa `/search`, `type: lite`, `category: news`, 5 results | Lists the stories as web results. The query is built on the server from the names in the box's own filings. With no Monid key but an `EXA_API_KEY`, the same search goes to Exa directly and the footer drops "via Monid". |
+| **Check against the filings** (`/api/tools/check_article`, `lib/web/article.ts`, `lib/web/compare.ts`) | TinyFish `/free/fetch`; if that fails, Firecrawl `/scrape` once | Code, not a model, finds the article's dollar figures, full lobbyist names and covered positions and compares them with the filings stored for that box, with amendments applied. Each row says MATCHES, IN FILING, NOT IN THESE RECORDS or NOT TIED TO THIS SUBJECT, and links the filings behind it. A sum is computed by the app and says so. |
+| **What is `<member>` saying about this bill?** (`/api/tools/member_said`, `lib/web/member.ts`) | Crawl4AI `/x/search` (`from:<handle> since:<introduced date>`), Exa `/search` limited to the member's official website, Exa `/search` news | Keeps only the member's own posts from the handle congress-legislators lists, dated since the bill was introduced, that name the bill's number or short title. If none do, it says "No recent posts found about this bill", how many posts were read and over which days. It never summarises what anyone said. |
 
-Every Monid result is labelled **Web result** (a group of them, **Web results · not filings**), dated, linked, and footed with **via Monid** and the cost Monid reported. Nothing runs until a button is pressed, and each press goes through the same spend caps as everything else. Web results can raise a lead or support a check. They can never become a solid line.
+- **How it is labelled.** Every result says **Web result · via Monid** and its date, sits in a dashed box, and has a footer naming the tool, the time and the cost Monid reported. A saved copy says the day and time it was searched or read.
+- **What it can never do.** A web result is never a record and never a line on the map (rule 2). It is never sent to the model. The figures in a check are compared by code with stored filings, never by a model.
+- **What it costs.** Each press counts one reply and 1 cent against the guest's daily caps. All web presses together, from everyone, are also capped at `WEB_DAILY_CENTS` (300 cents a day, `lib/limits/config.ts`). The routes refuse calls from other sites (`lib/http/same-origin.ts`). The final stop is the spend limit set in Monid's own dashboard.
+- **Without a key.** Without `MONID_API_KEY`, the article check and the member search are not drawn. The article check also needs `WEB_RESULT_SECRET` at build time.
 
 ## Product rules the code enforces
 
