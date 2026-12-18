@@ -25,13 +25,14 @@ export type SourceResult<T> =
  * Why a list is partial. `fetched`: records kept. page_cap: the fetch stopped at its page limit. source_busy: a later page went
  * unanswered (a 429 past the wait we hold for, a timeout or a 5xx after retries), so what was read is kept and the rest is not.
  * `read` and `of`: the result rows read and the rows the source listed, when it said; lda.gov lists a filing once per activity
- * that matches, so these count search results, not distinct forms. `unchecked`: report groups whose later amendments could not be
- * looked up (lib/agent/tools.ts).
+ * that matches, so these count search results, not distinct forms. For a search joined from several (a bill's, lib/agent/tools.ts):
+ * `unanswered`, searches that got no answer at all; `unchecked`, report groups whose later amendments could not be looked up.
  */
 export type Truncated = {
   fetched: number;
   reason: "page_cap" | "source_busy";
   read?: number;
   of?: number;
+  unanswered?: number;
   unchecked?: number;
 };

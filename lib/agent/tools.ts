@@ -11,7 +11,7 @@ import type { FecReceipt } from "@/lib/sources/fec";
 import { billNodeId } from "@/lib/map/bill-node";
 import { applyAmendments, billLabel, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
-import type { SourceName, SourceResult } from "@/lib/sources/result";
+import type { SourceName, SourceResult, Truncated } from "@/lib/sources/result";
 
 export type ToolSources = {
   /** `maxPages` raises the deps' page cap for one search; a bill search reads every page. */
@@ -98,9 +98,9 @@ export async function searchLobbying(q: LdaFilingQuery, d: ToolDeps) {
 export const MAX_BILL_FILINGS = 40;
 const postedDesc = (a: LdaFiling, b: LdaFiling): number => String(b.dt_posted ?? "").localeCompare(String(a.dt_posted ?? "")) || a.filing_uuid.localeCompare(b.filing_uuid);
 
-/** Pages a bill search reads per phrase and year: 25 rows a page, so 500 filings. lda.gov allows 120 requests a minute and the
+/** Pages a bill search reads per phrase and year: 25 rows a page. lda.gov allows 120 requests a minute and the
  * shared limiter waits rather than fail. A query with more is marked partial, never passed off as whole. */
-export const BILL_MAX_PAGES = 20;
+export const BILL_MAX_PAGES = 40; // 1,000 results: H.R. 4346's "H.R. 4346" in 2022 alone lists 508, and "CHIPS and Science Act" 984
 /** lda.gov requests in flight at once for one bill (security review minor: a cold panel sent about 160 together). */
 export const LDA_CONCURRENCY = 6;
 
@@ -136,20 +136,27 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const years = yearsOf(congress);
   const queries: LdaFilingQuery[] = searched.flatMap((p) => years.map((filing_year) => ({ filing_specific_lobbying_issues: p, filing_year })));
   const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
-    const answers = await inBatches(queries, LDA_CONCURRENCY, (x) => d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES }));
-    const failed = answers.find((a) => a.status === "could_not_check");
-    if (failed) return failed; // one phrase unanswered means the list could be short: say we could not check
+    // Once one search gets no answer, the ones not yet sent are not sent: lda.gov is busy, and asking again and again only
+    // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17).
+    let busy = false;
+    const answers = await inBatches(queries, LDA_CONCURRENCY, async (x) => {
+      if (busy) return null;
+      const a = await d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES });
+      if (a.status === "could_not_check") busy = true;
+      return a;
+    });
+    const answered = answers.filter((a): a is Exclude<SourceResult<LdaFiling>, { status: "could_not_check" }> => a !== null && a.status !== "could_not_check");
+    if (answered.length === 0) return answers.find((a) => a?.status === "could_not_check") ?? { status: "could_not_check", source: "lda", reason: "server_error" };
     const joined = new Map<string, LdaFiling>();
-    for (const a of answers) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
-    const replacements = await amendmentsOf([...joined.values()], d);
-    if (!Array.isArray(replacements)) return replacements;
+    for (const a of answered) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
+    const { found: replacements, unchecked } = await amendmentsOf([...joined.values()], d);
     for (const f of replacements) joined.set(f.filing_uuid, f);
     // An amendment replaces its report even when it no longer names the bill; then neither is the bill's (review I8).
     const rows = applyAmendments([...joined.values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc);
-    const fetchedAt = answers.map((a) => (a.status === "could_not_check" ? "" : a.fetchedAt)).sort().at(-1) ?? nowIso(d);
-    const partial = answers.some((a) => a.status === "ok" && a.truncated);
-    if (rows.length === 0) return partial ? { status: "ok", rows: [], fetchedAt, truncated: { fetched: 0, reason: "page_cap" } } : { status: "none", fetchedAt };
-    return { status: "ok", rows, fetchedAt, ...(partial ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
+    const fetchedAt = answered.map((a) => a.fetchedAt).sort().at(-1) ?? nowIso(d);
+    const truncated = partOf(answered, queries.length - answered.length, unchecked, rows.length);
+    if (rows.length === 0 && !truncated) return { status: "none", fetchedAt };
+    return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated } : {}) };
   };
   const key = { source: "lda" as const, query: `bills-all/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}${named.length ? `/${named.join("+")}` : ""}` };
   const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS);
@@ -165,17 +172,49 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
 }
 
 /**
- * The amendments of each report group the bill search found with no amendment in it, looked up by registrant, client, year
- * and period (review I8): an amendment that took the bill off a report does not name the bill, so no bill search returns it.
- * ponytail: one lda.gov request per such group; a group that already holds an amendment is taken as it stands.
+ * The amendments of each report group the bill search found with no amendment in it (review I8): an amendment that took the bill
+ * off a report does not name the bill, so no bill search returns it. Looked up once per registrant, client and year, which
+ * returns every period's filings at once (the CHIPS search had 490 such groups in 325 pairs a year; S. 1367, 257 in 105).
+ * A lookup that gets no answer, or comes back cut, leaves its groups `unchecked`: their reports are kept as found, and the list
+ * is marked partial. Once one lookup fails, the rest are not sent.
  */
-async function amendmentsOf(found: readonly LdaFiling[], d: ToolDeps): Promise<LdaFiling[] | Extract<SourceResult<LdaFiling>, { status: "could_not_check" }>> {
-  const amended = new Set(found.filter((f) => reportKind(f.filing_type)?.amendment).map((f) => JSON.stringify(groupQuery(f))));
-  const groups = [...new Set(found.map((f) => JSON.stringify(groupQuery(f))))].filter((k) => k !== "null" && !amended.has(k));
-  const answers = await inBatches(groups, LDA_CONCURRENCY, (k) => d.sources.searchFilings(JSON.parse(k) as LdaFilingQuery, { maxPages: 2 }));
-  const failed = answers.find((a) => a.status === "could_not_check");
-  if (failed && failed.status === "could_not_check") return failed;
-  return answers.flatMap((a) => (a.status === "ok" ? a.rows.filter((f) => reportKind(f.filing_type)?.amendment) : []));
+async function amendmentsOf(found: readonly LdaFiling[], d: ToolDeps): Promise<{ found: LdaFiling[]; unchecked: number }> {
+  const groupKey = (f: LdaFiling) => JSON.stringify(groupQuery(f));
+  const amended = new Set(found.filter((f) => reportKind(f.filing_type)?.amendment).map(groupKey));
+  const open = [...new Set(found.map(groupKey))].filter((k) => k !== "null" && !amended.has(k)).map((k) => JSON.parse(k) as Required<Pick<LdaFilingQuery, "registrant_id" | "client_id" | "filing_year" | "filing_period">>);
+  const pairs = new Map<string, number>(); // "registrant|client|year" -> report groups in it
+  for (const g of open) {
+    const k = `${g.registrant_id}|${g.client_id}|${g.filing_year}`;
+    pairs.set(k, (pairs.get(k) ?? 0) + 1);
+  }
+  let busy = false;
+  const answers = await inBatches([...pairs.keys()], LDA_CONCURRENCY, async (k) => {
+    if (busy) return null;
+    const [registrant_id, client_id, filing_year] = k.split("|").map(Number);
+    const a = await d.sources.searchFilings({ registrant_id, client_id, filing_year }, { maxPages: 2 });
+    if (a.status === "could_not_check") busy = true;
+    return a;
+  });
+  const groups = [...pairs.values()];
+  const unchecked = answers.reduce((n, a, i) => n + (a === null || a.status === "could_not_check" || (a.status === "ok" && a.truncated) ? (groups[i] ?? 0) : 0), 0);
+  return { found: answers.flatMap((a) => (a?.status === "ok" ? a.rows.filter((f) => reportKind(f.filing_type)?.amendment) : [])), unchecked };
+}
+
+/** Why the joined list is partial, if it is: searches read in part or cut at the page cap, searches with no answer, and report
+ * groups whose amendments could not be looked up. A busy source anywhere makes the reason "source_busy". Null when whole. */
+function partOf(answered: readonly SourceResult<LdaFiling>[], unanswered: number, unchecked: number, fetched: number): Truncated | null {
+  const cut = answered.flatMap((a) => (a.status === "ok" && a.truncated ? [a.truncated] : []));
+  if (cut.length === 0 && unanswered === 0 && unchecked === 0) return null;
+  const busy = unanswered > 0 || unchecked > 0 || cut.some((t) => t.reason === "source_busy");
+  const sum = (f: (t: Truncated) => number | undefined) => (cut.every((t) => f(t) !== undefined) ? cut.reduce((n, t) => n + (f(t) ?? 0), 0) : undefined);
+  const [read, of] = [sum((t) => t.read), sum((t) => t.of)];
+  return {
+    fetched,
+    reason: busy ? "source_busy" : "page_cap",
+    ...(cut.length > 0 && read !== undefined && of !== undefined ? { read, of } : {}),
+    ...(unanswered > 0 ? { unanswered } : {}),
+    ...(unchecked > 0 ? { unchecked } : {}),
+  };
 }
 
 /**
@@ -195,16 +234,17 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const r = shaped(result, "lda", filingRecord(d), filingView);
   const total = r.status === "ok" ? r.records.length : 0;
   const partial = r.status === "ok" && r.truncated === true;
+  const busy = found.result.status === "ok" && found.result.truncated?.reason === "source_busy";
   const bill = {
     bills: bills.map(billLabel),
     congress,
     years,
     ids: bills.map(billNodeId),
-    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${bills.map(billLabel).join(" or ")}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${total > MAX_BILL_FILINGS ? ` The list was cut: the ${MAX_BILL_FILINGS} newest of ${total} filings.` : ""}${partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${bills.map(billLabel).join(" or ")}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${total > MAX_BILL_FILINGS ? ` The list was cut: the ${MAX_BILL_FILINGS} newest of ${total} filings.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: lda.gov had more filings than one search reads, so give no count or total for the bill." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
-  return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}) };
+  return { ...r, records: r.records.slice(0, MAX_BILL_FILINGS), bill, ...(total > MAX_BILL_FILINGS ? { truncated: true, total } : {}), ...(busy ? { busy: true } : {}) };
 }
 
 const has = (v: string | null | undefined, want: string): boolean => (v ?? "").toLowerCase().includes(want.trim().toLowerCase());

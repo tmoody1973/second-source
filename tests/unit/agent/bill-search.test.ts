@@ -190,7 +190,7 @@ describe("search_lobbying with a bill number and other filters", () => {
 });
 
 // Review I8: an amendment that took the bill off a report does not name the bill, so the bill search never returns it, and
-// the original it replaced still counted. Each report found is looked up by registrant, client, year and period.
+// the original it replaced still counted. Each report found is looked up by registrant, client and year (every period at once).
 describe("a report replaced by an amendment that no longer names the bill", () => {
   const amendment = (of: LdaFiling, text: string): LdaFiling => ({
     ...of,
@@ -204,7 +204,7 @@ describe("a report replaced by an amendment that no longer names the bill", () =
     const { asked, deps } = fakeLda([NOW_SPACE, amendment(NOW_SPACE, "Test row: H.R. 9999, another bill"), NOW_DOT]);
     const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
     expect(uuids(r)).toEqual([NOW_DOT.filing_uuid]);
-    expect(asked).toContainEqual({ registrant_id: 1, client_id: 26, filing_year: 2026, filing_period: "first_quarter" });
+    expect(asked).toContainEqual({ registrant_id: 1, client_id: 26, filing_year: 2026 });
   });
 
   it("an amendment that still names the bill takes the original's place", async () => {
@@ -213,11 +213,64 @@ describe("a report replaced by an amendment that no longer names the bill", () =
     expect(uuids(r)).toEqual(["00000000-0000-4000-8000-0000000000a6"]);
   });
 
-  it("a lookup that fails means the count cannot be checked", async () => {
-    const { deps } = fakeLda([NOW_SPACE]);
+  it("looks each registrant, client and year up once, not once a quarter", async () => {
+    const Q2 = { ...NOW_SPACE, filing_uuid: "00000000-0000-4000-8000-0000000000b6", filing_type: "Q2", filing_period: "second_quarter" };
+    const { asked, deps } = fakeLda([NOW_SPACE, Q2]);
+    await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    const lookups = asked.filter((q) => q.registrant_id !== undefined);
+    expect(lookups).toEqual([{ registrant_id: 1, client_id: 26, filing_year: 2026 }]);
+  });
+
+  it("a lookup that fails keeps the filings and says how many report groups could not be checked for an amendment", async () => {
+    const { deps } = fakeLda([NOW_SPACE, NOW_DOT]);
     const real = deps.sources.searchFilings;
-    deps.sources.searchFilings = async (q, o) => (q.registrant_id !== undefined ? { status: "could_not_check", source: "lda", reason: "timeout" } : real(q, o));
+    deps.sources.searchFilings = async (q, o) => (q.registrant_id !== undefined ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o));
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(uuids(r)).toEqual([NOW_DOT.filing_uuid, NOW_SPACE.filing_uuid].sort());
+    expect(r).toMatchObject({ status: "ok", truncated: true, busy: true });
+    expect((r as { bill?: { note: string } }).bill?.note).toMatch(/busy/);
+  });
+});
+
+// The CHIPS run (2026-12-17): one busy page out of dozens used to make the whole bill "could not check", though lda.gov holds
+// hundreds of its filings. What was read is kept; what was not is said.
+describe("a bill search that lda.gov is too busy to answer in full", () => {
+  it("one spelling that gets no answer: the others' filings are kept, marked partial, with the searches not answered", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === '"S.1367"' ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o));
+    const { billFilings } = await import("@/lib/agent/tools");
+    const r = await billFilings([{ type: "s", number: 1367, congress: 119 }], deps);
+    expect(r.result.status).toBe("ok");
+    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", unanswered: expect.any(Number) });
+  });
+
+  it("a spelling read in part: its read and listed counts add up across the searches", async () => {
+    const { deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => {
+      const r = await real(q, o);
+      return r.status === "ok" && q.filing_specific_lobbying_issues === '"S. 1367"' ? { ...r, truncated: { fetched: r.rows.length, reason: "source_busy", read: 25, of: 69 } } : r;
+    };
+    const { billFilings } = await import("@/lib/agent/tools");
+    const r = await billFilings([{ type: "s", number: 1367, congress: 119 }], deps);
+    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", read: 25, of: 69 });
+  });
+
+  it("every search unanswered is could not check: nothing was read", async () => {
+    const { deps } = fakeLda([NOW_DOT]);
+    deps.sources.searchFilings = async () => ({ status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 });
     const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
     expect(r.status).toBe("could_not_check");
+  });
+
+  it("a partial list is never served from the cache: the next ask reads lda.gov again", async () => {
+    const { asked, deps } = fakeLda([NOW_DOT, NOW_SPACE]);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === '"S.1367"' ? { status: "could_not_check", source: "lda", reason: "timeout" } : real(q, o));
+    await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    const first = asked.length;
+    await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(asked.length).toBeGreaterThan(first);
   });
 });
