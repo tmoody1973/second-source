@@ -25,7 +25,8 @@ export function NearMatch({ investigationId, a, b, sharedFields, differingFields
       await callTool("resolve_near_match", { investigationId, a: a.nodeId, b: b.nodeId, decision: d.decision, evidenceRefs: evidenceRefs ?? [] });
       setSaved(d.saved);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The tool did not answer");
+      // The server's message is already a plain sentence (lib/tools/handler.ts); it is shown as is, never behind a prefix.
+      setError(e instanceof Error && e.message.trim() !== "" ? e.message : "Your answer could not be saved. Try again.");
     }
   }
 
@@ -47,7 +48,7 @@ export function NearMatch({ investigationId, a, b, sharedFields, differingFields
           {DECISIONS.map((d) => <button key={d.decision} type="button" className={BTN} onClick={() => void decide(d)}>{d.button}</button>)}
         </div>
       )}
-      {error ? <p role="alert" className="m-0 text-[13px] font-semibold">Could not save your answer: {error}</p> : null}
+      {error ? <p role="alert" className="m-0 text-[13px] font-semibold">{error}</p> : null}
     </section>
   );
 }

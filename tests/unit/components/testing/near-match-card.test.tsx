@@ -45,12 +45,20 @@ describe("NearMatch", () => {
     expect(await screen.findByText(`Your answer is saved: ${name === "Leave open" ? "left open" : decision === "confirm" ? "confirmed as the same" : "kept separate"}.`)).toBeTruthy();
   });
 
-  it("a tool error says Could not check and keeps the buttons", async () => {
-    const { tools } = stubTools({ resolve_near_match: () => { throw new Error("Already decided: reject"); } });
+  it("a tool error shows the server's plain message once, with no prefix, and keeps the buttons (Task 30b, c)", async () => {
+    const said = "You already answered this pair on this map: not the same. That answer stays; it cannot be changed.";
+    const { tools } = stubTools({ resolve_near_match: () => { throw new Error(said); } });
     renderTesting(<NearMatch {...props} evidence="name_only" />, tools);
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
-    expect(await screen.findByText(/Could not save/)).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toBe(said);
     expect(screen.getByRole("button", { name: "Confirm" })).toBeTruthy();
+  });
+
+  it("an error with no words of its own says the answer could not be saved", async () => {
+    const { tools } = stubTools({ resolve_near_match: () => { throw "nothing"; } });
+    renderTesting(<NearMatch {...props} evidence="name_only" />, tools);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Your answer could not be saved. Try again.");
   });
 
   it("has no axe violations", async () => {
