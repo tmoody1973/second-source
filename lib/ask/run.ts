@@ -30,7 +30,7 @@ import { billScope, scopeEvent, type BillScope } from "./bill-scope";
 import { getBillTool } from "../agent/tools";
 import type { BillLoader, BillStages, CardStages } from "@/lib/bill/load";
 import { streamCard, type CardStream } from "./card-stream";
-import { coverageLine, scrubProseCounts, type Read } from "./prose-counts";
+import { coverageLine, onceScrubber, type Read } from "./prose-counts";
 import { plainFor } from "@/lib/openui/persons-core";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
@@ -106,7 +106,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
-  if (body.kind === "first_answer") tally.scrub = (s) => scrubProseCounts(s, coverageLine(tally.read, plainFor(body.person)));
+  if (body.kind === "first_answer") tally.scrub = onceScrubber(() => coverageLine(tally.read, plainFor(body.person)));
   let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
   try {
     if (scope) yield scopeEvent(scope);

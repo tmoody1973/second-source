@@ -58,3 +58,18 @@ export function scrubProseCounts(statement: string, line: string): string | null
   const out = [...kept, ...(line ? [line] : [])].join(" ");
   return out === "" ? null : `${m[1]}${JSON.stringify(out)}${m[3]}`;
 }
+
+/**
+ * One answer's scrubber (Task 27): the coverage line goes to the first TextBlock that lost a sentence, by statement name, so a
+ * block sent again as it streams keeps it and no later block repeats it. `line` is read at each call: the counts grow.
+ */
+export function onceScrubber(line: () => string): (statement: string) => string | null {
+  let owner: string | null = null;
+  return (statement) => {
+    const name = /^\s*([A-Za-z_]\w*)\s*=/.exec(statement)?.[1] ?? null;
+    const mine = owner === null || owner === name;
+    const out = scrubProseCounts(statement, mine ? line() : "");
+    if (owner === null && out !== statement && TEXT_BLOCK.test(statement)) owner = name;
+    return out;
+  };
+}

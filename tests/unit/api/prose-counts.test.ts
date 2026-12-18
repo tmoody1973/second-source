@@ -3,7 +3,7 @@
 // carries such a number is taken out, and the server's own coverage line, built from what the searches really returned, is
 // said instead. Bill numbers, years, Congresses, quarters and dates are not counts and stay.
 import { describe, expect, it } from "vitest";
-import { coverageLine, scrubProseCounts } from "@/lib/ask/prose-counts";
+import { coverageLine, onceScrubber, scrubProseCounts } from "@/lib/ask/prose-counts";
 
 const block = (text: string) => `overview = TextBlock(${JSON.stringify(text)})\n`;
 const textOf = (statement: string | null) => (statement === null ? null : (JSON.parse(/TextBlock\((".*")\)/.exec(statement)?.[1] ?? '""') as string));
@@ -46,5 +46,20 @@ describe("a first answer's TextBlock", () => {
   it("anything that is not a TextBlock is left alone", () => {
     const card = 'f1 = FilingCard("lda:x", [{label: "Income", value: "$50,000"}])\n';
     expect(scrubProseCounts(card, line)).toBe(card);
+  });
+});
+
+describe("the coverage line is said once per answer (Task 27)", () => {
+  // Live 2026-12-17, "Who lobbies for Anthropic?": seven TextBlocks each lost a count sentence and each got the line.
+  const LINE = "What the app read: 49 filings from the Senate LDA search.";
+  it("goes to the first TextBlock that lost a sentence, and to no other", () => {
+    const scrub = onceScrubber(() => LINE);
+    expect(scrub('a = TextBlock("Aquia filed 7 reports. It lobbies on AI.")')).toBe(`a = TextBlock(${JSON.stringify(`It lobbies on AI. ${LINE}`)})`);
+    expect(scrub('b = TextBlock("Fierce filed 2 reports. It lobbies on chips.")')).toBe('b = TextBlock("It lobbies on chips.")');
+  });
+  it("the same block sent again as it streams keeps the line", () => {
+    const scrub = onceScrubber(() => LINE);
+    scrub('a = TextBlock("Aquia filed 7 reports.")');
+    expect(scrub('a = TextBlock("Aquia filed 7 reports. It lobbies on AI.")')).toContain(LINE);
   });
 });
