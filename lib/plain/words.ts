@@ -87,7 +87,7 @@ const BARE: readonly (readonly [RegExp, string])[] = [
 const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ISO_DATE = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
 /** "2026-10-05" as people say it, "Oct 5, 2026" (T30a); a string that is not a real month and day stays as written. */
-const dates = (text: string): string =>
+export const dates = (text: string): string =>
   text.replace(ISO_DATE, (m, y: string, mo: string, d: string) => (Number(mo) >= 1 && Number(mo) <= 12 && Number(d) >= 1 && Number(d) <= 31 ? `${MONTH[Number(mo) - 1]} ${Number(d)}, ${y}` : m));
 
 const swap = (text: string, rules: readonly (readonly [RegExp, string])[]): string => rules.reduce((s, [re, to]) => s.replace(re, to), text);
