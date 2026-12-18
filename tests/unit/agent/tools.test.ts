@@ -91,7 +91,7 @@ describe("get_bill and get_committee_money", () => {
     expect(await getBillTool({ congress: 119, type: "s", number: 1367 }, d)).toMatchObject({ status: "could_not_check", source: "congress" });
   });
   it("get_committee_money keeps only receipts that carry a filing image, and caches them", async () => {
-    const row = { sub_id: "1", committee_id: "C1", committee_name: "X PAC", contributor_name: "Y", contributor_id: null, entity_type: null, amount: 5, date: "2026-01-01", filing_form: "F3X", filedBy: "committee" as const };
+    const row = { sub_id: "1", committee_id: "C1", committee_name: "X PAC", contributor_name: "Y", contributor_id: null, contributor_employer: null, contributor_occupation: null, entity_type: null, memo_code: null, amount: 5, date: "2026-01-01", filing_form: "F3X", filedBy: "committee" as const };
     const d = fake({ getReceipts: async () => ({ status: "ok", fetchedAt: "t", rows: [{ ...row, pdf_url: "https://docquery.fec.gov/pdf/1.pdf" }, { ...row, sub_id: "2", pdf_url: null }] }) });
     const r = await getCommitteeMoney({ committeeId: "C1", twoYearPeriod: 2026 }, d);
     if (r.status !== "ok") throw new Error("expected ok");
