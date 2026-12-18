@@ -71,14 +71,14 @@ describe("pacEvidence", () => {
     expect(e?.grade).toBe("one_source");
   });
   it("a page-capped LD-203 read that found no listing is unread, so the grade is not_graded, never name_only", async () => {
-    const capped: SourceResult<OwnContributionReport> = { ...ok([report("u1", [])]), truncated: { fetched: 1, reason: "page_cap" } };
+    const capped: SourceResult<OwnContributionReport> = { status: "ok", rows: [report("u1", [])], fetchedAt: AT, truncated: { fetched: 1, reason: "page_cap" } };
     const e = await run(ok([{ ...FEC, affiliated_committee_name: null }]), capped);
     expect(e?.ld203).toEqual({ status: "could_not_check", reason: "page_cap" });
     expect(e?.unread).toEqual(["ld203"]);
     expect(e?.grade).toBe("not_graded");
   });
   it("a page-capped LD-203 read that did find the listing still counts as a mention", async () => {
-    const capped: SourceResult<OwnContributionReport> = { ...ok([report("u2", [LISTING])]), truncated: { fetched: 1, reason: "page_cap" } };
+    const capped: SourceResult<OwnContributionReport> = { status: "ok", rows: [report("u2", [LISTING])], fetchedAt: AT, truncated: { fetched: 1, reason: "page_cap" } };
     const e = await run(ok([FEC]), capped);
     expect(e?.ld203).toEqual({ status: "read", reportsRead: 1, mentionsPac: true });
     expect(e?.grade).toBe("two_sources");
