@@ -7,11 +7,11 @@ import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
 import { charge, chargeActual, easternDay, refund, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
-import { billRecordRef, missingBillStatements, recordsMapStatements } from "@/lib/map/bill-node";
+import { billNodeId, billRecordRef, missingBillStatements, rankedStatements, similarNameStatements } from "@/lib/map/bill-node";
 import type { FactRow } from "@/lib/panel/facts";
 import type { RecordRef } from "@/lib/domain";
 import type { CongressBill } from "@/lib/sources/congress";
-import { billLabel, type BillRef } from "@/lib/sources/lda";
+import { billLabel, billTitles, namesNumberAndTitle, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 import { stripProse } from "@/lib/map/prose";
 import { getRecords } from "@/lib/records/cache";
 import type { ToolSources } from "@/lib/agent/tools";
@@ -19,7 +19,7 @@ import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { Activity, StreamEvent } from "@/lib/stream/events";
 import type { BillLobbying } from "@/lib/bill/card";
-import { rankClients } from "@/lib/bill/rank";
+import { MAP_BOX_CAP, mapRecord, rankForMap, type MapRecord } from "@/lib/bill/rank";
 import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
@@ -51,7 +51,9 @@ export type AskStart =
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
 /** `read`: what the searches returned (activity), for the coverage line. `scrub`: a first answer's prose counts go (prose-counts.ts). */
-type Tally = { read: Read; ranked?: { ids: ReadonlySet<string>; clients: number }; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+/** `ranked`: a bill question's ranked client records (lib/bill/rank.ts), from the agent's bill search or the records map. */
+type Ranked = { ids: ReadonlySet<string>; clients: number; records?: readonly MapRecord[]; bill?: { label: string; title: string | null } };
+type Tally = { read: Read; ranked?: Ranked; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -132,7 +134,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
         else openModels.delete(a.id);
       }
       tally.read = readFrom(tally.read, a);
-      if (a.ranked && body.kind === "first_answer" && tally.ranked === undefined) tally.ranked = { ids: new Set(a.ranked.ids), clients: a.ranked.clients };
+      if (a.ranked && body.kind === "first_answer" && tally.ranked === undefined) tally.ranked = { ...a.ranked, ids: new Set(a.ranked.ids) };
       side.push({ type: "activity", atMs: since(clock), ...a });
     };
     // A bill question's card is read while the agent works (the question's bill, else the first it looks up), and opens the panel.
@@ -160,11 +162,9 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const reply = session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage });
     const first = yield* pass(tally, deps, heard(reply, () => (answered = true)), new Set(known), maxNew, clock, side);
     if (first.cutOff && !answered) unanswered = true;
-    if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
-    if (tally.ranked) {
-      const shown = [...tally.ranked.ids].filter((id) => tally.nodes.has(id)).length;
-      if (shown > 0) yield { type: "ranked", shown, of: tally.ranked.ids.size, others: tally.ranked.clients - shown };
-    }
+    if (body.kind === "first_answer" && !first.cutOff) yield* completeMap(tally, deps, scope?.bills ?? bills, known, clock);
+    const ranked = rankedEvent(tally);
+    if (ranked) yield ranked;
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -336,13 +336,60 @@ async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], kn
   if (!bill) return;
   const nodeIds = new Set([...known, ...t.nodes.keys()]);
   const solidRefs = refs ?? t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
-  // The agent may have looked up another Congress's bill of the same number: the asked one is fetched here (cached).
-  if (deps.sources && (await getRecords(deps.db, [billRecordRef(bill)])).size === 0) await getBillTool(bill, { db: deps.db, sources: deps.sources });
-  const records = await getRecords(deps.db, [billRecordRef(bill), ...solidRefs]);
-  const record = records.get(billRecordRef(bill));
-  const text = missingBillStatements(bill, record?.source === "congress" ? (record.payload as CongressBill) : null, { nodeIds, solidRefs }, records);
+  const record = await billRecord(deps, bill);
+  const records = await getRecords(deps.db, solidRefs);
+  const text = missingBillStatements(bill, record, { nodeIds, solidRefs }, records);
   // The bill is the server's box, not the model's: it has its own allowance of one past the model's cap.
   if (text !== "") yield* pass(t, deps, (async function* () { yield text; })(), nodeIds, 1, clock);
+}
+
+/** The bill's own Congress.gov record. The agent may have looked up another Congress's bill of the same number: the asked one is
+ *  fetched here (cached). */
+async function billRecord(deps: AskDeps, bill: BillRef): Promise<CongressBill | null> {
+  if (deps.sources && (await getRecords(deps.db, [billRecordRef(bill)])).size === 0) await getBillTool(bill, { db: deps.db, sources: deps.sources });
+  const r = (await getRecords(deps.db, [billRecordRef(bill)])).get(billRecordRef(bill));
+  return r?.source === "congress" ? (r.payload as CongressBill) : null;
+}
+
+const once = (text: string) => (async function* () { yield text; })();
+const asApp = async function* (g: AsyncGenerator<StreamEvent, unknown>): AsyncGenerator<StreamEvent> {
+  for await (const e of g) yield e.type === "statements" ? { ...e, by: "app" as const } : e;
+};
+
+/**
+ * A first answer's map, completed by the server from the ranked records (rulings 3 and 4, 2026-12-18; decision 038). Each ranked
+ * record the model left out gets its box, the outside firm on its newest form naming the bill gets a box with the hired line
+ * from that form (also for records the model drew without one), each its lobbied_on line, to MAP_BOX_CAP boxes; then the asked
+ * bill if it is missing (askedBill), with lines from the solid forms and the ranked records' forms. Every one of these goes
+ * through checkStream like the model's. Last, drawn records of one name family are joined by a dashed similar-name line, the app's
+ * alone (checkStream drops any same_as the model writes): never solid, never one box (rule 3).
+ */
+async function* completeMap(t: Tally, deps: AskDeps, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+  const onMap = () => new Set([...known, ...t.nodes.keys()]);
+  const linked = () => new Set(t.links.map((l) => `${l.from}|${l.to}`));
+  const records = t.ranked?.records ?? [];
+  const bill = bills[0];
+  if (records.length > 0 && bill) {
+    const text = rankedStatements(records, onMap(), linked(), billNodeId(bill), MAP_BOX_CAP);
+    if (text !== "") yield* asApp(pass(t, deps, once(text), onMap(), MAP_BOX_CAP, clock));
+  }
+  const solid = t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
+  const drawnRefs = records.filter((r) => t.nodes.has(`client:${r.id}`)).map((r) => r.ref);
+  yield* asApp(askedBill(t, deps, bills, known, clock, [...new Set([...solid, ...drawnRefs])]));
+  for (const text of similarNameStatements(records, onMap(), linked())) {
+    const e: StreamEvent = { type: "statements", target: "map", text, by: "app" };
+    note(t, e);
+    yield e;
+  }
+}
+
+/** Which of the ranked records the map shows, in rank order, and how many client records on the forms it does not. */
+function rankedEvent(t: Tally): StreamEvent | null {
+  const r = t.ranked;
+  if (!r) return null;
+  const order = (r.records?.map((x) => `client:${x.id}`) ?? [...r.ids]).filter((id) => t.nodes.has(id));
+  if (order.length === 0) return null;
+  return { type: "ranked", shown: order.length, of: r.ids.size, others: r.clients - order.length, order, ...(r.bill ? { bill: r.bill } : {}) };
 }
 
 /** How long from the question a first answer whose model could not answer waits for its bill's count: the route allows 300 s,
@@ -395,25 +442,27 @@ async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEve
 }
 
 /**
- * The model could not answer and the map is empty (Job C; ruling 2): the clients with the most forms naming the bill (rankClients,
- * the same ranked set the agent's bill search returns), through the same checks as the model's statements (pass), then the bill
- * box with a lobbied_on line from each one's newest form (askedBill: checkStream decides solid and copies the filed amount).
- * Every statement is the app's. Says how many boxes were drawn and how many clients on the forms were not.
+ * The model could not answer and the map is empty (Job C; rulings 1 to 4): the card's rows ranked as the agent's bill search ranks
+ * them (rankForMap: forms naming the bill and a title in one activity, then forms naming it, in name families, to MAP_BOX_CAP),
+ * drawn by completeMap through the same checks as the model's statements. Every statement is the app's. Says how many boxes were
+ * drawn and how many client records on the forms were not.
  */
 async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
   if (t.nodes.size > 0 || rows.length === 0) return;
-  const ranked = rankClients(rows, FIRST_ANSWER_MAX_NEW_NODES);
-  const plain = recordsMapStatements(ranked.top);
-  if (plain.text === "") return;
-  const asApp = async function* (g: AsyncGenerator<StreamEvent, unknown>) {
-    for await (const e of g) yield e.type === "statements" ? { ...e, by: "app" as const } : e;
-  };
-  yield* asApp(pass(t, deps, (async function* () { yield plain.text; })(), new Set(known), FIRST_ANSWER_MAX_NEW_NODES, clock));
-  yield* asApp(askedBill(t, deps, bills, known, clock, plain.refs));
-  const shown = ranked.top.filter((c) => t.nodes.has(`client:${c.client.id}`)).length;
+  const bill = bills[0];
+  const facts = bill ? await billRecord(deps, bill) : null;
+  const titles = billTitles(facts);
+  const forms = await getRecords(deps.db, [...new Set(rows.map((r) => r.ref))]);
+  const named = new Set([...forms.values()].filter((f) => bill && f.source === "lda" && namesNumberAndTitle(f.payload as LdaFiling, bill, titles)).map((f) => f.ref));
+  const ranked = rankForMap(rows, named);
+  if (ranked.records.length === 0) return;
+  t.ranked = { ids: new Set(ranked.records.map((c) => `client:${c.client.id}`)), clients: ranked.clients, records: ranked.records.map(mapRecord), ...(bill ? { bill: { label: billLabel(bill), title: facts?.title ?? null } } : {}) };
+  yield* completeMap(t, deps, bills, known, clock);
+  const shown = ranked.records.filter((c) => t.nodes.has(`client:${c.client.id}`)).length;
   if (t.nodes.size > 0) {
     yield { type: "records_map", drawn: t.nodes.size, notDrawn: ranked.clients - shown };
-    yield { type: "ranked", shown, of: ranked.top.length, others: ranked.clients - shown };
+    const r = rankedEvent(t);
+    if (r) yield r;
   }
 }
 

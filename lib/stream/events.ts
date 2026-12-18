@@ -71,7 +71,9 @@ export type StreamEvent =
   | { type: "records_map"; drawn: number; notDrawn: number }
   // A bill question's boxes are its clients ranked by how many forms name the bill (ruling 2, lib/bill/rank.ts): `shown` of them
   // are on the map, of the `of` ranked; `others` clients on the forms are not. A count of forms, never of money or importance.
-  | { type: "ranked"; shown: number; of: number; others: number }
+  // `order`: the drawn ranked records' map ids, in rank order (the map's organization column follows it). `bill`: the bill as the
+  // line names it. Rulings 1 to 3 (2026-12-18, decision 038).
+  | { type: "ranked"; shown: number; of: number; others: number; order?: readonly string[]; bill?: { label: string; title: string | null } }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers

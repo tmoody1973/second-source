@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { RecordRef } from "@/lib/domain";
-import { missingBillStatements, recordsMapStatements } from "@/lib/map/bill-node";
-import { rankClients } from "@/lib/bill/rank";
+import { missingBillStatements, rankedStatements, similarNameStatements } from "@/lib/map/bill-node";
+import type { MapRecord } from "@/lib/bill/rank";
 import type { FactRow } from "@/lib/panel/facts";
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import type { SourceRecord } from "@/lib/records/cache";
@@ -46,26 +46,39 @@ describe("missingBillStatements", () => {
   });
 });
 
-// Ruling 2 (2026-12-18): the model could not answer, so the server draws the ranked clients (lib/bill/rank.ts), one box each, and
-// the bill's lines come from each one's newest form (missingBillStatements). No filer boxes: the line's form names the filer.
-describe("recordsMapStatements", () => {
-  // Test rows only (never shown in the app): ids and names stand in for filed parties.
-  const row = (i: number, firm: number, client: number, date: string): FactRow => ({
-    ref: `lda:00000000-0000-4000-8000-${String(i).padStart(12, "0")}` as RecordRef, date, year: 2022, period: "Q3 2022", periodKey: 20223, typeCode: "Q3", typeWords: "Report",
-    noActivity: false, replaces: 0, firm: { id: firm, name: `FIRM ${firm}` }, client: { id: client, name: `CLIENT ${client}` }, amountUsd: 10000, amountKind: "income", onBehalfOf: false, lobbyists: [],
+// Rulings 3 and 4 (2026-12-18): the server completes the ranked set the model left out, each record a box of its own with the
+// outside firm on its newest form and the lines that form backs, to the map's cap; same-name records get a dashed line only.
+describe("rankedStatements and similarNameStatements", () => {
+  const ref = (i: number) => `lda:00000000-0000-4000-8000-${String(i).padStart(12, "0")}` as RecordRef;
+  // Test records only (never shown in the app): ids and names stand in for filed parties.
+  const rec = (i: number, family: string, firm: number | null): MapRecord => ({ id: i, name: `CLIENT ${i}`, ref: ref(i), date: "2022-10-20", firm: firm === null ? null : { id: firm, name: `FIRM ${firm}` }, family });
+  const BILL_ID = "bill:hr4346-117";
+  const parsed = (text: string) => text.trim().split("\n").filter(Boolean).map((l) => parseStatement(l)!);
+  const what = (text: string) => parsed(text).map((p) => [p.component, ...p.args.slice(0, 4).map((a) => stringArg(a))].join(" "));
+
+  it("adds each record the model left out with its firm and hired line; lobbied_on lines only once the bill is on the map", () => {
+    const text = rankedStatements([rec(1, "a", 9), rec(2, "b", null)], new Set(["client:1"]), new Set(), BILL_ID, 14);
+    expect(what(text)).toEqual([
+      `MapNode registrant:9 lobbying_firm FIRM 9 `,
+      `MapLink registrant:9 client:1 hired ${ref(1)}`,
+      `MapNode client:2 organization CLIENT 2 `,
+    ]);
+    const withBill = rankedStatements([rec(2, "b", null)], new Set([BILL_ID]), new Set(), BILL_ID, 14);
+    expect(what(withBill)).toEqual([`MapNode client:2 organization CLIENT 2 `, `MapLink client:2 ${BILL_ID} lobbied_on ${ref(2)}`]);
+    expect(text).not.toMatch(/ground_truth/); // every line goes out tentative: checkStream decides solid from the form
   });
 
-  it("one box per ranked client, most forms first, with the ref of its newest form; never an amount typed in", () => {
-    const ranked = rankClients([row(1, 7, 70, "2022-07-20"), row(2, 7, 70, "2022-10-20"), row(3, 8, 80, "2022-04-20")], 12);
-    const r = recordsMapStatements(ranked.top);
-    const lines = r.text.trim().split("\n").map((l) => parseStatement(l));
-    expect(lines.map((p) => p?.component)).toEqual(["MapNode", "MapNode"]);
-    expect(lines.map((p) => stringArg(p!.args[0]))).toEqual(["client:70", "client:80"]);
-    expect(r.refs).toEqual(["lda:00000000-0000-4000-8000-000000000002", "lda:00000000-0000-4000-8000-000000000003"]);
-    expect(r.text).not.toMatch(/10000/);
+  it("keeps a line already drawn, and stops at the cap, the bill's box counted, so the drawn set stays the top of the ranking", () => {
+    expect(rankedStatements([rec(1, "a", 9)], new Set(["client:1", "registrant:9"]), new Set(["registrant:9|client:1"]), BILL_ID, 14)).toBe("");
+    // cap 4: the bill (1) and record 1 with its firm (2) fit; record 2 and its firm would make 5, and record 3 after it is not drawn
+    const capped = rankedStatements([rec(1, "a", 9), rec(2, "b", 8), rec(3, "c", null)], new Set(), new Set(), BILL_ID, 4);
+    expect(parsed(capped).filter((p) => p.component === "MapNode").map((p) => stringArg(p.args[0]))).toEqual(["client:1", "registrant:9"]);
   });
 
-  it("no ranked clients is no statements", () => {
-    expect(recordsMapStatements([])).toEqual({ text: "", refs: [] });
+  it("a dashed same_as line between drawn records of one family, in rank order, never solid; none for one record or another family", () => {
+    const lines = similarNameStatements([rec(1, "a", 9), rec(2, "b", null), rec(3, "a", 8), rec(4, "a", null)], new Set(["client:1", "client:2", "client:3"]), new Set());
+    expect(lines.map(what)).toEqual([[`MapLink client:1 client:3 same_as ${ref(3)}`]]);
+    expect(lines.every((l) => parsed(l).every((p) => stringArg(p.args[4]) === "tentative"))).toBe(true);
+    expect(similarNameStatements([rec(1, "a", 9), rec(3, "a", 8)], new Set(["client:1", "client:3"]), new Set(["client:3|client:1"]))).toEqual([]);
   });
 });

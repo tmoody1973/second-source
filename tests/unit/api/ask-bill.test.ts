@@ -245,7 +245,40 @@ describe("POST /api/ask: the model draws from the ranked clients only", () => {
     const text = mapText(es);
     expect(text).toContain('"client:155665"');
     expect(text).not.toContain('"client:999"');
-    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, of: 1, others: 8 });
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, of: 1, others: 8, order: ["client:155665"] });
+  });
+});
+
+// Rulings 2 to 4 (2026-12-18, decision 038): the server adds the ranked records the model left out, each its own box with the
+// outside firm on its newest form and the lines that form backs; same-name records get only a dashed similar-name line.
+describe("POST /api/ask: the server completes the ranked set", () => {
+  const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on the NO FAKES Act (S. 1367)?" } as const;
+  // Test record only (never shown in the app): the RIAA form again under a second client id with the same name but for "Inc".
+  const TWIN_UUID = "00378105-c9a7-4056-9518-0000000000aa";
+  const TWIN = asRecord({ ...(RIAA.payload as LdaFiling), filing_uuid: TWIN_UUID, client: { ...(RIAA.payload as LdaFiling).client, id: 155666, name: "Recording Industry Association of America" } } as LdaFiling);
+  const firm = { id: 48827, name: "OGR" };
+  const records = [
+    { client: { id: 155665, name: "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC" }, forms: 1, newest: "2026-04-20", ref: RIAA.ref, family: "recording industry association of america", firm },
+    { client: { id: 155666, name: "Recording Industry Association of America" }, forms: 1, newest: "2026-04-20", ref: TWIN.ref, family: "recording industry association of america", firm },
+  ];
+  const session: SessionFn = async function* (req) {
+    req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 2, ranked: { ids: ["client:155665", "client:155666"], clients: 5, records: records.map((r) => ({ id: r.client.id, name: r.client.name, ref: r.ref, date: r.newest, firm: r.firm, family: r.family })), bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } } });
+    yield ["root = Stack([map, panel])", "map = MapCanvas([n2], [])", 'n2 = MapNode("client:155665", "organization", "RIAA", null, "tentative")', 'panel = Panel("NO FAKES", [t])', 't = TextBlock("A record-based sentence.")'].join("\n");
+  };
+
+  it("adds the left-out record, the firm on each newest form with its solid hired line, the bill's lines, and a dashed similar-name line only", async () => {
+    await putRecords(db, [TWIN]);
+    const es = await events(await post(db, session, ASKED));
+    const text = mapText(es);
+    expect(text).toContain('MapNode("client:155666", "organization", "Recording Industry Association of America"');
+    expect(text).toContain('MapNode("registrant:48827", "lobbying_firm", "OGR"');
+    expect(text).toMatch(new RegExp(`MapLink\\("registrant:48827", "client:155666", "hired", "${TWIN.ref}", "ground_truth"`));
+    expect(text).toMatch(new RegExp(`MapLink\\("registrant:48827", "client:155665", "hired", "${RIAA.ref}", "ground_truth"`));
+    expect(text).toMatch(new RegExp(`MapLink\\("client:155666", "bill:s1367-119", "lobbied_on", "${TWIN.ref}", "ground_truth"`));
+    // rule 3: the two records stay two boxes; what ties them is dashed, and no solid line joins them
+    expect(text).toContain(`MapLink("client:155665", "client:155666", "same_as", "${TWIN.ref}", "tentative")`);
+    expect(text).not.toMatch(/MapLink\("client:15566[56]", "client:15566[56]", "[a-z_]+", "[^"]*", "(ground_truth|corroborated)"/);
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 2, of: 2, others: 3, order: ["client:155665", "client:155666"], bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } });
   });
 });
 
@@ -266,12 +299,13 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
     expect(map.length).toBeGreaterThan(0);
     expect(map.every((e) => e.type === "statements" && e.by === "app")).toBe(true);
     const text = mapText(es);
-    // Ruling 2 (2026-12-18): the boxes are the clients with the most forms naming the bill; the filer is on the form the line opens.
-    expect(text).not.toContain('MapNode("registrant:48827"');
+    // Ruling 4 (2026-12-18): the outside firm on the client's newest form naming the bill is drawn, its line solid from that form.
+    expect(text).toContain('MapNode("registrant:48827", "lobbying_firm", "OGR"');
+    expect(text).toMatch(/MapLink\("registrant:48827", "client:155665", "hired", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
     expect(text).toContain('MapNode("client:155665", "organization", "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC"'); // the name as filed
     expect(text).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth", null, null, "[0-9-]+", [0-9.]+,/); // the amount is the filing's
-    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 2, notDrawn: 0 });
-    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, of: 1, others: 0 });
+    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 3, notDrawn: 0 });
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, of: 1, others: 0, order: ["client:155665"], bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } });
     expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
     expect(es.findIndex((e) => e.type === "records_map")).toBeLessThan(es.findIndex((e) => e.type === "model_paused"));
   });

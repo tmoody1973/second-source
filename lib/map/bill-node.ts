@@ -2,7 +2,7 @@
 // it from the bill's own record, with a lobbied_on line from each drawn filing that names the bill's number. The lines go out
 // tentative: checkStream decides solid with checkLink, exactly as for the model's lines.
 import type { RecordRef } from "@/lib/domain";
-import type { RankedClient } from "@/lib/bill/rank";
+import type { MapRecord } from "@/lib/bill/rank";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";
 import { billLabel, billMatches, type BillRef, type LdaFiling } from "@/lib/sources/lda";
@@ -32,14 +32,53 @@ export function missingBillStatements(bill: BillRef, record: CongressBill | null
   return [node, ...lines].map((x) => `${x}\n`).join("");
 }
 
+const joined = (linked: ReadonlySet<string>, a: string, b: string): boolean => linked.has(`${a}|${b}`) || linked.has(`${b}|${a}`);
+
 /**
- * A plain map from the records alone, for an answer the model could not write (Job C; ruling 2, 2026-12-18): one box for each
- * ranked client (lib/bill/rank.ts: most forms naming the bill first), named as filed. Nothing but ids and names; `refs` are each
- * client's newest form, from which missingBillStatements draws the bill's lobbied_on lines, tentative until checkStream decides
- * solid and copies the filed amount, as for the model's lines. The filer is on the form each line opens.
+ * The ranked records the map does not hold yet, in rank order (rulings 3 and 4, 2026-12-18; decision 038): each one's box, the
+ * outside firm on its newest form naming the bill (none for an in-house filer, which the In-house tag shows), the hired line from
+ * that form, and its lobbied_on line once the bill is on the map (else missingBillStatements draws the bill with it). Stops at the
+ * first record whose boxes would pass `cap`, the bill's box counted, so what is drawn stays the top of the ranking. Every line
+ * goes out tentative: checkStream decides solid from the form and copies the filed amount. `linked`: "from|to" of lines drawn.
  */
-export function recordsMapStatements(ranked: readonly RankedClient[]): { text: string; refs: RecordRef[] } {
+export function rankedStatements(records: readonly MapRecord[], onMap: ReadonlySet<string>, linked: ReadonlySet<string>, billId: string, cap: number): string {
   const s = JSON.stringify;
-  const text = ranked.map((c, i) => `rec_n${i + 1} = MapNode(${s(`client:${c.client.id}`)}, "organization", ${s(c.client.name)}, null, "tentative")\n`).join("");
-  return { text, refs: ranked.map((c) => c.ref) };
+  const have = new Set(onMap);
+  let boxes = have.size + (have.has(billId) ? 0 : 1);
+  const out: string[] = [];
+  for (const r of records) {
+    const c = `client:${r.id}`;
+    const f = r.firm ? `registrant:${r.firm.id}` : null;
+    if (!have.has(c)) {
+      if (boxes + 1 + (f && !have.has(f) ? 1 : 0) > cap) break;
+      out.push(`rk_c${r.id} = MapNode(${s(c)}, "organization", ${s(r.name)}, null, "tentative")`);
+      have.add(c);
+      boxes += 1;
+    }
+    if (f && r.firm && !have.has(f) && boxes + 1 <= cap) {
+      out.push(`rk_f${r.firm.id} = MapNode(${s(f)}, "lobbying_firm", ${s(r.firm.name)}, null, "tentative")`);
+      have.add(f);
+      boxes += 1;
+    }
+    if (f && have.has(f) && !joined(linked, f, c)) out.push(`rk_h${r.id} = MapLink(${s(f)}, ${s(c)}, "hired", ${s(r.ref)}, "tentative", null, null, ${s(r.date)})`);
+    if (have.has(billId) && !joined(linked, c, billId)) out.push(`rk_b${r.id} = MapLink(${s(c)}, ${s(billId)}, "lobbied_on", ${s(r.ref)}, "tentative", null, null, ${s(r.date)})`);
+  }
+  return out.map((x) => `${x}\n`).join("");
+}
+
+/**
+ * Ruling 2 (2026-12-18; rule 3): drawn records of one name family, joined in rank order by a dashed same_as line, "similar name,
+ * not confirmed to be one organization". Never solid: no filing shows two client ids are one organization, and nothing here is
+ * merged. Written by the app only: checkStream drops any same_as line the model writes. Its ref is the later record's newest form.
+ */
+export function similarNameStatements(records: readonly MapRecord[], onMap: ReadonlySet<string>, linked: ReadonlySet<string>): string[] {
+  const s = JSON.stringify;
+  const drawn = records.filter((r) => onMap.has(`client:${r.id}`));
+  const out: string[] = [];
+  for (const [i, r] of drawn.entries()) {
+    const prev = drawn.slice(0, i).findLast((p) => p.family === r.family);
+    if (!prev || joined(linked, `client:${prev.id}`, `client:${r.id}`)) continue;
+    out.push(`rk_s${prev.id}_${r.id} = MapLink(${s(`client:${prev.id}`)}, ${s(`client:${r.id}`)}, "same_as", ${s(r.ref)}, "tentative")\n`);
+  }
+  return out;
 }
