@@ -2,7 +2,8 @@
 // record, a line, a count or a model input, and nothing summarised: each item is shown as said, with its date and link.
 // - Their posts on X: Crawl4AI's /x/search (`from:<handle> since:<introduced>`), only from the handle congress-legislators
 //   lists for this bioguide id, never a repost or another account, kept only when the post names the bill's number or short
-//   title. A visitor's timeline reaches only an account's newest few hundred posts, so the window read is reported too.
+//   title and is dated since the bill was introduced. The match is by handle: Crawl4AI's rows carry the handle as `author`
+//   and no numeric account id, so a twitter_id cannot be compared (decision 051). A visitor's timeline reaches only an account's newest few hundred posts, so the window read is reported too.
 // - Their official website: Exa (lite) on the website's domain only, published since the bill was introduced, kept only when
 //   the page's title names the bill (the search is by meaning, so it also returns their releases on other bills).
 // - The news: Exa (lite, news), published since the bill was introduced, kept only when the headline names the member's
@@ -69,10 +70,14 @@ async function posts(handle: string | null, since: string | null, b: CongressBil
   if (!out || !Array.isArray(out.rows)) return { status: "could_not_check", handle, items: [], read: null, ran: { ...ran, ok: false } };
   const rows = out.rows as Row[];
   const days = rows.map((x) => day(x.created)).filter((d): d is string => d !== null).sort();
+  // `since:` asks X for nothing older, but a post is still kept only when its own date shows it is from since the bill was
+  // introduced: an older post naming the short title is about an earlier bill of the same name.
+  const recent = (d: string | null): d is string => d !== null && (since === null || d >= since);
   const items = rows
     .flatMap((x): SaidPost[] => {
       const u = ownPost(x, handle);
-      return u && typeof x.text === "string" && namesBill(x.text, b) ? [{ text: x.text, url: u.href, date: day(x.created) }] : [];
+      const date = day(x.created);
+      return u && recent(date) && typeof x.text === "string" && namesBill(x.text, b) ? [{ text: x.text, url: u.href, date }] : [];
     })
     .sort((a, z) => (z.date ?? "").localeCompare(a.date ?? ""));
   const read = { count: rows.length, from: days[0] ?? null, to: days.at(-1) ?? null, partial: out.data?.meta?.partial === true };

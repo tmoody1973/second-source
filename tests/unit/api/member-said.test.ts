@@ -144,6 +144,28 @@ describe("member_said", () => {
     expect(body.posts.read.count).toBe(7);
   });
 
+  it("a post from before the bill was introduced, or with no date, is left out even when it names the bill (Task 28 recency)", async () => {
+    const f = monid({
+      x: withRows([
+        post({ id: "1", text: "Test row: the NO FAKES Act, last Congress.", url: "https://x.com/ChrisCoons/status/1", created: "2024-07-31T12:00:00Z" }),
+        post({ id: "2", text: "Test row: the NO FAKES Act, undated.", url: "https://x.com/ChrisCoons/status/2", created: null }),
+        post({ id: "3", text: "Test row: S. 1367 is introduced.", url: "https://x.com/ChrisCoons/status/3", created: "2025-04-09T15:00:00Z" }),
+      ]),
+    });
+    const body = await (await call({ investigationId, nodeId: NODE, bioguideId: COONS }, { f })).json();
+    expect(body.posts.items).toEqual([{ text: "Test row: S. 1367 is introduced.", url: "https://x.com/ChrisCoons/status/3", date: "2025-04-09" }]);
+    expect(body.posts.read).toMatchObject({ count: 3, from: "2024-07-31", to: "2025-04-09" });
+  });
+
+  it("X matches by the handle congress-legislators lists: the recorded crawl4ai reply carries no numeric account id to match", () => {
+    // The Task 28 brief asked for twitter_id against author.user_id. Crawl4AI's /x/search rows (monid inspect, 2026-12-18)
+    // carry the handle as `author` and no account id, so the handle from congress-legislators is the only identity there is.
+    for (const row of X.output.rows as Record<string, unknown>[]) {
+      expect(Object.keys(row).filter((k) => /user_?id|author_id/i.test(k))).toEqual([]);
+      expect(row.author).toBe("ChrisCoons");
+    }
+  });
+
   it("a website result from another domain, or whose title does not name the bill, is left out of the website group", async () => {
     const foreign = { ...SITE, output: { ...SITE.output, results: [{ title: "Test row: the NO FAKES Act", url: "https://example.org/coons", publishedDate: "2025-05-01T00:00:00.000Z" }, { title: "Test row: another bill", url: "https://www.coons.senate.gov/news/x", publishedDate: "2025-05-01T00:00:00.000Z" }] } };
     const body = await (await call({ investigationId, nodeId: NODE, bioguideId: COONS }, { f: monid({ site: foreign }) })).json();
