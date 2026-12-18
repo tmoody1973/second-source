@@ -166,10 +166,12 @@ describe("search_lobbying with a bill number and other filters", () => {
     expect(uuids(r)).toEqual([MS.filing_uuid, MS_26.filing_uuid].sort());
   });
 
-  it("keeps the year: filing_year 2025 returns 2025 filings only", async () => {
+  // The CHIPS run (2026-12-18): the agent is told "filing_year 2021" to pick the 117th Congress, and the year then cut the list
+  // to 2021's Legislative Branch filings, so no CHIPS-era filer reached the map. The year picks the Congress; both years count.
+  it("a filing_year picks the Congress and never cuts the list to that one year: 2025 returns 2025 and 2026 filings", async () => {
     const { deps } = fakeLda([MS, MS_26, OTHER]);
     const r = await searchLobbying({ filing_year: 2025, filing_specific_lobbying_issues: "S. 1367" }, deps);
-    expect(uuids(r)).toEqual([MS.filing_uuid, OTHER.filing_uuid].sort());
+    expect(uuids(r)).toEqual([MS.filing_uuid, MS_26.filing_uuid, OTHER.filing_uuid].sort());
   });
 
   it("keeps the period, type, registrant, state and ids", async () => {
@@ -177,7 +179,7 @@ describe("search_lobbying with a bill number and other filters", () => {
     const only = async (q: LdaFilingQuery) => uuids(await searchLobbying({ ...q, filing_specific_lobbying_issues: "S. 1367" }, deps));
     expect(await only({ filing_period: "third_quarter" })).toEqual([MS.filing_uuid]);
     expect(await only({ filing_type: "Q3" })).toEqual([MS.filing_uuid]);
-    expect(await only({ client_state: "WA", filing_year: 2026 })).toEqual([MS_26.filing_uuid]);
+    expect(await only({ client_state: "WA", filing_year: 2026 })).toEqual([MS.filing_uuid, MS_26.filing_uuid].sort());
     expect(await only({ client_id: 33 })).toEqual([OTHER.filing_uuid]);
     expect(await only({ registrant_name: "a firm", client_id: 31 })).toEqual([MS.filing_uuid, MS_26.filing_uuid].sort());
   });

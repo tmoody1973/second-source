@@ -268,8 +268,10 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const bills: BillRef[] = asked.map((b) => ({ ...b, congress }));
   const years = yearsOf(congress);
   const found = await billFilings(bills, d);
-  // The Congress-wide list is fetched and cached once; the question's other filters and its year apply to it here (review I1).
-  const kept = found.result.status === "ok" ? found.result.rows.filter((f) => passes(f, q)) : [];
+  // The Congress-wide list is fetched and cached once; the question's other filters apply to it here (review I1). Its year only
+  // picks the Congress: the agent is told "filing_year 2021" for the 117th, and cutting to that year left only 2021's
+  // Legislative Branch filings of H.R. 4346, none from the CHIPS year (the CHIPS run, 2026-12-18).
+  const kept = found.result.status === "ok" ? found.result.rows.filter((f) => passes(f, { ...q, filing_year: undefined })) : [];
   const result: SourceResult<LdaFiling> =
     found.result.status !== "ok" ? found.result : kept.length === 0 && !found.result.truncated ? { status: "none", fetchedAt: found.result.fetchedAt } : { ...found.result, rows: kept };
   const r = shaped(result, "lda", filingRecord(d), filingView);
