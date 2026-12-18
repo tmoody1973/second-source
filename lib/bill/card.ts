@@ -119,12 +119,15 @@ export type BillCardInput = {
   readonly roster?: Roster;
 };
 
+/** The bill's page on Congress.gov. */
+export const billUrl = (b: BillRef): string => `https://www.congress.gov/bill/${ordinal(b.congress)}-congress/${PATH[b.type]}/${b.number}`;
+
 export function billCard({ nodeId, result, lobbying: counted, today, roster }: BillCardInput): BillTimelineProps {
   const ref = nodeId.startsWith("bill:") ? parseBillId(nodeId.slice(5)) : null;
   if (!ref) throw new Error(`not a bill node: ${nodeId}`);
   const [type, number, congress] = [ref.type, String(ref.number), ref.congress];
   const lobbying = quarters(counted);
-  const built = `https://www.congress.gov/bill/${ordinal(congress)}-congress/${PATH[type]}/${number}`;
+  const built = billUrl(ref);
   const head = { label: billNumberLabel(type, number), congress };
   if (result.status !== "ok") return { bill: { ...head, url: built }, status: result.status, ...(lobbying ? { lobbying } : {}) };
 
