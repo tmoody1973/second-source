@@ -62,8 +62,8 @@ export type StreamEvent =
   // `notDrawn` more on the forms read left off. Its lines passed the same record check as the model's.
   | { type: "records_map"; drawn: number; notDrawn: number }
   // A bill question's boxes are its clients ranked by how many forms name the bill (ruling 2, lib/bill/rank.ts): `shown` of them
-  // are on the map, `others` clients on the forms are not. A count of forms, never of money or importance.
-  | { type: "ranked"; shown: number; others: number }
+  // are on the map, of the `of` ranked; `others` clients on the forms are not. A count of forms, never of money or importance.
+  | { type: "ranked"; shown: number; of: number; others: number }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers

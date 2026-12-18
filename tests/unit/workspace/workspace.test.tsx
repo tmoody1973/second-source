@@ -69,7 +69,7 @@ describe("a map drawn from the records without the model", () => {
 // Ruling 2 (2026-12-18): a bill question's boxes are the clients with the most forms naming the bill, and the map's line says so,
 // as a count of forms, in either voice.
 describe("the clients drawn for a bill, ranked by forms", () => {
-  const e = { type: "ranked", shown: 12, others: 303 } as const;
+  const e = { type: "ranked", shown: 12, of: 12, others: 303 } as const;
   it("goes on the map's line in the official wording, in place of the filers-and-clients count", () => {
     expect(channelOf(e)).toBe("map");
     render(<MapStatus map={MAP} notices={[notice({ type: "records_map", drawn: 13, notDrawn: 303 }), notice(e)]} />);
@@ -79,6 +79,10 @@ describe("the clients drawn for a bill, ranked by forms", () => {
   it("and in plain words", () => {
     render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice(e)]} /></WordingProvider>);
     expect(screen.getByText("The 12 organizations with the most forms naming this bill; 303 others not drawn")).toBeTruthy();
+  });
+  it("a model that drew part of the ranked set: says which part, never 'the top 4' (live CHIPS run, 2026-12-18)", () => {
+    render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice({ type: "ranked", shown: 4, of: 12, others: 311 })]} /></WordingProvider>);
+    expect(screen.getByText("4 of the 12 organizations with the most forms naming this bill; 311 others not drawn")).toBeTruthy();
   });
 });
 

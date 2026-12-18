@@ -245,7 +245,7 @@ describe("POST /api/ask: the model draws from the ranked clients only", () => {
     const text = mapText(es);
     expect(text).toContain('"client:155665"');
     expect(text).not.toContain('"client:999"');
-    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, others: 8 });
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, of: 1, others: 8 });
   });
 });
 
@@ -271,7 +271,7 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
     expect(text).toContain('MapNode("client:155665", "organization", "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC"'); // the name as filed
     expect(text).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth", null, null, "[0-9-]+", [0-9.]+,/); // the amount is the filing's
     expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 2, notDrawn: 0 });
-    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, others: 0 });
+    expect(es.find((e) => e.type === "ranked")).toEqual({ type: "ranked", shown: 1, of: 1, others: 0 });
     expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
     expect(es.findIndex((e) => e.type === "records_map")).toBeLessThan(es.findIndex((e) => e.type === "model_paused"));
   });

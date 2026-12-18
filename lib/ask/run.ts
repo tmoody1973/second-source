@@ -163,7 +163,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
     if (tally.ranked) {
       const shown = [...tally.ranked.ids].filter((id) => tally.nodes.has(id)).length;
-      if (shown > 0) yield { type: "ranked", shown, others: tally.ranked.clients - shown };
+      if (shown > 0) yield { type: "ranked", shown, of: tally.ranked.ids.size, others: tally.ranked.clients - shown };
     }
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
@@ -413,7 +413,7 @@ async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bi
   const shown = ranked.top.filter((c) => t.nodes.has(`client:${c.client.id}`)).length;
   if (t.nodes.size > 0) {
     yield { type: "records_map", drawn: t.nodes.size, notDrawn: ranked.clients - shown };
-    yield { type: "ranked", shown, others: ranked.clients - shown };
+    yield { type: "ranked", shown, of: ranked.top.length, others: ranked.clients - shown };
   }
 }
 
