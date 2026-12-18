@@ -23,6 +23,7 @@ import { useReplay } from "@/lib/share/use-replay";
 import type { Segment } from "@/lib/share/replay";
 import type { ToolMap } from "@/components/testing/tool-context";
 import { ShareControl } from "./ShareControl";
+import { savedOn } from "@/lib/share/saved-on";
 import { outsideInPanel as outsideInPanelFor } from "@/lib/workspace/panel-root";
 import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
@@ -99,8 +100,6 @@ const NO_WEB: WebCaps = { search: false, check: false };
 /** A shared link (shares wave): the saved copy, drawn read-only. `savedAt`: when the link was made (ISO). */
 export type SavedView = { question: string; savedAt: string; segments: readonly Segment[] };
 
-/** "Dec 17, 2026", in Eastern time, the same on the server and in the browser. */
-export const savedOn = (iso: string): string => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }).format(new Date(iso));
 
 /** A shared link runs no tool: a check's button says so instead of sending anything. */
 const SAVED_COPY = "This is a saved copy. Open Second Source and ask the question to run checks.";

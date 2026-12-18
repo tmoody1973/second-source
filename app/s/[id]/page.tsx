@@ -3,8 +3,10 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { savedOn, Workspace } from "@/components/workspace/Workspace";
+import { Workspace } from "@/components/workspace/Workspace";
+import { savedOn } from "@/lib/share/saved-on";
 import { getDb } from "@/lib/db/client";
 import { readShare } from "@/lib/share/store";
 
@@ -13,6 +15,7 @@ const IMAGE = { url: "/og-share.png", width: 1200, height: 630, alt: "Second Sou
 /** The preview a pasted link shows: the question, and the bill's title from its Congress.gov record when the answer has one. */
 export async function generateMetadata({ params }: PageProps<"/s/[id]">): Promise<Metadata> {
   const { id } = await params;
+  await connection(); // read at request time: a link can be deleted, and the database driver opens a socket
   const saved = await readShare(getDb(), id);
   if (!saved) return { title: "Link not found | Second Source", robots: { index: false } };
   const h = await headers();
@@ -32,6 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[id]">): Promis
 
 async function Saved({ params }: { params: PageProps<"/s/[id]">["params"] }) {
   const { id } = await params;
+  await connection();
   const saved = await readShare(getDb(), id);
   if (!saved) notFound();
   return <Workspace saved={{ question: saved.snapshot.question, savedAt: saved.savedAt, segments: saved.snapshot.segments }} />;
