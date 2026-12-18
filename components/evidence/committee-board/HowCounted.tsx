@@ -51,7 +51,7 @@ function CrossCheck({ c, labels }: { c: D["pacCrossCheck"]; labels: P["labels"] 
   if (c === null) return null;
   return (
     <Part title={c.label}>
-      <List items={c.rows.map((r) => <span key={r.bioguideId}>{`${r.name}: `}{r.amountUsd === null ? labels.couldNotCheck : <span className={MONO}>{formatUsd(r.amountUsd)}</span>}</span>)} />
+      <List items={c.rows.map((r) => <span key={r.bioguideId}>{`${r.name}: `}{r.amountUsd === null ? labels.couldNotCheck : r.amountUsd === 0 ? labels.none : <span className={MONO}>{formatUsd(r.amountUsd)}</span>}</span>)} />
     </Part>
   );
 }

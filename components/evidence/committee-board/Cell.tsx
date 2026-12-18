@@ -8,6 +8,10 @@ import { BADGE, MONO, NOTE, formatUsd } from "../style";
 
 export type FigureCell = Extract<BoardCell | PacCell, { kind: "figure" }>;
 
+const Words = ({ text, strong = false }: { text: string; strong?: boolean }) => (
+  <span className={`block text-[13px] ${strong ? "font-semibold text-bone" : "text-bone"}`}>{text}</span>
+);
+
 /** The filings behind a figure: one chip, or a count that opens to every row with its date, amount and link. */
 export function Rows({ rows }: { rows: readonly BoardSourceRow[] }) {
   const [only] = rows;
@@ -27,8 +31,10 @@ export function Rows({ rows }: { rows: readonly BoardSourceRow[] }) {
   );
 }
 
-/** A channel's own sum and its rows. No amount when nothing was counted: the unlinked count says what was found. */
+/** A channel's own sum and its rows. No amount when nothing was counted: the unlinked count says what was found, and with
+ *  nothing found at all it says "no records found" (a shared joint committee whose reports carry no counted row). */
 export function Figure({ cell, labels }: { cell: Omit<FigureCell, "kind" | "recipients">; labels: BoardLabels }) {
+  if (cell.rowCount === 0 && cell.unlinkedRows === 0) return <Words text={cell.partial ? labels.partialNone : labels.none} />;
   return (
     <span className="flex flex-col items-start gap-1">
       {cell.rowCount > 0 ? <span className={`${MONO} text-[14px] text-bone`}>{formatUsd(cell.amountUsd)}</span> : null}
@@ -38,10 +44,6 @@ export function Figure({ cell, labels }: { cell: Omit<FigureCell, "kind" | "reci
     </span>
   );
 }
-
-const Words = ({ text, strong = false }: { text: string; strong?: boolean }) => (
-  <span className={`block text-[13px] ${strong ? "font-semibold text-bone" : "text-bone"}`}>{text}</span>
-);
 
 /** A could-not-check note already opens with "Could not check" (lib/money/board/words.ts); if one ever does not, the label leads. */
 const unchecked = (note: string, labels: BoardLabels) =>
@@ -53,7 +55,7 @@ export function CellView({ cell, labels }: { cell: BoardCell | PacCell; labels: 
       return (
         <span className="flex flex-col items-start gap-1">
           <Figure cell={cell} labels={labels} />
-          {"recipients" in cell
+          {"recipients" in cell && cell.sourceRefs.length > 1 // one row: its chip already names the receiving committee
             ? cell.recipients.map((r) => (
                 <span key={r.committeeId} className={NOTE}>
                   {`${r.name} (${r.committeeId})`}

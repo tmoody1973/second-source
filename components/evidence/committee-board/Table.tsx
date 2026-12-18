@@ -12,17 +12,18 @@ type Column = CommitteeBoardProps["columns"][number];
 
 const SORT_BTN =
   "inline-flex min-h-11 items-center gap-1 text-left font-mono text-xs font-bold uppercase tracking-[0.06em] text-bone underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
-const STICKY = "sticky left-0 z-[1] bg-panel";
+// The inset line is the scroll edge: what scrolls under the member column reads as cut off, not as stray marks.
+const STICKY = "sticky left-0 z-[1] bg-panel shadow-[inset_-1px_0_0_var(--rule)]";
 
 function SortHead({ label, by, active, onSort, tag, first = false }: { label: string; by: SortKey; active: boolean; onSort: (k: SortKey) => void; tag?: string | null; first?: boolean }) {
   const order = by === "name" ? "ascending" : "descending";
   return (
-    <th scope="col" aria-sort={active ? order : undefined} className={`${HEAD} ${first ? `${STICKY} w-[9.5rem]` : "min-w-[8.5rem]"}`}>
+    <th scope="col" aria-sort={active ? order : undefined} className={`${HEAD} ${first ? `${STICKY} w-[6.5rem]` : "min-w-[6rem]"}`}>
       <button type="button" onClick={() => onSort(by)} aria-label={`Sort by ${label}`} className={SORT_BTN}>
         <span>{label}</span>
         <span aria-hidden="true" className={active ? "text-coral" : "text-mute"}>{active ? (by === "name" ? "↑" : "↓") : "↕"}</span>
       </button>
-      {tag ? <span className={`${BADGE} mt-1 block w-fit normal-case`}>{tag}</span> : null}
+      {tag ? <span className="mt-1 block"><span className={`${BADGE} normal-case`}>{tag}</span></span> : null}
     </th>
   );
 }
@@ -64,7 +65,7 @@ export function BoardTable({ p, title }: { p: CommitteeBoardProps; title: string
   return (
     <div className="flex flex-col gap-2">
       <div role="region" aria-label={`${title}: one row per seat`} tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
-        <table className="w-full min-w-[34rem] border-collapse text-left text-[13px]">
+        <table className="w-full min-w-[24.5rem] border-collapse text-left text-[13px]">
           <thead>
             <tr>
               <SortHead label="Member" by="name" active={sort === "name"} onSort={onSort} first />
@@ -85,6 +86,7 @@ export function BoardTable({ p, title }: { p: CommitteeBoardProps; title: string
           </tbody>
         </table>
       </div>
+      <p className={`m-0 sm:hidden ${NOTE}`}>Scroll the table sideways to see every column.</p>
       <p role="status" className={NOTE}>{sortedBy ? `Sorted by ${sortedBy}. Press it again for the alphabetical order.` : ""}</p>
     </div>
   );

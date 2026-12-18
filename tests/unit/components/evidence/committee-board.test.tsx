@@ -187,6 +187,15 @@ describe("the PAC question", () => {
     expect(b.container.textContent).toContain(yes.pacQuestion.answerText);
   });
 
+  it("once answered, the question folds to one closed line with the answer; the evidence stays inside", () => {
+    const p = props("recorded", true);
+    const { container } = draw(p);
+    const d = [...container.querySelectorAll("details")].find((x) => x.querySelector(":scope > summary")?.textContent?.includes(p.pacQuestion.question)) as HTMLDetailsElement;
+    expect(d.open).toBe(false);
+    expect(d.querySelector(":scope > summary")!.textContent).toContain(p.pacQuestion.answerText);
+    for (const s of p.pacQuestion.sources) expect(d.textContent).toContain(s.text);
+  });
+
   it("before anyone answers, the PAC column's 'as the PAC filed it' is not shown as a claim", () => {
     const p = props("recorded", null);
     const { container } = draw(p);
@@ -204,6 +213,7 @@ describe("the blocks under the table", () => {
     const shared = getByRole("region", { name: /shared joint committee/i });
     expect(shared.textContent).toContain("NRSC VICTORY");
     expect(shared.textContent).toContain(p.shared.note);
+    expect(shared.textContent).toContain("No records found"); // NRSC VICTORY's reports carry no counted row: said, never blank
     cleanup();
     const un = props("jointUnread");
     if (un.shared.result.kind !== "could_not_check") throw new Error("expected could_not_check");
@@ -220,6 +230,8 @@ describe("the blocks under the table", () => {
     for (const e of p.details.employersAsFiled) expect(how.textContent).toContain(e.employer);
     expect(how.textContent).toContain("AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC");
     expect(how.textContent).toContain(p.details.pacCrossCheck!.label);
+    expect(p.details.pacCrossCheck!.rows.find((r) => r.bioguideId === "S001184")!.amountUsd).toBe(0);
+    expect(how.textContent).not.toMatch(/Tim Scott: \$0/); // a receiving side that reported nothing reads as no records found
     if (p.details.giftsMatchingNoMember.kind !== "checked") throw new Error("expected checked");
     expect(how.textContent).toContain(String(p.details.giftsMatchingNoMember.count));
   });
