@@ -18,12 +18,13 @@ export function actQuery(question: string): { phrase: string } | null {
   const lead = LEAD.exec(q);
   const rest = (lead ? q.slice(lead[0].length) : q).replace(/[\s?.!]+$/, "").trim();
   if (rest === "") return null;
+  // Any other question ("Who newly lobbied on the NO FAKES Act in 2025?") asks more than which bill: as typed.
+  if (!lead && (q.includes("?") || QUESTION_START.test(q))) return null;
   if (NAMES_A_MEASURE.test(rest)) return { phrase: rest };
   const words = rest.split(/\s+/);
   if (words.length > MAX_TOPIC_WORDS) return null;
   // "who lobbied on insulin prices": a topic in lower case. "Who lobbies for Anthropic?" names a company: as typed.
   if (lead) return /[A-Z]/.test(rest) ? null : { phrase: rest };
-  if (q.includes("?") || QUESTION_START.test(q)) return null;
   // A bare name ("Anthropic", "Sen. Maria Cantwell") is a person or company; a topic has a word in lower case ("AI voice cloning").
   return words.every((w) => /^[^a-z]*[A-Z]/.test(w)) ? null : { phrase: rest };
 }

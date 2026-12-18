@@ -26,6 +26,8 @@ describe("actQuery: does the question name an act or a topic instead of a bill n
     "OpenAI",
     "Sen. Maria Cantwell",
     "Which firms did Microsoft hire in 2024?",
+    "Who newly lobbied on the NO FAKES Act in 2025?",
+    "What did the CHIPS Act fund?",
     "",
     "   ",
   ])("%s → the question goes as typed", (q) => {
