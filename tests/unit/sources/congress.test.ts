@@ -72,7 +72,7 @@ describe("getBill", () => {
   });
 
   it("a 500 is could not check", async () => {
-    const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: async () => new Response("{}", { status: 500 }) });
+    const r = await getBill({ congress: 119, type: "s", number: 1 }, { fetchImpl: async () => new Response("{}", { status: 500 }), sleepImpl: async () => {} });
     expect(r).toMatchObject({ status: "could_not_check", source: "congress", reason: "server_error" });
   });
 

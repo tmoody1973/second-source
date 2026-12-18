@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { getJson, redactUrl } from "@/lib/sources/http";
+import { beforeEach, describe, expect, it } from "vitest";
+import { getJson, onWait, redactUrl, resetHttpState } from "@/lib/sources/http";
 
 const url = new URL("https://lda.gov/api/v1/filings/");
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -7,13 +7,15 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
 const noSleep = async () => {};
 
 describe("getJson", () => {
+  beforeEach(() => resetHttpState());
+
   it("retries once after a 429 and returns ok", async () => {
     const replies = [json({}, 429, { "Retry-After": "0" }), json({ results: [{ a: 1 }] })];
     const r = await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: noSleep });
     expect(r.status).toBe("ok");
   });
 
-  it("gives up after two 429s and names the source", async () => {
+  it("gives up after three 429s and names the source", async () => {
     const r = await getJson("lda", url, {}, {
       fetchImpl: async () => json({}, 429, { "Retry-After": "2" }),
       sleepImpl: noSleep,
@@ -21,9 +23,53 @@ describe("getJson", () => {
     expect(r).toMatchObject({ status: "could_not_check", source: "lda", reason: "rate_limited", httpStatus: 429, retryAfterSec: 2 });
   });
 
-  it("maps a 504 to server_error", async () => {
-    const r = await getJson("fec", url, {}, { fetchImpl: async () => json({}, 504), sleepImpl: noSleep });
+  it("maps a 504 to server_error after two retries with a growing wait", async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const r = await getJson("fec", url, {}, { fetchImpl: async () => (calls++, json({}, 504)), sleepImpl: async (ms) => void waits.push(ms) });
     expect(r).toMatchObject({ status: "could_not_check", source: "fec", reason: "server_error", httpStatus: 504 });
+    expect(calls).toBe(3);
+    expect(waits).toEqual([1000, 3000]);
+  });
+
+  it("answers after a 502 when the retry succeeds", async () => {
+    const replies = [json({}, 502), json({ results: [{ a: 1 }] })];
+    const r = await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: noSleep });
+    expect(r.status).toBe("ok");
+  });
+
+  it("honors Retry-After up to 60 seconds, and says so to whoever listens", async () => {
+    const heard: number[] = [];
+    const off = onWait("lda", (s) => heard.push(s));
+    const waits: number[] = [];
+    const replies = [json({}, 429, { "Retry-After": "46" }), json({ results: [{ a: 1 }] })];
+    const r = await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: async (ms) => void waits.push(ms) });
+    off();
+    expect(r.status).toBe("ok");
+    expect(heard).toEqual([46]);
+    expect(waits.some((ms) => ms > 45_000 && ms <= 46_000)).toBe(true);
+  });
+
+  it("does not hold a page for a wait past 60 seconds", async () => {
+    let calls = 0;
+    const r = await getJson("lda", url, {}, { fetchImpl: async () => (calls++, json({}, 429, { "Retry-After": "90" })), sleepImpl: noSleep });
+    expect(r).toMatchObject({ status: "could_not_check", reason: "rate_limited", retryAfterSec: 90 });
+    expect(calls).toBe(1);
+  });
+
+  it("one 429 pauses every other request to the same source until the wait is over", async () => {
+    const waits: number[] = [];
+    const sleepImpl = async (ms: number) => void waits.push(ms);
+    const first = [json({}, 429, { "Retry-After": "30" }), json({ results: [{ a: 1 }] })];
+    await getJson("lda", url, {}, { fetchImpl: async () => first.shift()!, sleepImpl });
+    waits.length = 0;
+    // Another page asked right after: it waits out what is left of the 30 s before it is sent.
+    await getJson("lda", url, {}, { fetchImpl: async () => json({ results: [{ a: 1 }] }), sleepImpl });
+    expect(waits.some((ms) => ms > 25_000)).toBe(true);
+    // Another source is not held.
+    waits.length = 0;
+    await getJson("fec", url, {}, { fetchImpl: async () => json({ results: [{ a: 1 }] }), sleepImpl });
+    expect(waits.filter((ms) => ms > 1000)).toEqual([]);
   });
 
   it("maps a 422 to bad_request", async () => {
@@ -48,8 +94,11 @@ describe("getJson", () => {
       new Promise((_res, rej) => {
         init?.signal?.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")));
       });
-    const r = await getJson("lda", url, {}, { fetchImpl: hang, timeoutMs: 20 });
+    let calls = 0;
+    const counted: typeof fetch = (u, init) => (calls++, hang(u, init));
+    const r = await getJson("lda", url, {}, { fetchImpl: counted, timeoutMs: 20, sleepImpl: noSleep });
     expect(r).toMatchObject({ status: "could_not_check", source: "lda", reason: "timeout" });
+    expect(calls).toBe(3);
   });
 });
 

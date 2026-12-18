@@ -51,7 +51,7 @@ describe("searchBills", () => {
 
   it("no match anywhere is none; a source that does not answer is could_not_check; no key is could_not_check", async () => {
     expect((await searchBills(["zzzz"], 119, { fetchImpl: fake(() => ({ results: [] })).fetchImpl })).status).toBe("none");
-    expect(await searchBills(["insulin"], 119, { fetchImpl: fake(() => 503).fetchImpl })).toMatchObject({ status: "could_not_check", source: "govinfo" });
+    expect(await searchBills(["insulin"], 119, { fetchImpl: fake(() => 503).fetchImpl, sleepImpl: async () => {} })).toMatchObject({ status: "could_not_check", source: "govinfo" });
     vi.stubEnv("CONGRESS_API_KEY", "");
     expect(await searchBills(["insulin"], 119, { fetchImpl: fake(() => ({ results: [] })).fetchImpl })).toMatchObject({ status: "could_not_check", source: "govinfo" });
   });

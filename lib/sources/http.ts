@@ -7,7 +7,50 @@ const LIMITS: Partial<Record<SourceName, { max: number; windowMs: number }>> = {
   fec: { max: 1000, windowMs: 3_600_000 },
 };
 const buckets = new Map<SourceName, Bucket>();
-const MAX_RETRY_WAIT_SEC = 30;
+/**
+ * The longest Retry-After a page is held for. lda.gov asked for 38 s and 46 s in Task 27; a first answer waits up to 60 s for
+ * its bill count, and a count that runs past its wait still fills the cache for the next open. Past this, the page is
+ * "could not check" and the search keeps what it already read (lib/sources/lda.ts).
+ */
+export const MAX_RETRY_WAIT_SEC = 60;
+/** 429s answered by waiting, then the page is given up. */
+const MAX_429_RETRIES = 2;
+/** Waits before each retry of a timeout, a dropped connection or a 5xx: two retries, then the page is given up. */
+const BACKOFF_MS = [1000, 3000] as const;
+/**
+ * One gate per source for this process: a 429 on any request holds every other request to that source until the wait is over,
+ * so the other pages of a search do not each run into the same limit. ponytail: per process; the eve agent and the Next server
+ * each keep their own, and lda.gov's limit is per key across both.
+ */
+const pausedUntil = new Map<SourceName, number>();
+const listeners = new Map<SourceName, Set<(sec: number) => void>>();
+
+/** Calls `fn` with the seconds a source asked this process to wait, each time a 429 starts or lengthens the pause. */
+export function onWait(source: SourceName, fn: (sec: number) => void): () => void {
+  const set = listeners.get(source) ?? new Set();
+  set.add(fn);
+  listeners.set(source, set);
+  return () => void set.delete(fn);
+}
+
+/** Clears the limiter and the gates (tests only). */
+export function resetHttpState(): void {
+  buckets.clear();
+  pausedUntil.clear();
+}
+
+/** Holds the request until the source's pause, if any, is over. */
+async function gate(source: SourceName, sleep: (ms: number) => Promise<void>): Promise<void> {
+  const ms = (pausedUntil.get(source) ?? 0) - Date.now();
+  if (ms > 0) await sleep(ms);
+}
+
+function pause(source: SourceName, sec: number): void {
+  const until = Date.now() + sec * 1000;
+  if (until <= (pausedUntil.get(source) ?? 0)) return;
+  pausedUntil.set(source, until);
+  for (const fn of listeners.get(source) ?? []) fn(sec);
+}
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -59,29 +102,37 @@ async function attempt(
 }
 
 /**
- * GET one URL as JSON. On success the single row is the parsed body, unless the
- * body has an empty `results` array, which is "none". One retry on 429.
+ * GET one URL as JSON. On success the single row is the parsed body, unless the body has an empty `results` array, which is
+ * "none". A 429 pauses the source (see `gate`) for its Retry-After, up to MAX_RETRY_WAIT_SEC, and is tried again twice; a
+ * timeout, dropped connection or 5xx is tried again twice after 1 s and 3 s.
  */
 export async function getJson(
   source: SourceName, url: URL, init: RequestInit, opts: GetJsonOpts = {},
 ): Promise<SourceResult<unknown>> {
   const { timeoutMs = 20_000, fetchImpl = fetch, sleepImpl = realSleep, list = false } = opts;
-  let retried = false;
+  let limited = 0;
+  let failed = 0;
   for (;;) {
+    await gate(source, sleepImpl);
     await takeToken(source, sleepImpl);
     const res = await attempt(source, url, init, timeoutMs, fetchImpl);
-    if (res === "timeout") return { status: "could_not_check", source, reason: "timeout" };
-    if (res === "network") return { status: "could_not_check", source, reason: "server_error" };
-    if (res.status === 429) {
-      const wait = retryAfterSec(res);
-      if (retried || wait > MAX_RETRY_WAIT_SEC) {
-        return { status: "could_not_check", source, reason: "rate_limited", httpStatus: 429, retryAfterSec: wait };
+    if (res === "timeout" || res === "network" || res.status >= 500) {
+      const wait = BACKOFF_MS[failed++];
+      if (wait === undefined) {
+        if (res === "timeout") return { status: "could_not_check", source, reason: "timeout" };
+        return { status: "could_not_check", source, reason: "server_error", ...(res === "network" ? {} : { httpStatus: res.status }) };
       }
-      retried = true;
-      await sleepImpl(wait * 1000);
+      await sleepImpl(wait);
       continue;
     }
-    if (res.status >= 500) return { status: "could_not_check", source, reason: "server_error", httpStatus: res.status };
+    if (res.status === 429) {
+      const wait = retryAfterSec(res);
+      if (limited++ >= MAX_429_RETRIES || wait > MAX_RETRY_WAIT_SEC) {
+        return { status: "could_not_check", source, reason: "rate_limited", httpStatus: 429, retryAfterSec: wait };
+      }
+      pause(source, wait);
+      continue;
+    }
     if (!res.ok) return { status: "could_not_check", source, reason: "bad_request", httpStatus: res.status };
     let body: unknown;
     try {
