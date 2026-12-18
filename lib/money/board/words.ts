@@ -1,0 +1,148 @@
+// Every fixed sentence the committee board says, in two wordings: detailed, and plain for the "Everyone" setting. Both say the
+// same facts; plain never drops a caveat (a key missing a plain line does not compile). Records and dates only (rule 4): never
+// "received money", "donated by", "influence", "lobbied for" or "against", nothing about a hearing or a vote. Pure.
+import { LOBBYIST_RULE, PAC_LABEL, UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE } from "@/lib/money/channels";
+import type { BoardLabels, CaveatKey } from "@/lib/openui/committee-board-schema";
+
+type Two = readonly [detailed: string, plain: string];
+const pick = (t: Two, plain: boolean): string => (plain ? t[1] : t[0]);
+
+export type Ctx = { company: string; seats: number; rosterAsOf: string; nearClients: number };
+
+const CAVEATS: Record<CaveatKey, (c: Ctx) => Two> = {
+  could_not_check: () => [
+    "Some cells say could not check: the source did not answer, or nothing could be asked of it. Those are not zeros.",
+    "Some boxes say could not check. That means the records could not be read, not that there are none.",
+  ],
+  partial: () => [
+    "Some figures are partial: a read was cut short (a page limit, or a lobbyist's reports could not be read), so a figure may be low.",
+    "Some numbers are marked partial: not every record could be read, so the real number may be higher.",
+  ],
+  near_client: (c) => [
+    `${c.nearClients} lobbying client record(s) lda.gov's search returned are not ${c.company}'s by name; their lobbyists are not counted.`,
+    `Some lobbying clients with names like ${c.company}'s are not counted. They are listed under how this was counted.`,
+  ],
+  shared: () => [
+    "Joint committees that transferred to more than one member are shown once, apart, and credited to no single member.",
+    "Some joint fundraising committees transferred funds to several senators' committees. They are shown once, on their own, under no one senator.",
+  ],
+  unattributed: () => [`${UNATTRIBUTED_LABEL}. ${UNATTRIBUTED_NOTE}`, `${UNATTRIBUTED_LABEL}. ${UNATTRIBUTED_NOTE}`],
+  pac_unconfirmed: (c) => [
+    `The PAC column waits for a person to confirm the PAC: its tie to ${c.company} is a name match, not a shared id.`,
+    `The PAC's gifts are not shown until you confirm it is ${c.company}'s PAC.`,
+  ],
+  pac_declined: (c) => [
+    "A person answered no to the PAC question, so no figure from that PAC is shown.",
+    `You said this PAC is not ${c.company}'s, so its gifts are not shown.`,
+  ],
+  name_on_form: () => [
+    "Lobbyists' gifts are tied to a member by the name written on the form, not by an id.",
+    "For lobbyists' gifts, the senator is matched by the name written on the form.",
+  ],
+  near: () => [
+    "Lobbyists' gifts whose form has only a member's last name are listed apart for you to judge and are not counted.",
+    "Some lobbyists' gifts only share a senator's last name. They are listed for you to check and are not counted.",
+  ],
+  unlinked: () => ["Rows with no filing link are listed and not counted.", "Records that do not link to a filing are listed but not counted."],
+  unread_lobbyists: () => [
+    "Some lobbyists' reports could not be read; what they gave is unknown.",
+    "Some lobbyists' reports could not be read, so their gifts are unknown.",
+  ],
+  sponsored: () => [
+    "Some PAC gifts went to a committee the member sponsors (a leadership PAC), not to the campaign; that committee is named.",
+    "Some PAC gifts went to a separate committee the senator sponsors, not the campaign. That committee is named.",
+  ],
+  apart: () => [
+    "Memo lines, lobbyists' gifts dated before the lobbyist was first named, and other LD-203 item types are listed apart with their own sums.",
+    "Some records are a different kind (memo lines, gifts from before a lobbyist was named, other report items). They are listed on their own.",
+  ],
+};
+
+export const caveatText = (key: CaveatKey, c: Ctx, plain: boolean): string => pick(CAVEATS[key](c), plain);
+
+export function labels(plain: boolean): BoardLabels {
+  return {
+    none: "No records found",
+    partialNone: pick(["None in the part that was read; the read was cut short, so this is not \"no records found\"", "None found so far, but not every record could be read"], plain),
+    couldNotCheck: "Could not check",
+    waiting: "Waiting for you to confirm the PAC",
+    notConfirmed: pick(["Not shown: a person answered that this PAC is not the company's", "Not shown: you said this PAC is not the company's"], plain),
+    partial: pick(["Partial: the read was cut short", "Partial: not every record could be read"], plain),
+    viaJoint: "via joint committee",
+    nameOnForm: "name on form",
+    sponsored: "committee sponsored by this member",
+    unlinked: pick(["rows with no filing link, not counted", "records with no link to a filing, not counted"], plain),
+  };
+}
+
+export function columns(company: string, plain: boolean) {
+  return [
+    { key: "employees" as const, heading: "Employee gifts", tag: null, says: pick([
+      `Gifts from people who list ${company} as employer, on the member's own committees (FEC Schedule A)`,
+      `Gifts from people who wrote ${company} as their employer, to the senator's own committees`,
+    ], plain) },
+    { key: "pac" as const, heading: "PAC", tag: null, says: pick([
+      `From the PAC, ${PAC_LABEL} (its own Schedule B)`,
+      `Gifts the PAC reported to the senator's committees, ${PAC_LABEL}`,
+    ], plain) },
+    { key: "lobbyists" as const, heading: "Lobbyists' gifts", tag: "name on form", says: pick([
+      `Campaign gifts on or after the lobbyist was first named on ${company}'s forms (LD-203 reports, by lobbyist id)`,
+      `Campaign gifts by lobbyists named on ${company}'s lobbying forms, made after they were first named; the senator is matched by the name on the form`,
+    ], plain) },
+  ];
+}
+
+/** Why a cell could not be checked, for the screen: the data layer's own words, or a plain line by its fixed code. */
+export function uncheckedNote(reason: string, detail: string | undefined, plain: boolean): string {
+  if (!plain) return `Could not check: ${detail ?? reason}.`;
+  if (reason === "no_candidate_id") return "Could not check: the public members list gives no FEC id for this senator, so FEC was not asked. This is not a zero.";
+  if (reason === "not_in_legislators") return "Could not check: this seat is not in the public members list, so nothing was asked. This is not a zero.";
+  return "Could not check: the records could not be read this time. This is not a zero.";
+}
+
+export const SHARED_NOTE: Two = [
+  "Joint fundraising committees that transferred to the committees of more than one member: each with its own sum, credited to no one member.",
+  "Joint fundraising committees that transferred funds to several senators' committees. Each is shown once, with its own sum, under no one senator.",
+];
+export const APART_NOTE: Two = [
+  "Each with its own sum, never added to a column: memo lines (memo code X), lobbyists' gifts dated before the lobbyist was first named, and other LD-203 item types.",
+  "Each with its own sum and never added to a column: memo lines, lobbyists' gifts from before they were named, and other kinds of report items.",
+];
+export const CROSS_CHECK_LABEL: Two = [
+  "The PAC's gifts as the receiving committees filed them (their Schedule A): a cross-check, never added",
+  "The same PAC gifts as the senators' committees reported them: a check only, never added",
+];
+
+export function howCounted(plain: boolean): string[] {
+  return plain
+    ? [
+        "Employee gifts: FEC matches employers by words, so every spelling found is listed with its count.",
+        "Memo lines and records with no link to a filing are not counted.",
+        "PAC: from the PAC's own report, matched to each senator's committee by FEC id.",
+        "Lobbyists' gifts: only campaign gifts made after the company's forms first name the lobbyist are counted.",
+      ]
+    : [
+        "Employee gifts: OpenFEC matches the employer by words; every spelling found is listed with its row count.",
+        "Memo lines (memo code X) and rows with no filing link are not counted.",
+        "PAC: the PAC's own Schedule B, each row matched to a member's committee by the recipient committee id the PAC filed.",
+        LOBBYIST_RULE,
+      ];
+}
+
+export function footerLines(c: Ctx, plain: boolean): string[] {
+  return plain
+    ? [
+        `The ${c.seats} senators on this committee as of ${c.rosterAsOf}, from the public congress-legislators list. This is not a list of who spoke at any hearing.`,
+        "That date is when the congress-legislators snapshot in this app was taken.",
+        "The three kinds of money are never added together.",
+        "Names are in alphabetical order, not ranked.",
+      ]
+    : [
+        `${c.seats} seats as listed by congress-legislators on ${c.rosterAsOf}; not a record of who spoke at any hearing.`,
+        "The date is the congress-legislators snapshot's own date (the roster bundled with the app).",
+        "The three columns are never added.",
+        "Alphabetical by last name; not a ranking.",
+      ];
+}
+
+export { pick, type Two };

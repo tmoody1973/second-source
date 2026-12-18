@@ -1,0 +1,206 @@
+// The committee board's props (one Senate committee's seats against one company's money records). Every value is written by the
+// server from records already read (lib/money/board); the component is never offered to the model. Three columns, never added:
+// no field here sums one channel with another, and a channel that could not be read has no amount (rule 5). Records and dates
+// only (rule 4): the text says what a filing shows, never why.
+import { z } from "zod";
+import { recordRef } from "./evidence-schema";
+
+const usd = z.number();
+const count = z.number().int().min(0);
+const bioguideId = z.string().regex(/^[A-Z]\d{6}$/);
+const partial = z.literal(true).optional();
+
+/** One counted row: its record, its own filing address as the record carries it (FEC image or lda.gov form), never built. */
+export const boardSourceRow = z.object({
+  ref: recordRef,
+  url: z.string().url(),
+  amountUsd: usd,
+  date: z.string().nullable(),
+  /** What the row is, from the record: the receiving committee as filed, or the lobbyist and the payee on the form. */
+  label: z.string(),
+});
+
+const figureFields = {
+  kind: z.literal("figure"),
+  /** The channel's own sum of `sourceRefs`, nothing else. */
+  amountUsd: usd,
+  rowCount: count,
+  sourceRefs: z.array(boardSourceRow),
+  /** Rows of this channel with no filing link: listed in details, in neither the amount nor the count. */
+  unlinkedRows: count,
+  partial,
+};
+const figure = z.object(figureFields);
+/** The source answered and nothing was found; `partial`: the read was cut short, so this is not "no records found". */
+const none = z.object({ kind: z.literal("none"), partial });
+/** The source did not answer or could not be asked: no amount. `reason`: the data layer's code or words; `note`: for the screen. */
+const couldNotCheck = z.object({ kind: z.literal("could_not_check"), reason: z.string(), note: z.string() });
+
+export const boardCell = z.discriminatedUnion("kind", [figure, none, couldNotCheck]);
+
+export const pacRecipient = z.object({
+  committeeId: z.string(),
+  /** The receiving committee's own name as FEC files it. */
+  name: z.string(),
+  /** FEC files the member as this committee's sponsor (a leadership PAC), not as its candidate (decision 057). */
+  sponsoredByMember: z.boolean(),
+});
+export const pacCell = z.discriminatedUnion("kind", [
+  z.object({ ...figureFields, recipients: z.array(pacRecipient) }),
+  none,
+  couldNotCheck,
+  /** No person has answered the PAC question yet. */
+  z.object({ kind: z.literal("waiting_for_confirmation") }),
+  /** A person answered no: nothing from this PAC is shown, including what was read before the answer. */
+  z.object({ kind: z.literal("not_confirmed") }),
+]);
+
+export const boardRow = z.object({
+  bioguideId,
+  name: z.string(),
+  party: z.string().nullable(),
+  state: z.string().nullable(),
+  /** The roster's title on this committee ("Chairman"), if any. */
+  title: z.string().nullable(),
+  employees: boardCell,
+  /** The employee column's second line: gifts to joint committees that transferred only to this member, by their own name and id. */
+  viaJoint: z.object({
+    cell: boardCell,
+    committees: z.array(z.object({ committeeId: z.string(), name: z.string(), amountUsd: usd, rowCount: count })),
+  }),
+  pac: pacCell,
+  lobbyists: boardCell,
+});
+
+const COLUMN = z.enum(["employees", "pac", "lobbyists"]);
+const ROW_COLUMN = z.enum(["employees", "viaJoint", "pac", "lobbyists"]);
+
+/** Rows set apart with their own sum, never added: memo lines, lobbyists' gifts dated before they were named, other LD-203 types. */
+export const apartLine = z.object({
+  bioguideId,
+  name: z.string(),
+  column: ROW_COLUMN,
+  kind: z.enum(["memo", "before_named", "other_type"]),
+  /** lda.gov's own name for an other item type. */
+  type: z.string().nullable(),
+  amountUsd: usd,
+  rowCount: count,
+  sourceRefs: z.array(boardSourceRow),
+});
+
+export const sharedCommittee = z.object({
+  committeeId: z.string(),
+  name: z.string(),
+  /** How many of this committee's members' own committees it transferred to, by FEC id; no member is named or credited. */
+  membersTransferredTo: count,
+  amountUsd: usd,
+  rowCount: count,
+  sourceRefs: z.array(boardSourceRow),
+  unlinkedRows: count,
+  partial,
+  memo: z.object({ amountUsd: usd, rowCount: count, sourceRefs: z.array(boardSourceRow) }).nullable(),
+});
+
+export const unattributedCommittee = z.object({
+  committeeId: z.string(),
+  committeeName: z.string(),
+  designation: z.string(),
+  amountUsd: usd,
+  rowCount: count,
+  sourceRefs: z.array(boardSourceRow),
+  unlinkedRows: count,
+});
+
+export const boardDetails = z.object({
+  employersAsFiled: z.array(z.object({ employer: z.string(), rows: count })),
+  /** Client records lda.gov's search returned whose name is not the company's: their lobbyists are not counted. */
+  nearClients: z.array(z.object({ id: z.number().int(), name: z.string() })),
+  /** Lobbyists' gifts whose form has only the member's last name: for the person to decide, never counted. */
+  near: z.array(z.object({
+    bioguideId, name: z.string(), lobbyist: z.string(), why: z.string(), amountUsd: usd, date: z.string().nullable(), ref: recordRef, url: z.string().url().nullable(),
+  })),
+  /** Rows with no filing link, by member and column (or by shared committee, `bioguideId` null). */
+  unlinked: z.array(z.object({ bioguideId: bioguideId.nullable(), name: z.string(), column: z.enum(["employees", "viaJoint", "pac", "lobbyists", "shared"]), count, refs: z.array(recordRef) })),
+  unreadLobbyists: z.array(z.object({ id: z.number().int(), name: z.string(), reason: z.string() })),
+  /** LD-203 lines since the start date that name no member of this committee: counted, not listed. */
+  giftsMatchingNoMember: count,
+  /** The PAC's gifts as the receiving committees filed them (their Schedule A): a cross-check only, never added. Null until a
+   *  person confirms the PAC. `amountUsd` null: that side could not be read. */
+  pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), amountUsd: usd.nullable() })) }).nullable(),
+  /** Joint committees FEC links to no member (decision 056), in the closed section: the label and a count, never a sum. */
+  unattributed: z.object({
+    label: z.string(),
+    note: z.string(),
+    result: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("checked"), committeeCount: count, committees: z.array(unattributedCommittee), partial }),
+      couldNotCheck,
+    ]),
+  }),
+  howCounted: z.array(z.string()),
+});
+
+export const pacQuestion = z.object({
+  committeeId: z.string(),
+  name: z.string(),
+  affiliatedCommitteeName: z.string().nullable(),
+  grade: z.enum(["two_sources", "one_source", "name_only", "not_graded"]),
+  gradeText: z.string(),
+  sources: z.array(z.object({
+    source: z.enum(["fec", "ld203"]),
+    says: z.enum(["names_it", "does_not_name_it", "could_not_read"]),
+    text: z.string(),
+    refs: z.array(z.object({ ref: recordRef, url: z.string().url().nullable() })),
+  })),
+  question: z.string(),
+  answer: z.enum(["waiting", "yes", "no"]),
+  answerText: z.string(),
+});
+
+export const CAVEAT_KEYS = [
+  "could_not_check", "partial", "near_client", "shared", "unattributed", "pac_unconfirmed", "pac_declined",
+  "name_on_form", "near", "unlinked", "unread_lobbyists", "sponsored", "apart",
+] as const;
+
+export const boardLabels = z.object({
+  none: z.string(),
+  partialNone: z.string(),
+  couldNotCheck: z.string(),
+  waiting: z.string(),
+  notConfirmed: z.string(),
+  partial: z.string(),
+  viaJoint: z.string(),
+  nameOnForm: z.string(),
+  sponsored: z.string(),
+  unlinked: z.string(),
+});
+
+export const committeeBoardProps = z.object({
+  committee: z.object({ code: z.string(), name: z.string().nullable() }),
+  company: z.object({ slug: z.string(), label: z.string() }),
+  /** YYYY-MM-DD: the earliest gift date read. */
+  since: z.string(),
+  /** The "Everyone" wording: the same facts in plainer sentences. */
+  plain: z.boolean(),
+  columns: z.array(z.object({ key: COLUMN, heading: z.string(), says: z.string(), tag: z.string().nullable() })).length(3),
+  labels: boardLabels,
+  /** Alphabetical by last name; the screen never ranks by dollars on its own. */
+  rows: z.array(boardRow),
+  shared: z.object({ label: z.string(), note: z.string(), committees: z.array(sharedCommittee) }),
+  apart: z.object({ note: z.string(), lines: z.array(apartLine) }),
+  details: boardDetails,
+  pacQuestion,
+  caveats: z.array(z.object({ key: z.enum(CAVEAT_KEYS), text: z.string().min(1) })),
+  footer: z.object({ seats: count, rosterAsOf: z.string(), lines: z.array(z.string()) }),
+});
+
+export type CommitteeBoardProps = z.infer<typeof committeeBoardProps>;
+export type BoardRow = z.infer<typeof boardRow>;
+export type BoardCell = z.infer<typeof boardCell>;
+export type PacCell = z.infer<typeof pacCell>;
+export type BoardSourceRow = z.infer<typeof boardSourceRow>;
+export type ApartLine = z.infer<typeof apartLine>;
+export type SharedCommittee = z.infer<typeof sharedCommittee>;
+export type BoardDetails = z.infer<typeof boardDetails>;
+export type PacQuestionProps = z.infer<typeof pacQuestion>;
+export type BoardLabels = z.infer<typeof boardLabels>;
+export type CaveatKey = (typeof CAVEAT_KEYS)[number];

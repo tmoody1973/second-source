@@ -2,8 +2,10 @@
 // 2026-12-18) read through the real source functions; only the roster and the people are small stand-ins for the 24-seat snapshot.
 import { readFileSync } from "node:fs";
 import type { MoneyDeps } from "@/lib/money/committee-money";
-import { getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, getUnlinkedJointGifts, type FecCandidateCommittee } from "@/lib/sources/fec";
-import { getContributionsByLobbyist, type ClientLobbyist } from "@/lib/sources/lda";
+import { getCommittee, getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, getUnlinkedJointGifts, type FecCandidateCommittee } from "@/lib/sources/fec";
+import { getContributionsByLobbyist, getOwnContributionReports, type ClientLobbyist } from "@/lib/sources/lda";
+import type { ConfirmedCompany } from "@/lib/money/companies";
+import { pacEvidence, type PacEvidence } from "@/lib/money/pac-evidence";
 import type { Legislator } from "@/lib/sources/legislators";
 
 export const fx = (p: string) => readFileSync(`tests/fixtures/${p}`, "utf8");
@@ -89,3 +91,13 @@ export const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
 });
 export const FOUR = { members: () => ["W000805", "R000605", "R000618", "S001184"].map((bioguide) => ({ bioguide, title: null })) };
 export const Q = { committeeCode: "SSBK", company: { clientName: "Anthropic", employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" }, since: "2025-01-01" };
+
+/** The PAC evidence read through the real source functions from the recorded FEC committee record and the company's own LD-203s. */
+export const recordedEvidence = (co: ConfirmedCompany): Promise<PacEvidence | null> =>
+  pacEvidence(co, {
+    getCommittee: (id) => getCommittee(id, { fetchImpl: (async () => json(fx("fec/committee-C00946111.json"))) as unknown as typeof fetch }),
+    getOwnReports: (names, years) => getOwnContributionReports(names, years, {
+      fetchImpl: (async (u: URL) => json(fx(`lda/contributions-registrant-anthropic-${new URL(String(u)).searchParams.get("filing_year")}-own.json`))) as unknown as typeof fetch,
+      sleepImpl: async () => {},
+    }),
+  }, new Date("2026-12-18T00:00:00Z"));
