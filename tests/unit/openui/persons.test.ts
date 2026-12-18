@@ -24,6 +24,17 @@ describe("libraryFor", () => {
     }
   });
 
+  // Rules review I4: a trust badge is the server's. No prompt offers one; the check library still knows them, so a model's badge
+  // is dropped by name (model_wrote_badge), never as an unknown component.
+  it("TierChip and VerdictChip are in no prompt library, and in the reporter's check library", () => {
+    for (const p of ["everyone", "reporter", "broadcast"] as const) {
+      for (const scope of ["full", "panel"] as const) {
+        for (const c of ["TierChip", "VerdictChip"]) expect(Object.keys(libraryForPrompt(p, scope).components)).not.toContain(c);
+      }
+    }
+    for (const c of ["TierChip", "VerdictChip"]) expect(Object.keys(libraryForCheck("reporter", "panel").components)).toContain(c);
+  });
+
   it("the broadcast library has no input components and no editor", () => {
     const n = names("broadcast");
     for (const c of ["AskBox", "PersonSwitch", "EntityPicker", "NearMatch", "CheckSteps", "LeadCard", "CallSheet", "CoverageList"]) expect(n).not.toContain(c);

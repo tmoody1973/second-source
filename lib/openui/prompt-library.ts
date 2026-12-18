@@ -4,6 +4,7 @@
 import { createLibrary, defineComponent, type DefinedComponent, type Library } from "@openuidev/lang-core";
 import { z } from "zod";
 import { MAP_CANVAS_DESCRIPTION, MAP_LINK_DESCRIPTION, MAP_NODE_DESCRIPTION, mapCanvasProps, mapLinkProps, modelMapNodeProps } from "@/lib/map/schema";
+import { BADGE_COMPONENTS } from "@/lib/ask/server-owned";
 import * as d from "./definitions";
 import { type Person } from "./persons-core";
 
@@ -16,7 +17,10 @@ const MapCanvas = defineComponent({ name: "MapCanvas", description: MAP_CANVAS_D
 const MAP: readonly Part[] = [MapNode, MapLink, MapCanvas];
 
 const evidence = d.evidenceDefs.map(schemaOnly);
-const REPORTER_CHILDREN = [schemaOnly(d.textBlock), ...evidence, ...d.testingDefs.map(schemaOnly), schemaOnly(d.callSheet)];
+// Trust badges are the server's (rules review I4): no prompt offers TierChip or VerdictChip; the check set keeps them, so a
+// model's badge is dropped by name. The lead card and check steps carry the server's own verdict.
+const REPORTER_CHILDREN = [schemaOnly(d.textBlock), ...evidence, ...d.testingDefs.filter((x) => !BADGE_COMPONENTS.has(x.name)).map(schemaOnly), schemaOnly(d.callSheet)];
+const REPORTER_BADGES = d.testingDefs.filter((x) => BADGE_COMPONENTS.has(x.name)).map(schemaOnly);
 const BROADCAST_CHILDREN = [schemaOnly(d.textBlock), ...evidence];
 
 type Set = { children: readonly Part[]; panel: Part; stack: Part };
@@ -36,7 +40,7 @@ const SETS = { reporter: build(REPORTER_CHILDREN), broadcast: build(BROADCAST_CH
 // The same, plus the components only the server writes (the bill card): what a reply that carries the server's own
 // statements is checked against, so the server's BillTimeline is never an unknown component.
 const SERVER = d.serverOnlyDefs.map(schemaOnly);
-const CHECK_SETS = { reporter: build([...REPORTER_CHILDREN, ...SERVER]), broadcast: build([...BROADCAST_CHILDREN, ...SERVER]) };
+const CHECK_SETS = { reporter: build([...REPORTER_CHILDREN, ...REPORTER_BADGES, ...SERVER]), broadcast: build([...BROADCAST_CHILDREN, ...SERVER]) };
 
 const cache = new Map<string, Library>();
 
