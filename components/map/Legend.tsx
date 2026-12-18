@@ -18,7 +18,7 @@ const OFFICIAL = [
 const PLAIN = [
   "Solid line: one government form backs it",
   "Dashed line: a guess, not yet checked",
-  "Dashed line between two organizations: similar name, not confirmed to be one organization",
+  "Dashed line between two boxes with similar names: not confirmed to be one company",
   "Square on a line: opens its form",
   "Thicker line, firm to who hired them only: more dollars reported. Thin: smaller or no amount reported.",
   "Coral outline: selected",

@@ -79,8 +79,11 @@ export function MapStatus({ map, notices, shown = null }: { map: string; notices
  */
 export function rankedLine(r: RankedNotice, plain: boolean): string {
   // The model may draw only part of the ranked set (live CHIPS run: 4 of 12): then the line says which part, never "the top 4".
-  const [one, many, forms] = plain ? ["organization", "organizations", "forms"] : ["client record", "client records", "filings"];
-  const head = r.shown < r.of ? `${r.shown} of the ${r.of} ${many}` : r.shown === 1 ? `The ${one}` : `The ${r.shown} ${many}`;
+  // Everyone's words (concern 9, decision 039): a client record is one company's entry on the forms, and one company can have
+  // several, so the plain line never calls them organizations.
+  const [one, many, forms] = plain ? ["company or group on the forms", "companies and groups on the forms", "forms"] : ["client record", "client records", "filings"];
+  const same = plain ? " (the same company can appear more than once)" : "";
+  const head = `${r.shown < r.of ? `${r.shown} of the ${r.of} ${many}` : r.shown === 1 ? `The 1 ${one}` : `The ${r.shown} ${many}`}${same}`;
   const bill = r.bill?.label ?? "this bill";
   const title = r.bill?.title ? `, such as the ${r.bill.title},` : "";
   const by = `ranked by the ${forms} that name ${bill} and one of its titles${title} in the same activity, then by ${plain ? "every form" : "all filings"} naming ${bill === "this bill" ? "it" : bill}`;
