@@ -183,7 +183,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   // A bill question's rank order travels in its client boxes' own statements (decision 039), so the map reads it from them.
   const similar = useSimilarAnswers(saved ? null : inv.investigationId, liveTools);
   const busy = inv.pending.tap + inv.pending.panel > 0;
-  const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
+  const box = nodeLabel(inv.map, inv.selectedNodeId);
+  const subject = box ?? "this question";
   const canGoDeeper = !saved && inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
   const notSaved = saved ? nodeLabel(inv.map, replayed.notSaved) ?? replayed.notSaved : null;
   // Code-written Lang, drawn by the same Renderer and library as the panel; broadcast has no buttons, so no web section.
@@ -341,7 +342,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                     {outsideView && !outsideInPanel ? <div className="border-t border-rule px-6 py-6">{outsideView}</div> : null}
                   </>
                 )}
-                <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
+                <PanelNotices notices={inv.notices} subject={subject} failed={failed} box={box} />
               </FigureProvider>
               </ToolProvider>
               </WordingProvider>

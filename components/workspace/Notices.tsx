@@ -114,11 +114,12 @@ const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"],
 };
 
 /** An error. Its Try again sends the request behind it once more (the notice's own retry key, use-investigation). */
-function ErrorNotice({ message, retry }: { message: string; retry?: string }) {
+/** `box`: the open box's name; its panel's error names it (Task 30b, e), so a failed panel never reads as the whole answer failing. */
+function ErrorNotice({ message, retry, box }: { message: string; retry?: string; box?: string | null }) {
   const { onRetry } = useRecordContext();
   return (
     <div role="alert" className="flex flex-col gap-3 border-2 border-bone p-3">
-      <p className={NOTE}>{message}</p>
+      <p className={NOTE}>{box ? `The panel for ${box} did not finish. ${message}` : message}</p>
       {retry ? <button type="button" onClick={() => onRetry(retry)} className="min-h-11 self-start border-2 border-bone px-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Try again</button> : null}
     </div>
   );
@@ -135,7 +136,7 @@ function PausedNotice() {
   );
 }
 
-function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject: string; retry?: string }) {
+function PanelNotice({ event: e, subject, retry, box }: { event: StreamEvent; subject: string; retry?: string; box?: string | null }) {
   switch (e.type) {
     case "could_not_check":
       return <CouldNotCheck source={e.source} retryAfterSec={e.retryAfterSec} />;
@@ -148,7 +149,7 @@ function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject
     case "repaired":
       return <p className="m-0 text-[13px] text-mute">Part of this reply did not fit the screen&apos;s rules and was repaired once.</p>;
     case "error":
-      return <ErrorNotice message={e.message} retry={retry} />;
+      return <ErrorNotice message={e.message} retry={retry} box={box} />;
     case "model_paused":
       return <PausedNotice />;
     case "statement_dropped": // grouped by component below
@@ -170,7 +171,7 @@ function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject
 }
 
 /** Items the panel could not draw, named by component, then the other panel notices in the order they came. */
-export function PanelNotices({ notices, subject, failed = [] }: { notices: readonly Notice[]; subject: string; failed?: readonly string[] }) {
+export function PanelNotices({ notices, subject, failed = [], box = null }: { notices: readonly Notice[]; subject: string; failed?: readonly string[]; box?: string | null }) {
   const panel = notices.filter((n) => n.channel === "panel");
   const dropped = new Map([...droppedByComponent(panel)].map(([c, names]) => [c, names.size]));
   for (const c of failed) dropped.set(c, (dropped.get(c) ?? 0) + 1);
@@ -184,7 +185,7 @@ export function PanelNotices({ notices, subject, failed = [] }: { notices: reado
           {n === 1 ? "Could not show this item" : `Could not show ${n} items`} ({component})
         </p>
       ))}
-      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} retry={n.retry} />)}
+      {shown.map((n, i) => <PanelNotice key={i} event={n.event} subject={subject} retry={n.retry} box={box} />)}
     </div>
   );
 }

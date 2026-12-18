@@ -183,6 +183,17 @@ describe("Try again (T30a, the two bugs parked from Task 29)", () => {
     fireEvent.click(alerts[1]!.querySelector("button")!);
     expect(onRetry.mock.calls).toEqual([["error:panel"], ["error:tap"]]);
   });
+  it("an error while a box is open names that box (Task 30b, e); with no box open it says only its own words", () => {
+    const { unmount } = render(
+      <RecordProvider value={{ recordFor: () => null, onRetry: () => {} }}>
+        <PanelNotices notices={[err("The tap could not be completed. Try again.", "error:tap")]} subject="INTEL CORPORATION" box="INTEL CORPORATION" />
+      </RecordProvider>,
+    );
+    expect(screen.getByRole("alert").querySelector("p")?.textContent).toBe("The panel for INTEL CORPORATION did not finish. The tap could not be completed. Try again.");
+    unmount();
+    renderPanel([{ type: "error", message: "The answer could not be completed. Try again." }]);
+    expect(screen.getByRole("alert").querySelector("p")?.textContent).toBe("The answer could not be completed. Try again.");
+  });
   it("an error with no request behind it has no Try again", () => {
     renderPanel([{ type: "error", message: "No request." }]);
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
