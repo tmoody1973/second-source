@@ -1,12 +1,14 @@
 "use client";
-// "Copy citation" on a figure (Task 30b, item 7). The text is written by lib/panel/citation.ts; this only puts it on the clipboard,
+// "Copy citation" on a figure (Task 30b, item 7). The text is written by lib/panel/citation.ts when pressed; this puts it on the clipboard,
 // says so, and when the browser refuses, shows the text to select by hand. Never a blank or a silent failure.
 import { useEffect, useId, useState } from "react";
 
 type State = "idle" | "copied" | "failed";
 
-export function CopyCitation({ text, what }: { text: string; what: string }) {
+/** `cite`: writes the citation, called on the press, so its day is read then. */
+export function CopyCitation({ cite, what }: { cite: () => string; what: string }) {
   const [state, setState] = useState<State>("idle");
+  const [text, setText] = useState("");
   const id = useId();
   useEffect(() => {
     if (state !== "copied") return;
@@ -14,9 +16,11 @@ export function CopyCitation({ text, what }: { text: string; what: string }) {
     return () => clearTimeout(t);
   }, [state]);
   const copy = async () => {
+    const t = cite();
+    setText(t);
     try {
       if (!navigator.clipboard) throw new Error("no clipboard");
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(t);
       setState("copied");
     } catch {
       setState("failed");

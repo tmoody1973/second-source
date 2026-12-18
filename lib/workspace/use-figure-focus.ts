@@ -6,7 +6,7 @@ import type { FigureContextValue, FigureFocus } from "@/components/evidence/figu
 
 type Held = { f: FigureFocus; nodeId: string | null; panel: string };
 
-export function useFigureFocus(nodeId: string | null, panel: string, accessed: string): FigureContextValue & { clear: () => void } {
+export function useFigureFocus(nodeId: string | null, panel: string, accessed: string | null): FigureContextValue & { clear: () => void } {
   const [held, setHeld] = useState<Held | null>(null);
   const focus = held && held.nodeId === nodeId && held.panel === panel ? held.f : null;
   const toggle = useCallback(

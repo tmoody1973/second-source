@@ -5,7 +5,7 @@ import type { BarsProps } from "@/lib/openui/evidence-schema";
 import { barCitation } from "@/lib/panel/citation";
 import { useRecordContext } from "@/lib/records/record-context";
 import { CopyCitation } from "./CopyCitation";
-import { useFigureContext } from "./figure-context";
+import { citedDay, useFigureContext } from "./figure-context";
 import { openableUrl } from "./SourceChip";
 import { SourceRefs } from "./SourceRefs";
 import { useEvidenceSize } from "./size";
@@ -62,7 +62,7 @@ export function Bars({ measure, unit, bars }: BarsProps) {
               <span className="flex flex-wrap items-baseline gap-x-2">
                 {b.note ? <span className={NOTE}>{w(b.note)}</span> : null}
                 <SourceRefs refs={b.sourceRefs} />
-                {controls ? <CopyCitation what={what} text={barCitation({ label: b.label, value: b.value, unit, measure, note: b.note, refs: b.sourceRefs, accessed, urlFor })} /> : null}
+                {controls ? <CopyCitation what={what} cite={() => barCitation({ label: b.label, value: b.value, unit, measure, note: b.note, refs: b.sourceRefs, accessed: citedDay(accessed), urlFor })} /> : null}
               </span>
             </li>
           );

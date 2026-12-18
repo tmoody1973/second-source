@@ -206,8 +206,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const response = overrides ? `${inv.panel}\n${overrides}\n` : inv.panel;
   const held = useMemo(() => heldPieces(response, inv.pending.panel > 0), [response, inv.pending.panel]);
   // Task 30b: a pressed figure's filings on the map; a citation's day is today's, or the saved copy's for a shared link.
-  const [today] = useState(() => easternDay());
-  const figures = useFigureFocus(inv.selectedNodeId, response, saved ? easternDay(saved.savedAt) : today);
+  const figures = useFigureFocus(inv.selectedNodeId, response, saved ? easternDay(saved.savedAt) : null);
   const mapCtx = useMemo(
     () => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, figure: figures.focus, onClearFigure: figures.clear, ...(similar ? { similar } : {}) }),
     [inv.tap, inv.selectedNodeId, drawing, similar, figures.focus, figures.clear],

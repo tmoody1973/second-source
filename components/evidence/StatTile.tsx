@@ -5,7 +5,7 @@
 import type { StatTileProps } from "@/lib/openui/evidence-schema";
 import { tileCitation } from "@/lib/panel/citation";
 import { CopyCitation } from "./CopyCitation";
-import { useFigureContext } from "./figure-context";
+import { citedDay, useFigureContext } from "./figure-context";
 import { openableUrl, SourceChip } from "./SourceChip";
 import { useRecordContext } from "@/lib/records/record-context";
 import { SourceRefs } from "./SourceRefs";
@@ -69,7 +69,7 @@ export function StatTile({ value, unit, label, sourceRef, sourceRefs, sub, tier 
         <div className="flex flex-col gap-1">{body}</div>
       )}
       {sourceRefs && sourceRefs.length > 0 ? <SourceRefs refs={sourceRefs} /> : sourceRef ? <SourceChip sourceRef={sourceRef} label={sourceRef} tier={tier} /> : null}
-      {refs.length > 0 && size !== "large" ? <CopyCitation what={what} text={tileCitation({ value, unit, label, sub, refs, accessed, urlFor })} /> : null}
+      {refs.length > 0 && size !== "large" ? <CopyCitation what={what} cite={() => tileCitation({ value, unit, label, sub, refs, accessed: citedDay(accessed), urlFor })} /> : null}
     </div>
   );
 }
