@@ -230,6 +230,18 @@ describe("a report replaced by an amendment that no longer names the bill", () =
     expect(r).toMatchObject({ status: "ok", truncated: true, busy: true });
     expect((r as { bill?: { note: string } }).bill?.note).toMatch(/busy/);
   });
+
+  // The live CHIPS check (2026-12-17) read "the 40 newest of 451 filings" beside "give no count or total": a busy list's total
+  // is only what was read.
+  it("a busy list cut to the newest 40 says the total is of the filings read so far", async () => {
+    const many = Array.from({ length: 45 }, (_, i) => ({ ...NOW_SPACE, filing_uuid: `00000000-0000-4000-8000-${String(900 + i).padStart(12, "0")}`, client: { ...NOW_SPACE.client, id: 1000 + i } }));
+    const { deps } = fakeLda(many);
+    const real = deps.sources.searchFilings;
+    deps.sources.searchFilings = async (q, o) => (q.registrant_id !== undefined ? { status: "could_not_check", source: "lda", reason: "rate_limited", retryAfterSec: 90 } : real(q, o));
+    const note = ((await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as { bill?: { note: string } }).bill?.note ?? "";
+    expect(note).toMatch(/the 40 newest of the 45 filings read so far/);
+    expect(note).not.toMatch(/the 40 newest of 45 filings/);
+  });
 });
 
 // The CHIPS run (2026-12-17): one busy page out of dozens used to make the whole bill "could not check", though lda.gov holds
