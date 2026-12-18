@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import type { RecordRef } from "@/lib/domain";
 import { missingBillStatements, rankedStatements, similarNameStatements } from "@/lib/map/bill-node";
 import type { MapRecord } from "@/lib/bill/rank";
-import type { FactRow } from "@/lib/panel/facts";
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import type { SourceRecord } from "@/lib/records/cache";
 import type { CongressBill } from "@/lib/sources/congress";

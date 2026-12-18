@@ -7,6 +7,7 @@ import { usePlain } from "@/lib/plain/wording-context";
 const OFFICIAL = [
   "Solid line: one filed record",
   "Dashed line: inferred, needs a check",
+  "Dashed line between two clients: similar name, not confirmed to be one organization",
   "Square on a line: opens its filing",
   "Thicker line, firm to client only: more dollars reported. Thin: smaller or no amount reported.",
   "Coral outline: selected",
@@ -17,6 +18,7 @@ const OFFICIAL = [
 const PLAIN = [
   "Solid line: one government form backs it",
   "Dashed line: a guess, not yet checked",
+  "Dashed line between two organizations: similar name, not confirmed to be one organization",
   "Square on a line: opens its form",
   "Thicker line, firm to who hired them only: more dollars reported. Thin: smaller or no amount reported.",
   "Coral outline: selected",

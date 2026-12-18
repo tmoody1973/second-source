@@ -8,7 +8,7 @@ import { isSolid, linkWidth, type LinkView } from "@/lib/map/display";
 import type { Point } from "@/lib/map/route";
 import { useRecordContext } from "@/lib/records/record-context";
 import { LinkReceipt } from "./LinkReceipt";
-import { useWords } from "@/lib/plain/wording-context";
+import { usePlain, useWords } from "@/lib/plain/wording-context";
 
 /**
  * `points`: the line's own route (lib/map/route.ts), so no two lines share a stretch. `marker`: where its control sits.
@@ -21,6 +21,12 @@ export type MapFlowEdge = Edge<MapEdgeData, "maplink">;
 export const INFERRED_TEXT = "Inferred. Needs a check.";
 export const NO_RECORD_TEXT = "Record link not available";
 
+/** Ruling 2 (2026-12-18, decision 038; rule 3): a dashed same_as line ties client records whose names match once case,
+ *  punctuation and endings such as Inc are set aside. No filing shows they are one organization, so it never says "same as". */
+export const SIMILAR_NAME = "similar name, not confirmed to be one organization";
+export const SIMILAR_NAME_TEXT = { official: "Similar name, not confirmed to be one organization. No shared ID. Evidence: name match only.", plain: "Similar name, not confirmed to be one organization. The forms give each its own ID; only the names match." } as const;
+const similarName = (l: LinkView): boolean => l.relationship === "same_as" && !isSolid(l.tier);
+
 /** The filing's own dollars, on a hired line only: a figure on a lobbied_on line would read as money for that bill (review I3). */
 const filedAmount = (l: LinkView): string | null =>
   l.relationship === "hired" && l.filedUsd !== undefined ? `${formatUsd(l.filedUsd)}${l.filedKind ? ` ${l.filedKind}` : ""}, whole filing` : null;
@@ -29,7 +35,8 @@ const filedAmount = (l: LinkView): string | null =>
 /** `words`: Everyone's plain words for the filed amount (Task 31); the names are never rewritten. */
 export const linkName = (d: MapEdgeData, words: (s: string) => string = (s) => s): string => {
   const amount = filedAmount(d.link);
-  return ["From " + d.fromLabel + " to " + d.toLabel, relationshipLabel(d.link.relationship as Relationship), amount === null ? null : words(amount)].filter(Boolean).join(", ");
+  const relation = similarName(d.link) ? SIMILAR_NAME : relationshipLabel(d.link.relationship as Relationship);
+  return ["From " + d.fromLabel + " to " + d.toLabel, relation, amount === null ? null : words(amount)].filter(Boolean).join(", ");
 };
 
 export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
@@ -48,6 +55,7 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const pointer = useRef<string>("mouse"); // the kind of pointer that pressed the square last: a touch's first tap opens the receipt
   const receiptId = useId();
   const words = useWords();
+  const plain = usePlain();
   if (!data) return null;
   const points = data.points ?? [{ x: sourceX, y: sourceY }, { x: targetX, y: targetY }];
   const at = data.marker ?? { x: (sourceX + targetX) / 2, y: (sourceY + targetY) / 2 };
@@ -58,7 +66,7 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
   const square = <span aria-hidden="true" className={`block h-2.5 w-2.5 border-2 ${solid ? "bg-bone" : "bg-ground"} ${data.dropped ? "border-dim" : "border-bone"}`} />;
   const opacity = data.dim ? 0.15 : 1;
   const size = { width: data.hit ?? 44, height: data.hit ?? 44 };
-  const status = url ? null : solid ? NO_RECORD_TEXT : INFERRED_TEXT;
+  const status = url ? null : solid ? NO_RECORD_TEXT : similarName(data.link) ? SIMILAR_NAME_TEXT[plain ? "plain" : "official"] : INFERRED_TEXT;
   const press = {
     "aria-describedby": open ? receiptId : undefined,
     onPointerDown: (e: React.PointerEvent) => void (pointer.current = e.pointerType),

@@ -9,6 +9,9 @@ export type MapContextValue = {
   streaming?: boolean; // boxes are still arriving: the map refits once they stop (components/map/MapCanvas.tsx, Fit)
   /** Hears how many nodes the canvas draws (boxes, and nodes merged into them), so the header matches the screen; null once gone. */
   onShown?: (nodes: number | null) => void;
+  /** A bill question's drawn ranked records, in rank order (the ranked notice): the organization column follows it, and the map
+   *  is fitted whole on load (ruling 5, 2026-12-18). */
+  rank?: readonly string[];
 };
 
 const MapContext = createContext<MapContextValue>({ onSelectNode: () => {} });

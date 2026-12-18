@@ -20,14 +20,15 @@ export type MapCanvasProps = {
   layout?: "free" | "path"; // ponytail: both lay out left to right; "path" gets its own treatment with PathView
 };
 
-type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean> };
+/** `whole`: a bill question's ranked map (ruling 5, 2026-12-18): every box is fitted into view on load, below reading zoom if it must. */
+type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean>; whole?: boolean };
 
 /**
  * Fits the map once per growth batch, when the boxes stop streaming in, so the view does not jump per box (finding 1, I1).
  * The whole map is fitted while it stays readable; past that, the tapped box and its new branch, and the rest is a pan away.
  * A pan made while the batch streamed in is kept. The chosen box is brought into view at the current zoom when it changes.
  */
-function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
+function Fit({ ids, focusId, streaming, pannedMidStreamRef, whole = false }: FitProps) {
   const { fitView, getZoom, getNodesBounds, setViewport } = useReactFlow();
   const width = useViewportStore((s) => s.width);
   const height = useViewportStore((s) => s.height);
@@ -56,24 +57,24 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef }: FitProps) {
       pannedMidStreamRef.current = false;
       return;
     }
-    if (zoomToFit(getNodesBounds([...ids]), width, height) >= READABLE_ZOOM) {
+    if (whole || zoomToFit(getNodesBounds([...ids]), width, height) >= READABLE_ZOOM) {
       void fitView({ padding: FIT_PADDING, duration: 0, maxZoom: READABLE_ZOOM }); // never enlarged past reading size (T30a)
       return;
     }
     const branch = [...new Set([...(focusId ? [focusId] : []), ...fresh])];
     const tapped = focusId ? getNodesBounds([focusId]) : null;
     void setViewport(branchView(getNodesBounds(branch), tapped, width, height), { duration: 0 });
-  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef]);
+  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef, whole]);
   return null;
 }
 
-/** "Fit map" (T30a): the whole map back in view after a pan or zoom, never below the reading zoom. */
-function FitButton() {
+/** "Fit map" (T30a): the whole map back in view after a pan or zoom, never below the reading zoom but on a ranked bill map. */
+function FitButton({ whole = false }: { whole?: boolean }) {
   const { fitView } = useReactFlow();
   return (
     <button
       type="button"
-      onClick={() => void fitView({ padding: FIT_PADDING, minZoom: READABLE_ZOOM, maxZoom: READABLE_ZOOM, duration: 300 })}
+      onClick={() => void fitView({ padding: FIT_PADDING, ...(whole ? {} : { minZoom: READABLE_ZOOM }), maxZoom: READABLE_ZOOM, duration: 300 })}
       className="min-h-11 shrink-0 border-2 border-bone bg-panel px-3 font-mono text-xs uppercase tracking-wider text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
     >
       Fit map
@@ -96,7 +97,8 @@ const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${
 export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasProps) {
   // A box is named as its filing names it where a solid line carries the name: the model's label is only the fallback.
   const nodes = useMemo(() => withFiledNames(typed, links), [typed, links]);
-  const { selectedNodeId, streaming = false, onShown } = useMapContext();
+  const { selectedNodeId, streaming = false, onShown, rank } = useMapContext();
+  const whole = (rank?.length ?? 0) > 0;
   const pannedMidStreamRef = useRef(false);
   // Fit frames every map, a saved one included (T30a). React Flow's own fitView centred a map too big for the screen, so its
   // subject, the top-left box, sat above the canvas; it also ran again whenever `streaming` turned false.
@@ -115,8 +117,8 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
   // While boxes stream in, the ones already drawn keep their place; once the stream ends the map is ranked again.
   const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map());
   const scene = useMemo(
-    () => mapScene(nodes, links, { opened, allOrgs, placed: streaming ? placed : undefined }),
-    [nodes, links, opened, allOrgs, streaming, placed],
+    () => mapScene(nodes, links, { opened, allOrgs, placed: streaming ? placed : undefined, ...(rank ? { rank } : {}) }),
+    [nodes, links, opened, allOrgs, streaming, placed, rank],
   );
   const now = useMemo(() => new Map(scene.boxes.map((b) => [b.id, { x: b.x, y: b.y }])), [scene]);
   // A box already drawn moving (the re-rank when a stream ends, "+ N more") settles the map: globals.css glides the boxes and
@@ -209,13 +211,13 @@ export function MapCanvasView({ nodes: typed, links, focusNodeId }: MapCanvasPro
           elementsSelectable={false}
           minZoom={0.2}
         >
-          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} />
+          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} whole={whole} />
         </ReactFlow>
       </div>
       {/* Outside the flow area, as in mockup 01, so neither can cover a box (finding 2). */}
       <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2">
         <div className="min-w-0 flex-1"><Legend /></div>
-        <FitButton />
+        <FitButton whole={whole} />
       </div>
     </div>
     </ReactFlowProvider>

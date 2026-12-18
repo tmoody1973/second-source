@@ -23,7 +23,8 @@ function droppedByComponent(notices: readonly Notice[]): ReadonlyMap<string, Rea
   return out;
 }
 
-type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null; ranked: { shown: number; of: number; others: number } | null };
+type RankedNotice = { shown: number; of: number; others: number; bill?: { label: string; title: string | null } };
+type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null; ranked: RankedNotice | null };
 function tally(notices: readonly Notice[]): MapTally {
   const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null, ranked: null };
   for (const n of notices.filter((x) => x.channel === "map")) {
@@ -32,7 +33,7 @@ function tally(notices: readonly Notice[]): MapTally {
     else if (e.type === "node_capped") t.boxes += 1;
     else if (e.type === "statement_dropped") t.parts.add(e.name);
     else if (e.type === "records_map") t.records = { notDrawn: e.notDrawn };
-    else if (e.type === "ranked") t.ranked = { shown: e.shown, of: e.of, others: e.others };
+    else if (e.type === "ranked") t.ranked = { shown: e.shown, of: e.of, others: e.others, ...(e.bill ? { bill: e.bill } : {}) };
   }
   return t;
 }
@@ -71,13 +72,20 @@ export function MapStatus({ map, notices, shown = null }: { map: string; notices
   );
 }
 
-/** Ruling 2 (2026-12-18): who a bill question draws is ranked by a count of forms, and the line says so in either voice. */
-export function rankedLine(r: { shown: number; of: number; others: number }, plain: boolean): string {
+/**
+ * Rulings 1 and 2 (2026-12-18, decision 038): who a bill question draws is ranked by counts of forms, and the line says exactly
+ * which counts, in either voice: first the forms with an activity naming the bill by number and by one of its titles, then every
+ * form naming it. Each box is one client record; nothing here says which matters more, or why.
+ */
+export function rankedLine(r: RankedNotice, plain: boolean): string {
   // The model may draw only part of the ranked set (live CHIPS run: 4 of 12): then the line says which part, never "the top 4".
-  const [one, many, forms] = plain ? ["organization", "organizations", "forms"] : ["client", "clients", "filings"];
+  const [one, many, forms] = plain ? ["organization", "organizations", "forms"] : ["client record", "client records", "filings"];
   const head = r.shown < r.of ? `${r.shown} of the ${r.of} ${many}` : r.shown === 1 ? `The ${one}` : `The ${r.shown} ${many}`;
-  const who = `${head} with the most ${forms} naming this bill`;
-  return r.others > 0 ? `${who}; ${r.others} ${plain ? (r.others === 1 ? "other" : "others") : r.others === 1 ? "other client" : "other clients"} not drawn` : who;
+  const bill = r.bill?.label ?? "this bill";
+  const title = r.bill?.title ? `, such as the ${r.bill.title},` : "";
+  const by = `ranked by the ${forms} that name ${bill} and one of its titles${title} in the same activity, then by ${plain ? "every form" : "all filings"} naming ${bill === "this bill" ? "it" : bill}`;
+  const rest = r.others === 1 ? (plain ? "other" : "other client record") : plain ? "others" : "other client records";
+  return r.others > 0 ? `${head}, ${by}; ${r.others} ${rest} not drawn` : `${head}, ${by}`;
 }
 
 const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"], string> = {

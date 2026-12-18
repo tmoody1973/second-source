@@ -31,8 +31,8 @@ afterEach(() => {
 
 const box = (n: number): NodeView => ({ id: `client:${n}`, kind: "organization", label: `CLIENT ${n}`, tier: "tentative" });
 const links: LinkView[] = [];
-const view = (nodes: NodeView[], selectedNodeId: string | null = null, streaming = false) => (
-  <MapProvider value={{ onSelectNode: () => {}, selectedNodeId, streaming }}>
+const view = (nodes: NodeView[], selectedNodeId: string | null = null, streaming = false, rank?: readonly string[]) => (
+  <MapProvider value={{ onSelectNode: () => {}, selectedNodeId, streaming, ...(rank ? { rank } : {}) }}>
     <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={nodes} links={links} /></div>
   </MapProvider>
 );
@@ -103,6 +103,21 @@ describe("the map fits what it draws", () => {
     bounds = SMALL;
     rerender(view(boxes(6), "client:2"));
     expect(growthFits().at(-1)?.nodes).toBeUndefined();
+  });
+
+  // Ruling 5 (2026-12-18, decision 038): a bill question's ranked map is held to about 14 boxes and fitted whole on load, below the
+  // reading zoom if it must be, so every drawn box is in view.
+  it("a ranked bill map fits every box into view, even when that is below reading zoom", () => {
+    bounds = LARGE;
+    const ranked = boxes(9).map((b) => b.id);
+    const { rerender } = render(view(boxes(9), null, true, ranked));
+    fitView.mockClear();
+    rerender(view(boxes(9), null, false, ranked));
+    expect(wholeMapFits()).toHaveLength(1);
+    expect(wholeMapFits()[0]?.minZoom).toBeUndefined();
+    fitView.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Fit map" }));
+    expect(fitView).toHaveBeenCalledWith(expect.not.objectContaining({ minZoom: 1 }));
   });
 
   it("puts the legend outside the flow area, as a plain text row", () => {

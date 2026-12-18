@@ -60,6 +60,9 @@ export type SceneOptions = {
   opened?: ReadonlySet<string>;
   /** Every organization, not only the top TOP_ORGS. */
   allOrgs?: boolean;
+  /** A bill question's ranked client records, in rank order (ruling 5, 2026-12-18): the organization column follows it, top to
+   *  bottom, and shows every organization (the map is already held to MAP_BOX_CAP boxes). Others follow, by dollars. */
+  rank?: readonly string[];
   /** While a stream is drawing: where boxes already stood. They keep their place; new boxes join the end of their column. */
   placed?: ReadonlyMap<string, Point>;
 };
@@ -164,6 +167,14 @@ function drafts(nodes: readonly NodeView[], solid: readonly LinkView[], alias: R
 }
 
 const byAmount = (a: Draft, b: Draft) => (b.amountUsd ?? -1) - (a.amountUsd ?? -1) || a.arrival - b.arrival;
+const ranked = (o: SceneOptions): boolean => (o.rank?.length ?? 0) > 0;
+/** The organization column's order: by rank when there is one, else by dollars. */
+const orgOrder = (o: SceneOptions) => {
+  if (!ranked(o)) return byAmount;
+  const at = new Map((o.rank ?? []).map((id, i) => [id, i]));
+  const of = (d: Draft) => at.get(d.id) ?? Number.POSITIVE_INFINITY;
+  return (a: Draft, b: Draft) => of(a) - of(b) || byAmount(a, b);
+};
 
 /** Which boxes are drawn: the top organizations, firms that still have one of theirs, lobbyists of opened boxes. */
 function visibility(ds: readonly Draft[], drawn: readonly DrawnLink[], o: SceneOptions) {
@@ -174,8 +185,8 @@ function visibility(ds: readonly Draft[], drawn: readonly DrawnLink[], o: SceneO
   }
   const column = new Map(ds.map((d) => [d.id, d.column]));
   const placedY = (d: Draft) => o.placed?.get(d.id)?.y ?? Number.POSITIVE_INFINITY;
-  const orgs = ds.filter((d) => d.column === 1).sort(o.placed ? (a, b) => placedY(a) - placedY(b) || a.arrival - b.arrival : byAmount);
-  const shownOrgs = new Set((o.allOrgs ? orgs : orgs.slice(0, TOP_ORGS)).map((d) => d.id));
+  const orgs = ds.filter((d) => d.column === 1).sort(o.placed ? (a, b) => placedY(a) - placedY(b) || a.arrival - b.arrival : orgOrder(o));
+  const shownOrgs = new Set((o.allOrgs || ranked(o) ? orgs : orgs.slice(0, TOP_ORGS)).map((d) => d.id));
   const hiddenOrgs = orgs.length - shownOrgs.size;
   const opened = o.opened ?? new Set<string>();
   const firmShown = (id: string) => {
@@ -195,8 +206,8 @@ function visibility(ds: readonly Draft[], drawn: readonly DrawnLink[], o: SceneO
   return { shown, folded, orgCount: orgs.length, hiddenOrgs, near };
 }
 
-/** Rows within each column: organizations by dollars, the rest beside the boxes they connect to. */
-function rowOrder(ds: readonly Draft[], near: ReadonlyMap<string, readonly string[]>): Map<number, Draft[]> {
+/** Rows within each column: organizations by rank, else by dollars, the rest beside the boxes they connect to. */
+function rowOrder(ds: readonly Draft[], near: ReadonlyMap<string, readonly string[]>, o: SceneOptions): Map<number, Draft[]> {
   const cols = new Map<number, Draft[]>();
   for (const d of ds) cols.set(d.column, [...(cols.get(d.column) ?? []), d]);
   const row = new Map<string, number>();
@@ -207,7 +218,7 @@ function rowOrder(ds: readonly Draft[], near: ReadonlyMap<string, readonly strin
   // Column 0: the bill most of the drawn filings name first (what was asked about), then in the order they came.
   const links = (d: Draft) => (near.get(d.id) ?? []).length;
   set(0, [...(cols.get(0) ?? [])].sort((a, b) => links(b) - links(a) || a.arrival - b.arrival));
-  set(1, [...(cols.get(1) ?? [])].sort(byAmount));
+  set(1, [...(cols.get(1) ?? [])].sort(orgOrder(o)));
   for (const c of [...cols.keys()].filter((k) => k > 1).sort((a, b) => a - b)) {
     const bary = (d: Draft) => {
       const rs = (near.get(d.id) ?? []).flatMap((x) => (row.has(x) && (ds.find((y) => y.id === x)?.column ?? c) < c ? [row.get(x) as number] : []));
@@ -264,7 +275,7 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
   const drawnAll: DrawnLink[] = [...byFiling.values()];
   const vis = visibility(all, drawnAll, o);
   const ds = all.filter((d) => vis.shown.has(d.id));
-  const cols = rowOrder(ds, vis.near);
+  const cols = rowOrder(ds, vis.near, o);
   if (o.placed) {
     const y = (d: Draft) => o.placed?.get(d.id)?.y ?? Number.POSITIVE_INFINITY;
     for (const [c, list] of cols) cols.set(c, [...list].sort((a, b) => y(a) - y(b) || a.arrival - b.arrival));
@@ -273,6 +284,6 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
   const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, inHouseRef: d.inHouseRef, amountUsd: d.amountUsd, amountFilings: d.amountFilings, amountKind: d.amountKind, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
   const drawn = drawnAll.filter((l) => vis.shown.has(l.from) && vis.shown.has(l.to));
   const orgBottom = Math.max(-ROW_GAP, ...boxes.filter((b) => b.column === 1).map((b) => b.y + BOX_H));
-  const more = vis.orgCount > TOP_ORGS ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;
+  const more = vis.orgCount > TOP_ORGS && !ranked(o) ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;
   return { boxes, routes: routeLinks(boxes, drawn, { w: BOX_W, h: BOX_H, gap: GAP_X }, columnX), more };
 }

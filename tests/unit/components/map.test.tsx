@@ -189,6 +189,35 @@ describe("a line's receipt (task 24b)", () => {
     fireEvent.mouseEnter(screen.getByRole("button", { name: /^From DLA PIPER LLP \(US\) to PATH ROBOTICS/ }));
     expect(within(card() as HTMLElement).getByText("Inferred. Needs a check.")).toBeTruthy();
   });
+
+  // Ruling 2 (2026-12-18, decision 038; rule 3): two client records whose names match once case and endings are set aside stay
+  // two boxes; the dashed line between them never says "same as", and the person decides.
+  it("a dashed same_as line between two client records says similar name, not confirmed to be one organization, in both voices", () => {
+    const twins: NodeView[] = [
+      { id: "client:70592", kind: "organization", label: "FANUC AMERICA CORPORATION", tier: "tentative" },
+      { id: "client:70593", kind: "organization", label: "FANUC AMERICA CORP", tier: "tentative" },
+    ];
+    const similar: LinkView = { from: "client:70592", to: "client:70593", relationship: "same_as", recordRef: FILING, tier: "tentative" };
+    const { container } = draw([similar], { nodes: twins });
+    const square = screen.getByRole("button", { name: "From FANUC AMERICA CORPORATION to FANUC AMERICA CORP, similar name, not confirmed to be one organization" });
+    expect(container.querySelector('path[data-tier="dashed"]')).toBeTruthy();
+    expect(container.querySelector('path[data-tier="solid"]')).toBeNull();
+    fireEvent.mouseEnter(square);
+    expect(within(card() as HTMLElement).getByText("Similar name, not confirmed to be one organization. No shared ID. Evidence: name match only.")).toBeTruthy();
+    expect(screen.queryByText(/confirmed same as/)).toBeNull();
+    cleanup();
+    render(
+      <WordingProvider value={{ plain: true, bill: false }}>
+        <RecordProvider value={{ recordFor: stored, onRetry: () => {} }}>
+          <MapProvider value={{ onSelectNode: vi.fn() }}>
+            <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={twins} links={[similar]} /></div>
+          </MapProvider>
+        </RecordProvider>
+      </WordingProvider>,
+    );
+    fireEvent.mouseEnter(screen.getByRole("button", { name: /similar name, not confirmed to be one organization/ }));
+    expect(within(card() as HTMLElement).getByText("Similar name, not confirmed to be one organization. The forms give each its own ID; only the names match.")).toBeTruthy();
+  });
 });
 
 describe("money as line weight (task 24b)", () => {

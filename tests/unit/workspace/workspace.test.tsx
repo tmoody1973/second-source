@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Renderer } from "@openuidev/react-lang";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { BillScopeLine, MapStatus, PanelNotices } from "@/components/workspace/Notices";
+import { BillScopeLine, MapStatus, PanelNotices, rankedLine } from "@/components/workspace/Notices";
 import { WordingProvider } from "@/lib/plain/wording-context";
 import { Workspace } from "@/components/workspace/Workspace";
 import { EXAMPLES } from "@/lib/examples";
@@ -66,23 +66,27 @@ describe("a map drawn from the records without the model", () => {
   });
 });
 
-// Ruling 2 (2026-12-18): a bill question's boxes are the clients with the most forms naming the bill, and the map's line says so,
-// as a count of forms, in either voice.
-describe("the clients drawn for a bill, ranked by forms", () => {
-  const e = { type: "ranked", shown: 12, of: 12, others: 303 } as const;
+// Rulings 1 and 2 (2026-12-18, decision 038): a bill question's boxes are its client records ranked by forms naming the bill and a
+// title in one activity, then by forms naming it, and the map's line says exactly that, in either voice.
+describe("the client records drawn for a bill, ranked by forms", () => {
+  const bill = { label: "H.R. 4346", title: "CHIPS and Science Act" };
+  const e = { type: "ranked", shown: 9, of: 9, others: 306, order: [], bill } as const;
   it("goes on the map's line in the official wording, in place of the filers-and-clients count", () => {
     expect(channelOf(e)).toBe("map");
-    render(<MapStatus map={MAP} notices={[notice({ type: "records_map", drawn: 13, notDrawn: 303 }), notice(e)]} />);
-    expect(screen.getByText("The 12 clients with the most filings naming this bill; 303 other clients not drawn")).toBeTruthy();
+    render(<MapStatus map={MAP} notices={[notice({ type: "records_map", drawn: 13, notDrawn: 306 }), notice(e)]} />);
+    expect(screen.getByText("The 9 client records, ranked by the filings that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by all filings naming H.R. 4346; 306 other client records not drawn")).toBeTruthy();
     expect(screen.queryByText(/filers and clients on the forms read/)).toBeNull();
   });
   it("and in plain words", () => {
     render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice(e)]} /></WordingProvider>);
-    expect(screen.getByText("The 12 organizations with the most forms naming this bill; 303 others not drawn")).toBeTruthy();
+    expect(screen.getByText("The 9 organizations, ranked by the forms that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by every form naming H.R. 4346; 306 others not drawn")).toBeTruthy();
   });
   it("a model that drew part of the ranked set: says which part, never 'the top 4' (live CHIPS run, 2026-12-18)", () => {
     render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice({ type: "ranked", shown: 4, of: 12, others: 311 })]} /></WordingProvider>);
-    expect(screen.getByText("4 of the 12 organizations with the most forms naming this bill; 311 others not drawn")).toBeTruthy();
+    expect(screen.getByText("4 of the 12 organizations, ranked by the forms that name this bill and one of its titles in the same activity, then by every form naming it; 311 others not drawn")).toBeTruthy();
+  });
+  it("never says the most, the top, important, for or against", () => {
+    for (const plain of [true, false]) expect(rankedLine({ shown: 4, of: 12, others: 1, bill }, plain)).not.toMatch(/\b(most|top|important|for|against)\b/i);
   });
 });
 
