@@ -233,6 +233,12 @@ describe("the workspace", () => {
     expect(screen.getByRole("link", { name: "Show me how lobbying works" }).getAttribute("href")).toBe("/learn");
   });
 
+  it("draws no map key on the home screen: there is no map yet, and the key sat on top of the example cards", () => {
+    render(<Workspace />);
+    expect(screen.getByText("New to this?")).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Legend" })).toBeNull();
+  });
+
   it("offers saved examples that open a saved copy, never a new search (Task 27)", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

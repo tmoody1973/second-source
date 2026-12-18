@@ -168,6 +168,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const live = useInvestigation({ restore: saved === undefined });
   const replayed = useReplay(saved?.segments ?? null);
   const inv = saved ? replayed : live;
+  const isHome = inv.map === "" && inv.work === null && inv.investigationId === null; // before any question: no map, no key
   // A shared link answers only the web presses it saved (Task 27), from the copy: no request.
   const savedWebTools = useMemo(() => (saved ? savedWeb(saved.segments) : null), [saved]);
   const web = savedWebTools ? savedWebTools.caps : webCaps;
@@ -267,12 +268,13 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
               </div>
             ) : null}
             <div className="relative min-h-0 flex-1">
-            {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
+            {isHome ? <NewToThis /> : null}
             {acts.pick && !saved ? (
               <ActPicker pick={acts.pick} plain={mapWords.plain} current={congressOf(Number(easternDay().slice(0, 4)))} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
             ) : null}
             {inv.map === "" ? (
-              <div className="absolute bottom-5 left-6"><Legend /></div>
+              // the key explains a map's lines; on the home screen there is no map yet, and the key sat on top of the example cards
+              isHome ? null : <div className="absolute bottom-5 left-6"><Legend /></div>
             ) : (
               // react-lang 1.3.0 wraps its output in three unsized divs; the canvas needs the section's full height through them
               <div className="absolute inset-0 [&>div]:h-full [&>div>div]:h-full [&>div>div>div]:h-full">
