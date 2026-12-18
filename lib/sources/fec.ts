@@ -71,6 +71,10 @@ export type FecReceipt = {
   /** When the giver is a committee: its FEC designation as FEC files it ("J" joint fundraising), read from the row's own
    *  contributor record. Absent on rows read before this field existed. */
   contributor_designation?: string | null;
+  /** The receiving committee's own FEC designation and candidate ids, read from the row's embedded committee record. Set only by
+   *  `getUnlinkedJointGifts`, which keeps rows whose record names no candidate. */
+  committee_designation?: string | null;
+  committee_candidate_ids?: readonly string[];
   amount: number;
   date: string | null;
   filing_form: string | null;
@@ -79,7 +83,7 @@ export type FecReceipt = {
   pdf_url: string | null;
 };
 
-type RawReceipt = Record<string, unknown> & { committee?: { name?: string } | null; contributor?: { designation?: unknown } | null };
+type RawReceipt = Record<string, unknown> & { committee?: { name?: string; designation?: unknown; candidate_ids?: unknown } | null; contributor?: { designation?: unknown } | null };
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /** Null for a row that cannot be cited or summed (no ids, or no numeric amount): it is dropped, never guessed. */
@@ -101,6 +105,9 @@ function toReceipt(r: RawReceipt): FecReceipt | null {
     entity_type: str(r.entity_type),
     memo_code: str(r.memo_code),
     contributor_designation: str(r.contributor?.designation),
+    ...(Array.isArray(r.committee?.candidate_ids)
+      ? { committee_designation: str(r.committee.designation), committee_candidate_ids: r.committee.candidate_ids.filter((x): x is string => typeof x === "string") }
+      : {}),
     amount,
     date: str(r.contribution_receipt_date),
     filing_form: form,
@@ -168,6 +175,8 @@ type SchedA = {
   individualsOnly?: boolean;
   /** is_individual=false: rows from committees only. */
   committeesOnly?: boolean;
+  /** recipient_committee_designation: the receiving committee's FEC designation ("J" joint fundraising). */
+  recipientDesignation?: string;
   /** FEC's line code, "F3-12" for transfers in from authorized and joint committees. */
   lineNumber?: string;
   twoYearPeriod: number;
@@ -183,6 +192,7 @@ function scheduleA(q: SchedA, opts: { maxPages?: number } & HttpOpts): Promise<S
   if (q.contributorEmployer) params.push(["contributor_employer", q.contributorEmployer]);
   if (q.individualsOnly) params.push(["is_individual", "true"]);
   if (q.committeesOnly) params.push(["is_individual", "false"]);
+  if (q.recipientDesignation) params.push(["recipient_committee_designation", q.recipientDesignation]);
   if (q.lineNumber) params.push(["line_number", q.lineNumber]);
   if (q.minDate) params.push(["min_date", q.minDate]);
   params.push(["two_year_transaction_period", String(q.twoYearPeriod)]);
@@ -339,6 +349,37 @@ export async function getEmployerGifts(
 }
 
 /**
+ * Individuals' employer gifts to joint fundraising (J) committees that FEC files under no candidate (decision 056). One query per
+ * employer spelling and period, with no committee id: OpenFEC answers for every J committee, and each row carries its own
+ * committee record, so "no candidate id" is read from FEC's record (an empty `candidate_ids`), never from a name. Rows without that
+ * record, memo lines and non-individuals are dropped. Any query that fails makes the whole read could-not-check.
+ */
+export async function getUnlinkedJointGifts(
+  q: { employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string },
+  opts: { maxPages?: number } & HttpOpts = {},
+): Promise<SourceResult<FecReceipt>> {
+  const seen = new Map<string, FecReceipt>();
+  let truncated = false;
+  let fetchedAt = "";
+  for (const employer of q.employers) {
+    for (const twoYearPeriod of q.twoYearPeriods) {
+      const r = await scheduleA({ contributorEmployer: employer, individualsOnly: true, recipientDesignation: "J", twoYearPeriod, minDate: q.minDate }, opts);
+      if (r.status === "could_not_check") return r;
+      fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
+      if (r.status === "none") continue;
+      truncated ||= Boolean(r.truncated);
+      for (const row of r.rows) {
+        if (row.entity_type === "IND" && row.memo_code !== "X" && row.committee_designation === "J" && row.committee_candidate_ids?.length === 0) seen.set(row.sub_id, row);
+      }
+    }
+  }
+  fetchedAt ||= new Date().toISOString();
+  if (seen.size === 0) return { status: "none", fetchedAt };
+  const rows = [...seen.values()];
+  return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
+}
+
+/**
  * Transfers in from joint fundraising committees on these committees' own reports (Schedule A line 12, givers that are
  * committees). A row is kept only when the giver's own FEC record is designated J, by FEC's id, and it is not a memo line.
  */
@@ -404,6 +445,7 @@ export async function getCandidateCommittees(
           const raw = (link === "candidate" ? c.candidate_ids : c.sponsor_candidate_ids) as unknown;
           const ids = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
           // An A committee is the member's own only when its record names the member's candidate id; a sponsor link is not that.
+          // `candidate_ids` can name several members (for example C00577999 names H6IN03229 and S4IN00196), hence `some`.
           if (c.designation === "A" && (link !== "candidate" || !ids.some((x) => batch.includes(x)))) continue;
           const seen = out.get(id);
           // Found by both lists: the first (the candidate link and its designation) stays; the ids are joined.
