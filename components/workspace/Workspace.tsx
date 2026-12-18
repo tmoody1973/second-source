@@ -62,13 +62,13 @@ function useRenderFailures() {
   return { failed, onError };
 }
 
-type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" };
+type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string; waitSec: number | null } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" };
 
 /** What the side panel says when it holds no panel: it depends on the stream, never "on its way" for ever (Task 29). */
-function emptyPhase(inv: InvestigationState, subject: string, shown: number | null): EmptyPhase {
+export function emptyPhase(inv: InvestigationState, subject: string, shown: number | null): EmptyPhase {
   if (inv.work === null && inv.investigationId === null) return { kind: "intro" };
   if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
-  if (inv.pending.panel > 0) return { kind: "panel", subject };
+  if (inv.pending.panel > 0) return { kind: "panel", subject, waitSec: inv.panelWaitSec };
   // the error and its Try again, or the spending limit's notice, show below
   if (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.work?.phase === "paused" || inv.notices.some((n) => n.channel === "panel" && (n.event.type === "error" || n.event.type === "model_paused"))) return { kind: "failed" };
   return { kind: "finished", boxes: mapCounts(inv.map).nodes, shown };
@@ -89,13 +89,14 @@ function PanelSkeleton() {
   );
 }
 
-function PanelEmpty({ phase }: { phase: EmptyPhase }) {
+export function PanelEmpty({ phase }: { phase: EmptyPhase }) {
   if (phase.kind === "working" || phase.kind === "failed") return null;
   return (
     <div className="flex flex-col gap-2 p-6">
       <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Side panel</p>
       {phase.kind === "intro" ? <p className={EMPTY_TEXT}>Ask a question above. The map draws what the filings show, and this panel explains the box you pick.</p> : null}
       {phase.kind === "panel" ? <p role="status" className={EMPTY_TEXT}>Building the panel for {phase.subject}.</p> : null}
+      {phase.kind === "panel" && phase.waitSec !== null ? <p role="status" className={EMPTY_TEXT}>lda.gov asked us to wait {phase.waitSec} s. The panel fills in when it answers.</p> : null}
       {phase.kind === "panel" ? <PanelSkeleton /> : null}
       {phase.kind === "finished" ? (
         <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.shown !== null && phase.shown < phase.boxes ? `${phase.shown} of ${phase.boxes} boxes` : phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>

@@ -163,6 +163,7 @@ function PanelNotice({ event: e, subject, retry, box }: { event: StreamEvent; su
     case "done":
     case "activity":
     case "panel_rows":
+    case "source_wait": // the panel's loading line (Workspace)
     case "bill_scope": // BillScopeLine, at the top of the panel
     case "records_map": // MapStatus, on the map
     case "ranked": // MapStatus, on the map

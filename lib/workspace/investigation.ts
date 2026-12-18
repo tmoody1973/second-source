@@ -22,6 +22,8 @@ export type InvestigationState = {
   panel: string;
   /** The rows behind a tap panel's figures (Task 23), for the dials; null when the panel has none. */
   panelRows: PanelRows | null;
+  /** What lda.gov asked a panel request to wait, in seconds, while the panel is empty; null otherwise. Live only (never replayed). */
+  panelWaitSec: number | null;
   selectedNodeId: string | null;
   pending: { tap: number; panel: number };
   notices: readonly Notice[];
@@ -41,6 +43,7 @@ export const initialState = (person: Person = DEFAULT_PERSON): InvestigationStat
   panelStatements: [],
   panel: "",
   panelRows: null,
+  panelWaitSec: null,
   selectedNodeId: null,
   pending: { tap: 0, panel: 0 },
   notices: [],
@@ -72,6 +75,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "model_paused":
     case "done":
     case "activity": // drawn by the working view, never as a notice
+    case "source_wait": // kept with the panel's loading line, never a notice
     case "panel_rows": // kept with the panel for the dials, never a notice
       return "panel";
     default: {
@@ -93,14 +97,17 @@ const notice = (s: InvestigationState, e: StreamEvent): InvestigationState => ({
 export function applyEvent(s: InvestigationState, e: StreamEvent): InvestigationState {
   switch (e.type) {
     case "statements": {
-      const next = e.target === "map" ? { ...s, map: mergeMap(s.map, [e.text]) } : withPanel(s, [...s.panelStatements, e.text]);
+      const next = e.target === "map" ? { ...s, map: mergeMap(s.map, [e.text]) } : { ...withPanel(s, [...s.panelStatements, e.text]), panelWaitSec: null };
       return { ...next, code: [...s.code, { target: e.target, text: e.text }] };
     }
     case "repaired": // the server sends the panel again, repaired: what came before it is replaced
       return notice(withPanel(s, []), e);
     case "panel_rows":
       return { ...s, panelRows: { nodeId: e.nodeId, rows: e.rows, cut: e.cut, plain: e.plain } };
+    case "source_wait":
+      return { ...s, panelWaitSec: e.waitSec };
     case "done":
+      return s.panelWaitSec === null ? s : { ...s, panelWaitSec: null };
     case "activity": // the working view's (./activity.ts); not part of the map or the panel
       return s;
     case "link_dropped":
@@ -114,6 +121,7 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "limit":
     case "reply_cut_off":
     case "error":
+      return notice({ ...s, panelWaitSec: null }, e);
     case "model_paused":
       return notice(s, e);
     default: {
@@ -133,6 +141,7 @@ export const withRetry = (s: InvestigationState, retry: string): InvestigationSt
 export const startPanel = (s: InvestigationState, person: Person): InvestigationState => ({
   ...withPanel(s, []),
   panelRows: null,
+  panelWaitSec: null,
   panelPerson: person,
   notices: s.notices.filter((n) => n.channel !== "panel"),
 });

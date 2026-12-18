@@ -159,7 +159,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
 
   const select = useCallback((nodeId: string) => {
     live.current.selectedNodeId = nodeId;
-    setState((s) => ({ ...s, selectedNodeId: nodeId }));
+    setState((s) => ({ ...s, selectedNodeId: nodeId, panelWaitSec: null }));
   }, []);
 
   /** Selects a box the server has saved and asks for its panel and its branch. */

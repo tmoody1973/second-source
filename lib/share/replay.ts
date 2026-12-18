@@ -18,10 +18,10 @@ export type WebReply = { type: "web_reply"; tool: WebTool; args: Record<string, 
 export type Segment = { kind: SegmentKind; nodeId: string | null; person: Person; events: readonly StreamEvent[]; web?: readonly WebReply[] };
 
 /** What belonged to the live request only: its working list, a limit, error or paused notice, its end. None of it is drawn again. */
-const LIVE_ONLY: ReadonlySet<StreamEvent["type"]> = new Set(["activity", "limit", "error", "model_paused", "done"]);
+const LIVE_ONLY: ReadonlySet<StreamEvent["type"]> = new Set(["activity", "limit", "error", "model_paused", "done", "source_wait"]);
 export const keptEvents = (events: readonly StreamEvent[]): StreamEvent[] => events.filter((e) => !LIVE_ONLY.has(e.type));
 
-const apply = (s: InvestigationState, events: readonly StreamEvent[]) => events.reduce(applyEvent, s);
+const apply = (s: InvestigationState, events: readonly StreamEvent[]) => events.filter((e) => e.type !== "source_wait").reduce(applyEvent, s); // a wait was live: a replay makes no calls (rule 7)
 
 function step(s: InvestigationState, seg: Segment): InvestigationState {
   switch (seg.kind) {
