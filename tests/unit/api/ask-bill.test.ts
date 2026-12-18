@@ -349,7 +349,7 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
 
   it("a reply cut off after the search ranked its records: the ranked records are drawn at once, without waiting for the count", async () => {
     const session: SessionFn = async function* (req) {
-      req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 1, ranked: { ids: ["client:155665"], clients: 4, records: [{ id: 155665, name: "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC", ref: RIAA.ref, date: "2026-04-20", firm: { id: 48827, name: "OGR" }, rank: 1, familyForms: 1, familyRecords: 1, notDrawn: 0 }], bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } } });
+      req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 1, ranked: { ids: ["client:155665"], clients: 4, records: [{ id: 155665, name: "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC", ref: RIAA.ref, date: "2026-04-20", firm: { id: 48827, name: "OGR" }, family: "recording industry association of america", rank: 1, familyForms: 1, familyRecords: 1, notDrawn: 0 }], bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } } });
       throw new ReplyCutOff("no_done");
     };
     const never = () => ({ bill: Promise.resolve(ok), lobbying: new Promise(() => {}) as never, uncapped: new Promise(() => {}) as never });
