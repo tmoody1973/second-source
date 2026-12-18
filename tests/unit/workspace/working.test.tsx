@@ -76,6 +76,20 @@ describe("error notices (fix round 1)", () => {
   });
 });
 
+describe("live answers paused (fix 6c)", () => {
+  it("says so in the app's words, with the saved examples as links and no Try again", async () => {
+    const { PanelNotices } = await import("@/components/workspace/Notices");
+    const { container } = render(<PanelNotices subject="x" notices={[{ channel: "panel", event: { type: "model_paused" } }]} />);
+    expect(screen.getByText("Live answers are paused. Open a saved example below.")).toBeTruthy();
+    const links = within(screen.getByRole("list", { name: /Live answers are paused/ })).getAllByRole("link");
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((a) => /^\/s\/[\w-]+$/.test(a.getAttribute("href") ?? ""))).toBe(true);
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(screen.queryByText(/could not be completed/)).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+});
+
 describe("the side panel once the answer has finished", () => {
   it("with no panel: says what the map shows and to select a box, and collapses the list to one line", async () => {
     const s = streamed([

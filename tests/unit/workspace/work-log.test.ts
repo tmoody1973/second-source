@@ -190,4 +190,17 @@ describe("the bill card the server streams first (streaming wave)", () => {
     expect(rows(feed([card, [{ type: "done" }, 5000]])).at(-1)).toBe("done | Showed the bill card from the records");
     expect(rows(feed([[{ type: "done" }, 5000]])).at(-1)).toBe("none | No panel built"); // nothing shown: says so
   });
+
+  it("a model the gateway refused: 'Live answers paused', the card's own rows kept, never 'Stopped'", () => {
+    const l = feed([
+      [act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }), 50],
+      [act("card:count", "count_bill", "done", { source: "lda", detail: "H.R. 4346", count: 12 }), 4000],
+      [{ type: "statements", target: "panel", text: 'bill_card = BillTimeline({label: "H.R. 4346"})\n', by: "app" }, 4000],
+      [{ type: "model_paused" }, 4100],
+      [{ type: "done" }, 4200],
+    ]);
+    expect(workSummary(l)).toBe("Live answers paused");
+    expect(rows(l)[0]).toMatch(/^done \| Counted the filings that name H\.R\. 4346/);
+    expect(rows(l).at(-1)).toBe("done | Showed the bill card from the records");
+  });
 });

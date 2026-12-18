@@ -5,6 +5,7 @@
 import type { Activity } from "../stream/events";
 import { activityTracker } from "./activity";
 import { ReplyCutOff } from "./session";
+import { ModelPaused, refusesLive } from "../model/paused";
 import { BILL_TYPES, type BillRef } from "../sources/lda";
 
 type Ev = { readonly type: string; readonly data?: unknown };
@@ -30,6 +31,12 @@ function searchHunted(output: unknown): string[] | null {
   return h?.status === "ok" && huntable(h.filingUuids) ? h.filingUuids : null;
 }
 
+/** eve's `error: { code, message, hint? }` on a failed run, turn or session: true when it says the gateway refused the call. */
+function refusedBy(error: unknown): boolean {
+  const x = (error ?? null) as { message?: unknown; hint?: unknown } | null;
+  return x !== null && [x.message, x.hint].some((t) => typeof t === "string" && refusesLive(t));
+}
+
 /** `onHunts` hears the filings of every run_hunts call that really ran, and of every search whose hunts ran, so the route knows which leads this request's agent raised. */
 /** `onActivity` hears each tool call and model step as it starts and ends (the working view, Task 29). */
 /** `onBill` hears each bill get_bill is asked for, when its input has the shape the tool's schema allows. */
@@ -41,8 +48,10 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
   let last: string | null = null; // the text part that wrote last; a new one starts on its own line
   let length = false;
   let outcome: string | null = null;
+  let paused = false; // a failed model run, turn or session whose error says the gateway refused it (credit or key)
   for await (const e of events) {
     const d = (e.data ?? {}) as Record<string, unknown>;
+    if ((e.type === "model.settled" || e.type === "turn.settled" || e.type === "session.ended") && refusedBy(d.error)) paused = true;
     if (onActivity) for (const a of track(e)) onActivity(a);
     if (e.type === "usage.recorded") {
       const cost = (d.usage as { costUsd?: unknown } | undefined)?.costUsd;
@@ -70,6 +79,7 @@ export async function* replyText(events: AsyncIterable<Ev>, onHunts?: HuntsListe
     else if (e.type === "turn.paused") throw new ReplyCutOff("length"); // the session's usage cap (agent/agent.ts): nobody answers its prompt
     else if (e.type === "turn.settled") outcome = String(d.outcome ?? "failed");
   }
+  if (paused) throw new ModelPaused();
   if (length) throw new ReplyCutOff("length");
   if (outcome === null) throw new ReplyCutOff("no_done");
   if (outcome !== "completed") throw new ReplyCutOff("aborted");

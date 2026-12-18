@@ -6,6 +6,8 @@ import { useRecordContext } from "@/lib/records/record-context";
 import { NoRecords } from "@/components/evidence/NoRecords";
 import type { StreamEvent } from "@/lib/stream/events";
 import { mapCounts, type Notice } from "@/lib/workspace/investigation";
+import { useId } from "react";
+import { SavedExamples } from "./SavedExamples";
 
 const NOTE = "m-0 text-[13px] text-bone";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -79,6 +81,17 @@ function ErrorNotice({ message, retry }: { message: string; retry?: string }) {
   );
 }
 
+/** AI Gateway would not take the model call (fix 6c): no Try again, which would be refused the same way; the saved examples. */
+function PausedNotice() {
+  const id = useId();
+  return (
+    <div role="status" className="flex flex-col gap-3 border-2 border-bone p-3">
+      <p id={id} className={NOTE}>Live answers are paused. Open a saved example below.</p>
+      <SavedExamples labelledBy={id} />
+    </div>
+  );
+}
+
 function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject: string; retry?: string }) {
   switch (e.type) {
     case "could_not_check":
@@ -93,6 +106,8 @@ function PanelNotice({ event: e, subject, retry }: { event: StreamEvent; subject
       return <p className="m-0 text-[13px] text-mute">Part of this reply did not fit the screen&apos;s rules and was repaired once.</p>;
     case "error":
       return <ErrorNotice message={e.message} retry={retry} />;
+    case "model_paused":
+      return <PausedNotice />;
     case "statement_dropped": // grouped by component below
     case "statements":
     case "link_dropped":

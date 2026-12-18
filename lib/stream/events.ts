@@ -51,6 +51,9 @@ export type StreamEvent =
   // timings: ms since the request began, for the first statements event and for the end. Readers may ignore them.
   | { type: "done"; timings?: { firstStatementsMs: number | null; totalMs: number } }
   | { type: "error"; message: string }
+  // AI Gateway would not take the model call (no credit, or the key refused): the screen says live answers are paused and offers
+  // the saved examples. What the app read from the records (a bill card's filings) still arrives.
+  | { type: "model_paused" }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers

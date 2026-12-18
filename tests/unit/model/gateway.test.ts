@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayCutOffError, streamChat, type ChatMessage } from "@/lib/model/gateway";
+import { ModelPaused } from "@/lib/model/paused";
 
 const KEY = "test-gateway-key-0123456789";
 const enc = new TextEncoder();
@@ -79,6 +80,14 @@ describe("streamChat request", () => {
     expect(text).toContain(String(status));
     expect(text).not.toContain(KEY);
     expect(text).not.toContain("Bearer");
+  });
+
+  // Fix 6c: no credit, or a key the gateway refuses, pauses live answers (a panel's model call), never the generic error.
+  it.each([401, 402, 403])("a %i is ModelPaused, still without the key", async (status) => {
+    const f = fakeFetch([], { status, body: `no credit, echo: Bearer ${KEY}` });
+    const err = await collect(streamChat({ model: "google/gemini-3.8-flash", messages: MSGS, fetchImpl: f.impl })).catch((e: Error) => e);
+    expect(err).toBeInstanceOf(ModelPaused);
+    expect(`${(err as Error).message} ${(err as Error).stack}`).not.toContain(KEY);
   });
 
   it("a failing fetch is reported without echoing the key or the cause", async () => {

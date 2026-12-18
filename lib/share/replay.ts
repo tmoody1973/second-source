@@ -17,8 +17,8 @@ export type WebReply = { type: "web_reply"; tool: WebTool; args: Record<string, 
 /** One request's saved events: a first answer, a tap's branch, or a box's panel; and any web replies pressed on that box. */
 export type Segment = { kind: SegmentKind; nodeId: string | null; person: Person; events: readonly StreamEvent[]; web?: readonly WebReply[] };
 
-/** What belonged to the live request only: its working list, a limit or error notice, its end. None of it is drawn again. */
-const LIVE_ONLY: ReadonlySet<StreamEvent["type"]> = new Set(["activity", "limit", "error", "done"]);
+/** What belonged to the live request only: its working list, a limit, error or paused notice, its end. None of it is drawn again. */
+const LIVE_ONLY: ReadonlySet<StreamEvent["type"]> = new Set(["activity", "limit", "error", "model_paused", "done"]);
 export const keptEvents = (events: readonly StreamEvent[]): StreamEvent[] => events.filter((e) => !LIVE_ONLY.has(e.type));
 
 const apply = (s: InvestigationState, events: readonly StreamEvent[]) => events.reduce(applyEvent, s);

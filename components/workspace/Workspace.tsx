@@ -38,7 +38,7 @@ import { useExpand } from "./use-expand";
 import { TopBar } from "./TopBar";
 import { ASK_LIMIT } from "@/components/controls/AskBox";
 import { Working } from "./Working";
-import { EXAMPLES } from "@/lib/examples";
+import { SavedExamples } from "./SavedExamples";
 import { congressOf } from "@/lib/sources/lda";
 import { useActPick } from "@/lib/workspace/use-act-pick";
 import { ActPicker } from "./ActPicker";
@@ -66,7 +66,7 @@ function emptyPhase(inv: InvestigationState, subject: string, shown: number | nu
   if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
   if (inv.pending.panel > 0) return { kind: "panel", subject };
   // the error and its Try again, or the spending limit's notice, show below
-  if (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.notices.some((n) => n.channel === "panel" && n.event.type === "error")) return { kind: "failed" };
+  if (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.work?.phase === "paused" || inv.notices.some((n) => n.channel === "panel" && (n.event.type === "error" || n.event.type === "model_paused"))) return { kind: "failed" };
   return { kind: "finished", boxes: mapCounts(inv.map).nodes, shown };
 }
 
@@ -150,17 +150,7 @@ function NewToThis() {
         <p className="m-0 text-[13px] text-mute">Or ask a question in the box above.</p>
         {/* Task 27: saved copies of real runs, so a click replays them and makes no new search. */}
         <p id="home-examples" className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-bone">Or open a saved example</p>
-        <ul aria-labelledby="home-examples" className="m-0 flex w-full list-none flex-col gap-2 p-0">
-          {EXAMPLES.map((e) => (
-            <li key={e.shareId}>
-              <a href={`/s/${e.shareId}`} className="flex flex-col gap-1 border-2 border-bone px-4 py-3 text-bone hover:bg-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-coral">Saved {savedOn(e.savedAt)}</span>
-                <span className="text-[15px] font-semibold">{e.question}</span>
-                <span className="text-[13px] text-mute">{e.shows}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+<SavedExamples labelledBy="home-examples" />
       </div>
     </div>
   );
@@ -215,7 +205,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   // that failed with nothing drawn: there is nothing honest to walk through, and the error already says so.
   const [walking, setWalking] = useState(false);
   const walkRef = useRef<HTMLButtonElement>(null);
-  const failedEmpty = inv.map === "" && (inv.work?.phase === "failed" || inv.work?.phase === "refused");
+  const failedEmpty = inv.map === "" && (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.work?.phase === "paused");
   const canWalk = !drawing && !busy && inv.work?.phase !== "running" && (inv.map !== "" || inv.work !== null || saved !== undefined) && !failedEmpty;
   const closeWalk = useCallback(() => {
     setWalking(false);

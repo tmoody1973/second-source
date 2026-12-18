@@ -67,6 +67,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "reply_cut_off":
     case "repaired":
     case "error":
+    case "model_paused":
     case "done":
     case "activity": // drawn by the working view, never as a notice
     case "panel_rows": // kept with the panel for the dials, never a notice
@@ -109,6 +110,7 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "limit":
     case "reply_cut_off":
     case "error":
+    case "model_paused":
       return notice(s, e);
     default: {
       const never: never = e;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { replyText } from "@/lib/ask/eve-events";
 import { cutOffReason } from "@/lib/ask/session";
+import { ModelPaused, refusesLive } from "@/lib/model/paused";
 
 async function* of(...es: { type: string; data?: Record<string, unknown> }[]) {
   yield* es;
@@ -141,5 +142,28 @@ describe("replyText: the bill the agent looks up (Task 24b, rule 2)", () => {
     const usage = (costUsd?: number) => ({ type: "usage.recorded", data: { kind: "model", usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0, ...(costUsd === undefined ? {} : { costUsd }) } } });
     await collect(replyText(of(usage(0.12), d("b", "root", "text"), usage(), usage(0.3), settled("completed")), undefined, undefined, undefined, (c) => heard.push(c)));
     expect(heard).toEqual([0.12, 0.3]);
+  });
+
+  // Fix 6c: the AI Gateway out of credit or refusing the key fails the turn with an error eve passes on; the reply says paused.
+  it.each([
+    [{ type: "model.settled", data: { outcome: "failed", error: { code: "MODEL_CALL_FAILED", message: "Insufficient funds: your AI Gateway credit balance is too low" } } }, settled("failed")],
+    [{ type: "turn.settled", data: { outcome: "failed", error: { code: "MODEL_CALL_FAILED", message: "AI Gateway returned 401", hint: "Check the API key" } } }],
+    [{ type: "session.ended", data: { outcome: "failed", error: { code: "MODEL_CALL_FAILED", message: "Unauthorized: invalid API key" } } }, settled("cancelled")],
+  ])("a model call the gateway refuses throws ModelPaused, not a cut-off", async (...tail) => {
+    const r = await collect(replyText(of(...(tail as { type: string; data?: Record<string, unknown> }[]))));
+    expect(r.err).toBeInstanceOf(ModelPaused);
+  });
+  it("any other failed turn is still a cut-off", async () => {
+    const r = await collect(replyText(of({ type: "turn.settled", data: { outcome: "failed", error: { code: "TURN_FAILED", message: "Turn failed" } } })));
+    expect(cutOffReason(r.err)).toBe("aborted");
+  });
+});
+
+describe("refusesLive", () => {
+  it.each(["Insufficient funds", "credit balance too low", "AI Gateway returned 402", "AI Gateway returned 401", "AI Gateway returned 403", "Invalid API key", "Unauthorized", "quota exceeded", "free tier limit reached"])("%s → paused", (t) => {
+    expect(refusesLive(t)).toBe(true);
+  });
+  it.each(["AI Gateway returned 500", "Turn failed", "content-filter: review the request against the provider's content policy", "AI Gateway returned 429"])("%s → not paused", (t) => {
+    expect(refusesLive(t)).toBe(false);
   });
 });

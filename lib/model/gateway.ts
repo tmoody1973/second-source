@@ -1,6 +1,8 @@
 // Streams a chat completion through Vercel AI Gateway (OpenAI-compatible). The request shape is Phase 0's
 // scripts/phase0/mdl/run.mjs call(), streamed. Docs checked: /websites/vercel_ai-gateway (chat completions streaming,
 // manual prompt caching with cache_control: ephemeral, reasoning_effort).
+import { ModelPaused } from "./paused";
+
 const URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const TIMEOUT_MS = 240_000;
 const MAX_TOKENS = 8000;
@@ -67,6 +69,7 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string, void
   }
   if (!res.ok || !res.body) {
     await res.body?.cancel();
+    if (res.status === 401 || res.status === 402 || res.status === 403) throw new ModelPaused(); // no credit, or the key refused
     throw new Error(`AI Gateway returned ${res.status}`);
   }
   const reader = res.body.getReader();

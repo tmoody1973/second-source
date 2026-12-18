@@ -32,6 +32,7 @@ import type { BillLoader, BillStages, CardStages } from "@/lib/bill/load";
 import { streamCard, type CardStream } from "./card-stream";
 import { coverageLine, onceScrubber, type Read } from "./prose-counts";
 import { plainFor } from "@/lib/openui/persons-core";
+import { ModelPaused } from "@/lib/model/paused";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
@@ -155,9 +156,15 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
     }
   } catch (e) {
-    // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
-    console.error(`ask: stream failed (${errorClass(e)})`);
-    yield { type: "error", message: "The answer could not be completed. Try again." };
+    if (e instanceof ModelPaused) {
+      console.error("ask: AI Gateway refused the model call (credit or key)");
+      await tally.card?.counted; // the bill card's filings are free: they still reach the screen
+      yield { type: "model_paused" };
+    } else {
+      // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
+      console.error(`ask: stream failed (${errorClass(e)})`);
+      yield { type: "error", message: "The answer could not be completed. Try again." };
+    }
   } finally {
     try {
       if (costUsd > 0) await chargeActual(deps.db, deps.who, body.kind, costUsd);

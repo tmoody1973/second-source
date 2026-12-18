@@ -13,6 +13,8 @@ import type { ActivityState, StreamEvent } from "@/lib/stream/events";
 export type CardStream = {
   /** Settles once the facts are sent (or could not be read); a model panel statement waits on it so the card is pinned first. */
   readonly first: Promise<void>;
+  /** Settles once the count is sent or failed (the route bounds it); a run whose model was refused waits on it. */
+  readonly counted: Promise<void>;
   /** The answer is ending: a card still waiting on its count says the forms are still being counted. Nothing is sent after. */
   finish(): StreamEvent[];
 };
@@ -73,7 +75,7 @@ export function streamCard(o: Options): CardStream {
     },
   );
 
-  void first.then(() => o.stages.lobbying).then(
+  const countedP = first.then(() => o.stages.lobbying).then(
     (l) => {
       counted = true;
       unhear();
@@ -94,6 +96,7 @@ export function streamCard(o: Options): CardStream {
 
   return {
     first,
+    counted: countedP,
     finish() {
       if (finished) return [];
       finished = true;

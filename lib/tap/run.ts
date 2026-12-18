@@ -10,6 +10,7 @@ import { checkStream } from "@/lib/map/check-stream";
 import { statementName } from "@/lib/map/statements";
 import { savedMap, tapContext, type TapContext } from "@/lib/map/tap-context";
 import type { ChatMessage } from "@/lib/model/gateway";
+import { ModelPaused } from "@/lib/model/paused";
 import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { promptFor } from "@/lib/openui/prompts";
 import { getRecords } from "@/lib/records/cache";
@@ -84,7 +85,7 @@ async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string
   } catch (e) {
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
     console.error(`tap: stream failed (${errorClass(e)})`);
-    yield { type: "error", message: "The tap could not be completed. Try again." };
+    yield e instanceof ModelPaused ? { type: "model_paused" } : { type: "error", message: "The tap could not be completed. Try again." };
   } finally {
     try {
       await persistMap(deps.db, body.investigationId, [...nodes.values()], links);

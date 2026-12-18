@@ -7,8 +7,8 @@ import type { Activity, ActivityState, StreamEvent } from "@/lib/stream/events";
 
 /** `stopped`: still running when the answer ended, so closed by the end, not by its own result. */
 type Entry = Activity & { startMs: number; endMs: number | null; first: boolean; stopped?: true };
-/** `refused`: the spending limit stopped the answer before any work. */
-type Phase = "running" | "done" | "failed" | "refused";
+/** `refused`: the spending limit stopped the answer before any work. `paused`: AI Gateway would not take the model call. */
+type Phase = "running" | "done" | "failed" | "refused" | "paused";
 export type WorkLog = {
   question: string;
   /** The browser's performance.now() when the question was sent; every time in the log counts from it. */
@@ -74,6 +74,8 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
       return l.phase === "running" ? { ...l, phase: "done", endMs: at, serverMs: e.timings?.totalMs ?? null, entries: stopRunning(closeModel(l.entries, at), at) } : l;
     case "limit": // the spending limit: the server says so, then done; nothing ran
       return l.phase === "running" ? { ...l, phase: "refused", endMs: at, entries: stopRunning(l.entries, at) } : l;
+    case "model_paused": // what the records gave (a bill card's count) is in; the model never wrote
+      return l.phase === "running" ? { ...l, phase: "paused", endMs: at, entries: stopRunning(closeModel(l.entries, at), at) } : l;
     case "error":
     case "reply_cut_off":
       return l.phase === "running" ? { ...l, phase: "failed", endMs: at, entries: stopRunning(l.entries, at) } : l;
@@ -179,6 +181,7 @@ export function workSummary(l: WorkLog): string {
   const ms = Math.max(l.endMs ?? 0, l.serverMs ?? 0);
   const s = ms < 500 ? "under 1 s" : `${Math.round(ms / 1000)} s`;
   if (l.phase === "refused") return "Not run · spending limit";
+  if (l.phase === "paused") return "Live answers paused";
   if (l.phase === "failed") return `Stopped after ${s}`;
   const filings = l.entries.reduce((n, x) => n + (x.step === "search_lobbying" && x.state === "done" ? (x.count ?? 0) : 0), 0);
   return filings > 0 ? `Checked ${plural(filings, "filing", "filings")} in ${s}` : `Finished in ${s}`;

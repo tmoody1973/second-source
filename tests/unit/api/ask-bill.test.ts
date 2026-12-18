@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
 import type { SessionFn } from "@/lib/ask/session";
+import { ModelPaused } from "@/lib/model/paused";
 import { putRecords, type SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 import { asRecord } from "../map/helpers";
@@ -206,5 +207,24 @@ describe("POST /api/ask: the bill's facts before the model writes (streaming wav
     expect(modelPanel).toMatchObject({ text: 'panel = Panel("NO FAKES filers", [bill_card, t])\n' });
     const firstModel = es.findIndex((e) => e.type === "statements" && !e.by);
     expect(es.findIndex((e) => e.type === "statements" && e.by === "app")).toBeLessThan(firstModel);
+  });
+
+  // Fix 6c (2026-12-17): the AI Gateway credit ran out. The free bill card still counts its filings, and the screen says live
+  // answers are paused instead of the generic error. A stubbed refusal: no model is called.
+  it("a gateway that refuses the model: the card still counts its filings, then one model_paused notice and no error", async () => {
+    const session: SessionFn = async function* () {
+      throw new ModelPaused();
+    };
+    let count!: (l: unknown) => void;
+    const lobbying = new Promise((r) => (count = r));
+    const stages = () => ({ bill: Promise.resolve(ok), lobbying: lobbying as never });
+    const res = await post(db, session, ASKED, { billStages: stages });
+    setTimeout(() => count({ status: "ok", rows: [], searched: ['"S. 1367"'] }), 50);
+    const es = await events(res);
+    expect(es.some((e) => e.type === "error")).toBe(false);
+    expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
+    const cards = es.flatMap((e) => (e.type === "statements" && e.text.startsWith("bill_card = ") ? [e.text] : []));
+    expect(cards.at(-1)).not.toMatch(/notCounted/); // the count arrived; never "late"
+    expect(es.at(-1)?.type).toBe("done");
   });
 });
