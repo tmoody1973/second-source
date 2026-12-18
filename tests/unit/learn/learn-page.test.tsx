@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+// Task 32c: /learn with "Type any topic". Real bills come back under "Did you mean one of these?"; nothing is taught until one
+// is picked; the picked bill's story then replaces the saved one, from step 1. Honest states for no bills and a failed source.
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { LearnPage } from "@/components/learn/LearnPage";
+import type { TopicAnswer } from "@/lib/learn/handler";
+import { noFakesStory } from "@/lib/learn/story";
+import { walkStory } from "@/lib/learn/walk";
+import { expectNoAxeViolations } from "../components/evidence/helpers";
+import { base } from "./walk-fixtures";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
+
+const story = noFakesStory();
+const OK: TopicAnswer = {
+  status: "ok", words: ["insulin"], congress: 119, unread: 1,
+  bills: [{ id: "hr10227-119", label: "H.R. 10227", title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", latest: "December 1, 2026: Referred to the House Committee on Energy and Commerce.", sponsor: null, url: "https://www.congress.gov/bill/119th-congress/house-bill/10227", matched: "title" }],
+};
+const PICKED = walkStory(base({ bill: { type: "hr", number: "10227", congress: 119, title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", url: OK.status === "ok" ? OK.bills[0]!.url : "", summary: null, latest: null, actions: null, read: "2026-12-17" } }));
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const h2 = () => screen.getAllByRole("heading", { level: 2 }).find((h) => h.closest("main"))!;
+const typeTopic = (t: string) => {
+  fireEvent.change(screen.getByRole("searchbox", { name: "Or type any topic" }), { target: { value: t } });
+  fireEvent.click(screen.getByRole("button", { name: "Find bills" }));
+};
+
+describe("Type any topic", () => {
+  it("lists real bills to pick from, teaches nothing until one is picked, then walks through that bill", async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init.body)) });
+      return url === "/api/learn/topic" ? reply(OK) : reply({ story: PICKED });
+    }));
+    const { container } = render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    typeTopic("insulin");
+    const list = await screen.findByRole("list", { name: "Did you mean one of these?" });
+    const item = within(list).getByRole("listitem");
+    expect(within(item).getByRole("heading", { level: 3 }).textContent).toBe("Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026");
+    expect(item.textContent).toContain("H.R. 10227 · found in its title");
+    expect(item.textContent).toContain("Latest action, December 1, 2026: Referred to the House Committee on Energy and Commerce.");
+    expect(within(item).getByRole("link", { name: "Read it on Congress.gov" }).getAttribute("href")).toBe("https://www.congress.gov/bill/119th-congress/house-bill/10227");
+    expect(screen.getByText(/Congress\.gov did not answer for 1 more/)).toBeTruthy();
+    expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025"); // nothing changes until a pick
+    await expectNoAxeViolations(container);
+    fireEvent.click(within(item).getByRole("button", { name: "Walk through H.R. 10227" }));
+    await waitFor(() => expect(h2().textContent).toBe("H.R. 10227: Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026"));
+    expect(screen.getByText("Step 1 of 5")).toBeTruthy();
+    expect(screen.getByText("How lobbying works, on H.R. 10227")).toBeTruthy();
+    expect(calls).toEqual([{ url: "/api/learn/topic", body: { topic: "insulin" } }, { url: "/api/learn/bill", body: { bill: "hr10227-119" } }]);
+  });
+
+  it("says no bills found, could not check, or the server's own message, and keeps the saved story", async () => {
+    const answers = [reply({ status: "none", words: ["zzqx"], congress: 119 }), reply({ status: "could_not_check", source: "govinfo" }), reply({ error: "You've used today's free answers. They reset at midnight Eastern." }, 429)];
+    vi.stubGlobal("fetch", vi.fn(async () => answers.shift()!));
+    render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    typeTopic("zzqx");
+    expect(await screen.findByText("No bills found. No bill in the 119th Congress has all of these words in its title or text: zzqx.")).toBeTruthy();
+    typeTopic("insulin");
+    expect(await screen.findByText(/^Could not check\. GovInfo's bill search did not answer just now/)).toBeTruthy();
+    typeTopic("insulin");
+    expect((await screen.findByRole("alert")).textContent).toBe("You've used today's free answers. They reset at midnight Eastern.");
+    expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025");
+  });
+
+  it("searches a topic typed on the home screen once, on arrival", async () => {
+    window.history.replaceState(null, "", "/learn?topic=insulin");
+    const fetchMock = vi.fn(async () => reply(OK));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    await screen.findByRole("list", { name: "Did you mean one of these?" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((screen.getByRole("searchbox", { name: "Or type any topic" }) as HTMLInputElement).value).toBe("insulin");
+  });
+});

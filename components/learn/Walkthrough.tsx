@@ -4,7 +4,7 @@
 // LearnStory: the saved S. 1367 story (32a), any finished investigation's map (32b, opened over the map with onClose), or a
 // bill picked from a topic (32c). A story with no lobbying form at all shows one screen that says so.
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { LearnStory } from "@/lib/learn/types";
 import { verdict } from "@/lib/learn/verdict";
 import { StoryMap } from "./StoryMap";
@@ -25,9 +25,11 @@ type Props = {
   onClose?: () => void;
   /** The line under the name in the header. */
   title?: string;
+  /** Drawn under the header, above the steps: the /learn page's topic box (32c). */
+  top?: ReactNode;
 };
 
-export function Walkthrough({ story, onClose, title = "How lobbying works, on one real bill" }: Props) {
+export function Walkthrough({ story, onClose, title = "How lobbying works, on one real bill", top }: Props) {
   const [step, setStep] = useState(1);
   const [guess, setGuess] = useState<number | null>(null);
   const screen = useRef<HTMLElement>(null);
@@ -81,6 +83,7 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
     return (
       <div className="flex min-h-dvh flex-col bg-ground text-bone">
         {header}
+        {top}
         <main className="flex flex-1 flex-col gap-5 px-6 py-8 lg:px-12 lg:py-10">
           <section aria-label="No records" className="flex max-w-[640px] flex-col gap-5">
             <EmptyScreen story={story} onClose={onClose} />
@@ -93,6 +96,7 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
   return (
     <div className="flex min-h-dvh flex-col bg-ground text-bone">
       {header}
+      {top}
 
       <nav aria-label="Steps" className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule px-6 py-3 lg:px-12">
         <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 font-mono text-xs uppercase tracking-wider">

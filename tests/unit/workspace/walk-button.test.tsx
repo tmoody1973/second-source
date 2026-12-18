@@ -57,4 +57,13 @@ describe("Walk me through this", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Back to the map" }).at(-1)!);
     expect(screen.queryByRole("dialog", { name: "Walk me through this" })).toBeNull();
   });
+
+  it("home: before anything is asked, a topic box sends the topic to /learn, where real bills are offered to pick from", () => {
+    vi.stubGlobal("fetch", vi.fn());
+    render(<Workspace />);
+    const box = screen.getByRole("searchbox", { name: "Or type any topic" }) as HTMLInputElement;
+    expect(box.name).toBe("topic");
+    expect(box.form?.getAttribute("action")).toBe("/learn");
+    expect(box.form?.getAttribute("method")).toBe("get");
+  });
 });
