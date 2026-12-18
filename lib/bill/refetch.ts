@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { json } from "@/lib/ask/handler";
 import { LOADED_FROM } from "@/lib/bills/detect";
-import { billCard } from "@/lib/bill/card";
+import { billCard, type BillLobbying } from "@/lib/bill/card";
 import type { BillStages } from "@/lib/bill/load";
 import { paid, type LearnDeps } from "@/lib/learn/handler";
 import { currentCongress } from "@/lib/learn/walk";
@@ -13,6 +13,25 @@ import { rosterEntry } from "@/lib/member/roster";
 import { billCardStatement } from "@/lib/panel/statements";
 import { easternDay } from "@/lib/limits/spend";
 import { parseBillId } from "@/lib/sources/lda";
+
+const STAY = "so the bars from the earlier read stay.";
+/** Why a read again does not replace the card, or null when it has rows to show (or found none at all, which is a result). */
+export function keptBecause(l: BillLobbying): string | null {
+  if (l.status === "ok") return l.busy && l.rows.length === 0 ? `lda.gov was too busy to answer this time, ${STAY}` : null;
+  switch (l.reason) {
+    case "late":
+    case "counting":
+      return `The new read is still being counted, ${STAY} Try again in a minute.`;
+    case "rate_limited":
+      return `lda.gov asked the app to wait${l.retryAfterSec !== undefined ? ` ${l.retryAfterSec} seconds` : ""} before reading more, ${STAY}`;
+    case "bill_record":
+      return `Congress.gov did not answer, ${STAY}`;
+    case "partial":
+      return `More filings name the bill than one search reads, ${STAY}`;
+    default:
+      return `lda.gov did not answer, ${STAY}`;
+  }
+}
 
 const shape = z.object({ nodeId: z.string().regex(/^bill:[a-z]+\d+-\d+$/) });
 
@@ -32,6 +51,9 @@ export async function handleBillCard(req: Request, deps: LearnDeps & { stages: B
   const ok = await paid(req, deps);
   if (ok instanceof Response) return ok;
   const [bill, lobbying] = await Promise.all([stages.bill, stages.lobbying]);
+  // A read again with no rows keeps the card it replaces (fix 4c): its bars stay, and the card says why.
+  const kept = keptBecause(lobbying);
+  if (kept) return new Response(JSON.stringify({ kept }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...ok.cookie } });
   const statement = `${billCardStatement(billCard({ nodeId: parsed.data.nodeId, result: bill, lobbying, today, roster: rosterEntry }))}\n`;
   return new Response(JSON.stringify({ statement }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...ok.cookie } });
 }

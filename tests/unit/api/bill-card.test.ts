@@ -41,6 +41,29 @@ describe("POST /api/bills/card", () => {
     expect((await spentRow(db, `guest:${G}`))?.replies).toBe(1);
   });
 
+  // Fix 4c (2026-12-18): Try again on a kept busy list could replace the bars with "still being counted". A read again that has
+  // no rows sends no statement: the card keeps the bars it had, and says why the new read did not replace them.
+  it("a read again with no rows keeps the old card: no statement, and why", async () => {
+    for (const [lobbying, says] of [
+      [{ status: "not_counted", reason: "late" }, /still being counted.*bars from the earlier read stay/i],
+      [{ status: "not_counted", reason: "rate_limited", retryAfterSec: 40 }, /lda\.gov asked the app to wait 40 seconds.*bars from the earlier read stay/i],
+      [{ status: "not_counted", reason: "bill_record" }, /Congress\.gov did not answer.*bars from the earlier read stay/i],
+      [{ status: "ok", rows: [], searched: ['"S. 1367"'], busy: { read: 0, of: 500, searches: 1 } }, /lda\.gov was too busy.*bars from the earlier read stay/i],
+    ] as const) {
+      const res = await post({ nodeId: "bill:s1367-119" }, Promise.resolve(lobbying as BillLobbying));
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { statement?: string; kept?: string };
+      expect(body.statement).toBeUndefined();
+      expect(body.kept).toMatch(says);
+    }
+  });
+
+  it("a read again that finds no filing at all is a result: the card says so (rule 5)", async () => {
+    const res = await post({ nodeId: "bill:s1367-119" }, Promise.resolve({ status: "ok", rows: [], searched: ['"S. 1367"'] }));
+    const body = (await res.json()) as { statement?: string };
+    expect(body.statement).toMatch(/^bill_card = BillTimeline\(/);
+  });
+
   it("refuses anything but a bill box of a loaded Congress", async () => {
     expect((await post({ nodeId: "client:70592" })).status).toBe(400);
     expect((await post({ nodeId: "bill:s1367-116" })).status).toBe(400);

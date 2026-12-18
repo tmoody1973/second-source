@@ -226,7 +226,8 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     const gen = panelGen.current;
     try {
       const res = await fetch("/api/bills/card", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodeId }) });
-      const data = (await res.json().catch(() => null)) as { statement?: string; error?: string } | null;
+      const data = (await res.json().catch(() => null)) as { statement?: string; kept?: string; error?: string } | null;
+      if (res.ok && typeof data?.kept === "string") return data.kept; // the new read had no rows: the card and its bars stay (fix 4c)
       if (!res.ok || typeof data?.statement !== "string") return data?.error ?? "Could not check. The server did not answer just now. Try again in a moment.";
       const text = data.statement;
       if (gen === panelGen.current) setState((s) => applyEvent(s, { type: "statements", target: "panel", text, by: "app" }));
