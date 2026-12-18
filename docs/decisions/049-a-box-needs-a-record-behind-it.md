@@ -20,4 +20,6 @@
 - `tests/unit/map/check-stream-backing.test.ts` and `tests/unit/map/backing.test.ts`.
 - No box name on a saved map that does not appear in a filing or the roster.
 
+Amended by 058 (2026-12-18): a Senate committee box is now backed by the Senate roster and takes its name. The "always dropped" cost in option 1 applies only to House, joint and sub-committees.
+
 **What actually happened.**

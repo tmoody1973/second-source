@@ -32,7 +32,17 @@ describe("recordBacking", () => {
     const name = recordBacking(db);
     expect(await name("bill:s99999-119")).toBe("S. 99999");
     expect(await name("client:999999")).toBeNull();
-    expect(await name("committee:SSJU")).toBeNull();
     expect(await name("member:Z999999")).toBeNull();
+  });
+
+  it("a committee box is kept only when the Senate roster names its code, under the roster's name", async () => {
+    const name = recordBacking(db);
+    expect(await name("committee:SSBK")).toBe("Senate Committee on Banking, Housing, and Urban Affairs");
+    expect(await name("committee:XXXX")).toBeNull(); // a code the roster does not hold
+    expect(await name("committee:SSBK01")).toBeNull(); // a subcommittee is not a committee the board draws
+    expect(await name("committee:HSAG")).toBeNull(); // House: on the roster, but not a Senate committee
+    expect(await name("committee:JSTX")).toBeNull(); // joint
+    expect(await name("committee:")).toBeNull();
+    expect(await name("committee:ssbk")).toBeNull(); // codes are upper case as the roster holds them
   });
 });

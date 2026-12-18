@@ -1,7 +1,8 @@
 // Rules review I8 (rule 8): what a record on file calls a box's id, or null when no record backs it. A box the model writes is
 // drawn, and saved app-wide, only under this name (lib/map/check-stream.ts). Clients, firms and lobbyists are named by a cached
 // filing, a bill by its Congress.gov record (or by the number its id carries), a member by the bundled
-// roster, an FEC committee by a cached receipt. A congressional committee has no record source in Phase 1, so none is backed.
+// roster, an FEC committee by a cached receipt. A Senate committee is backed by the Senate roster's own list of committee codes and
+// takes the roster's name (decision 058); House, joint and sub-committees have no record source, so none is backed.
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { parseNodeId } from "@/lib/domain";
@@ -11,7 +12,11 @@ import type { CongressBill } from "@/lib/sources/congress";
 import { billLabel } from "@/lib/sources/lda";
 import { byBioguide, load } from "@/lib/sources/legislators";
 import { billRecordRef } from "./bill-node";
+import { committeeName } from "@/lib/member/roster";
 import { billRef } from "./check-link";
+
+/** A Senate full committee's thomas code: S plus three letters. Subcommittees (digits), House (H) and joint (J) codes do not match. */
+const SENATE_COMMITTEE = /^S[A-Z]{3}$/;
 
 type Lobbyist = { id?: number; first_name?: string; last_name?: string };
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -52,6 +57,8 @@ async function nameOf(db: Db, id: string): Promise<string | null> {
       await load();
       return text(byBioguide(p.identifier)?.name);
     }
+    case "committee":
+      return SENATE_COMMITTEE.test(p.identifier) ? committeeName(p.identifier) : null;
     case "fec_committee": {
       const [r] = await db.select({ payload: sourceRecords.payload }).from(sourceRecords).where(and(eq(sourceRecords.source, "fec"), sql`${sourceRecords.payload}->>'committee_id' = ${p.identifier}`)).limit(1);
       return text((r?.payload as { committee_name?: unknown } | undefined)?.committee_name);

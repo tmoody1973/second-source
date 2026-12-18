@@ -6,7 +6,7 @@ import { checkStream } from "@/lib/map/check-stream";
 import type { StreamEvent } from "@/lib/stream/events";
 import { chunked, lookupFromCache } from "./helpers";
 
-const FILED: Record<string, string> = { "client:1": "ACME CORPORATION", "registrant:2": "FIRM TWO LLC" };
+const FILED: Record<string, string> = { "client:1": "ACME CORPORATION", "registrant:2": "FIRM TWO LLC", "committee:SSBK": "Senate Committee on Banking, Housing, and Urban Affairs" };
 const backing = async (id: string) => FILED[id] ?? null;
 const run = async (text: string): Promise<StreamEvent[]> => {
   const out: StreamEvent[] = [];
@@ -41,5 +41,11 @@ describe("a box needs a backing record (rules I8)", () => {
   it("a sublabel's count is taken out (rules I5)", async () => {
     const es = await run('a = MapNode("client:1", "organization", "Acme", "12 filings since 2025", "tentative")\n');
     expect(mapText(es)).toBe('a = MapNode("client:1", "organization", "ACME CORPORATION", "filings since 2025", "tentative")\n');
+  });
+
+  it("a committee box takes the roster's name, never the model's", async () => {
+    const es = await run('a = MapNode("committee:SSBK", "committee", "The Banking Gang", null, "tentative")\n');
+    expect(mapText(es)).toContain("Senate Committee on Banking, Housing, and Urban Affairs");
+    expect(mapText(es)).not.toContain("Banking Gang");
   });
 });
