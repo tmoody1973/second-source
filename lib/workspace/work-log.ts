@@ -38,7 +38,7 @@ const closeModel = (es: readonly Entry[], at: number): readonly Entry[] => es.ma
 const stopRunning = (es: readonly Entry[], at: number): readonly Entry[] => es.map((x) => (x.endMs === null ? { ...x, state: "failed", endMs: at, stopped: true } : x));
 
 function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
-  const { id, step, state, source, count, detail, truncated, busy, waitSec, hunted, of, cause } = a;
+  const { id, step, state, source, count, detail, truncated, busy, waitSec, limited, hunted, of, cause } = a;
   const was = l.entries.find((x) => x.id === id);
   const next: Entry = {
     id, step, state,
@@ -50,6 +50,7 @@ function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
     ...(cause ? { cause } : {}),
     // A wait lda.gov asked for is said while the step runs; an update without one keeps the last.
     ...(state === "running" && (waitSec ?? was?.waitSec) !== undefined ? { waitSec: waitSec ?? was?.waitSec } : {}),
+    ...(state === "running" && (limited ?? was?.limited) ? { limited: true as const } : {}),
     ...(hunted !== undefined && of !== undefined ? { hunted, of } : {}),
     startMs: was?.startMs ?? at,
     endMs: state === "running" ? null : at,
@@ -159,7 +160,7 @@ function entryRow(x: Entry, now: number): WorkRow {
   const empty = x.state === "done" && x.count === 0 && isSearch(x);
   const state: RowState = empty ? (x.busy || x.truncated ? "could_not_check" : "none") : x.state;
   const label =
-    state === "running" ? `${running}${where(x)}${x.waitSec !== undefined ? ` · lda.gov asked us to wait ${x.waitSec} s` : ""}`
+    state === "running" ? `${running}${where(x)}${x.waitSec !== undefined ? ` · lda.gov asked us to wait ${x.waitSec} s` : x.limited ? " · lda.gov is limiting requests" : ""}`
     : state === "done" ? `${done}${covered(x)}${where(x)}${countWords(x)}`
     : state === "none" ? `${done}${where(x)} · no records found`
     : state === "could_not_check" ? `Could not check ${thing}${where(x)}${causeOf(x)}`

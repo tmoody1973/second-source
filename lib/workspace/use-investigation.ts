@@ -90,7 +90,9 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       // Only the first answer writes the working view; its times count from the question being sent.
       const at = performance.now();
       const work = (s: InvestigationState) => (spec.kind === "first" && s.work ? kept.reduce((w, e) => workEvent(w, e, at - w.t0), s.work) : s.work);
-      setState((s) => ({ ...kept.reduce(step, s), work: work(s) }));
+      // A panel's wait ends with its own request, not with a tap's or a first answer's done or error (review M1).
+      const ends = spec.kind === "panel" && kept.some((e) => e.type === "done" || e.type === "error");
+      setState((s) => ({ ...kept.reduce(step, s), work: work(s), ...(ends ? { panelWait: null } : {}) }));
     };
     controllers.current.add(controller);
     setState((s) => bump(s, spec.kind, 1));
@@ -117,7 +119,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       if (current()) apply([fail(UNREACHABLE)]);
     } finally {
       controllers.current.delete(controller);
-      if (epoch.current === mine) setState((s) => bump(s, spec.kind, -1));
+      if (epoch.current === mine) setState((s) => ({ ...bump(s, spec.kind, -1), ...(spec.kind === "panel" && gen === panelGen.current ? { panelWait: null } : {}) }));
       if (spec.kind === "first" && !sawDone && !sawError && current()) apply([fail(REFUSED)]); // ended with no done: say so, never "working" forever
       if (draws && epoch.current === mine) {
         if (!sawDone) drew([fail(REFUSED)]); // no done (refused, unreachable, left): its boxes may not be saved
@@ -159,7 +161,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
 
   const select = useCallback((nodeId: string) => {
     live.current.selectedNodeId = nodeId;
-    setState((s) => ({ ...s, selectedNodeId: nodeId, panelWaitSec: null }));
+    setState((s) => ({ ...s, selectedNodeId: nodeId, panelWait: null }));
   }, []);
 
   /** Selects a box the server has saved and asks for its panel and its branch. */

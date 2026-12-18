@@ -85,6 +85,12 @@ describe("the working view's rows", () => {
 
 // The CHIPS run (2026-12-17): lda.gov asked the app to wait, then was too busy to answer every page.
 describe("lda.gov busy", () => {
+  it("a limit with no number from lda.gov is worded as a limit, never as a request to wait", () => {
+    const l = feed([[act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346", limited: true }), 0]]);
+    expect(rows(l)[0]).toMatch(/ · lda\.gov is limiting requests/);
+    expect(rows(l)[0]).not.toMatch(/asked us to wait/);
+  });
+
   it("a running count says how long lda.gov asked us to wait; a finished one says what was read is not all", () => {
     const waiting = feed([
       [act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }), 0],

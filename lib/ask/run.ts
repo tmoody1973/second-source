@@ -38,11 +38,11 @@ import { streamCard, type CardStream } from "./card-stream";
 import { coverageLine, onceScrubber, scrubProseCounts, type Read } from "./prose-counts";
 import { plainFor } from "@/lib/openui/persons-core";
 import { ModelPaused } from "@/lib/model/paused";
-import { onWait } from "@/lib/sources/http";
+import { onWait, type WaitListener } from "@/lib/sources/http";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
-export type LdaWaitListener = (fn: (sec: number) => void) => () => void;
+export type LdaWaitListener = (fn: WaitListener) => () => void;
 export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader; billStages?: BillStages;
   /** How long from the question a first answer whose model could not answer waits for its bill's count, to draw the map from
    *  it (Job D). Default RECORDS_WAIT_MS. */
@@ -131,7 +131,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   let unanswered = false; // refused or failed before its first word: refunded unless the person left (Job D, I1)
   const openModels = new Set<string>(); // model steps still running, closed if the model fails (Job D)
   // lda.gov holds every request for the seconds it asked: a panel says so, with that number only (a first answer's card does already).
-  const stopWait = body.kind === "panel" ? (deps.onLdaWait ?? ((fn) => onWait("lda", fn)))((waitSec) => side.push({ type: "source_wait", source: "lda", waitSec })) : () => undefined;
+  const stopWait = body.kind === "panel" ? (deps.onLdaWait ?? ((fn) => onWait("lda", fn)))((waitSec, asked) => side.push(asked ? { type: "source_wait", source: "lda", asked: true, waitSec } : { type: "source_wait", source: "lda", asked: false })) : () => undefined;
+  deps.signal.addEventListener("abort", stopWait, { once: true }); // the person left: a pending await must not keep the listener (review I3)
   try {
     if (scope) yield scopeEvent(scope);
     const session = body.kind === "panel" ? deps.panelSession : deps.session;

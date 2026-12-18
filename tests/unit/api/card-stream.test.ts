@@ -24,7 +24,7 @@ const what = (e: StreamEvent) =>
   : e.type;
 
 function setup(modelStarted = false) {
-  const waits = new Set<(sec: number) => void>();
+  const waits = new Set<(sec: number, asked: boolean) => void>();
   const bill = deferred<BillResult>();
   const lobbying = deferred<BillLobbying>();
   const uncapped = deferred<BillLobbying>();
@@ -35,7 +35,7 @@ function setup(modelStarted = false) {
     send: (e) => sent.push(e), pin: (name, text) => pins.set(name, text), modelStarted: () => modelStarted, today: "2026-12-17",
     onLdaWait: (fn) => (waits.add(fn), () => waits.delete(fn)),
   });
-  return { bill, lobbying, uncapped, sent, pins, card, wait: (sec: number) => waits.forEach((fn) => fn(sec)), waits };
+  return { bill, lobbying, uncapped, sent, pins, card, wait: (sec: number, asked = true) => waits.forEach((fn) => fn(sec, asked)), waits };
 }
 
 describe("the bill card, streamed in two steps", () => {
@@ -89,6 +89,16 @@ describe("the bill card, streamed in two steps", () => {
   });
 
   // The CHIPS run (2026-12-17): lda.gov answered 429 with a 46 s wait. The row and the status line say so while the count waits.
+  it("a pause we chose ourselves (no Retry-After) is not said as asked: the row says limiting, with no number", async () => {
+    const s = setup();
+    s.bill.resolve(ok);
+    await s.card.first;
+    s.wait(5, false);
+    const last = s.sent.at(-1);
+    expect(last).toMatchObject({ type: "activity", id: "card:count", state: "running", limited: true });
+    expect(last).not.toHaveProperty("waitSec");
+  });
+
   it("while the count runs, a wait lda.gov asked for is said on its row; it stops listening once the count lands", async () => {
     const s = setup();
     s.bill.resolve(ok);

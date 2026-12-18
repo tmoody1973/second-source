@@ -16,7 +16,7 @@ import { WordingProvider } from "@/lib/plain/wording-context";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
-import { mapCounts, mapStreaming, nodeLabel, type InvestigationState } from "@/lib/workspace/investigation";
+import { mapCounts, mapStreaming, nodeLabel, type InvestigationState, type PanelWait } from "@/lib/workspace/investigation";
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
@@ -62,13 +62,13 @@ function useRenderFailures() {
   return { failed, onError };
 }
 
-type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string; waitSec: number | null } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" };
+type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string; wait: PanelWait | null } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" };
 
 /** What the side panel says when it holds no panel: it depends on the stream, never "on its way" for ever (Task 29). */
 export function emptyPhase(inv: InvestigationState, subject: string, shown: number | null): EmptyPhase {
   if (inv.work === null && inv.investigationId === null) return { kind: "intro" };
   if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
-  if (inv.pending.panel > 0) return { kind: "panel", subject, waitSec: inv.panelWaitSec };
+  if (inv.pending.panel > 0) return { kind: "panel", subject, wait: inv.panelWait };
   // the error and its Try again, or the spending limit's notice, show below
   if (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.work?.phase === "paused" || inv.notices.some((n) => n.channel === "panel" && (n.event.type === "error" || n.event.type === "model_paused"))) return { kind: "failed" };
   return { kind: "finished", boxes: mapCounts(inv.map).nodes, shown };
@@ -96,7 +96,9 @@ export function PanelEmpty({ phase }: { phase: EmptyPhase }) {
       <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-mute">Side panel</p>
       {phase.kind === "intro" ? <p className={EMPTY_TEXT}>Ask a question above. The map draws what the filings show, and this panel explains the box you pick.</p> : null}
       {phase.kind === "panel" ? <p role="status" className={EMPTY_TEXT}>Building the panel for {phase.subject}.</p> : null}
-      {phase.kind === "panel" && phase.waitSec !== null ? <p role="status" className={EMPTY_TEXT}>lda.gov asked us to wait {phase.waitSec} s. The panel fills in when it answers.</p> : null}
+      {phase.kind === "panel" && phase.wait !== null ? (
+        <p role="status" className={EMPTY_TEXT}>{phase.wait.asked ? `lda.gov asked us to wait ${phase.wait.waitSec} s. The panel fills in when it answers.` : "lda.gov is limiting requests. Trying again shortly."}</p>
+      ) : null}
       {phase.kind === "panel" ? <PanelSkeleton /> : null}
       {phase.kind === "finished" ? (
         <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.shown !== null && phase.shown < phase.boxes ? `${phase.shown} of ${phase.boxes} boxes` : phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>

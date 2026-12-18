@@ -34,6 +34,8 @@ export type Activity = {
   };
   /** A running step: lda.gov answered 429 and asked the app to wait this many seconds before asking again. */
   waitSec?: number;
+  /** A running step: lda.gov is limiting requests but sent no Retry-After, so no number is said (we waited our own default). */
+  limited?: true;
   /** A step that could not check: why, when the tool or the server said (rules review I1); "failed" is an error that stopped it. */
   cause?: CouldNotCheck["reason"] | "failed";
   /** Lead hunts: the filings they ran over, of those they were given. */
@@ -81,8 +83,10 @@ export type StreamEvent =
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers
   // start over every Congress). Written by the server from the question alone, before the agent runs.
   | { type: "bill_scope"; text: string; other: { label: string; question: string } }
-  // lda.gov asked this request to wait `waitSec` seconds (its 429's Retry-After, as sent): a panel's loading line says so. Live only.
-  | { type: "source_wait"; source: "lda"; waitSec: number }
+  // lda.gov is holding this request: `asked: true` with the seconds its Retry-After named, as sent; `asked: false` when it sent
+  // none (our own retry default is never said as its request). A panel's loading line says so. Live only.
+  | { type: "source_wait"; source: "lda"; asked: true; waitSec: number }
+  | { type: "source_wait"; source: "lda"; asked: false }
   // atMs: ms since the request began, when the server saw it.
   | ({ type: "activity"; atMs: number } & Activity);
 

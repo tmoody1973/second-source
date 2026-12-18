@@ -327,3 +327,44 @@ describe("useInvestigation: person and retry", () => {
     expect(calls.at(-1)!.body).toEqual(map.body);
   });
 });
+
+describe("useInvestigation: a panel's lda.gov wait", () => {
+  const WAIT: StreamEvent = { type: "source_wait", source: "lda", asked: true, waitSec: 38 };
+
+  it("another stream's done does not clear it; the panel's own first statement and end do", async () => {
+    const hook = await answered();
+    const { map, panel: p } = await tapped(hook, "registrant:314237");
+    act(() => p.send(WAIT));
+    await waitFor(() => expect(hook.result.current.panelWait).toEqual({ asked: true, waitSec: 38 }));
+    act(() => map.send(DONE)); // the tap's branch finishes first
+    await waitFor(() => expect(hook.result.current.pending.tap).toBe(1)); // let the done be applied
+    act(() => map.end());
+    await waitFor(() => expect(hook.result.current.pending.tap).toBe(0));
+    expect(hook.result.current.panelWait).toEqual({ asked: true, waitSec: 38 });
+    act(() => p.send(panel('panel = Panel("A", [t])\n')));
+    await waitFor(() => expect(hook.result.current.panelWait).toBeNull());
+  });
+
+  it("the panel's own done clears it when no statement came", async () => {
+    const hook = await answered();
+    const { panel: p } = await tapped(hook, "registrant:314237");
+    act(() => p.send(WAIT));
+    await waitFor(() => expect(hook.result.current.panelWait).not.toBeNull());
+    act(() => {
+      p.send(DONE);
+      p.end();
+    });
+    await waitFor(() => expect(hook.result.current.panelWait).toBeNull());
+  });
+
+  it("a wait from the box tapped before is dropped, never shown under the next box", async () => {
+    const hook = await answered();
+    const one = await tapped(hook, "registrant:314237");
+    const two = await tapped(hook, "registrant:76855");
+    act(() => one.panel.send(WAIT)); // the first panel's stream was aborted: its events no longer count
+    await new Promise((r) => setTimeout(r, 30));
+    expect(hook.result.current.panelWait).toBeNull();
+    act(() => two.panel.send({ type: "source_wait", source: "lda", asked: false }));
+    await waitFor(() => expect(hook.result.current.panelWait).toEqual({ asked: false }));
+  });
+});

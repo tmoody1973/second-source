@@ -8,7 +8,7 @@ import { easternDay } from "@/lib/eastern-day";
 import type { CardStages } from "@/lib/bill/load";
 import { rosterEntry } from "@/lib/member/roster";
 import { billCardStatement } from "@/lib/panel/statements";
-import { onWait } from "@/lib/sources/http";
+import { onWait, type WaitListener } from "@/lib/sources/http";
 import type { ActivityState, StreamEvent } from "@/lib/stream/events";
 
 export type CardStream = {
@@ -40,7 +40,7 @@ type Options = {
   at?: () => number;
   today?: string;
   /** Hears each wait lda.gov asks for (lib/sources/http.ts); returns the way to stop listening. */
-  onLdaWait?: (fn: (sec: number) => void) => () => void;
+  onLdaWait?: (fn: WaitListener) => () => void;
 };
 
 const BILL_STATE: Record<BillResult["status"], ActivityState> = { ok: "done", none: "none", could_not_check: "could_not_check" };
@@ -56,7 +56,7 @@ export function streamCard(o: Options): CardStream {
   let keep = false; // keepCounting was asked: a "late" from the card's own wait is not sent, the count itself is waited for
   let finished = false;
   const landed = () => shown !== null && !isLate(shown);
-  const activity = (id: string, step: "get_bill" | "count_bill", state: ActivityState, count?: number, more: { busy?: true; waitSec?: number } = {}) =>
+  const activity = (id: string, step: "get_bill" | "count_bill", state: ActivityState, count?: number, more: { busy?: true; waitSec?: number; limited?: true } = {}) =>
     o.send({ type: "activity", atMs: at(), id, step, state, source: step === "get_bill" ? "congress" : "lda", detail: o.label, ...(count !== undefined ? { count } : {}), ...more });
   const card = (r: BillResult, l: BillLobbying): StreamEvent => {
     const text = `${billCardStatement(billCard({ nodeId: o.nodeId, result: r, lobbying: l, today, roster: rosterEntry }))}\n`;
@@ -65,8 +65,8 @@ export function streamCard(o: Options): CardStream {
   };
   // A 429 pauses every lda.gov request in this process (lib/sources/http.ts), this count's among them: its row says how long.
   const listen = () =>
-    (o.onLdaWait ?? ((fn) => onWait("lda", fn)))((sec) => {
-      if (!landed() && !finished) activity("card:count", "count_bill", "running", undefined, { waitSec: sec });
+    (o.onLdaWait ?? ((fn) => onWait("lda", fn)))((sec, asked) => {
+      if (!landed() && !finished) activity("card:count", "count_bill", "running", undefined, asked ? { waitSec: sec } : { limited: true });
     });
   let unhear: (() => void) | null = listen();
   const stopListening = () => {

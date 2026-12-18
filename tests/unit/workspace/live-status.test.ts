@@ -48,6 +48,11 @@ describe("the one-line status", () => {
     expect(liveStatus(l, true)).toBe("Counting the forms that name H.R. 4346 · lda.gov asked us to wait 46 s");
   });
 
+  it("a limit lda.gov did not put a number on is said without one", () => {
+    const l = feed([act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346", limited: true })]);
+    expect(liveStatus(l, false)).toBe("Counting the filings that name H.R. 4346 · lda.gov is limiting requests");
+  });
+
   // Job D: the model could not answer and the map waits for the count. The line says why, what it waits for, and lda.gov's wait.
   it("the model could not answer: says so, that the map waits for the count, and lda.gov's wait; never 'Reading the question'", () => {
     const l = feed([

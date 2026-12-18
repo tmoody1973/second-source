@@ -9,33 +9,37 @@ import type { StreamEvent } from "@/lib/stream/events";
 
 afterEach(cleanup);
 
-const WAIT: StreamEvent = { type: "source_wait", source: "lda", waitSec: 38 };
+const WAIT: StreamEvent = { type: "source_wait", source: "lda", asked: true, waitSec: 38 };
+const LIMITING: StreamEvent = { type: "source_wait", source: "lda", asked: false };
 const panelText = (text: string): StreamEvent => ({ type: "statements", target: "panel", text });
-const waiting = () => ({ ...applyEvent(initialState(), WAIT), pending: { tap: 0, panel: 1 }, investigationId: "i" });
+const waiting = (e: StreamEvent = WAIT) => ({ ...applyEvent(initialState(), e), pending: { tap: 0, panel: 1 }, investigationId: "i" });
 
 describe("the stored wait", () => {
   it("is set by the event, never a notice, and starts empty", () => {
-    expect(initialState().panelWaitSec).toBeNull();
+    expect(initialState().panelWait).toBeNull();
     const s = applyEvent(initialState(), WAIT);
-    expect(s.panelWaitSec).toBe(38);
+    expect(s.panelWait).toEqual({ asked: true, waitSec: 38 });
     expect(s.notices).toEqual([]);
     expect(channelOf(WAIT)).toBe("panel");
   });
   it("a longer or newer wait replaces it", () => {
-    expect(applyEvent(applyEvent(initialState(), WAIT), { ...WAIT, waitSec: 12 }).panelWaitSec).toBe(12);
+    expect(applyEvent(applyEvent(initialState(), WAIT), { ...WAIT, waitSec: 12 }).panelWait).toEqual({ asked: true, waitSec: 12 });
   });
-  it.each([
-    ["the panel's first statement", panelText('panel = Panel("A", [])')],
-    ["done", { type: "done" } as StreamEvent],
-    ["an error", { type: "error", message: "x" } as StreamEvent],
-  ])("is cleared by %s", (_n, e) => {
-    expect(applyEvent(applyEvent(initialState(), WAIT), e).panelWaitSec).toBeNull();
+  it("a limit with no number is kept as asked: false", () => {
+    expect(applyEvent(initialState(), LIMITING).panelWait).toEqual({ asked: false });
+  });
+  it("is cleared by the panel's first statement", () => {
+    expect(applyEvent(applyEvent(initialState(), WAIT), panelText('panel = Panel("A", [])')).panelWait).toBeNull();
+  });
+  it("is not cleared by a bare done or error event: the panel's own request ends it (use-investigation)", () => {
+    expect(applyEvent(applyEvent(initialState(), WAIT), { type: "done" }).panelWait).not.toBeNull();
+    expect(applyEvent(applyEvent(initialState(), WAIT), { type: "error", message: "x" }).panelWait).not.toBeNull();
   });
   it("is cleared when a new panel is asked for (the selection changes)", () => {
-    expect(startPanel(applyEvent(initialState(), WAIT), "reporter").panelWaitSec).toBeNull();
+    expect(startPanel(applyEvent(initialState(), WAIT), "reporter").panelWait).toBeNull();
   });
   it("a map statement does not clear it", () => {
-    expect(applyEvent(applyEvent(initialState(), WAIT), { type: "statements", target: "map", text: "x" }).panelWaitSec).toBe(38);
+    expect(applyEvent(applyEvent(initialState(), WAIT), { type: "statements", target: "map", text: "x" }).panelWait).toEqual({ asked: true, waitSec: 38 });
   });
 });
 
@@ -45,6 +49,13 @@ describe("the loading state", () => {
     expect(screen.getByText("Building the panel for FANUC.")).toBeTruthy();
     const line = screen.getByText("lda.gov asked us to wait 38 s. The panel fills in when it answers.");
     expect(line.closest("[role=status]")).toBeTruthy();
+  });
+  it("with no number from lda.gov, says it is limiting requests and shows no seconds", () => {
+    render(<PanelEmpty phase={emptyPhase(waiting(LIMITING), "FANUC", null)} />);
+    const line = screen.getByText("lda.gov is limiting requests. Trying again shortly.");
+    expect(line.closest("[role=status]")).toBeTruthy();
+    expect(screen.queryByText(/asked us to wait/)).toBeNull();
+    expect(screen.queryByText(/\d+ s\b/)).toBeNull();
   });
   it("says nothing when no wait was sent", () => {
     render(<PanelEmpty phase={emptyPhase({ ...initialState(), pending: { tap: 0, panel: 1 }, investigationId: "i" }, "FANUC", null)} />);
@@ -60,7 +71,7 @@ describe("the loading state", () => {
 describe("a saved copy", () => {
   it("never carries a wait, even if one was in its events", () => {
     const seg = { kind: "panel" as const, nodeId: "client:1", person: "reporter" as const, events: [WAIT] };
-    expect(replay([seg]).panelWaitSec).toBeNull();
+    expect(replay([seg]).panelWait).toBeNull();
     expect(keptEvents([WAIT])).toEqual([]); // and it is not saved at all
   });
 });

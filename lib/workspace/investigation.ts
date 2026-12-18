@@ -22,8 +22,8 @@ export type InvestigationState = {
   panel: string;
   /** The rows behind a tap panel's figures (Task 23), for the dials; null when the panel has none. */
   panelRows: PanelRows | null;
-  /** What lda.gov asked a panel request to wait, in seconds, while the panel is empty; null otherwise. Live only (never replayed). */
-  panelWaitSec: number | null;
+  /** Why a panel request is held by lda.gov, while the panel is empty; null otherwise. Live only (never replayed). */
+  panelWait: PanelWait | null;
   selectedNodeId: string | null;
   pending: { tap: number; panel: number };
   notices: readonly Notice[];
@@ -32,6 +32,9 @@ export type InvestigationState = {
   /** Every statements event that reached the browser, in order: what "Show the code" prints (Task 24b). */
   code: readonly CodeLine[];
 };
+
+/** `asked: true`: the seconds are lda.gov's own Retry-After. `asked: false`: it is limiting requests and named no time. */
+export type PanelWait = { asked: true; waitSec: number } | { asked: false };
 
 export type CodeLine = { target: "map" | "panel"; text: string };
 
@@ -43,7 +46,7 @@ export const initialState = (person: Person = DEFAULT_PERSON): InvestigationStat
   panelStatements: [],
   panel: "",
   panelRows: null,
-  panelWaitSec: null,
+  panelWait: null,
   selectedNodeId: null,
   pending: { tap: 0, panel: 0 },
   notices: [],
@@ -97,7 +100,7 @@ const notice = (s: InvestigationState, e: StreamEvent): InvestigationState => ({
 export function applyEvent(s: InvestigationState, e: StreamEvent): InvestigationState {
   switch (e.type) {
     case "statements": {
-      const next = e.target === "map" ? { ...s, map: mergeMap(s.map, [e.text]) } : { ...withPanel(s, [...s.panelStatements, e.text]), panelWaitSec: null };
+      const next = e.target === "map" ? { ...s, map: mergeMap(s.map, [e.text]) } : { ...withPanel(s, [...s.panelStatements, e.text]), panelWait: null };
       return { ...next, code: [...s.code, { target: e.target, text: e.text }] };
     }
     case "repaired": // the server sends the panel again, repaired: what came before it is replaced
@@ -105,9 +108,8 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "panel_rows":
       return { ...s, panelRows: { nodeId: e.nodeId, rows: e.rows, cut: e.cut, plain: e.plain } };
     case "source_wait":
-      return { ...s, panelWaitSec: e.waitSec };
-    case "done":
-      return s.panelWaitSec === null ? s : { ...s, panelWaitSec: null };
+      return { ...s, panelWait: e.asked ? { asked: true, waitSec: e.waitSec } : { asked: false } };
+    case "done": // the end of a panel request clears its wait in the hook (use-investigation): another stream's done is not its end
     case "activity": // the working view's (./activity.ts); not part of the map or the panel
       return s;
     case "link_dropped":
@@ -121,7 +123,6 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "limit":
     case "reply_cut_off":
     case "error":
-      return notice({ ...s, panelWaitSec: null }, e);
     case "model_paused":
       return notice(s, e);
     default: {
@@ -141,7 +142,7 @@ export const withRetry = (s: InvestigationState, retry: string): InvestigationSt
 export const startPanel = (s: InvestigationState, person: Person): InvestigationState => ({
   ...withPanel(s, []),
   panelRows: null,
-  panelWaitSec: null,
+  panelWait: null,
   panelPerson: person,
   notices: s.notices.filter((n) => n.channel !== "panel"),
 });
