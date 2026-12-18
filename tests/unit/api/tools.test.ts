@@ -236,13 +236,16 @@ describe("resolve_near_match (rule 3)", () => {
     expect(await sameAs()).toEqual([]);
   });
 
-  it("leave open adds no same_as edge; only an explicit confirm adds one, and neither node changes", async () => {
+  // Fix wave 1 (security review M2): a guest's confirm is this investigation's answer only. No app-wide same_as edge is written
+  // from the guest route, whatever the body says: a guest has no owner path, and the evidence ref is not checked against the pair.
+  it("leave open and a guest's confirm both add no same_as edge, even when the body asks for app-wide; neither node changes", async () => {
     const id = await owned();
     const before = await db.select().from(nodes).where(eq(nodes.id, A));
     expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "open", evidenceRefs: [] })).status).toBe(200);
     expect(await sameAs()).toEqual([]);
-    expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "confirm", evidenceRefs: [`lda:${UUIDS[0]}`] })).status).toBe(200);
-    expect(await sameAs()).toHaveLength(1);
+    expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "confirm", evidenceRefs: [`lda:${UUIDS[0]}`], displayOnly: false })).status).toBe(200);
+    expect(await sameAs()).toEqual([]);
+    expect((await db.select().from(nearMatchDecisions).where(eq(nearMatchDecisions.investigationId, id))).map((d) => d.decision)).toEqual(["confirm"]);
     expect(await db.select().from(nodes).where(eq(nodes.id, A))).toEqual(before);
   });
 

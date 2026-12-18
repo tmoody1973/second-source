@@ -84,7 +84,11 @@ async function runCheckCall(a: Args<"run_check">, c: Ctx): Promise<Response> {
   return ok(await runCheck(c.db, ctx, lead.id, def.id, a.personAnswer, a.investigationId), c);
 }
 
-/** Rule 3: two records become one only on the person's explicit confirm, with a filing behind it; nothing else merges. */
+/**
+ * Rule 3: two records become one only on the person's explicit confirm, with a filing behind it; nothing else merges. A guest's
+ * confirm holds for this investigation only (security review M2): the route never writes an app-wide same_as edge, since a guest
+ * has no owner path and the cited filing is not checked against the pair. The body's `displayOnly` is accepted and ignored.
+ */
 async function nearMatchCall(a: Args<"resolve_near_match">, c: Ctx): Promise<Response> {
   const onMap = await existingNodes(c.db, `guest:${c.guest}`, a.investigationId);
   if (onMap === null) return json(404, "No such investigation.", c.cookie);
@@ -92,7 +96,7 @@ async function nearMatchCall(a: Args<"resolve_near_match">, c: Ctx): Promise<Res
   if (!onMap.includes(a.a) || !onMap.includes(a.b)) return json(400, "Invalid request. Both boxes must be on this map.", c.cookie);
   if (a.decision === "confirm" && a.evidenceRefs.length === 0) return json(400, "Invalid request. evidenceRefs: a confirm needs at least one filing.", c.cookie);
   try {
-    await resolveNearMatch(c.db, { investigationId: a.investigationId, a: a.a as NodeId, b: a.b as NodeId, decision: a.decision, evidenceRefs: a.evidenceRefs as RecordRef[], displayOnly: a.displayOnly });
+    await resolveNearMatch(c.db, { investigationId: a.investigationId, a: a.a as NodeId, b: a.b as NodeId, decision: a.decision, evidenceRefs: a.evidenceRefs as RecordRef[], displayOnly: true });
   } catch (e) {
     // Decision 040: said plainly, with the answer that stands. Anything else is not a decided pair and is not called one.
     if (e instanceof AlreadyDecided) return json(409, `You already answered this pair on this map: ${e.decision === "confirm" ? "the same" : "not the same"}. That answer stays; it cannot be changed.`, c.cookie);
