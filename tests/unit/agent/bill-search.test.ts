@@ -352,13 +352,17 @@ describe("a bill search that lda.gov is too busy to answer in full", () => {
     expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ posted: { from: "2025-07-18", to: "2026-10-20" } });
   });
 
-  it("a partial list is never served from the cache: the next ask reads lda.gov again", async () => {
+  // Decision 036: a list lda.gov was too busy to finish is kept five minutes, still partial; with no keeping (Try again) it is read again.
+  it("a busy partial list is kept for the next ask, still partial; with no keeping it reads lda.gov again", async () => {
     const { asked, deps } = fakeLda([NOW_DOT, NOW_SPACE]);
     const real = deps.sources.searchFilings;
     deps.sources.searchFilings = async (q, o) => (q.filing_specific_lobbying_issues === '"S.1367"' ? { status: "could_not_check", source: "lda", reason: "timeout" } : real(q, o));
     await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
     const first = asked.length;
-    await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    const kept = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps);
+    expect(asked.length).toBe(first);
+    expect(kept).toMatchObject({ status: "ok", busy: true });
+    await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, { ...deps, busyKeepMs: 0 });
     expect(asked.length).toBeGreaterThan(first);
   });
 });
