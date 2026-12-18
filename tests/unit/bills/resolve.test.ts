@@ -3,6 +3,11 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import type { BillSearch } from "@/lib/bills/search";
 import { handleResolve } from "@/lib/bills/resolve";
 import { seedBills } from "./seed";
+import { and, eq } from "drizzle-orm";
+import { spendDaily } from "@/lib/db/schema";
+import { easternDay } from "@/lib/limits/spend";
+import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
+import { jar } from "../api/ask-helpers";
 
 let db: Db;
 beforeAll(async () => {
@@ -10,7 +15,8 @@ beforeAll(async () => {
   await seedBills(db);
 }, 60_000);
 
-const post = (body: unknown) => handleResolve(new Request("http://localhost/api/bills/resolve", { method: "POST", headers: { "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) }), { db });
+const G = "6d3f2a74-0f3a-4b6c-9c79-2f8e4d0a8801";
+const post = (body: unknown, guest = G) => handleResolve(new Request("http://localhost/api/bills/resolve", { method: "POST", headers: { "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) }), { db, cookies: jar(guest) });
 
 describe("POST /api/bills/resolve", () => {
   it("returns the real bills an act's name finds, with their Congress and Congress.gov page", async () => {
@@ -28,5 +34,19 @@ describe("POST /api/bills/resolve", () => {
     expect((await post("not json")).status).toBe(400);
     expect((await post({ phrase: "a" })).status).toBe(400);
     expect((await post({ phrase: "x".repeat(201) })).status).toBe(400);
+  });
+});
+
+// Fix wave 1 (security review M6): each search runs a full-text query on the database, so it counts one reply like the other tools.
+describe("POST /api/bills/resolve: the caps", () => {
+  it("counts one reply per search, and refuses a guest whose day is used up before any query", async () => {
+    const g = "6d3f2a74-0f3a-4b6c-9c79-2f8e4d0a8802";
+    await post({ phrase: "the chips acts" }, g);
+    const row = async () => (await db.select().from(spendDaily).where(and(eq(spendDaily.day, easternDay()), eq(spendDaily.who, `guest:${g}`))))[0];
+    expect(await row()).toMatchObject({ replies: 1, cents: 0 });
+    await db.update(spendDaily).set({ replies: GUEST_DAILY_REPLIES }).where(and(eq(spendDaily.day, easternDay()), eq(spendDaily.who, `guest:${g}`)));
+    const refused = await post({ phrase: "the chips acts" }, g);
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ error: PERSON_CAP_MESSAGE });
   });
 });
