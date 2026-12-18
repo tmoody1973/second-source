@@ -546,11 +546,17 @@ describe("unique accessible names on a map of same-name records", () => {
     expect(screen.getAllByRole("button", { name: /^ACME CORPORATION, client record/ })).toHaveLength(3);
   });
 
-  it("the family's last drawn box says how many of its records are not drawn, and its name points to that note", () => {
+  it("the family's last drawn box says its forms across its records and how many are not drawn, and its name points to that note (rules I6)", () => {
     draw(links, { nodes: same });
-    const note = screen.getByText("1 more record with similar names not drawn");
+    const note = screen.getByText("7 forms across 4 records with similar names; 1 not drawn");
     const box = screen.getByRole("button", { name: /^ACME CORPORATION, client record 3/ });
     expect(box.getAttribute("aria-describedby")).toBe(note.id);
+    expect(document.querySelectorAll("[data-family-note]")).toHaveLength(1);
+  });
+
+  it("a family drawn whole still says its forms across its records, once, on its last box (rules I6)", () => {
+    draw(links, { nodes: same.map((n) => (n.id === "client:3" ? { ...n, notDrawn: 0, familyRecords: 3 } : n.familyRecords ? { ...n, familyRecords: 3 } : n)) });
+    expect(screen.getByText("7 forms across 3 records with similar names")).toBeTruthy();
     expect(document.querySelectorAll("[data-family-note]")).toHaveLength(1);
   });
 });

@@ -146,7 +146,7 @@ describe("the target around each square (DESIGN.md: 44px touch targets)", () => 
 describe("a family note under a box (Task 30b, b)", () => {
   it("no line crosses the note: a line that skips the organization column takes another row", () => {
     const bill = node("bill:hr4346-117", "bill");
-    const orgs = [1, 2, 3].map((i): NodeView => ({ ...node(`client:${i}`, "organization"), rank: i, ...(i === 1 ? { notDrawn: 3 } : {}) }));
+    const orgs = [1, 2, 3].map((i): NodeView => ({ ...node(`client:${i}`, "organization"), rank: i, ...(i === 1 ? { notDrawn: 3, familyForms: 9, familyRecords: 4 } : {}) }));
     const firm = node("registrant:1", "lobbying_firm");
     // The firm's own filing names the bill: its line crosses the organization column between two boxes.
     const links = [...orgs.map((o) => link(o.id, bill.id, "lobbied_on")), link("registrant:1", "client:3", "hired"), link("registrant:1", bill.id, "lobbied_on")];

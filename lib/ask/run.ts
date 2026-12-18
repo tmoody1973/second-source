@@ -424,7 +424,8 @@ function rankedEvent(t: Tally): StreamEvent | null {
   if (!r) return null;
   const order = (r.records?.map((x) => `client:${x.id}`) ?? [...r.ids]).filter((id) => t.nodes.has(id));
   if (order.length === 0) return null;
-  return { type: "ranked", shown: order.length, of: r.ids.size, others: r.clients - order.length, order, ...(r.bill ? { bill: r.bill } : {}) };
+  // others: client records on the forms outside the ranked set; the ranked ones not drawn are the "shown of of" part (rules I6).
+  return { type: "ranked", shown: order.length, of: r.ids.size, others: Math.max(0, r.clients - r.ids.size), order, ...(r.bill ? { bill: r.bill } : {}) };
 }
 
 /** How long from the question a first answer whose model could not answer waits for its bill's count: the route allows 300 s,

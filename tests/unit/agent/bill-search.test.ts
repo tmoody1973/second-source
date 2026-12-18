@@ -274,7 +274,7 @@ describe("a bill search returns the clients ranked by forms naming the bill", ()
     expect(out.records.slice(0, 14).every((r) => top.has(r.ref))).toBe(true);
     expect(out.records.map((r) => r.ref)).not.toContain("lda:00000000-0000-4000-8000-000000000710"); // client 100: 15th and 16th are not drawn
     expect(out.records).toHaveLength(17); // the 14 clients' 17 forms
-    expect(out.bill?.note).toMatch(/14 client records to draw, ranked in code by the forms that name S\. 1367 and one of its titles in the same activity, then by all forms naming S\. 1367/);
+    expect(out.bill?.note).toMatch(/14 client records to draw, ranked in code family by family \(a family is the records whose names match once case, punctuation and endings such as Inc are set aside\), each family by its combined forms that name S\. 1367 and one of its titles in the same activity, then by all forms naming S\. 1367/);
     expect(out.bill?.note).toMatch(/2 other client records/);
     expect(out.bill?.note).toMatch(/count of forms/);
     expect(out.bill?.note).not.toMatch(/newest/);

@@ -102,7 +102,11 @@ export function rankedLine(r: RankedNotice, plain: boolean): string {
   const head = `${r.shown < r.of ? `${r.shown} of the ${r.of} ${many}` : r.shown === 1 ? `The 1 ${one}` : `The ${r.shown} ${many}`}${same}`;
   const bill = r.bill?.label ?? "this bill";
   const title = r.bill?.title ? `, such as the ${r.bill.title},` : "";
-  const by = `ranked by the ${forms} that name ${bill} and one of its titles${title} in the same activity, then by ${plain ? "every form" : "all filings"} naming ${bill === "this bill" ? "it" : bill}`;
+  // Rules review I6: records are ranked family by family, a family's forms summed, so the line says so.
+  const family = plain
+    ? "ranked in groups of similar names (names that match once case, punctuation and endings such as Inc are set aside), each group by its combined"
+    : "ranked by name family (client records whose names match once case, punctuation and endings such as Inc are set aside), each family by its combined";
+  const by = `${family} ${forms} that name ${bill} and one of its titles${title} in the same activity, then by ${plain ? "every form" : "all filings"} naming ${bill === "this bill" ? "it" : bill}`;
   const rest = r.others === 1 ? (plain ? "other" : "other client record") : plain ? "others" : "other client records";
   return r.others > 0 ? `${head}, ${by}; ${r.others} ${rest} not drawn` : `${head}, ${by}`;
 }

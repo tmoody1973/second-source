@@ -48,6 +48,8 @@ export type MapBox = {
   folded: number;
   /** Node ids drawn inside this box: the registrant of an in-house filer. */
   merged: readonly string[];
+  /** The last drawn box of a name family: it carries the family's note, "N forms across M records with similar names" (rules I6). */
+  familyEnd?: boolean;
 };
 
 export type MapScene = {
@@ -232,17 +234,38 @@ function rowOrder(ds: readonly Draft[], near: ReadonlyMap<string, readonly strin
 
 const STEP = BOX_H + ROW_GAP;
 
+/**
+ * The last drawn box of each name family on a ranked map (rules review I6): a family's records are ranked one after another, so a
+ * family ends where the next rank is not drawn, is not in a family, or has other family counts. ponytail: two neighbouring
+ * families with the same counts read as one, so the first one's note is left out; its numbers are the same as the note shown.
+ */
+export function familyEnds(nodes: readonly NodeView[]): Set<string> {
+  const inFamily = (n: NodeView | undefined) => n !== undefined && n.rank !== undefined && (n.familyRecords ?? 0) >= 2;
+  const byRank = new Map(nodes.filter(inFamily).map((n) => [n.rank as number, n]));
+  const ends = new Set<string>();
+  for (const [rank, n] of byRank) {
+    const next = byRank.get(rank + 1);
+    if ((n.notDrawn ?? 0) > 0 || !next || next.familyForms !== n.familyForms || next.familyRecords !== n.familyRecords) ends.add(n.id);
+  }
+  return ends;
+}
+
 /** Top-left positions. Settled: stacked, firms and lobbyists pulled level with what they connect to. Streaming: see `placed`. */
-function positions(cols: ReadonlyMap<number, readonly Draft[]>, near: ReadonlyMap<string, readonly string[]>, placed?: ReadonlyMap<string, Point>): Map<string, Point> {
+function positions(cols: ReadonlyMap<number, readonly Draft[]>, near: ReadonlyMap<string, readonly string[]>, placed?: ReadonlyMap<string, Point>, noted: ReadonlySet<string> = new Set()): Map<string, Point> {
+  // A box with a family note under it is NOTE_H taller, so the next box in its column starts that much lower (quality review 12).
+  const step = (d: Draft) => STEP + (noted.has(d.id) ? NOTE_H : 0);
   const at = new Map<string, Point>();
   for (const c of [...cols.keys()].sort((a, b) => a - b)) {
     const list = cols.get(c) ?? [];
     if (placed) {
-      let bottom = Math.max(-STEP, ...list.flatMap((d) => (placed.has(d.id) ? [(placed.get(d.id) as Point).y] : [])));
+      let next = Math.max(0, ...list.flatMap((d) => (placed.has(d.id) ? [(placed.get(d.id) as Point).y + step(d)] : [])));
       for (const d of list) {
         const kept = placed.get(d.id);
         if (kept) at.set(d.id, kept);
-        else at.set(d.id, { x: columnX(c), y: (bottom += STEP) });
+        else {
+          at.set(d.id, { x: columnX(c), y: next });
+          next += step(d);
+        }
       }
       continue;
     }
@@ -252,7 +275,7 @@ function positions(cols: ReadonlyMap<number, readonly Draft[]>, near: ReadonlyMa
       const level = ys.length > 0 ? ys.reduce((s, y) => s + y, 0) / ys.length : 0;
       const y = Math.max(next, Math.round(level));
       at.set(d.id, { x: columnX(c), y });
-      next = y + STEP;
+      next = y + step(d);
     }
   }
   return at;
@@ -282,10 +305,11 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
     const y = (d: Draft) => o.placed?.get(d.id)?.y ?? Number.POSITIVE_INFINITY;
     for (const [c, list] of cols) cols.set(c, [...list].sort((a, b) => y(a) - y(b) || a.arrival - b.arrival));
   }
-  const at = positions(cols, vis.near, o.placed);
-  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, inHouseRef: d.inHouseRef, amountUsd: d.amountUsd, amountFilings: d.amountFilings, amountKind: d.amountKind, folded: vis.folded.get(d.id) ?? 0, merged: d.merged }));
+  const ends = isRankedMap(nodes) ? familyEnds(nodes) : new Set<string>();
+  const at = positions(cols, vis.near, o.placed, ends);
+  const boxes: MapBox[] = ds.map((d) => ({ ...(at.get(d.id) as Point), id: d.id, node: d.node, column: d.column, inHouse: d.inHouse, inHouseRef: d.inHouseRef, amountUsd: d.amountUsd, amountFilings: d.amountFilings, amountKind: d.amountKind, folded: vis.folded.get(d.id) ?? 0, merged: d.merged, ...(ends.has(d.id) ? { familyEnd: true } : {}) }));
   const drawn = drawnAll.filter((l) => vis.shown.has(l.from) && vis.shown.has(l.to));
   const orgBottom = Math.max(-ROW_GAP, ...boxes.filter((b) => b.column === 1).map((b) => b.y + BOX_H));
   const more = vis.orgCount > TOP_ORGS && !ranked ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;
-  return { boxes, routes: routeLinks(boxes.map((b) => (b.node.notDrawn ? { ...b, below: NOTE_H } : b)), drawn, { w: BOX_W, h: BOX_H, gap: GAP_X }, columnX), more };
+  return { boxes, routes: routeLinks(boxes.map((b) => (b.familyEnd ? { ...b, below: NOTE_H } : b)), drawn, { w: BOX_W, h: BOX_H, gap: GAP_X }, columnX), more };
 }

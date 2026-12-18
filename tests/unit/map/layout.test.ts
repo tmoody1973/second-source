@@ -1,7 +1,7 @@
 // Task 24a: the map reads left to right, one column per kind: bill, organization, lobbying firm, lobbyists.
 import { describe, expect, it } from "vitest";
 import type { LinkView, NodeView } from "@/lib/map/display";
-import { BOX_H, BOX_W, columnOf, mapScene, TOP_ORGS, type MapScene } from "@/lib/map/layout";
+import { BOX_H, BOX_W, columnOf, mapScene, NOTE_H, ROW_GAP, TOP_ORGS, type MapScene } from "@/lib/map/layout";
 
 const node = (id: string, kind: string, label = id): NodeView => ({ id, kind, label, tier: "tentative" });
 let n = 0;
@@ -297,5 +297,19 @@ describe("while boxes stream in", () => {
     const a = mapScene(nodes, links);
     const b = mapScene([...nodes].reverse(), [...links].reverse());
     for (const x of a.boxes) expect(box(b, x.id).column).toBe(x.column);
+  });
+});
+
+// Quality review 12 (missing test 8): a box with a family note under it is NOTE_H taller, so the next box in its column keeps the
+// full row gap below the note.
+describe("a family note's room", () => {
+  it("leaves at least ROW_GAP between a family note and the next box in the column", () => {
+    const fam = (id: number, rank: number, notDrawn: number): NodeView => ({ id: `client:${id}`, kind: "organization", label: "ACME", tier: "tentative", rank, familyForms: 5, familyRecords: 3, notDrawn });
+    const nodes = [fam(1, 1, 0), fam(2, 2, 1), { id: "client:3", kind: "organization", label: "OTHER", tier: "tentative", rank: 3, familyForms: 2, familyRecords: 1, notDrawn: 0 } as NodeView];
+    const s = mapScene(nodes, []);
+    const [a, b, c] = ["client:1", "client:2", "client:3"].map((id) => s.boxes.find((x) => x.id === id));
+    expect(b?.familyEnd).toBe(true);
+    expect(a?.familyEnd).toBeUndefined();
+    expect((c?.y ?? 0) - ((b?.y ?? 0) + BOX_H + NOTE_H)).toBeGreaterThanOrEqual(ROW_GAP);
   });
 });

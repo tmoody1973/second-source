@@ -74,13 +74,13 @@ describe("the client records drawn for a bill, ranked by forms", () => {
   it("goes on the map's line in the official wording, in place of the filers-and-clients count", () => {
     expect(channelOf(e)).toBe("map");
     render(<MapStatus map={MAP} notices={[notice({ type: "records_map", drawn: 13, notDrawn: 306 }), notice(e)]} />);
-    expect(screen.getByText("The 9 client records, ranked by the filings that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by all filings naming H.R. 4346; 306 other client records not drawn")).toBeTruthy();
+    expect(screen.getByText("The 9 client records, ranked by name family (client records whose names match once case, punctuation and endings such as Inc are set aside), each family by its combined filings that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by all filings naming H.R. 4346; 306 other client records not drawn")).toBeTruthy();
     expect(screen.queryByText(/filers and clients on the forms read/)).toBeNull();
   });
   it("and in plain words", () => {
     render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice(e)]} /></WordingProvider>);
     // Concern 9 (decision 039): Everyone never reads "organizations" for client records that may be one company.
-    expect(screen.getByText("The 9 companies and groups on the forms (the same company can appear more than once), ranked by the forms that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by every form naming H.R. 4346; 306 others not drawn")).toBeTruthy();
+    expect(screen.getByText("The 9 companies and groups on the forms (the same company can appear more than once), ranked in groups of similar names (names that match once case, punctuation and endings such as Inc are set aside), each group by its combined forms that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by every form naming H.R. 4346; 306 others not drawn")).toBeTruthy();
   });
   it("plain words never call the drawn records organizations; official wording keeps client records", () => {
     for (const r of [{ shown: 1, of: 1, others: 0 }, { shown: 12, of: 12, others: 303 }, { shown: 4, of: 12, others: 1 }]) {
@@ -92,7 +92,7 @@ describe("the client records drawn for a bill, ranked by forms", () => {
   });
   it("a model that drew part of the ranked set: says which part, never 'the top 4' (live CHIPS run, 2026-12-18)", () => {
     render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice({ type: "ranked", shown: 4, of: 12, others: 311 })]} /></WordingProvider>);
-    expect(screen.getByText("4 of the 12 companies and groups on the forms (the same company can appear more than once), ranked by the forms that name this bill and one of its titles in the same activity, then by every form naming it; 311 others not drawn")).toBeTruthy();
+    expect(screen.getByText("4 of the 12 companies and groups on the forms (the same company can appear more than once), ranked in groups of similar names (names that match once case, punctuation and endings such as Inc are set aside), each group by its combined forms that name this bill and one of its titles in the same activity, then by every form naming it; 311 others not drawn")).toBeTruthy();
   });
   it("never says the most, the top, important, for or against", () => {
     for (const plain of [true, false]) expect(rankedLine({ shown: 4, of: 12, others: 1, bill }, plain)).not.toMatch(/\b(most|top|important|for|against)\b/i);

@@ -26,8 +26,13 @@ const KIND_LABEL: Record<string, string> = {
 
 const hidden = { opacity: 0, pointerEvents: "none" as const };
 
-/** "2 more records with similar names not drawn": a count of client records, never a claim that they are one organization. */
-export const familyNote = (n: number): string => `${n} more ${n === 1 ? "record" : "records"} with similar names not drawn`;
+/** "37 forms across 3 records with similar names; 1 not drawn": the family's own counts (rules review I6), never a claim that the
+ *  records are one organization. */
+export const familyNote = (n: Pick<NodeView, "familyForms" | "familyRecords" | "notDrawn">): string => {
+  const forms = n.familyForms ?? 0;
+  const head = `${forms} ${forms === 1 ? "form" : "forms"} across ${n.familyRecords ?? 0} records with similar names`;
+  return n.notDrawn ? `${head}; ${n.notDrawn} not drawn` : head;
+};
 
 /** One box. A real button: Tab reaches it, Enter or a click chooses it. Dashed border = not backed by a filed record.
  * React Flow turns pointer events off on nodes that are neither selectable nor draggable, so the button turns them back on. */
@@ -55,7 +60,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const figure = box?.amountUsd != null ? w(`${formatUsd(box.amountUsd)}${box.amountKind ? ` ${box.amountKind}` : ""}, ${scope}`) : null;
   const sublabel = isOrg ? null : (node.sublabel ?? null);
   // Ruling 1 (decision 039): a name family's last drawn box says how many of its records, counted from the forms, are not drawn.
-  const note = node.notDrawn ? familyNote(node.notDrawn) : null;
+  const note = box?.familyEnd ? familyNote(node) : null;
   const noteId = useId();
   // A name past two lines is cut by the clamp; then the full name shows beside the box on keyboard focus (Task 30b, d).
   const nameRef = useRef<HTMLSpanElement>(null);
