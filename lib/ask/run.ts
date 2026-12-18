@@ -1,6 +1,7 @@
 // The ask pipeline (decision 017): charge, find or make the investigation, take the model's reply, and let the browser see only
 // what the server has checked against filed records. A reply that breaks lang-core's schema is repaired once; one that was cut
 // off is not. The checked map is saved at the end, and every stream ends with `done`.
+import { recordBacking } from "@/lib/map/backing";
 import type { OpenUIError } from "@openuidev/lang-core";
 import type { Db } from "@/lib/db/client";
 import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
@@ -298,7 +299,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
     }
   }
   const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
-  for await (const x of withSide(checkStream(tee(), { lookup, maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}), onlyClients: () => t.ranked?.ids ?? null, nodeFacts: (id) => t.ranked?.records?.find((r) => `client:${r.id}` === id) ?? null }), side)) {
+  for await (const x of withSide(checkStream(tee(), { lookup, backing: recordBacking(deps.db), maxNewNodes: maxNew, existingNodeIds: existing, ...(t.only ? { onlyBills: t.only } : {}), onlyClients: () => t.ranked?.ids ?? null, nodeFacts: (id) => t.ranked?.records?.find((r) => `client:${r.id}` === id) ?? null }), side)) {
     if ("side" in x) {
       yield x.side;
       continue;

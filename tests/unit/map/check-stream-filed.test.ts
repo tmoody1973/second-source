@@ -164,8 +164,8 @@ describe("dollars the model typed into a box's name never reach the screen (map 
     expect(args(lob!).slice(2, 4)).toEqual(["A LOBBYIST", null]);
   });
 
-  it("leaves a name with no dollar text alone, digits included", async () => {
+  it("leaves a name with no dollar text alone, digits included; a sublabel's count goes (rules I5)", async () => {
     const [n] = await nodeText('a = MapNode("client:1", "organization", "3M COMPANY", "Listed on 2 filings", "tentative")\n');
-    expect(args(n!).slice(2, 4)).toEqual(["3M COMPANY", "Listed on 2 filings"]);
+    expect(args(n!).slice(2, 4)).toEqual(["3M COMPANY", "Listed on filings"]);
   });
 });

@@ -1,5 +1,6 @@
 // Between the model and the browser: passes on only complete map statements, decides for itself whether each
 // MapLink is solid, and enforces the new-node cap (decisions 001, 015, 017).
+import { stripCounts } from "@/lib/ask/prose-counts";
 import { RELATIONSHIPS, type NodeId, type RecordRef, type Relationship } from "@/lib/domain";
 import { factRow } from "@/lib/panel/rows";
 import type { SourceRecord } from "@/lib/records/cache";
@@ -27,15 +28,19 @@ export type CheckDeps = {
   /** A bill map's facts for a ranked client record's box (decision 039): written after the model's arguments, in
    *  mapNodeViewProps order, so the rank travels in the statement itself and a saved copy keeps it. */
   nodeFacts?: (id: string) => NodeFacts | null;
+  /** The name a record on file gives this id, or null when no record backs it (rules review I8, lib/map/backing.ts). When given,
+   *  a new box with no record is dropped with its lines, and every kept box is drawn under its record's name. */
+  backing?: (id: string) => Promise<string | null>;
 };
 export type NodeFacts = { readonly rank: number; readonly familyForms: number; readonly familyRecords: number; readonly notDrawn: number };
 
 const TIER_ARG = 4; // MapLink(from, to, relationship, recordRef, tier, ...)
 const NODE_TIER_ARG = 4; // MapNode(id, kind, label, sublabel, tier, ...)
 const NODE_LABEL_ARG = 2;
+const NODE_STATE_ARG = 5; // MapNode(..., tier, state): "dropped" and "selected" are the app's to set, never the model's
 const MODEL_AMOUNT_ARGS = [5, 6]; // MapLink(..., tier, amountUsd, amountLabel, date)
 
-type DropReason = "model_wrote_lead" | "malformed";
+type DropReason = "model_wrote_lead" | "malformed" | "record_not_on_file";
 const isModelKind = (k: string | null): boolean => k !== null && (MODEL_NODE_KINDS as readonly string[]).includes(k);
 /** A literal "lead" in any case or spacing is a lead the model drew; anything else not on the allowlist is malformed. */
 const whyRefused = (k: string | null): DropReason => (k !== null && /^\s*lead\s*$/i.test(k) ? "model_wrote_lead" : "malformed");
@@ -140,6 +145,12 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
           offScope.add(id); // not an error: the bill_scope line says which bill the answer shows, the ranked line which clients
           continue;
         }
+        const filed = deps.backing ? await deps.backing(id) : undefined;
+        if (filed === null) {
+          refused.set(id, "record_not_on_file"); // rule 8: no record behind the id, so no box and no name saved (rules I8)
+          yield { type: "statement_dropped", name: p.name, reason: "record_not_on_file" };
+          continue;
+        }
         if (added >= deps.maxNewNodes) {
           capped.add(id);
           yield { type: "node_capped", nodeId: id };
@@ -150,11 +161,14 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
         const args = p.args.slice(0, MODEL_NODE_ARGS); // anything past `state` is the server's to write
         while (args.length <= NODE_TIER_ARG) args.push("null");
         args[NODE_TIER_ARG] = '"tentative"'; // the model's tier is ignored; a ground_truth link makes a node solid
+        if (args.length > NODE_STATE_ARG) args[NODE_STATE_ARG] = "null";
         // Dollars on a box come only from its filings: the model's label loses any dollar text, a sublabel with some goes.
         const label = stringArg(args[NODE_LABEL_ARG]);
-        if (label !== null && hasDollars(label)) args[NODE_LABEL_ARG] = JSON.stringify(withoutDollars(label) || id);
+        if (filed !== undefined) args[NODE_LABEL_ARG] = JSON.stringify(filed); // the record's name, never the model's (rules I8)
+        else if (label !== null && hasDollars(label)) args[NODE_LABEL_ARG] = JSON.stringify(withoutDollars(label) || id);
         const sub = stringArg(args[NODE_LABEL_ARG + 1]);
         if (sub !== null && hasDollars(sub)) args[NODE_LABEL_ARG + 1] = "null";
+        else if (sub !== null && stripCounts(sub) !== sub) args[NODE_LABEL_ARG + 1] = stripCounts(sub) === "" ? "null" : JSON.stringify(stripCounts(sub)); // rules I5
         const facts = deps.nodeFacts?.(id) ?? null;
         if (facts) {
           while (args.length < MODEL_NODE_ARGS) args.push("null");

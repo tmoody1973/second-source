@@ -1,5 +1,6 @@
 // The tap pipeline (decision 017): the server's own saved map and the tapped node's records go to the model; the browser sees only
 // map statements the record check let through. Map only: a panel-shaped statement is dropped. A cut-off reply is not repaired.
+import { recordBacking } from "@/lib/map/backing";
 import type { Db } from "@/lib/db/client";
 import { mapRowOf } from "@/lib/ask/map-rows";
 import { persistMap, type MapLinkRow, type MapNodeRow } from "@/lib/ask/persist";
@@ -80,7 +81,7 @@ async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string
       }
     }
     const lookup = (refs: Parameters<typeof getRecords>[1]) => getRecords(deps.db, refs);
-    for await (const e of checkStream(tee(), { lookup, maxNewNodes: TAP_MAX_NEW_NODES, existingNodeIds: new Set(saved.nodeIds) })) {
+    for await (const e of checkStream(tee(), { lookup, backing: recordBacking(deps.db), maxNewNodes: TAP_MAX_NEW_NODES, existingNodeIds: new Set(saved.nodeIds) })) {
       if (e.type === "statements" && e.target === "panel") {
         yield { type: "statement_dropped", name: statementName(e.text), reason: "panel_on_tap" }; // a tap draws boxes only
         continue;

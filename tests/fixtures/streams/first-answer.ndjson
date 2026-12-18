@@ -8,7 +8,7 @@
 {"type":"statements","target":"map","text":"n8 = MapNode(\"client:71744\", \"organization\", \"LIGHTSPEED MANAGEMENT COMPANY, LLC.\", null, \"tentative\")\n"}
 {"type":"statements","target":"map","text":"n9 = MapNode(\"registrant:5357\", \"lobbying_firm\", \"BGR GOVERNMENT AFFAIRS\", null, \"tentative\")\n"}
 {"type":"statements","target":"map","text":"n10 = MapNode(\"client:74659\", \"organization\", \"TWILIO INC.\", null, \"tentative\")\n"}
-{"type":"statements","target":"map","text":"n11 = MapNode(\"registrant:18422\", \"lobbying_firm\", \"HOGAN LOVELLS CADWALADER US LLP\", null, \"tentative\")\n"}
+{"type":"statements","target":"map","text":"n11 = MapNode(\"registrant:18422\", \"lobbying_firm\", \"HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)\", null, \"tentative\")\n"}
 {"type":"statements","target":"map","text":"n12 = MapNode(\"client:71207\", \"organization\", \"CHARACTER.AI\", null, \"tentative\")\n"}
 {"type":"statements","target":"map","text":"l1 = MapLink(\"registrant:76855\", \"client:70592\", \"hired\", \"lda:0200656a-c22b-464c-a506-6fe1932e4dde\", \"ground_truth\", null, null, \"2026-01-15\", null, null, \"Q1 2026\", 76855, 70592, \"2026-01-15\", false, false, \"RR\", \"DLA PIPER LLP (US)\", \"FANUC AMERICA CORPORATION\", \"2026-01-15T09:13:11-05:00\")\n"}
 {"type":"statements","target":"map","text":"l2 = MapLink(\"registrant:76855\", \"client:73516\", \"hired\", \"lda:a2bb55cd-3eec-4750-865f-9b263ebcb727\", \"ground_truth\", null, null, \"2026-06-11\", null, null, \"Q2 2026\", 76855, 73516, \"2026-06-11\", false, false, \"RR\", \"DLA PIPER LLP (US)\", \"FIVETRAN, INC.\", \"2026-06-11T11:58:40-04:00\")\n"}
