@@ -529,6 +529,23 @@ describe("unique accessible names on a map of same-name records", () => {
     expect(screen.getAllByRole("button", { name: /^ACME CORPORATION, client record/ })).toHaveLength(3);
   });
 
+  it("a line hidden by Not the same is announced in a polite live region, naming both boxes; both boxes stay", () => {
+    const decide = vi.fn(async () => {});
+    const view = (decided: ReadonlyMap<string, "confirm" | "reject">) => (
+      <RecordProvider value={{ recordFor: () => null, onRetry: () => {} }}>
+        <MapProvider value={{ onSelectNode: () => {}, similar: { decided, decide } }}>
+          <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={same} links={links} /></div>
+        </MapProvider>
+      </RecordProvider>
+    );
+    const { rerender, container } = render(view(new Map()));
+    const live = container.querySelector('[aria-live="polite"][data-similar-announce]');
+    expect(live?.textContent).toBe("");
+    rerender(view(new Map([["client:1|client:2", "reject"]])));
+    expect(live?.textContent).toBe("Line hidden: you said ACME CORPORATION (client record 1) and ACME CORPORATION (client record 2) are not the same. Both boxes stay on the map.");
+    expect(screen.getAllByRole("button", { name: /^ACME CORPORATION, client record/ })).toHaveLength(3);
+  });
+
   it("the family's last drawn box says how many of its records are not drawn, and its name points to that note", () => {
     draw(links, { nodes: same });
     const note = screen.getByText("1 more record with similar names not drawn");

@@ -159,6 +159,14 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
 
   // Concern 6: where a name repeats (one company's client records), each box's and each line's accessible name is still its own.
   const aliases = useMemo(() => boxAliases(scene.boxes.map((b) => ({ id: b.id, label: b.node.label }))), [scene]);
+  // Decision 040: a line Not the same hides leaves with its receipt, so its going is said here, in a polite live region.
+  const hiddenSaid = useMemo(() => {
+    const last = [...(similar?.decided ?? [])].reverse().find(([, d]) => d === "reject")?.[0];
+    const line = last ? drawn.find((l) => similarKey(l) === last) : undefined;
+    if (!line) return "";
+    const name = (id: string) => namedLabel(nodes.find((n) => n.id === id)?.label ?? id, aliases.get(id));
+    return `Line hidden: you said ${name(line.from)} and ${name(line.to)} are not the same. Both boxes stay on the map.`;
+  }, [similar, drawn, nodes, aliases]);
 
   const flowNodes = useMemo<(MapFlowNode | MapMoreNode)[]>(() => {
     const boxes: MapFlowNode[] = scene.boxes.map((box) => ({
@@ -227,6 +235,7 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
           <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} ranked={isRankedMap(typed)} />
         </ReactFlow>
       </div>
+      <p aria-live="polite" data-similar-announce className="sr-only">{hiddenSaid}</p>
       {/* Outside the flow area, as in mockup 01, so neither can cover a box (finding 2). */}
       <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2">
         <div className="min-w-0 flex-1"><Legend /></div>
