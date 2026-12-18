@@ -162,9 +162,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const reply = session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage });
     const first = yield* pass(tally, deps, heard(reply, () => (answered = true)), new Set(known), maxNew, clock, side);
     if (first.cutOff && !answered) unanswered = true;
-    if (body.kind === "first_answer" && !first.cutOff) yield* completeMap(tally, deps, scope?.bills ?? bills, known, clock);
-    const ranked = rankedEvent(tally);
-    if (ranked) yield ranked;
+    if (first.cutOff) console.warn(`ask: the reply was cut off (${first.cutOff})`); // the empty S. 1367 map left no line in the log
+    if (body.kind === "first_answer") yield* finishMap(tally, deps, side, openModels, first.cutOff ? "The model's reply was cut off" : null, scope?.bills ?? bills, known, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -182,7 +181,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
     console.error(paused ? "ask: AI Gateway refused the model call (credit or key)" : `ask: stream failed (${errorClass(e)})`);
     // The bill card's filings are free: they still reach the screen, and an empty map is drawn from them (Jobs C and D).
-    if (body.kind === "first_answer") yield* fromRecords(tally, deps, side, openModels, paused, scope?.bills ?? bills, known, clock);
+    if (body.kind === "first_answer") yield* finishMap(tally, deps, side, openModels, paused ? "Live answers are paused" : "The model could not answer", scope?.bills ?? bills, known, clock);
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     try {
@@ -384,6 +383,32 @@ async function* completeMap(t: Tally, deps: AskDeps, bills: readonly BillRef[], 
   }
 }
 
+/**
+ * A first answer's map once the reply is over, however it ended: normally, cut off, or failed (the owner's S. 1367 run, decision
+ * 040). A map the model started is completed (completeMap). With no box drawn, the search's ranked records are drawn at once, and
+ * failing those the card's count is waited for (fromRecords): either way the map is the app's, tagged records_map. `why` is null
+ * on a normal end, else what the work log says stopped the model.
+ */
+async function* finishMap(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, why: string | null, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+  const drewNone = t.nodes.size === 0;
+  if (drewNone && !t.ranked?.records?.length) {
+    yield* fromRecords(t, deps, side, openModels, why ?? "The model drew no map", bills, known, clock);
+    return;
+  }
+  try {
+    yield* completeMap(t, deps, bills, known, clock);
+  } catch (e) {
+    if (why === null) throw e;
+    console.error(`ask: completing the map failed (${errorClass(e)})`); // the reply already failed: its notice still comes
+  }
+  if (drewNone && t.nodes.size > 0 && t.ranked) {
+    const shown = (t.ranked.records ?? []).filter((r) => t.nodes.has(`client:${r.id}`)).length;
+    yield { type: "records_map", drawn: t.nodes.size, notDrawn: t.ranked.clients - shown };
+  }
+  const r = rankedEvent(t);
+  if (r) yield r;
+}
+
 /** Which of the ranked records the map shows, in rank order, and how many client records on the forms it does not. */
 function rankedEvent(t: Tally): StreamEvent | null {
   const r = t.ranked;
@@ -398,19 +423,15 @@ function rankedEvent(t: Tally): StreamEvent | null {
 const RECORDS_WAIT_MS = 270_000;
 
 /**
- * The model could not answer (Job D). With nothing on the map yet, the bill's count is waited for past the card's own 60 s, up
- * to RECORDS_WAIT_MS from the question or until the person leaves, and the map is then drawn from its rows (recordsMap). While it
- * waits, the model's steps are closed and a records_map row says why and what for; the count's row says lda.gov's waits.
- * A map the model already started is left as it is.
+ * The model drew no box and its search ranked nothing (Job D; decision 040): the bill's count is waited for past the card's own
+ * 60 s, up to RECORDS_WAIT_MS from the question or until the person leaves, and the map is then drawn from its rows (recordsMap).
+ * While it waits, the model's steps are closed and a records_map row says why (`detail`) and what for; the count's row says
+ * lda.gov's waits.
  */
-async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, paused: boolean, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, detail: string, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
   const card = t.card;
   if (!card) return;
-  if (t.nodes.size > 0) {
-    await card.counted; // nothing is drawn; the count still reaches the card
-    return;
-  }
-  const row = (state: Activity["state"], count?: number): StreamEvent => ({ type: "activity", atMs: since(clock), id: "records_map", step: "records_map", state, detail: paused ? "Live answers are paused" : "The model could not answer", ...(count !== undefined ? { count } : {}) });
+  const row = (state: Activity["state"], count?: number): StreamEvent => ({ type: "activity", atMs: since(clock), id: "records_map", step: "records_map", state, detail, ...(count !== undefined ? { count } : {}) });
   for (const id of openModels) yield { type: "activity", atMs: since(clock), id, step: "model", state: "failed" };
   yield row("running");
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
 import type { SessionFn } from "@/lib/ask/session";
 import { ModelPaused } from "@/lib/model/paused";
+import { ReplyCutOff } from "@/lib/ask/session";
 import { putRecords, type SourceRecord } from "@/lib/records/cache";
 import { factRow } from "@/lib/panel/rows";
 import type { RecordRef } from "@/lib/domain";
@@ -323,7 +324,42 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
     expect(es.some((e) => e.type === "error")).toBe(true);
   });
 
-  it("a map the model already drew is left as it is: nothing is added from the records", async () => {
+  // The owner's demo question, live 2026-12-18: the reply was cut off (its stream ended before the turn settled) while the search
+  // waited on lda.gov, and the map stayed empty though the card's read held 271 forms. A cut-off now draws from the records too.
+  it("a reply cut off before any box: the same map from the card's records, then the cut-off notice", async () => {
+    const session: SessionFn = async function* () {
+      throw new ReplyCutOff("no_done");
+    };
+    const es = await events(await post(db, session, ASKED, { billStages: stages }));
+    expect(mapText(es)).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
+    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 3, notDrawn: 0 });
+    expect(es.find((e) => e.type === "activity" && e.step === "records_map")).toMatchObject({ detail: "The model's reply was cut off" });
+    expect(es.findIndex((e) => e.type === "records_map")).toBeLessThan(es.findIndex((e) => e.type === "reply_cut_off"));
+    expect(es.at(-1)?.type).toBe("done");
+  });
+
+  it("a reply that ends with no box: the same map from the card's records", async () => {
+    const session: SessionFn = async function* () {
+      yield ['root = Stack([panel])', 'panel = Panel("NO FAKES", [t])', 't = TextBlock("lda.gov was busy.")'].join("\n");
+    };
+    const es = await events(await post(db, session, ASKED, { billStages: stages }));
+    expect(mapText(es)).toContain('"client:155665"');
+    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 3, notDrawn: 0 });
+  });
+
+  it("a reply cut off after the search ranked its records: the ranked records are drawn at once, without waiting for the count", async () => {
+    const session: SessionFn = async function* (req) {
+      req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 1, ranked: { ids: ["client:155665"], clients: 4, records: [{ id: 155665, name: "RECORDING INDUSTRY ASSOCIATION OF AMERICA INC", ref: RIAA.ref, date: "2026-04-20", firm: { id: 48827, name: "OGR" }, rank: 1, familyForms: 1, familyRecords: 1, notDrawn: 0 }], bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } } });
+      throw new ReplyCutOff("no_done");
+    };
+    const never = () => ({ bill: Promise.resolve(ok), lobbying: new Promise(() => {}) as never, uncapped: new Promise(() => {}) as never });
+    const es = await events(await post(db, session, ASKED, { billStages: never, recordsWaitMs: 60_000 }));
+    expect(mapText(es)).toMatch(/MapLink\("client:155665", "bill:s1367-119", "lobbied_on", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
+    expect(es.find((e) => e.type === "records_map")).toEqual({ type: "records_map", drawn: 3, notDrawn: 3 });
+    expect(es.some((e) => e.type === "reply_cut_off")).toBe(true);
+  });
+
+  it("a map the model already drew is completed, not redrawn: no records_map tag", async () => {
     const session: SessionFn = async function* () {
       const lines = REPLY.split("\n");
       yield `${lines.filter((l) => l.startsWith("n1 ") || l.startsWith("n2 ")).join("\n")}\n`;
