@@ -84,6 +84,25 @@ describe("searchFilings", () => {
     expect(cut).toMatchObject({ status: "ok", truncated: { reason: "page_cap" } });
   });
 
+  // Job C (2026-12-17): a bill search asks lda.gov for its newest filings first. Every page is the same ordered list, by number,
+  // so page 2 continues page 1; a filing posted mid-read pushes a row onto the next page, and that row is kept once.
+  it("with an ordering, sends it on every page, numbers the pages of that ordered list, and keeps a row seen twice once", async () => {
+    const asked: { page: string; ordering: string | null }[] = [];
+    const fetchImpl = async (u: URL | RequestInfo) => {
+      const url = new URL(String(u));
+      const n = Number(url.searchParams.get("page") ?? "1");
+      asked.push({ page: String(n), ordering: url.searchParams.get("ordering") });
+      // Page 2 starts with page 1's last row: one filing was posted between the two reads.
+      const rows = n === 1 ? [mk({ filing_uuid: "new1" }), mk({ filing_uuid: "new2" })] : [mk({ filing_uuid: "new2" }), mk({ filing_uuid: "old3" })];
+      return new Response(JSON.stringify({ count: 50, next: n === 1 ? "https://lda.gov/api/v1/filings/?page=2" : null, results: rows }));
+    };
+    const r = await searchFilings({ filing_specific_lobbying_issues: '"H.R. 4346"', filing_year: 2022, ordering: "-dt_posted" }, { fetchImpl });
+    expect(asked.map((a) => a.page).sort()).toEqual(["1", "2"]);
+    expect(asked.every((a) => a.ordering === "-dt_posted")).toBe(true);
+    expect(r.status === "ok" && r.rows.map((f) => f.filing_uuid).sort()).toEqual(["new1", "new2", "old3"]);
+    expect(r.status === "ok" && r.truncated).toBeFalsy();
+  });
+
   it("reads at most 4 pages at once, so a bill's 20-page searches do not flood lda.gov (security review minor 2)", async () => {
     let open = 0;
     let most = 0;

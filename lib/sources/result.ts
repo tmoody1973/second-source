@@ -37,4 +37,12 @@ export type Truncated = {
   unchecked?: number;
   /** How many searches `read` and `of` add up: the ones cut short, not every search sent. */
   searches?: number;
+  /** A bill's search (Job C): how much of its number searches and of its title search was read, so the screen can say which. */
+  numbers?: PartRead;
+  title?: PartRead;
+  /** The first and last day the filings kept were posted (YYYY-MM-DD, as filed): what a partial list covers. */
+  posted?: { from: string; to: string };
 };
+
+/** whole: every search of the group was read in full; none: none was answered; part: anything between. */
+export type PartRead = "whole" | "part" | "none";

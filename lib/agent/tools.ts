@@ -11,7 +11,7 @@ import type { FecReceipt } from "@/lib/sources/fec";
 import { billNodeId } from "@/lib/map/bill-node";
 import { applyAmendments, billLabel, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
-import type { SourceName, SourceResult, Truncated } from "@/lib/sources/result";
+import type { PartRead, SourceName, SourceResult, Truncated } from "@/lib/sources/result";
 
 export type ToolSources = {
   /** `maxPages` raises the deps' page cap for one search; a bill search reads every page. */
@@ -128,27 +128,38 @@ export type BillFilings = { readonly searched: readonly string[]; readonly resul
  * a filing whose period ended before the bill was introduced is left out, and one whose text ties the number to another Act
  * is a near match. `searched` is every phrase sent to lda.gov; `truncated` when any query hit the page cap: the list is
  * partial. `records` skips the Congress.gov read when the caller already has them.
- * The key starts "bills-all" because manifests cached under the older bills/ key were read two pages a query and not marked partial.
+ * The key starts "bills-newest": "bills-all" lists were read oldest first, and the older bills/ key two pages a query.
  */
 export async function billFilings(bills: readonly BillRef[], d: ToolDeps, records?: readonly (BillFacts | null)[]): Promise<BillFilings> {
   const congress = bills[0]?.congress;
   if (congress === undefined || bills.some((b) => b.congress !== congress)) throw new Error("billFilings takes bills of one Congress");
   const facts = records ?? (await Promise.all(bills.map((b) => factsOf(b, d))));
   const named = [...new Set(facts.map((f) => shortTitle(f?.title ?? undefined)).filter((t): t is string => !!t))];
-  const searched = [...bills.flatMap(billSpellings), ...named.map((t) => JSON.stringify(t))];
-  const years = yearsOf(congress);
-  const queries: LdaFilingQuery[] = searched.flatMap((p) => years.map((filing_year) => ({ filing_specific_lobbying_issues: p, filing_year })));
+  const numbers = bills.flatMap(billSpellings);
+  const titles = named.map((t) => JSON.stringify(t));
+  const searched = [...numbers, ...titles];
+  // The later year first, and lda.gov's newest filings first within each search (Job C, 2026-12-17): a read lda.gov cuts short
+  // holds the newest filings, not the oldest. lda.gov orders filings by dt_posted only (its API's ordering filter, checked live).
+  const years = [...yearsOf(congress)].reverse();
+  const asQueries = (phrases: readonly string[]): LdaFilingQuery[] =>
+    years.flatMap((filing_year) => phrases.map((p) => ({ filing_specific_lobbying_issues: p, filing_year, ordering: NEWEST_FIRST })));
   const fetcher = async (): Promise<SourceResult<LdaFiling>> => {
     // Once one search gets no answer, the ones not yet sent are not sent: lda.gov is busy, and asking again and again only
-    // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17).
+    // lengthens its wait. Each search that was answered keeps what it read (the CHIPS run, 2026-12-17). The number searches go
+    // first and finish before the title search starts: for H.R. 4346 the title search's 41 pages added 6 filings to the
+    // numbers' 541, so a busy lda.gov spends what it answers on the numbers (Job C).
     let busy = false;
-    const answers = await inBatches(queries, LDA_CONCURRENCY, async (x) => {
-      if (busy) return null;
-      const a = await d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES });
-      if (a.status === "could_not_check") busy = true;
-      return a;
-    });
-    const answered = answers.filter((a): a is Exclude<SourceResult<LdaFiling>, { status: "could_not_check" }> => a !== null && a.status !== "could_not_check");
+    const send = (qs: readonly LdaFilingQuery[]) =>
+      inBatches(qs, LDA_CONCURRENCY, async (x) => {
+        if (busy) return null;
+        const a = await d.sources.searchFilings(x, { maxPages: BILL_MAX_PAGES });
+        if (a.status === "could_not_check") busy = true;
+        return a;
+      });
+    const byNumber = await send(asQueries(numbers));
+    const byTitle = await send(asQueries(titles));
+    const answers = [...byNumber, ...byTitle];
+    const answered = answers.filter((a): a is Answered => a !== null && a.status !== "could_not_check");
     if (answered.length === 0) return answers.find((a) => a?.status === "could_not_check") ?? { status: "could_not_check", source: "lda", reason: "server_error" };
     const joined = new Map<string, LdaFiling>();
     for (const a of answered) if (a.status === "ok") for (const f of a.rows) if (bills.some((b) => billMatch(f, b).tier !== "no")) joined.set(f.filing_uuid, f);
@@ -157,11 +168,13 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
     // An amendment replaces its report even when it no longer names the bill; then neither is the bill's (review I8).
     const rows = applyAmendments([...joined.values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc);
     const fetchedAt = answered.map((a) => a.fetchedAt).sort().at(-1) ?? nowIso(d);
-    const truncated = partOf(answered, queries.length - answered.length, unchecked, rows.length);
+    const truncated = partOf(answered, answers.length - answered.length, unchecked, rows.length);
     if (rows.length === 0 && !truncated) return { status: "none", fetchedAt };
-    return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated } : {}) };
+    const parts = truncated ? { numbers: partRead(byNumber), ...(titles.length > 0 ? { title: partRead(byTitle) } : {}) } : {};
+    return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated: { ...truncated, ...parts } } : {}) };
   };
-  const key = { source: "lda" as const, query: `bills-all/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}${named.length ? `/${named.join("+")}` : ""}` };
+  // "bills-newest": lists cached under "bills-all" were read oldest first, so a list cut at the page cap held the oldest filings.
+  const key = { source: "lda" as const, query: `bills-newest/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}${named.length ? `/${named.join("+")}` : ""}` };
   const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS);
   if (r.status !== "ok") return { searched, result: r, near: [] };
   const verdicts = r.rows.map((f) => {
@@ -171,7 +184,26 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   const rows = verdicts.filter((v) => v.match).map((v) => v.f);
   const near = verdicts.flatMap((v) => (!v.match && v.near ? [{ filing: v.f, why: v.near.why }] : []));
   if (rows.length === 0 && !r.truncated) return { searched, result: { status: "none", fetchedAt: r.fetchedAt }, near };
-  return { searched, result: { ...r, rows, ...(r.truncated ? { truncated: { ...r.truncated, fetched: rows.length } } : {}) }, near };
+  const posted = postedSpan(rows);
+  return { searched, result: { ...r, rows, ...(r.truncated ? { truncated: { ...r.truncated, fetched: rows.length, ...(posted ? { posted } : {}) } } : {}) }, near };
+}
+
+/** lda.gov's ordering for a bill search: the newest-posted filings first. */
+const NEWEST_FIRST = "-dt_posted";
+type Answered = Exclude<SourceResult<LdaFiling>, { status: "could_not_check" }>;
+
+/** How much of one group of searches was read: every one in full, none answered, or something between. */
+function partRead(answers: readonly (SourceResult<LdaFiling> | null)[]): PartRead {
+  const whole = answers.filter((a) => a !== null && a.status !== "could_not_check" && !(a.status === "ok" && a.truncated)).length;
+  const none = answers.filter((a) => a === null || a.status === "could_not_check").length;
+  return whole === answers.length ? "whole" : none === answers.length ? "none" : "part";
+}
+
+/** The first and last day the filings were posted, as filed (lda.gov writes Eastern time, so the day is the date it wrote). */
+function postedSpan(rows: readonly LdaFiling[]): { from: string; to: string } | null {
+  const days = rows.flatMap((f) => (typeof f.dt_posted === "string" && /^\d{4}-\d{2}-\d{2}/.test(f.dt_posted) ? [f.dt_posted.slice(0, 10)] : [])).sort();
+  const [from, to] = [days[0], days.at(-1)];
+  return from && to ? { from, to } : null;
 }
 
 /**
