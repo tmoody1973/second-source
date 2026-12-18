@@ -153,3 +153,30 @@ describe("StatTile figures (T30a)", () => {
     expect(fig.className).toContain("whitespace-nowrap");
   });
 });
+
+describe("StatTile figures fit their tile (Task 30b, a)", () => {
+  it("the tile is a size container and the figure is sized to it, never past its own size", () => {
+    const { container } = renderWith(<StatTile value="2026-10-20" unit="" label="Newest form posted" />);
+    const tile = container.firstElementChild as HTMLElement;
+    expect(tile.className).toContain("@container");
+    const fig = container.querySelector("[data-figure]") as HTMLElement;
+    expect(fig.style.fontSize).toBe("min(1.25rem, 11cqi)");
+    expect(fig.className).toContain("whitespace-nowrap"); // a date shrinks to fit, it never breaks mid-date
+  });
+
+  it("a long figure that is not a date may wrap at its spaces rather than run out of the tile", () => {
+    const { container } = renderWith(<StatTile value="Q1 2025 to Q3 2026, every quarter" unit="" label="Quarters" />);
+    const fig = container.querySelector("[data-figure]") as HTMLElement;
+    expect(fig.className).not.toContain("whitespace-nowrap");
+    expect(fig.className).toContain("break-words");
+  });
+
+  it("a short dollar figure keeps the exact one on hover and for a screen reader", () => {
+    const { container } = renderWith(<StatTile value={16950000} unit="USD" label="Reported" />);
+    const fig = container.querySelector("[data-figure]") as HTMLElement;
+    expect(fig.getAttribute("title")).toBe("$16,950,000");
+    expect(within(fig).getByText("$16,950,000").className).toContain("sr-only");
+    expect(fig.style.fontSize).toBe("min(1.25rem, 11cqi)");
+  });
+});
+
