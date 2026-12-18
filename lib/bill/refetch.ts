@@ -12,6 +12,8 @@ import { currentCongress } from "@/lib/learn/walk";
 import { rosterEntry } from "@/lib/member/roster";
 import { billCardStatement } from "@/lib/panel/statements";
 import { easternDay } from "@/lib/limits/spend";
+import { guestId } from "@/lib/limits/guest";
+import { takeLease } from "@/lib/limits/lease";
 import { parseBillId } from "@/lib/sources/lda";
 
 const STAY = "so the bars from the earlier read stay.";
@@ -35,7 +37,14 @@ export function keptBecause(l: BillLobbying): string | null {
 
 const shape = z.object({ nodeId: z.string().regex(/^bill:[a-z]+\d+-\d+$/) });
 
-export async function handleBillCard(req: Request, deps: LearnDeps & { stages: BillStages }): Promise<Response> {
+/** One read of lda.gov again per bill per minute per guest (security review I4); any other Try again is served from the cache. */
+const AGAIN_SECONDS = 60;
+
+/**
+ * `stages` reads through the cache; `freshStages` reads lda.gov again (decision 036). Order (security review I4): the request is
+ * checked, then charged against the caps, and only then is anything read.
+ */
+export async function handleBillCard(req: Request, deps: LearnDeps & { stages: BillStages; freshStages?: BillStages }): Promise<Response> {
   let raw: unknown;
   try {
     raw = await req.json();
@@ -46,10 +55,11 @@ export async function handleBillCard(req: Request, deps: LearnDeps & { stages: B
   const ref = parsed.success ? parseBillId(parsed.data.nodeId.slice(5)) : null;
   const today = deps.today ?? easternDay();
   if (!parsed.success || !ref || ref.congress < LOADED_FROM || ref.congress > currentCongress(today)) return json(400, "Invalid request. nodeId: invalid.");
-  const stages = deps.stages(parsed.data.nodeId);
-  if (!stages) return json(400, "Invalid request. nodeId: invalid.");
   const ok = await paid(req, deps);
   if (ok instanceof Response) return ok;
+  const again = deps.freshStages !== undefined && (await takeLease(deps.db, `again:guest:${guestId(deps.cookies).id}:${parsed.data.nodeId}`, AGAIN_SECONDS)) !== null;
+  const stages = (again && deps.freshStages ? deps.freshStages : deps.stages)(parsed.data.nodeId);
+  if (!stages) return json(400, "Invalid request. nodeId: invalid.");
   const [bill, lobbying] = await Promise.all([stages.bill, stages.lobbying]);
   // A read again with no rows keeps the card it replaces (fix 4c): its bars stay, and the card says why.
   const kept = keptBecause(lobbying);

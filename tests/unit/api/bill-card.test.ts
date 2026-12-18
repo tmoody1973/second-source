@@ -8,6 +8,10 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import { getBill } from "@/lib/sources/congress";
 import { BILL_ROWS } from "./learn-rows";
 import { jar, spentRow } from "./ask-helpers";
+import { spendDaily } from "@/lib/db/schema";
+import { easternDay } from "@/lib/limits/spend";
+import { GUEST_DAILY_REPLIES } from "@/lib/limits/config";
+import type { BillStages } from "@/lib/bill/load";
 
 let db: Db;
 beforeAll(async () => {
@@ -69,5 +73,38 @@ describe("POST /api/bills/card", () => {
     expect((await post({ nodeId: "bill:s1367-116" })).status).toBe(400);
     expect((await post({ nodeId: "bill:s1367-120" })).status).toBe(400);
     expect((await post({})).status).toBe(400);
+  });
+});
+
+// Fix wave 1 (security review I4): the caps are checked before anything is read from lda.gov, and only one Try again per bill per
+// minute per guest reads it again; any other call is served from the cache.
+describe("POST /api/bills/card: the caps and the cache", () => {
+  const ok: Promise<BillLobbying> = Promise.resolve({ status: "ok", rows: BILL_ROWS, searched: ['"S. 1367"'] });
+  const counted = () => {
+    const calls: string[] = [];
+    const make = (label: string): BillStages => (nodeId) => {
+      calls.push(`${label}:${nodeId}`);
+      return { bill: bill(), lobbying: ok };
+    };
+    return { calls, stages: make("cached"), freshStages: make("fresh") };
+  };
+  const send = (g: string, s: ReturnType<typeof counted>, nodeId = "bill:s1367-119") =>
+    handleBillCard(new Request("http://localhost/api/bills/card", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodeId }) }), { db, cookies: jar(g), today: "2026-12-17", stages: s.stages, freshStages: s.freshStages });
+
+  it("a guest over the cap is refused before any read starts", async () => {
+    const g = "5c2e1f63-9e2f-4a5b-8b68-1e7d3c9f7702";
+    await db.insert(spendDaily).values({ day: easternDay(), who: `guest:${g}`, cents: 0, replies: GUEST_DAILY_REPLIES });
+    const s = counted();
+    expect((await send(g, s)).status).toBe(429);
+    expect(s.calls).toEqual([]);
+  });
+
+  it("the first Try again reads lda.gov again; a second within the minute is served from the cache", async () => {
+    const g = "5c2e1f63-9e2f-4a5b-8b68-1e7d3c9f7703";
+    const s = counted();
+    expect((await send(g, s)).status).toBe(200);
+    expect((await send(g, s)).status).toBe(200);
+    expect((await send(g, s, "bill:hr1-119")).status).toBe(200); // another bill is its own minute
+    expect(s.calls).toEqual(["fresh:bill:s1367-119", "cached:bill:s1367-119", "fresh:bill:hr1-119"]);
   });
 });
