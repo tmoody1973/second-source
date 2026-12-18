@@ -1,10 +1,12 @@
 "use client";
-// Task 32c: "Type any topic". The topic goes to /api/learn/topic, which finds real bills of the current Congress; the person
+// Task 32c: "Type any topic". The topic goes to /api/learn/topic, which finds real bills by their titles from every loaded
+// Congress (else bills of the current Congress by title or text); the person
 // picks one under "Did you mean one of these?" and only then is anything taught. No model reads the topic or picks a bill.
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { TopicAnswer, TopicBill } from "@/lib/learn/handler";
 import type { LearnStory } from "@/lib/learn/types";
 import { listWords } from "@/lib/learn/words";
+import { LOADED_FROM } from "@/lib/bills/detect";
 
 const OUTLINE = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
 const LINK = `text-coral underline underline-offset-4 ${OUTLINE}`;
@@ -35,19 +37,27 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
     return <p role="status" className="m-0 text-[15px]">Could not check. {answer.source === "govinfo" ? "GovInfo's bill search" : "Congress.gov"} did not answer just now, so no bills are shown. Try again in a moment.</p>;
   }
   if (answer.status === "none") {
-    return <p role="status" className="m-0 text-[15px]">No bills found. No bill in the {ordinal(answer.congress)} Congress has all of these words in its title or text: {listWords(answer.words)}.</p>;
+    const titles = answer.titlesFrom !== undefined ? ` No bill title from the ${ordinal(answer.titlesFrom)} to the ${ordinal(answer.congress)} Congress holds them, and no` : " No";
+    return <p role="status" className="m-0 text-[15px]">No bills found.{titles} bill in the {ordinal(answer.congress)} Congress has all of these words in its title or text: {listWords(answer.words)}.</p>;
   }
+  const one = answer.congress; // null: bills from every loaded Congress, by title
+  const across = one === null;
   return (
     <div className="flex flex-col gap-3">
       <h2 id="learn-candidates" className="m-0 font-display text-xl uppercase">Did you mean one of these?</h2>
       <p className={SMALL}>
-        Bills of the {ordinal(answer.congress)} Congress with all of these words in their title or text: {listWords(answer.words)}. Pick one to see who lobbied on it.
+        {one === null
+          ? `Bills from the ${ordinal(LOADED_FROM)} Congress on whose titles hold these words: ${listWords(answer.words)}. Each bill belongs to its own Congress. Pick one to see who lobbied on it.`
+          : `Bills of the ${ordinal(one)} Congress with all of these words in their title or text: ${listWords(answer.words)}. Pick one to see who lobbied on it.`}
         {answer.unread > 0 ? ` Congress.gov did not answer for ${answer.unread} more, so they are not shown.` : ""}
       </p>
       <ul aria-labelledby="learn-candidates" className="m-0 grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2">
         {answer.bills.map((b) => (
           <li key={b.id} className="flex flex-col gap-2 border-2 border-bone bg-panel p-4">
-            <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em]">{b.label} · found in its {b.matched}</p>
+            <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em]">
+              {b.label} · {ordinal(b.congress)} Congress · {b.matched === "near" ? "near match: a title spelled close to this, not the same" : `found in its ${b.matched}`}
+            </p>
+            {b.law ? <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-coral">Became law: {b.law}</p> : null}
             <h3 className="m-0 text-[15px] font-semibold leading-snug">{b.title}</h3>
             {b.latest ? <p className={SMALL}>Latest action, {b.latest}</p> : null}
             {b.sponsor ? <p className={SMALL}>Sponsor: {b.sponsor}</p> : null}
@@ -58,9 +68,9 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
                 onClick={() => onPick(b)}
                 className={`min-h-11 rounded-none border-2 border-bone bg-bone px-4 text-sm font-semibold uppercase tracking-[0.06em] text-on-light disabled:border-dim disabled:bg-panel disabled:text-mute ${OUTLINE}`}
               >
-                {busy === b.id ? "Reading its forms" : `Walk through ${b.label}`}
+                {busy === b.id ? "Reading its forms" : across ? `Walk through ${b.label}, ${ordinal(b.congress)} Congress` : `Walk through ${b.label}`}
               </button>
-              <a href={b.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[13px]`}>Read it on Congress.gov</a>
+              <a href={b.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[13px]`}>Read {b.label} ({ordinal(b.congress)}) on Congress.gov</a>
             </div>
           </li>
         ))}
@@ -137,7 +147,7 @@ export function TopicPicker({ onStory, showing }: { onStory: (story: LearnStory,
             Find bills
           </button>
         </div>
-        <p id="learn-topic-note" className={SMALL}>Showing {showing}. A topic finds real bills of this Congress; nothing changes until you pick one.</p>
+        <p id="learn-topic-note" className={SMALL}>Showing {showing}. A topic finds real bills by their titles, from the {ordinal(LOADED_FROM)} Congress on; nothing changes until you pick one.</p>
       </form>
       <div aria-live="polite" className="flex flex-col gap-3">
         {view.kind === "searching" ? <p role="status" className="m-0 text-[15px]">Looking for bills about {view.topic}.</p> : null}

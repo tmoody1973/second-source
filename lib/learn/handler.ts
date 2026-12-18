@@ -1,9 +1,12 @@
-// Task 32c: "Type any topic". POST /api/learn/topic finds real bills of the current Congress whose title (or else text) holds
-// the topic's words (GovInfo search), each shown as Congress.gov records it: title, number, latest action, sponsor. No model
+// Task 32c: "Type any topic". POST /api/learn/topic finds real bills whose titles hold the topic, from every Congress the app
+// has loaded (lib/bills/search.ts, the app's own database, free); when no title holds it, bills of the current Congress whose
+// title or text holds the words (GovInfo search), each shown as Congress.gov records it: title, number, latest action, sponsor. No model
 // reads the topic or picks a bill: the person picks one. POST /api/learn/bill then loads that bill the way a bill question
 // does (its Congress.gov record, every lobbying form that names it, amendments applied; lib/bill/load.ts) and builds the five
-// screens from those forms in code. Each call counts one reply against the guest's and the network's daily caps, at no cost.
+// screens from those forms in code. Each call that reaches GovInfo or Congress.gov counts one reply against the guest's and the
+// network's daily caps, at no cost; a topic the loaded titles answer counts nothing.
 import { z } from "zod";
+import { LOADED_FROM, searchBillTitles, type BillSearch } from "@/lib/bills/search";
 import { json } from "@/lib/ask/handler";
 import { billCard } from "@/lib/bill/card";
 import type { BillStages } from "@/lib/bill/load";
@@ -28,6 +31,8 @@ export type LearnDeps = {
   today?: string;
 };
 export type TopicDeps = LearnDeps & {
+  /** Every loaded bill title (lib/bills/search.ts); by default the app's own database. */
+  searchTitles?: (topic: string) => Promise<BillSearch>;
   searchBills: (words: readonly string[], congress: number) => Promise<SourceResult<BillHit>>;
   getBillBrief: (b: CongressBillRef) => Promise<SourceResult<BillBrief>>;
 };
@@ -42,12 +47,16 @@ export type TopicBill = {
   latest: string | null;
   sponsor: string | null;
   url: string;
-  /** Where the topic's words were found. */
-  matched: "title" | "text";
+  /** Where the topic's words were found; "near": a title spelled close to the topic, not the same. */
+  matched: "title" | "text" | "near";
+  congress: number;
+  /** "Public Law 117-167" when the bill became law (known for loaded titles only). */
+  law: string | null;
 };
 export type TopicAnswer =
-  | { status: "ok"; words: string[]; congress: number; bills: TopicBill[]; /** Bills found that Congress.gov did not describe just now. */ unread: number }
-  | { status: "none"; words: string[]; congress: number }
+  | { status: "ok"; words: string[]; /** null: bills from every loaded Congress, by title. */ congress: number | null; bills: TopicBill[]; /** Bills found that Congress.gov did not describe just now. */ unread: number }
+  /** `titlesFrom`: every loaded bill title from this Congress on was checked too. */
+  | { status: "none"; words: string[]; congress: number; titlesFrom?: number }
   | { status: "could_not_check"; source: SourceName };
 
 const topicShape = z.object({ topic: z.string().trim().min(2).max(120) });
@@ -72,18 +81,45 @@ async function body(req: Request): Promise<unknown> {
 const URL_PATH: Readonly<Record<string, string>> = { s: "senate-bill", hr: "house-bill", sjres: "senate-joint-resolution", hjres: "house-joint-resolution", sres: "senate-resolution", hres: "house-resolution", sconres: "senate-concurrent-resolution", hconres: "house-concurrent-resolution" };
 const ordinal = (n: number): string => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
 
+/** Bills whose loaded titles hold the topic, or null to search GovInfo instead (none found, or the database did not answer). */
+async function byTitle(topic: string, deps: TopicDeps): Promise<TopicAnswer | null> {
+  let r: BillSearch;
+  try {
+    r = await (deps.searchTitles ?? ((t: string) => searchBillTitles(deps.db, t)))(topic);
+  } catch (e) {
+    console.error("learn/topic: title search failed; searching GovInfo instead", e);
+    return null;
+  }
+  if (r.status !== "ok") return null;
+  const bills = r.bills.map((b): TopicBill => ({
+    id: b.id,
+    label: b.label,
+    title: b.title,
+    latest: b.latest ? `${b.latest.date ? `${dateWords(b.latest.date)}: ` : ""}${b.latest.text}` : null,
+    sponsor: b.sponsor,
+    url: b.url,
+    matched: b.match === "near" ? "near" : "title",
+    congress: b.congress,
+    law: b.law,
+  }));
+  return { status: "ok", words: r.words, congress: null, bills, unread: 0 };
+}
+
 export async function handleTopic(req: Request, deps: TopicDeps): Promise<Response> {
   const parsed = topicShape.safeParse(await body(req));
   if (!parsed.success) return json(400, "Type a topic of two to 120 characters.");
   const words = topicWords(parsed.data.topic);
   if (words.length === 0) return json(400, "Type a topic with at least one word that says what it is about, such as insulin prices.");
+  const titled = await byTitle(parsed.data.topic, deps);
+  if (titled !== null) return new Response(JSON.stringify(titled), { status: 200, headers: NO_STORE });
   const ok = await paid(req, deps);
   if (ok instanceof Response) return ok;
   const congress = currentCongress(deps.today ?? easternDay());
   const found = await deps.searchBills(words, congress);
   const send = (a: TopicAnswer) => new Response(JSON.stringify(a), { status: 200, headers: { ...NO_STORE, ...ok.cookie } });
+  const none: TopicAnswer = { status: "none", words, congress, titlesFrom: LOADED_FROM };
   if (found.status === "could_not_check") return send({ status: "could_not_check", source: found.source });
-  if (found.status === "none") return send({ status: "none", words, congress });
+  if (found.status === "none") return send(none);
   const briefs = await inBatches(found.rows, 4, (h) => deps.getBillBrief(h).then((r) => ({ h, r })));
   const bills = briefs.flatMap(({ h, r }): TopicBill[] => {
     const b = r.status === "ok" ? r.rows[0] : undefined;
@@ -96,16 +132,20 @@ export async function handleTopic(req: Request, deps: TopicDeps): Promise<Respon
       sponsor: b.sponsor,
       url: b.legislationUrl ?? `https://www.congress.gov/bill/${ordinal(h.congress)}-congress/${URL_PATH[h.type]}/${h.number}`,
       matched: h.matched,
+      congress: h.congress,
+      law: null,
     }];
   });
   const unread = briefs.filter(({ r }) => r.status === "could_not_check").length;
-  if (bills.length === 0) return unread > 0 ? send({ status: "could_not_check", source: "congress" }) : send({ status: "none", words, congress });
+  if (bills.length === 0) return unread > 0 ? send({ status: "could_not_check", source: "congress" }) : send(none);
   return send({ status: "ok", words, congress, bills, unread });
 }
 
-/** "Who lobbied on the NO FAKES Act (S. 1367)?" for a short title, else "Who lobbied on H.R. 334?". */
-const searchQuestion = (label: string, title: string | null): string =>
-  title && /\bAct( of \d{4})?$/.test(title) && title.length <= 80 ? `Who lobbied on the ${title.replace(/ of \d{4}$/, "").replace(/^the /i, "")} (${label})?` : `Who lobbied on ${label}?`;
+/** "Who lobbied on the NO FAKES Act (S. 1367)?" for a short title, else "Who lobbied on H.R. 334?"; another Congress's bill names it. */
+const searchQuestion = (label: string, title: string | null, congress: number, now: number): string => {
+  const which = congress === now ? "" : ` in the ${ordinal(congress)} Congress`;
+  return title && /\bAct( of \d{4})?$/.test(title) && title.length <= 80 ? `Who lobbied on the ${title.replace(/ of \d{4}$/, "").replace(/^the /i, "")} (${label})${which}?` : `Who lobbied on ${label}${which}?`;
+};
 
 export async function handleLearnBill(req: Request, deps: LearnBillDeps): Promise<Response> {
   const parsed = billShape.safeParse(await body(req));
@@ -113,7 +153,7 @@ export async function handleLearnBill(req: Request, deps: LearnBillDeps): Promis
   const today = deps.today ?? easternDay();
   const now = currentCongress(today);
   if (!ref) return json(400, "Invalid request. bill: invalid.");
-  if (ref.congress !== now) return json(400, `Only bills of the current Congress, the ${ordinal(now)}, can be opened here.`);
+  if (ref.congress < LOADED_FROM || ref.congress > now) return json(400, `Only bills of the ${ordinal(LOADED_FROM)} to the ${ordinal(now)} Congress can be opened here.`);
   const ok = await paid(req, deps);
   if (ok instanceof Response) return ok;
   const nodeId = `bill:${ref.type}${ref.number}-${ref.congress}`;
@@ -138,7 +178,7 @@ export async function handleLearnBill(req: Request, deps: LearnBillDeps): Promis
     otherBills: [],
     none: bill.status !== "ok" || lobbying.status !== "ok" || lobbying.busy ? (lobbying.status === "not_counted" && lobbying.reason === "partial" ? "too_many" : "could_not_check") : "no_records",
     today,
-    search: { href: `/?q=${encodeURIComponent(searchQuestion(label, walkBill.title))}`, label: "Search the records yourself" },
+    search: { href: `/?q=${encodeURIComponent(searchQuestion(label, walkBill.title, ref.congress, now))}`, label: "Search the records yourself" },
   };
   const story: LearnStory = walkStory(input);
   return new Response(JSON.stringify({ story }), { status: 200, headers: { ...NO_STORE, ...ok.cookie } });

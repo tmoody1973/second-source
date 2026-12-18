@@ -19,7 +19,7 @@ afterEach(() => {
 const story = noFakesStory();
 const OK: TopicAnswer = {
   status: "ok", words: ["insulin"], congress: 119, unread: 1,
-  bills: [{ id: "hr10227-119", label: "H.R. 10227", title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", latest: "December 1, 2026: Referred to the House Committee on Energy and Commerce.", sponsor: null, url: "https://www.congress.gov/bill/119th-congress/house-bill/10227", matched: "title" }],
+  bills: [{ id: "hr10227-119", label: "H.R. 10227", title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", latest: "December 1, 2026: Referred to the House Committee on Energy and Commerce.", sponsor: null, url: "https://www.congress.gov/bill/119th-congress/house-bill/10227", matched: "title", congress: 119, law: null }],
 };
 const PICKED = walkStory(base({ bill: { type: "hr", number: "10227", congress: 119, title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", url: OK.status === "ok" ? OK.bills[0]!.url : "", summary: null, latest: null, actions: null, read: "2026-12-17" } }));
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -41,9 +41,9 @@ describe("Type any topic", () => {
     const list = await screen.findByRole("list", { name: "Did you mean one of these?" });
     const item = within(list).getByRole("listitem");
     expect(within(item).getByRole("heading", { level: 3 }).textContent).toBe("Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026");
-    expect(item.textContent).toContain("H.R. 10227 · found in its title");
+    expect(item.textContent).toContain("H.R. 10227 · 119th Congress · found in its title");
     expect(item.textContent).toContain("Latest action, December 1, 2026: Referred to the House Committee on Energy and Commerce.");
-    expect(within(item).getByRole("link", { name: "Read it on Congress.gov" }).getAttribute("href")).toBe("https://www.congress.gov/bill/119th-congress/house-bill/10227");
+    expect(within(item).getByRole("link", { name: "Read H.R. 10227 (119th) on Congress.gov" }).getAttribute("href")).toBe("https://www.congress.gov/bill/119th-congress/house-bill/10227");
     expect(screen.getByText(/Congress\.gov did not answer for 1 more/)).toBeTruthy();
     expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025"); // nothing changes until a pick
     await expectNoAxeViolations(container);
@@ -54,12 +54,32 @@ describe("Type any topic", () => {
     expect(calls).toEqual([{ url: "/api/learn/topic", body: { topic: "insulin" } }, { url: "/api/learn/bill", body: { bill: "hr10227-119" } }]);
   });
 
+  it("bills found by their loaded titles name their own Congress and law, and the pick asks for that bill (the CHIPS question)", async () => {
+    const across: TopicAnswer = {
+      status: "ok", words: ["chips"], congress: null, unread: 0,
+      bills: [{ id: "hr4346-117", label: "H.R. 4346", title: "Chips and Science Act", latest: "August 9, 2022: Became Public Law No: 117-167.", sponsor: "Rep. Ryan, Tim [D-OH-13]", url: "https://www.congress.gov/bill/117th-congress/house-bill/4346", matched: "title", congress: 117, law: "Public Law 117-167" }],
+    };
+    const calls: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init.body)) });
+      return url === "/api/learn/topic" ? reply(across) : reply({ error: "stop here" }, 500);
+    }));
+    render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    typeTopic("chips act");
+    const item = within(await screen.findByRole("list", { name: "Did you mean one of these?" })).getByRole("listitem");
+    expect(item.textContent).toContain("H.R. 4346 · 117th Congress · found in its title");
+    expect(item.textContent).toContain("Became law: Public Law 117-167");
+    expect(screen.getByText(/^Bills from the 117th Congress on whose titles hold these words: chips\./)).toBeTruthy();
+    fireEvent.click(within(item).getByRole("button", { name: "Walk through H.R. 4346, 117th Congress" }));
+    await waitFor(() => expect(calls).toContainEqual({ url: "/api/learn/bill", body: { bill: "hr4346-117" } }));
+  });
+
   it("says no bills found, could not check, or the server's own message, and keeps the saved story", async () => {
-    const answers = [reply({ status: "none", words: ["zzqx"], congress: 119 }), reply({ status: "could_not_check", source: "govinfo" }), reply({ error: "You've used today's free answers. They reset at midnight Eastern." }, 429)];
+    const answers = [reply({ status: "none", words: ["zzqx"], congress: 119, titlesFrom: 117 }), reply({ status: "could_not_check", source: "govinfo" }), reply({ error: "You've used today's free answers. They reset at midnight Eastern." }, 429)];
     vi.stubGlobal("fetch", vi.fn(async () => answers.shift()!));
     render(<LearnPage initial={story} initialLabel="S. 1367" />);
     typeTopic("zzqx");
-    expect(await screen.findByText("No bills found. No bill in the 119th Congress has all of these words in its title or text: zzqx.")).toBeTruthy();
+    expect(await screen.findByText("No bills found. No bill title from the 117th to the 119th Congress holds them, and no bill in the 119th Congress has all of these words in its title or text: zzqx.")).toBeTruthy();
     typeTopic("insulin");
     expect(await screen.findByText(/^Could not check\. GovInfo's bill search did not answer just now/)).toBeTruthy();
     typeTopic("insulin");

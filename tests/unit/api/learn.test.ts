@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { BillLobbying, BillResult } from "@/lib/bill/card";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { handleLearnBill, handleTopic, type TopicAnswer } from "@/lib/learn/handler";
+import type { BillSearch } from "@/lib/bills/search";
 import type { LearnStory } from "@/lib/learn/types";
 import { GUEST_DAILY_REPLIES } from "@/lib/limits/config";
 import { getBill, getBillBrief, type CongressBill } from "@/lib/sources/congress";
@@ -55,14 +56,14 @@ describe("POST /api/learn/topic", () => {
     expect(searchBills).toHaveBeenCalledWith(["deepfakes", "voices", "likeness"], 119);
     expect(a).toEqual({
       status: "ok", words: ["deepfakes", "voices", "likeness"], congress: 119, unread: 0,
-      bills: [{ id: "s1367-119", label: "S. 1367", title: "NO FAKES Act of 2025", latest: "April 9, 2025: Read twice and referred to the Committee on the Judiciary.", sponsor: "Sen. Coons, Christopher A. [D-DE]", url: "https://www.congress.gov/bill/119th-congress/senate-bill/1367", matched: "title" }],
+      bills: [{ id: "s1367-119", label: "S. 1367", title: "NO FAKES Act of 2025", latest: "April 9, 2025: Read twice and referred to the Committee on the Judiciary.", sponsor: "Sen. Coons, Christopher A. [D-DE]", url: "https://www.congress.gov/bill/119th-congress/senate-bill/1367", matched: "title", congress: 119, law: null }],
     });
     expect((await spentRow(db, `guest:${g}`))?.replies).toBe(1);
   });
 
   it("says no bills found, or could not check, and never guesses", async () => {
     const none = (await (await topic(guest(), "zzqx", async () => ({ status: "none", fetchedAt: "x" })).res).json()) as TopicAnswer;
-    expect(none).toEqual({ status: "none", words: ["zzqx"], congress: 119 });
+    expect(none).toEqual({ status: "none", words: ["zzqx"], congress: 119, titlesFrom: 117 });
     const down = (await (await topic(guest(), "insulin", async () => ({ status: "could_not_check", source: "govinfo", reason: "server_error" })).res).json()) as TopicAnswer;
     expect(down).toEqual({ status: "could_not_check", source: "govinfo" });
   });
@@ -74,6 +75,24 @@ describe("POST /api/learn/topic", () => {
     expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
     for (let i = 0; i < GUEST_DAILY_REPLIES; i++) await topic(g, "insulin").res;
     expect((await topic(g, "insulin").res).status).toBe(429);
+  });
+});
+
+describe("POST /api/learn/topic, by loaded bill titles first", () => {
+  it("answers from every loaded Congress's titles, charges nothing and never asks GovInfo", async () => {
+    const g = guest();
+    const searchBills = vi.fn();
+    const searchTitles = vi.fn(async (): Promise<BillSearch> => ({
+      status: "ok", phrase: "insulin", words: ["insulin"],
+      bills: [{ id: "hr6833-117", congress: 117, type: "hr", number: 6833, label: "H.R. 6833", title: "Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023", matchedTitle: "Affordable Insulin Now Act", match: "all_words", law: "Public Law 117-180", latest: { date: "2022-09-30", text: "Became Public Law No: 117-180." }, sponsor: "Rep. Craig, Angie [D-MN-2]", url: "https://www.congress.gov/bill/117th-congress/house-bill/6833", related: [] }],
+    }));
+    const res = await handleTopic(req("/api/learn/topic", { topic: "insulin" }), { db, cookies: jar(g), today: TODAY, searchTitles, searchBills, getBillBrief: vi.fn() });
+    expect(await res.json()).toEqual({
+      status: "ok", words: ["insulin"], congress: null, unread: 0,
+      bills: [{ id: "hr6833-117", label: "H.R. 6833", title: "Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023", latest: "September 30, 2022: Became Public Law No: 117-180.", sponsor: "Rep. Craig, Angie [D-MN-2]", url: "https://www.congress.gov/bill/117th-congress/house-bill/6833", matched: "title", congress: 117, law: "Public Law 117-180" }],
+    });
+    expect(searchBills).not.toHaveBeenCalled();
+    expect(await spentRow(db, `guest:${g}`)).toBeUndefined();
   });
 });
 
@@ -103,9 +122,10 @@ describe("POST /api/learn/bill", () => {
     expect(part.story.empty).toMatch(/^Could not check\./);
   });
 
-  it("only bills of the current Congress, and only real ids", async () => {
+  it("only bills of the loaded Congresses (117th to today's), and only real ids", async () => {
     const never = new Promise<never>(() => {});
-    expect((await learnBill(guest(), "s1367-118", never, never)).status).toBe(400);
+    expect((await learnBill(guest(), "s1367-116", never, never)).status).toBe(400);
+    expect((await learnBill(guest(), "s1367-120", never, never)).status).toBe(400);
     expect((await learnBill(guest(), "bogus", never, never)).status).toBe(400);
     expect((await learnBill(guest(), "s1-119", Promise.resolve({ status: "none" }), Promise.resolve({ status: "not_counted", reason: "could_not_check" }))).status).toBe(404);
   });
