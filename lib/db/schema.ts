@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   date,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -277,6 +278,52 @@ export const syncRuns = pgTable("sync_runs", {
   // What a finished query returned: { refs, fetchedAt, truncatedFetched? }. Null for runs that cached nothing.
   refs: jsonb("refs"),
 });
+
+// Every bill of the loaded Congresses, from GovInfo's BILLSTATUS bulk files (scripts/bills/load-bulk.mjs), so a typed Act name
+// or topic finds real bills before any model runs (named-act search). The key is (congress, type, number): numbers start over
+// every Congress. Loaded by a script, read by lib/bills/search.ts; nothing here is written by a request.
+export const bills = pgTable(
+  "bills",
+  {
+    congress: integer("congress").notNull(),
+    type: text("type").notNull(), // lda.ts BILL_TYPES: hr, s, hjres, sjres, hres, sres, hconres, sconres
+    number: integer("number").notNull(),
+    title: text("title").notNull(), // the display title
+    policyArea: text("policy_area"),
+    subjects: jsonb("subjects").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    latestActionDate: date("latest_action_date"),
+    latestActionText: text("latest_action_text"),
+    lawNumber: text("law_number"), // "117-167"
+    lawType: text("law_type"), // "Public Law" | "Private Law"
+    sponsor: text("sponsor"), // "Rep. Ryan, Tim [D-OH-13]"
+    // relatedBills as Congress.gov records them: [{ congress, type, number, relationships }]. Shown as lineage, never merged.
+    related: jsonb("related").$type<{ congress: number; type: string; number: number; relationships: string[] }[]>().notNull().default(sql`'[]'::jsonb`),
+    updateDate: timestamp("update_date", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.congress, t.type, t.number] })],
+);
+
+// Every distinct title a bill has carried (display, popular, short titles of any version or portion, official), one row each.
+export const billTitles = pgTable(
+  "bill_titles",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    congress: integer("congress").notNull(),
+    type: text("type").notNull(),
+    number: integer("number").notNull(),
+    title: text("title").notNull(),
+    titleType: text("title_type").notNull(), // "Popular Titles", "Short Title(s) as Introduced", "Display Title", …
+    isPopular: boolean("is_popular").notNull().default(false),
+  },
+  (t) => [
+    foreignKey({ columns: [t.congress, t.type, t.number], foreignColumns: [bills.congress, bills.type, bills.number], name: "bill_titles_bill_fk" }).onDelete("cascade"),
+    index("bill_titles_bill_idx").on(t.congress, t.type, t.number),
+    // Full-text: queries must use this exact expression to use the index (lib/bills/search.ts).
+    index("bill_titles_fts_idx").using("gin", sql`to_tsvector('english', ${t.title})`),
+    // Trigram (pg_trgm, created at the top of the migration): near spellings of a title.
+    index("bill_titles_trgm_idx").using("gin", t.title.op("gin_trgm_ops")),
+  ],
+);
 
 // Daily spend per person or guest, for the caps.
 export const spendDaily = pgTable(
