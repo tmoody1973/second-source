@@ -10,7 +10,11 @@ import { Walkthrough } from "./Walkthrough";
 /** YYYY-MM-DD on the person's own clock: which Congress is in session, and the day the records were read. */
 const localToday = (): string => new Date().toLocaleDateString("en-CA");
 
-export function WalkDialog({ inv, question, onClose }: { inv: InvestigationState; question: string | null; onClose: () => void }) {
+/** A shared link saves no work log (lib/share/replay.ts LIVE_ONLY): the walkthrough says so instead of going quiet about the search. */
+const NO_LOG = "The work log was not saved with this copy, so this walkthrough cannot say whether the search read every form.";
+
+/** `savedCopy`: opened on a shared link (app/s/[id]), whose saved events hold no work log. */
+export function WalkDialog({ inv, question, onClose, savedCopy = false }: { inv: InvestigationState; question: string | null; onClose: () => void; savedCopy?: boolean }) {
   const story = useMemo(() => walkStory(investigationInput(inv, { today: localToday(), question })), [inv, question]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -30,7 +34,12 @@ export function WalkDialog({ inv, question, onClose }: { inv: InvestigationState
       }}
       className="fixed inset-0 z-50 overflow-y-auto bg-ground"
     >
-      <Walkthrough story={story} onClose={onClose} title="How lobbying works, on this map's forms" />
+      <Walkthrough
+        story={story}
+        onClose={onClose}
+        title="How lobbying works, on this map's forms"
+        top={savedCopy && inv.work === null ? <p data-no-work-log className="m-0 border-b border-rule px-6 py-3 text-[13px] text-bone lg:px-12">{NO_LOG}</p> : undefined}
+      />
     </div>
   );
 }

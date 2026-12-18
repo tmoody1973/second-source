@@ -362,7 +362,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
           </aside>
           </div>
         </main>
-        {walking ? <WalkDialog inv={inv} question={saved?.question ?? (live.question || null)} onClose={closeWalk} /> : null}
+        {walking ? <WalkDialog inv={inv} question={saved?.question ?? (live.question || null)} onClose={closeWalk} savedCopy={saved !== undefined} /> : null}
       </div>
     </RecordProvider>
   );
