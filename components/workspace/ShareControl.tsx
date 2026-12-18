@@ -40,7 +40,7 @@ export function ShareControl({ investigationId, busy }: { investigationId: strin
     }
   };
   const remove = async (p: Extract<Phase, { kind: "made" }>) => {
-    const res = await fetch(`/api/share/${p.id}`, { method: "DELETE" }).catch(() => null);
+    const res = await fetch(`/api/share/${p.id}`, { method: "DELETE", headers: { "content-type": "application/json" } }).catch(() => null);
     setPhase(res?.ok ? { kind: "deleted" } : { kind: "failed", message: "The link could not be deleted. Try again." });
   };
 

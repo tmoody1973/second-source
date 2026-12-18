@@ -6,7 +6,16 @@ const req = (headers: Record<string, string> = {}) => new NextRequest("http://lo
 afterEach(() => vi.unstubAllEnvs());
 
 describe("proxy: a dev-time guard on /eve/* (production auth is agent/channels/eve.ts)", () => {
-  it("only matches the agent's routes", () => expect(config.matcher).toEqual(["/eve/:path*"]));
+  // Fix wave 1 (I2): the same file also guards every route that writes (tests/unit/api/same-origin.test.ts).
+  it("matches the agent's routes, plus the write routes the same-origin guard covers", () => expect(config.matcher).toEqual(["/eve/:path*", "/api/:path*", "/presenter"]));
+
+  it("a short token is refused in production: fail closed (security review M1)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("EVE_INTERNAL_TOKEN", "right-token");
+    expect(proxy(req({ "x-internal-token": "right-token" })).status).toBe(403);
+    vi.stubEnv("EVE_INTERNAL_TOKEN", "r".repeat(32));
+    expect(proxy(req({ "x-internal-token": "r".repeat(32) })).status).toBe(200);
+  });
 
   it("403 without the header", () => {
     vi.stubEnv("EVE_INTERNAL_TOKEN", "right-token");
