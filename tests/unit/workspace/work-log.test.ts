@@ -177,9 +177,17 @@ describe("the bill card the server streams first (streaming wave)", () => {
       "done | Looked up S. 1367 · Congress.gov | 0.8 s",
       "running | Counting the filings that name S. 1367 · Senate LDA | 9.9 s",
       "running | Drawing the map · 1 box so far | 1.0 s",
-      "waiting | Build your panel",
+      "waiting | Showing the bill card from the records; the rest of your panel is waiting",
     ]);
     const counted = feed([[act("card:count", "count_bill", "running", { source: "lda", detail: "S. 1367" }), 50], [act("card:count", "count_bill", "done", { source: "lda", detail: "S. 1367", count: 235 }), 20_050]]);
     expect(rows(counted, 21_000)[0]).toBe("done | Counted the filings that name S. 1367 · Senate LDA · 235 filings | 20.0 s");
+  });
+
+  // The owner's report (2026-12-17): the list said "No panel built" while the server's bill card was on screen.
+  it("an answer that ends with only the server's bill card says the card was shown, never 'No panel built'", () => {
+    const card: [StreamEvent, number] = [{ type: "statements", target: "panel", text: 'bill_card = BillTimeline({label: "H.R. 4346"})\n', by: "app" }, 900];
+    expect(rows(feed([card, [{ type: "reply_cut_off", reason: "aborted" }, 5000]])).at(-1)).toBe("done | Showed the bill card from the records");
+    expect(rows(feed([card, [{ type: "done" }, 5000]])).at(-1)).toBe("done | Showed the bill card from the records");
+    expect(rows(feed([[{ type: "done" }, 5000]])).at(-1)).toBe("none | No panel built"); // nothing shown: says so
   });
 });

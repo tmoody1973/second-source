@@ -18,6 +18,8 @@ export type WorkLog = {
   boxes: number;
   mapStartMs: number | null;
   panelStartMs: number | null;
+  /** When the server's own bill card first reached the panel (written in code, not by the model). */
+  cardMs?: number | null;
   endMs: number | null;
   /** The server's own time for the whole answer, from `done`: a replayed stream reaches the browser all at once. */
   serverMs: number | null;
@@ -61,7 +63,8 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
     case "activity":
       return withActivity(l, e, at);
     case "statements": {
-      if (e.by === "app") return l; // the bill card the server wrote: the model has not begun the panel
+      // The bill card the server wrote: the model has not begun the panel, but the panel is not empty.
+      if (e.by === "app") return e.target === "panel" && (l.cardMs ?? null) === null ? { ...l, cardMs: at } : l;
       if (e.target === "panel") return l.panelStartMs === null ? { ...l, panelStartMs: at, entries: closeModel(l.entries, at) } : l;
       const n = [...e.text.matchAll(MAP_NODE)].length;
       if (l.mapStartMs !== null) return { ...l, boxes: l.boxes + n };
@@ -158,8 +161,13 @@ export function workRows(l: WorkLog, now: number): readonly WorkRow[] {
     l.mapStartMs === null ? (l.phase === "running" ? { key: "map", state: "waiting", label: "Draw the map", elapsed: null } : { key: "map", state: "none", label: "No map drawn", elapsed: null })
     : mapEnd === null ? { key: "map", state: "running", label: `Drawing the map · ${plural(l.boxes, "box", "boxes")} so far`, elapsed: secs(now - l.mapStartMs) }
     : { key: "map", state: "done", label: `Drew the map · ${plural(l.boxes, "box", "boxes")}`, elapsed: secs(mapEnd - l.mapStartMs) };
+  const card = (l.cardMs ?? null) !== null;
   const panel: WorkRow =
-    l.panelStartMs === null ? (l.phase === "running" ? { key: "panel", state: "waiting", label: "Build your panel", elapsed: null } : { key: "panel", state: "none", label: "No panel built", elapsed: null })
+    l.panelStartMs === null && card
+      ? l.phase === "running"
+        ? { key: "panel", state: "waiting", label: "Showing the bill card from the records; the rest of your panel is waiting", elapsed: null }
+        : { key: "panel", state: "done", label: "Showed the bill card from the records", elapsed: null }
+      : l.panelStartMs === null ? (l.phase === "running" ? { key: "panel", state: "waiting", label: "Build your panel", elapsed: null } : { key: "panel", state: "none", label: "No panel built", elapsed: null })
     : l.endMs === null ? { key: "panel", state: "running", label: "Building your panel", elapsed: secs(now - l.panelStartMs) }
     : { key: "panel", state: l.phase === "failed" ? "failed" : "done", label: l.phase === "failed" ? "Stopped: Building your panel" : "Built your panel", elapsed: secs(l.endMs - l.panelStartMs) };
   return [...steps, map, panel];
