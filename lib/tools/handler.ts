@@ -121,7 +121,7 @@ async function call(name: Name, args: unknown, c: Ctx): Promise<Response> {
     case "resolve_near_match":
       return nearMatchCall(args as Args<"resolve_near_match">, c);
     case "web_coverage":
-      return ok(await webCoverage(c.db, c.subject!, c.web ?? serverWeb(), c.sources), c);
+      return ok(await webCoverage(c.db, c.subject!, c.web ?? serverWeb(), c.sources, (await existingNodes(c.db, `guest:${c.guest}`, (args as Args<"web_coverage">).investigationId)) ?? []), c);
     case "check_article":
       return ok(await checkArticle(c.db, c.subject!, c.articleUrl!, c.web ?? serverWeb()), c);
     case "member_said": {

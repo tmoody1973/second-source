@@ -131,6 +131,40 @@ describe("web_coverage", () => {
   });
 });
 
+describe("a firm and the client it lobbies for, both on the map, are searched together (Task 27)", () => {
+  // Live 2026-12-17: the Continental Strategy box alone found its other clients' stories (Albania, Kazakhstan, ASU); the firm
+  // and Anthropic together found the $740,000 story four times out of five. A pair's story is about the line, not either box.
+  const FIRM = "registrant:401106285";
+  const PAIR = "News article reporting on lobbying by CONTINENTAL STRATEGY, LLC for ANTHROPIC, PBC";
+  let inv: string;
+  beforeEach(async () => {
+    inv = await createInvestigation(db, `guest:${OWNER}`, { title: "t", startQuestion: "Who lobbies for Anthropic?", personSetting: "reporter" });
+    await persistMap(db, inv, [{ id: NODE, kind: "organization", label: "ANTHROPIC, PBC", tier: "ground_truth" }, { id: FIRM, kind: "lobbying_firm", label: "CONTINENTAL STRATEGY, LLC", tier: "ground_truth" }], []);
+  });
+
+  it("the firm's box searches for the firm and its one client on this map", async () => {
+    const f = fakeFetch(SEARCH);
+    const body = await (await call("web_coverage", { investigationId: inv, nodeId: FIRM }, { f })).json();
+    expect(f.seen[0]!.body).toMatchObject({ input: { query: PAIR } });
+    expect(body).toMatchObject({ query: PAIR, subject: "CONTINENTAL STRATEGY, LLC" });
+  });
+
+  it("the client's box searches the same pair, so the second press is served from the first", async () => {
+    await call("web_coverage", { investigationId: inv, nodeId: FIRM }, { f: fakeFetch(SEARCH) });
+    const f = fakeFetch();
+    const body = await (await call("web_coverage", { investigationId: inv, nodeId: NODE }, { f })).json();
+    expect(body).toMatchObject({ query: PAIR, subject: "ANTHROPIC, PBC" });
+    expect(body.savedAt).toEqual(expect.any(String));
+    expect(f.seen).toHaveLength(0);
+  });
+
+  it("a box whose counterpart is not on this map keeps its own name only", async () => {
+    const f = fakeFetch(SEARCH);
+    await call("web_coverage", { investigationId, nodeId: NODE }, { f });
+    expect(f.seen[0]!.body).toMatchObject({ input: { query: "News article reporting on lobbying by ANTHROPIC, PBC" } });
+  });
+});
+
 describe("check_article", () => {
   const URL_ = "https://cryptobriefing.com/anthropic-lobbying-firm-linked-to-rubio/";
 

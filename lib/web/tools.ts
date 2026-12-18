@@ -14,7 +14,7 @@ import type { SubjectKind } from "@/lib/panel/facts";
 import { factRows } from "@/lib/panel/rows";
 import { subjectTitle } from "@/lib/panel/statements";
 import { readArticle } from "./article";
-import { compareArticle, type CheckRow, type Comparison } from "./compare";
+import { compareArticle, coreName, type CheckRow, type Comparison } from "./compare";
 import { resultId } from "./ids";
 import type { HttpDeps } from "./monid";
 import { clearSaidCache } from "./member";
@@ -61,10 +61,30 @@ async function nameOf(db: Db, node: string, sources: ToolSources): Promise<{ nam
   return { name: words ? `${title}: ${words}` : title, bill: true };
 }
 
-export async function webCoverage(db: Db, node: string, deps: WebDeps, sources: ToolSources): Promise<CoverageReply> {
+/**
+ * The one box on this map on the other side of `node`'s filings: its client, for a firm, or its firm, for a client (Task 27).
+ * A story about who hired whom names both, so a search for one box alone finds that box's other stories. None, or several,
+ * gives null and the box is searched by its own name. An in-house filer is not its own counterpart.
+ */
+async function counterpart(db: Db, node: string, onMap: readonly string[]): Promise<string | null> {
+  const p = parseNodeId(node);
+  if (p?.kind !== "client" && p?.kind !== "registrant") return null;
+  const rows = factRows(await cachedFor(db, node));
+  const other = new Set(rows.flatMap((r) => (p.kind === "client" ? (r.firm ? [`registrant:${r.firm.id}`] : []) : r.client ? [`client:${r.client.id}`] : [])));
+  const shown = onMap.filter((n) => other.has(n));
+  if (shown.length !== 1) return null;
+  const name = subjectTitle(shown[0]!, factRows(await cachedFor(db, shown[0]!)));
+  const own = subjectTitle(node, rows);
+  return name && own && coreName(name).toLowerCase() !== coreName(own).toLowerCase() ? name : null;
+}
+
+/** `onMap`: the boxes on the investigation's map, so a firm and its one client there are searched together. */
+export async function webCoverage(db: Db, node: string, deps: WebDeps, sources: ToolSources, onMap: readonly string[] = []): Promise<CoverageReply> {
   const { name, bill } = await nameOf(db, node, sources);
   if (!name) return { status: "no_name", subject: null, query: null, results: [], ran: null, savedAt: null };
-  const query = newsQuery(name, bill);
+  const pair = bill ? null : await counterpart(db, node, onMap);
+  const firstIsFirm = parseNodeId(node)?.kind === "registrant";
+  const query = pair === null ? newsQuery(name, bill) : newsQuery(firstIsFirm ? `${name} for ${pair}` : `${pair} for ${name}`);
   const now = deps.now ?? Date.now;
   const hit = searches.get(query);
   const fresh = hit && now() - hit.at < TTL_MS ? hit : null;
