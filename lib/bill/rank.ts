@@ -139,3 +139,15 @@ export function chooseFamilies(families: readonly Family[], cap: number): MapSet
 
 /** The record's filer is an outside firm: it gets its own box (ruling 4). */
 export const outsideFirm = (r: RankedClient): r is RankedClient & { firm: Party } => !r.selfFiled && r.firm !== null && r.firm.id !== r.client.id;
+
+/** What the map needs of one ranked record: its box, its newest form naming the bill, its outside firm (null when in-house). */
+export type MapRecord = { readonly id: number; readonly name: string; readonly ref: RecordRef; readonly date: string | null; readonly firm: Party | null; readonly family: string };
+export const mapRecord = (r: RankedClient): MapRecord => ({ id: r.client.id, name: r.client.name, ref: r.ref, date: r.newest, firm: outsideFirm(r) ? r.firm : null, family: r.family });
+
+/** A bill question's ranked set, the same for the agent's bill search and the records map: the families chosen for the map and
+ *  their records, how many client records and families the forms hold, and the bill as the line names it. */
+export type BillRanking = MapSet & { readonly clients: number; readonly familiesAll: number };
+export function rankForMap(rows: readonly FactRow[], named: ReadonlySet<RecordRef>, cap: number = MAP_BOX_CAP): BillRanking {
+  const families = rankFamilies(rows, named);
+  return { ...chooseFamilies(families, cap), clients: families.reduce((n, f) => n + f.records.length, 0), familiesAll: families.length };
+}

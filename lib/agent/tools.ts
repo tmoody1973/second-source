@@ -9,11 +9,10 @@ import { cached, refFor, type SourceRecord } from "@/lib/records/cache";
 import type { CongressBill, CongressBillRef } from "@/lib/sources/congress";
 import type { FecReceipt } from "@/lib/sources/fec";
 import { billNodeId } from "@/lib/map/bill-node";
-import { applyAmendments, billLabel, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
+import { applyAmendments, billLabel, billTitles, namesNumberAndTitle, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
 import type { PartRead, SourceName, SourceResult, Truncated } from "@/lib/sources/result";
-import { rankClients } from "@/lib/bill/rank";
-import { FIRST_ANSWER_MAX_NEW_NODES } from "@/lib/openui/caps";
+import { mapRecord, rankForMap } from "@/lib/bill/rank";
 import { factRows } from "@/lib/panel/rows";
 
 export type ToolSources = {
@@ -282,7 +281,8 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const congress = congressOf(q.filing_year ?? Number(nowIso(d).slice(0, 4)));
   const bills: BillRef[] = asked.map((b) => ({ ...b, congress }));
   const years = yearsOf(congress);
-  const found = await billFilings(bills, d);
+  const facts = await Promise.all(bills.map((b) => factsOf(b, d)));
+  const found = await billFilings(bills, d, facts);
   // The Congress-wide list is fetched and cached once; the question's other filters apply to it here (review I1). Its year only
   // picks the Congress: the agent is told "filing_year 2021" for the 117th, and cutting to that year left only 2021's
   // Legislative Branch filings of H.R. 4346, none from the CHIPS year (the CHIPS run, 2026-12-18).
@@ -293,32 +293,33 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const total = r.status === "ok" ? r.records.length : 0;
   const partial = r.status === "ok" && r.truncated === true;
   const busy = found.result.status === "ok" && found.result.truncated?.reason === "source_busy";
-  // Who is drawn is ranked in code (ruling 2, lib/bill/rank.ts), the same way the records map ranks the bill card's rows.
-  const ranked = rankClients(factRows(kept.map(filingRecord(d))), RANKED_CLIENTS);
+  // Who is drawn is ranked in code (rulings 1 to 3 of 2026-12-18, lib/bill/rank.ts), the same way the records map ranks the card's
+  // rows: forms naming the bill and a title in one activity first, then forms naming it; same-name records rank as one family.
+  const named = new Set(kept.filter((f) => bills.some((b, i) => namesNumberAndTitle(f, b, billTitles(facts[i])))).map((f) => refFor("lda", f.filing_uuid)));
+  const ranked = rankForMap(factRows(kept.map(filingRecord(d))), named);
   const labels = bills.map(billLabel).join(" or ");
-  const others = ranked.clients - ranked.top.length;
+  const others = ranked.clients - ranked.records.length;
+  const title = facts[0]?.title ?? null;
   const bill = {
     bills: bills.map(billLabel),
     congress,
     years,
     ids: bills.map(billNodeId),
-    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.top.length > 0 ? ` \`ranked\` lists the ${ranked.top.length} clients with the most forms naming ${labels}, ranked in code by a count of forms (not money, importance or side)${others > 0 ? `; ${others} other clients name it too and are not listed` : ""}. Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: the bill has more results on lda.gov than the app reads, and the newest were read (the list is its newest part), so give no count or total for the bill and say the list is partial." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.records.length > 0 ? ` \`ranked\` lists the ${ranked.records.length} client records to draw, ranked in code by the forms that name ${labels} and one of its titles in the same activity, then by all forms naming ${labels} (a count of forms, not money, importance or side)${others > 0 ? `; ${others} other client records name it too and are not listed` : ""}. Records with the same \`family\` have names that match once case, punctuation and endings such as Inc or Corp are set aside: they are separate records and may not be one organization, so draw each as its own box with its own forms, never as one box, and draw no line between them (the app marks them). Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: the bill has more results on lda.gov than the app reads, and the newest were read (the list is its newest part), so give no count or total for the bill and say the list is partial." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
   const posted = busy ? postedSpan(kept) : null;
   // The ranked clients' forms: each one's newest first, in rank order, then the rest of theirs, newest first (the hunts read them).
   const byRef = new Map(r.records.map((x) => [x.ref, x]));
-  const firsts = ranked.top.map((c) => c.ref);
-  const inRank = new Set(ranked.top.map((c) => c.client.id));
+  const firsts = ranked.records.map((c) => c.ref);
+  const inRank = new Set(ranked.records.map((c) => c.client.id));
   const rest = r.records.filter((x) => x.client !== null && inRank.has(x.client.id) && !firsts.includes(x.ref));
   const records = [...firsts.flatMap((ref) => byRef.get(ref) ?? []), ...rest].slice(0, MAX_BILL_FILINGS);
-  const top = ranked.top.map((c) => ({ client: c.client, forms: c.forms, newest: c.newest, ref: c.ref, filer: c.selfFiled ? "in-house" : (c.firm?.name ?? null) }));
-  return { ...r, records, bill, total, ranked: { clients: ranked.clients, top }, ...(partial || busy ? { truncated: true } : {}), ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
+  const top = ranked.records.map((c) => ({ client: c.client, forms: c.forms, named: c.named, newest: c.newest, ref: c.ref, family: c.family, filer: c.selfFiled ? "in-house" : (c.firm?.name ?? null), firm: mapRecord(c).firm }));
+  return { ...r, records, bill, total, ranked: { clients: ranked.clients, bill: { label: labels, title }, top }, ...(partial || busy ? { truncated: true } : {}), ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
 }
 
-/** How many clients a bill question draws: one box each, the first answer's whole allowance (ruling 2). */
-export const RANKED_CLIENTS = FIRST_ANSWER_MAX_NEW_NODES;
 
 const has = (v: string | null | undefined, want: string): boolean => (v ?? "").toLowerCase().includes(want.trim().toLowerCase());
 const lobbyistsOf = (f: LdaFiling) =>

@@ -3,6 +3,7 @@
 import type { SourceName } from "../sources/result";
 import type { Activity, ActivityState, ActivityStep } from "../stream/events";
 import { BILL_TYPES, billLabel, type BillRef } from "@/lib/sources/lda";
+import type { MapRecord } from "@/lib/bill/rank";
 
 type Ev = { readonly type: string; readonly data?: unknown };
 
@@ -88,12 +89,31 @@ export function activityTracker(): (e: Ev) => Activity[] {
   };
 }
 
-/** A ranked bill search's clients as map ids, and how many clients there were; nothing unless every part has its shape. */
-function rankedOf(r: unknown): { ranked?: { ids: string[]; clients: number } } {
-  const x = r as { clients?: unknown; top?: unknown } | null;
+/** A ranked bill search's clients as map ids, and how many clients there were; nothing unless every part has its shape. With them,
+ *  when every record has its shape too, each record's newest form, outside firm and name family (rulings 3 and 4), and the bill. */
+function rankedOf(r: unknown): { ranked?: NonNullable<Activity["ranked"]> } {
+  const x = r as { clients?: unknown; top?: unknown; bill?: unknown } | null;
   if (!x || !isCount(x.clients) || !Array.isArray(x.top)) return {};
   const ids = x.top.map((c: { client?: { id?: unknown } }) => c?.client?.id);
-  return ids.length > 0 && ids.every((id) => Number.isInteger(id)) ? { ranked: { ids: ids.map((id) => `client:${id as number}`), clients: x.clients } } : {};
+  if (ids.length === 0 || !ids.every((id) => Number.isInteger(id))) return {};
+  const records = x.top.map(recordOf);
+  const b = x.bill as { label?: unknown; title?: unknown } | null | undefined;
+  const bill = b && typeof b.label === "string" && (b.title === null || typeof b.title === "string") ? { bill: { label: b.label, title: b.title as string | null } } : {};
+  return { ranked: { ids: ids.map((id) => `client:${id as number}`), clients: x.clients, ...(records.every((m) => m !== null) ? { records: records as MapRecord[] } : {}), ...bill } };
+}
+
+const party = (p: unknown): { id: number; name: string } | null => {
+  const q = p as { id?: unknown; name?: unknown } | null;
+  return q && Number.isInteger(q.id) && typeof q.name === "string" ? { id: q.id as number, name: q.name } : null;
+};
+function recordOf(c: unknown): MapRecord | null {
+  const x = c as { client?: unknown; ref?: unknown; newest?: unknown; family?: unknown; firm?: unknown } | null;
+  const client = party(x?.client);
+  const firm = x?.firm === null ? null : party(x?.firm);
+  if (!x || !client || typeof x.ref !== "string" || !/^lda:[\w-]+$/.test(x.ref) || typeof x.family !== "string") return null;
+  if (x.firm !== null && firm === null) return null;
+  if (x.newest !== null && !(typeof x.newest === "string" && DAY.test(x.newest))) return null;
+  return { id: client.id, name: client.name, ref: x.ref as MapRecord["ref"], date: x.newest as string | null, firm, family: x.family };
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

@@ -388,6 +388,9 @@ export function billMatch(filing: LdaFiling, bill: BillRef, facts?: BillFacts): 
   return near === null ? { tier: "no" } : { tier: "near", why: near };
 }
 
+/** Every title the bill's record gives, its display title included. */
+export const billTitles = (f: BillFacts | null | undefined): string[] => [...new Set([...(f?.titles ?? []), ...(f?.title ? [f.title] : [])])];
+
 /** Words for a phrase test: lower case, "&" as "and", punctuation as spaces, padded so a match is whole words only. */
 const phraseWords = (s: string): string => ` ${s.toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\d]+/gu, " ").trim()} `;
 

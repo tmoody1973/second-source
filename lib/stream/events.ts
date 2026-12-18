@@ -1,5 +1,6 @@
 import type { FactRow, Facts } from "@/lib/panel/facts";
 import type { SourceName } from "@/lib/sources/result";
+import type { MapRecord } from "@/lib/bill/rank";
 
 export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap" | "model_wrote_figure" | "record_not_on_file" | "record_does_not_show_value";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
@@ -23,7 +24,14 @@ export type Activity = {
   /** With `busy`: the first and last day the filings read were posted (YYYY-MM-DD, as filed), from the records (Job C). */
   posted?: { from: string; to: string };
   /** A bill search (ruling 2): the map ids of the clients it ranked by forms naming the bill, and how many clients there were. */
-  ranked?: { ids: readonly string[]; clients: number };
+  ranked?: {
+    ids: readonly string[];
+    clients: number;
+    /** Each ranked record's box, newest form naming the bill, outside firm and name family (rulings 3 and 4): never sent to the browser. */
+    records?: readonly MapRecord[];
+    /** The bill as the map's ranked line names it. */
+    bill?: { label: string; title: string | null };
+  };
   /** A running step: lda.gov answered 429 and asked the app to wait this many seconds before asking again. */
   waitSec?: number;
   /** Lead hunts: the filings they ran over, of those they were given. */

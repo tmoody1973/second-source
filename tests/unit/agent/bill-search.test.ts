@@ -274,10 +274,47 @@ describe("a bill search returns the clients ranked by forms naming the bill", ()
     expect(out.records.slice(0, 12).every((r) => top.has(r.ref))).toBe(true);
     expect(out.records.map((r) => r.ref)).not.toContain("lda:00000000-0000-4000-8000-000000000710"); // client 100: 13th and 14th are not drawn
     expect(out.records).toHaveLength(15); // the 12 clients' 15 forms
-    expect(out.bill?.note).toMatch(/12 clients with the most forms naming S\. 1367/);
-    expect(out.bill?.note).toMatch(/2 other clients/);
+    expect(out.bill?.note).toMatch(/12 client records to draw, ranked in code by the forms that name S\. 1367 and one of its titles in the same activity, then by all forms naming S\. 1367/);
+    expect(out.bill?.note).toMatch(/2 other client records/);
     expect(out.bill?.note).toMatch(/count of forms/);
     expect(out.bill?.note).not.toMatch(/newest/);
+  });
+});
+
+// Rulings 1 to 4 (2026-12-18, decision 038): forms naming the bill and a title in one activity rank first; records whose names match
+// once case, punctuation and Inc/Corp endings are set aside rank as one family and are drawn whole, each its own box; the map holds
+// about 14 boxes, the bill and each outside firm counted.
+describe("a bill search ranks by number and title, in name families, to the map's size", () => {
+  const form = (i: number, client: { id: number; name: string }, text: string, firm = { id: 1, name: "A FIRM" }) =>
+    ({ ...NOW_SPACE, filing_uuid: `00000000-0000-4000-8000-${String(900 + i).padStart(12, "0")}`, dt_posted: `2026-05-${String(10 + i).padStart(2, "0")}T10:00:00-04:00`, client, registrant: firm, lobbying_activities: [{ general_issue_code: "CPT", description: text }] });
+  type Top = { client: { id: number; name: string }; forms: number; named: number; family: string; firm: { id: number; name: string } | null };
+  type Out = { ranked?: { clients: number; bill: { label: string; title: string | null }; top: Top[] }; bill?: { note: string } };
+  const ACME = [form(1, { id: 1, name: "ACME CORP" }, "S. 1367 - NO FAKES Act", { id: 51, name: "FIRM ONE" }), form(2, { id: 2, name: "Acme Corporation" }, "S. 1367 - NO FAKES Act", { id: 52, name: "FIRM TWO" })];
+  const BUSY = [form(3, { id: 3, name: "BUSY CO" }, "S. 1367 and others"), form(4, { id: 3, name: "BUSY CO" }, "S. 1367, more"), form(5, { id: 3, name: "BUSY CO" }, "S. 1367 again")];
+
+  it("a form naming the number and the title outranks three naming the number only; same-name records come together, each its own record", async () => {
+    const { deps } = fakeLda([...ACME, ...BUSY], () => false, "NO FAKES Act of 2025");
+    const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
+    expect(out.ranked?.top.map((c) => [c.client.id, c.named, c.forms, c.family])).toEqual([[2, 1, 1, "acme"], [1, 1, 1, "acme"], [3, 0, 3, "busy"]]); // within a family, the newest first
+    expect(out.ranked?.top[0]?.firm).toEqual({ id: 52, name: "FIRM TWO" });
+    expect(out.ranked?.bill).toEqual({ label: "S. 1367", title: "NO FAKES Act of 2025" });
+    expect(out.bill?.note).toMatch(/separate records and may not be one organization/);
+  });
+
+  it("an in-house filer has no firm", async () => {
+    const own = form(6, { id: 7, name: "SELF INC" }, "S. 1367 - NO FAKES Act", { id: 7, name: "SELF INC" });
+    const { deps } = fakeLda([{ ...own, client: { ...own.client, client_self_select: true } as never }], () => false, "NO FAKES Act of 2025");
+    const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
+    expect(out.ranked?.top[0]?.firm).toBeNull();
+  });
+
+  it("takes whole families while the map stays at 14 boxes: the bill, each record and each outside firm", async () => {
+    // 13 clients of one name, each through its own firm: 27 boxes, so only the top records that fit are drawn.
+    const big = Array.from({ length: 13 }, (_, i) => form(10 + i, { id: 100 + i, name: "BIG CO" }, "S. 1367 - NO FAKES Act", { id: 200 + i, name: `FIRM ${i}` }));
+    const { deps } = fakeLda(big, () => false, "NO FAKES Act of 2025");
+    const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
+    expect(out.ranked?.top).toHaveLength(6); // 1 + 6 records + 6 firms = 13; a 7th would make 15
+    expect(out.ranked?.clients).toBe(13);
   });
 });
 
