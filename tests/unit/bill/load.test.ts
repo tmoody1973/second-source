@@ -160,11 +160,13 @@ describe("billLoader", () => {
     expect(calls).toBe(9);
   });
 
-  // T30a: the card said 271 forms beside the panel's 281 on record. lda.gov's word search misses filings the app already holds
-  // that name the bill (found by a client's or firm's search): the card counts those too, once, and says how many.
-  it("counts the filings the app already holds that name the bill, which the bill search did not return", async () => {
+  // T30a: the card said 271 forms beside the panel's 281 on record. The card counts, once, the filings an earlier read of the same
+  // bill holds that this search did not return, and says how many. Quality review 5: "held" is read from the bill's own saved
+  // searches (by ref, indexed), not by scanning every cached filing, so the card and the panel read the same set.
+  it("counts the filings an earlier read of the bill holds, which this search did not return", async () => {
     const held = { ...filing(60, 2026, 2, 1374), filing_uuid: "00000000-0000-4000-8000-000000000060" };
     await putRecords(db, [{ ref: `lda:${held.filing_uuid}` as never, source: "lda", nativeId: held.filing_uuid, url: "https://lda.gov/filings/public/filing/60/print/", fetchedAt: "2026-12-17T00:00:00.000Z", payload: held }]);
+    await db.insert(syncRuns).values({ source: "lda", query: "bills-all/119/s1374", status: "ok", rows: 1, refs: { refs: [`lda:${held.filing_uuid}`], fetchedAt: "2026-12-17T00:00:00.000Z" } });
     const found = filing(61, 2026, 3, 1374);
     const r = await billLoader({ db, sources: sources(bill("1374"), ok([found])) })("bill:s1374-119");
     expect(r?.lobbying).toMatchObject({ status: "ok", alsoHeld: 1 });
@@ -200,6 +202,7 @@ describe("billLoader", () => {
   it("a busy list's read window is the posted days of the rows the card counts", async () => {
     const held = { ...filing(90, 2026, 1, 1369), filing_uuid: "00000000-0000-4000-8000-000000000090" };
     await putRecords(db, [{ ref: `lda:${held.filing_uuid}` as never, source: "lda", nativeId: held.filing_uuid, url: "https://lda.gov/filings/public/filing/90/print/", fetchedAt: "2026-12-17T00:00:00.000Z", payload: held }]);
+    await db.insert(syncRuns).values({ source: "lda", query: "bills-all/119/s1369", status: "ok", rows: 1, refs: { refs: [`lda:${held.filing_uuid}`], fetchedAt: "2026-12-17T00:00:00.000Z" } });
     const part = async () => ({ status: "ok" as const, rows: [filing(91, 2026, 3, 1369)], fetchedAt: "x", truncated: { fetched: 1, reason: "source_busy" as const, read: 50, of: 508, posted: { from: "2021-10-01", to: "2022-01-31" } } });
     const r = await billLoader({ db, sources: sources(bill("1369"), part) })("bill:s1369-119");
     expect(r?.lobbying).toMatchObject({ status: "ok", busy: { posted: { from: "2026-03-20", to: "2026-09-20" } } });

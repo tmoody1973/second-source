@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { putRecords } from "@/lib/records/cache";
+import { sourceRecords, syncRuns } from "@/lib/db/schema";
 import type { ToolSources } from "@/lib/agent/tools";
 import type { LdaFiling } from "@/lib/sources/lda";
 import { nodeRecords, savedMap, tapContext } from "@/lib/map/tap-context";
@@ -85,10 +86,20 @@ describe("tapContext", () => {
     expect(r.records).toHaveLength(1);
   });
 
-  it("finds a bill's filings by its own number and Congress", async () => {
+  // Quality review 5: a bill tap read every cached filing (payload::text like '%1367%'). It now reads the refs its own saved bill
+  // searches hold (every key for this bill in this Congress, joint ones too) and fetches them by ref.
+  it("finds a bill's filings from its own saved searches, by ref, and checks each against the bill", async () => {
+    const all = await nodeRecords(db, "bill:s1367-119");
+    expect(all.status).toBe("could_not_check"); // no search of this bill saved yet: never "no records found"
+    const held = await db.select({ ref: sourceRecords.ref, payload: sourceRecords.payload }).from(sourceRecords);
+    const named = held.filter((r) => JSON.stringify(r.payload).includes("1367")).map((r) => r.ref);
+    const other = held.find((r) => !JSON.stringify(r.payload).includes("1367") && JSON.stringify(r.payload).includes("filing_uuid"))!.ref;
+    await db.insert(syncRuns).values({ source: "lda", query: "bills-newest/119/s1367+hr2794/NO FAKES Act", status: "ok", rows: named.length, refs: { refs: named, fetchedAt: "2026-12-14T00:00:00.000Z" } });
+    await db.insert(syncRuns).values({ source: "lda", query: "bills-newest/119/s13670", status: "ok", rows: 1, refs: { refs: [other], fetchedAt: "2026-12-14T00:00:00.000Z" } }); // another bill: not read
     const r = await tapContext(db, "bill:s1367-119", "");
     expect(r.status).toBe("ok");
-    expect(r.records).toHaveLength(4); // 3 in the lda fixtures, 1 more in the recorded reply cache
+    expect(r.records).toHaveLength(4); // 3 in the lda fixtures, 1 more an earlier test cached
+    expect(r.records.map((x) => x.ref)).not.toContain(other);
   });
 
   it("returns filings only: a cached LDA client record that names the registrant is not one of its filings", async () => {

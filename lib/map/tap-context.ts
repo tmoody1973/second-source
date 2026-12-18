@@ -1,9 +1,10 @@
 // What a tap sends the model: the tapped node's filed records (from the record cache, fetched through the source clients on a
 // miss) and Phase 0's tap shape (scripts/phase0/mdl/tap.mjs), with Phase 1 typed ids and lda:<uuid> refs (decision 019).
 // The existing map is the server's saved, checked map, never the browser's (task 18, ruling 1).
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, like, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
-import { investigationNodes, investigations, nodes, sourceRecords } from "@/lib/db/schema";
+import { investigationNodes, investigations, nodes, sourceRecords, syncRuns } from "@/lib/db/schema";
+import type { RecordRef } from "@/lib/domain";
 import { parseNodeId } from "@/lib/domain";
 import { filingView, searchLobbying, type ToolSources } from "@/lib/agent/tools";
 import { TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
@@ -63,9 +64,33 @@ export async function cachedFor(db: Db, node: string): Promise<readonly SourceRe
     // whose text ties the number to another Act, is not one of its filings (review C1).
     const bill = (await getRecords(db, [billRecordRef(b)])).get(billRecordRef(b));
     const facts = bill?.source === "congress" ? (bill.payload as CongressBill) : undefined;
-    rows = (await db.select().from(sourceRecords).where(and(lda, sql`${sourceRecords.payload}::text like ${`%${b.number}%`}`))).filter((r) => billMatches(r.payload as LdaFiling, b, facts));
+    const held = await getRecords(db, await billSearchRefs(db, b.congress, `${b.type}${b.number}`));
+    return [...held.values()].filter((r) => r.source === "lda" && typeof (r.payload as LdaFiling).filing_uuid === "string" && billMatches(r.payload as LdaFiling, b, facts));
   }
   return rows.map(toRecord);
+}
+
+/**
+ * The filings this bill's own saved searches hold (quality review 5): the refs in the newest finished run of each bill-search key
+ * that names the bill in this Congress ("bills-newest/119/s1367+hr2794/NO FAKES Act", older "bills-all/..." keys too), fetched by
+ * ref (the unique index) instead of scanning every cached filing's text. ponytail: sync_runs is one small row per query and has
+ * no index on `query`; a filing only a client's or firm's search found is no longer counted for the bill. An index or a
+ * bill-to-filing table would need a migration.
+ */
+async function billSearchRefs(db: Db, congress: number, bill: string): Promise<RecordRef[]> {
+  const runs = await db
+    .select({ query: syncRuns.query, refs: syncRuns.refs })
+    .from(syncRuns)
+    .where(and(eq(syncRuns.source, "lda"), eq(syncRuns.status, "ok"), like(syncRuns.query, `bills%/${congress}/%`)))
+    .orderBy(desc(syncRuns.startedAt));
+  const newest = new Map<string, readonly RecordRef[]>();
+  for (const r of runs) {
+    const names = r.query.split("/")[2]?.split("+") ?? [];
+    const refs = (r.refs as { refs?: unknown } | null)?.refs;
+    if (!names.includes(bill) || newest.has(r.query) || !Array.isArray(refs)) continue;
+    newest.set(r.query, refs.filter((x): x is RecordRef => typeof x === "string"));
+  }
+  return [...new Set([...newest.values()].flat())];
 }
 
 /** The source query that would fetch this node's filings; only the filters Phase 0 verified. */
