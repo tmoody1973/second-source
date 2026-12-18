@@ -131,7 +131,7 @@ export function TopicPicker({ onStory, showing }: { onStory: (story: LearnStory,
             onChange={(e) => setTyped(e.target.value)}
             placeholder="insulin prices"
             aria-describedby="learn-topic-note"
-            className={`min-h-11 min-w-0 flex-1 rounded-none border-2 border-bone bg-ground px-3 text-[15px] text-bone placeholder:text-mute ${OUTLINE}`}
+            className={`min-h-11 min-w-0 flex-1 rounded-none border-2 border-bone bg-ground px-3 [&::-webkit-search-cancel-button]:appearance-none text-[15px] text-bone placeholder:text-mute ${OUTLINE}`}
           />
           <button type="submit" disabled={view.kind === "searching" || view.kind === "loading"} className={`min-h-11 rounded-none border-2 border-bone bg-panel px-5 text-sm font-semibold uppercase tracking-[0.06em] text-bone disabled:text-mute ${OUTLINE}`}>
             Find bills
