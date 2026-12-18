@@ -424,3 +424,212 @@ export function amountOf(filing: LdaFiling): { usd: number | null; kind: "income
   if (expenses !== null) return { usd: expenses, kind: "expenses", label };
   return { usd: parse(filing.income), kind: "income", label };
 }
+
+// ---- LD-203 contribution reports and the lobbyists a client's LD-2 forms name (the committee-money task, decision 053) ----
+
+type LdaPerson = { id: number; first_name?: string | null; middle_name?: string | null; last_name?: string | null };
+const personName = (p: LdaPerson): string => [p.first_name, p.last_name].filter((x) => x && x.trim() !== "").join(" ").trim();
+
+type RawItem = { contribution_type?: string; contributor_name?: string; payee_name?: string; honoree_name?: string; amount?: string | number; date?: string | null };
+type RawReport = {
+  filing_uuid: string;
+  filing_type: string;
+  filing_year: number;
+  filing_period?: string;
+  dt_posted?: string;
+  filing_document_url?: string | null;
+  registrant?: { id: number; name?: string } | null;
+  lobbyist?: LdaPerson | null;
+  contribution_items?: readonly RawItem[];
+};
+
+/** One line of an LD-203 report: a gift the lobbyist reported, with the report it is on. The recipient is a NAME on the form
+ *  (payee committee, honoree), never an identifier. */
+export type LdaContributionItem = {
+  filing_uuid: string;
+  filing_type: string;
+  filing_year: number;
+  filing_period: string | null;
+  dt_posted: string | null;
+  filing_document_url: string | null;
+  registrant: { id: number; name: string } | null;
+  lobbyist: { id: number; name: string };
+  contribution_type: string | null;
+  /** "SELF" when the lobbyist gave; otherwise the name the form gives. */
+  contributor_name: string | null;
+  payee_name: string | null;
+  honoree_name: string | null;
+  amount: number;
+  date: string | null;
+  /** uuids of the reports this one's amendment replaced. */
+  amends?: readonly string[];
+};
+
+const nonEmpty = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
+
+/**
+ * An LD-203 amendment (MA, YA) replaces the report of the same lobbyist, registrant, year and half-year; the latest-posted
+ * amendment survives and keeps the replaced uuids. The LD-203 twin of applyAmendments, which needs a client id these reports lack.
+ */
+function applyReportAmendments(reports: readonly RawReport[]): readonly (RawReport & { amends?: string[] })[] {
+  const key = (f: RawReport) => {
+    const k = reportKind(f.filing_type);
+    return k && f.lobbyist?.id != null && f.filing_year != null ? [f.registrant?.id ?? "", f.lobbyist.id, f.filing_year, k.period].join("|") : null;
+  };
+  const groups = new Map<string, RawReport[]>();
+  for (const f of reports) {
+    const k = key(f);
+    if (k) groups.set(k, [...(groups.get(k) ?? []), f]);
+  }
+  const replaced = new Set<string>();
+  const survivors = new Map<string, RawReport & { amends?: string[] }>();
+  for (const g of groups.values()) {
+    const amendments = g.filter((f) => reportKind(f.filing_type)?.amendment);
+    if (amendments.length === 0) continue;
+    const latest = amendments.reduce((a, b) => ((b.dt_posted ?? "") > (a.dt_posted ?? "") ? b : a));
+    const others = g.filter((f) => f !== latest).map((f) => f.filing_uuid);
+    others.forEach((u) => replaced.add(u));
+    survivors.set(latest.filing_uuid, { ...latest, amends: others });
+  }
+  return reports.filter((f) => !replaced.has(f.filing_uuid)).map((f) => survivors.get(f.filing_uuid) ?? f);
+}
+
+function toItems(f: RawReport & { amends?: string[] }): LdaContributionItem[] {
+  if (!f.lobbyist) return [];
+  const base = {
+    filing_uuid: f.filing_uuid,
+    filing_type: f.filing_type,
+    filing_year: f.filing_year,
+    filing_period: f.filing_period ?? null,
+    dt_posted: f.dt_posted ?? null,
+    filing_document_url: nonEmpty(f.filing_document_url),
+    registrant: f.registrant ? { id: f.registrant.id, name: f.registrant.name ?? "" } : null,
+    lobbyist: { id: f.lobbyist.id, name: personName(f.lobbyist) },
+    ...(f.amends && f.amends.length > 0 ? { amends: f.amends } : {}),
+  };
+  return (f.contribution_items ?? []).flatMap((i) => {
+    const amount = typeof i.amount === "number" ? i.amount : nonEmpty(i.amount) ? Number(i.amount) : NaN;
+    if (!Number.isFinite(amount)) return []; // a line that cannot be summed is dropped, never guessed
+    return [{
+      ...base,
+      contribution_type: nonEmpty(i.contribution_type),
+      contributor_name: nonEmpty(i.contributor_name),
+      payee_name: nonEmpty(i.payee_name),
+      honoree_name: nonEmpty(i.honoree_name),
+      amount,
+      date: nonEmpty(i.date),
+    }];
+  });
+}
+
+/** Every page of one lda.gov list, by its `next` links, never off lda.gov's host. */
+async function readAll<T>(first: URL, h: HeadersInit, opts: LdaOpts, maxPages = DEFAULT_MAX_PAGES): Promise<SourceResult<T>> {
+  const out: T[] = [];
+  let url: URL | null = first;
+  let fetchedAt = "";
+  for (let page = 0; url && page < maxPages; page++) {
+    if (url.origin !== new URL(BASE).origin) return { status: "could_not_check", source: "lda", reason: "bad_request" };
+    const r = await getJson("lda", url, { headers: h }, { ...opts, list: true });
+    if (r.status === "could_not_check") return r;
+    fetchedAt = r.fetchedAt;
+    if (r.status === "none") break;
+    const body = r.rows[0] as { next?: string | null; results: T[] };
+    out.push(...body.results);
+    url = body.next ? new URL(body.next) : null;
+  }
+  if (url && url.origin !== new URL(BASE).origin) return { status: "could_not_check", source: "lda", reason: "bad_request" };
+  if (out.length === 0) return { status: "none", fetchedAt };
+  return { status: "ok", rows: out, fetchedAt, ...(url ? { truncated: { fetched: out.length, reason: "page_cap" as const } } : {}) };
+}
+
+/**
+ * The lobbyist's LD-203 reports for these filing years (lda.gov /contributions/, by lobbyist_id: exact, a shared id), their
+ * amendments applied, as one row per contribution item. Could not check when any year does not answer.
+ */
+export async function getContributionsByLobbyist(lobbyistId: number, years: readonly number[], opts: LdaOpts = {}): Promise<SourceResult<LdaContributionItem>> {
+  const h = headers();
+  if (!h) return NO_KEY;
+  const reports: RawReport[] = [];
+  let fetchedAt = "";
+  let truncated = false;
+  for (const y of years) {
+    const u = new URL("contributions/", BASE);
+    u.searchParams.set("lobbyist_id", String(lobbyistId));
+    u.searchParams.set("filing_year", String(y));
+    u.searchParams.set("page_size", String(PAGE_SIZE));
+    const r = await readAll<RawReport>(u, h, opts);
+    if (r.status === "could_not_check") return r;
+    fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
+    if (r.status === "ok") {
+      reports.push(...r.rows);
+      truncated ||= Boolean(r.truncated);
+    }
+  }
+  const rows = applyReportAmendments(reports).flatMap(toItems);
+  if (rows.length === 0) return { status: "none", fetchedAt };
+  return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
+}
+
+/** A lobbyist named on a client's LD-2 forms. `id` is lda.gov's lobbyist id: the shared identifier that ties this person to
+ *  their own LD-203 reports. Names are as the forms write them, for reading only. */
+export type ClientLobbyist = {
+  id: number;
+  name: string;
+  /** The first quarter a form for this client names them, "2026-Q1"; `firstNamedOn` is that quarter's first day. */
+  firstQuarterNamed: string;
+  firstNamedOn: string;
+  forms: readonly { filing_uuid: string; filing_type: string; filing_year: number; filing_period: string | null; client: { id: number; name: string }; registrant: { id: number; name: string } | null }[];
+  /** The client record names (spellings) on those forms, as filed; never merged into one. */
+  clientNames: readonly string[];
+};
+
+const QUARTER: Record<string, number> = { first_quarter: 1, second_quarter: 2, mid_year: 2, third_quarter: 3, fourth_quarter: 4, year_end: 4 };
+
+/**
+ * Every lobbyist id on the client's LD-2 forms (registrations and reports, amendments applied) for these filing years. lda.gov's
+ * client_name search is by substring, so the forms' own client names are returned for the person to read.
+ */
+export async function lobbyistsOnClientForms(clientName: string, years: readonly number[], opts: LdaOpts = {}): Promise<SourceResult<ClientLobbyist>> {
+  const filings: LdaFiling[] = [];
+  let fetchedAt = "";
+  let truncated: Truncated | undefined;
+  for (const y of years) {
+    const r = await searchFilings({ client_name: clientName, filing_year: y }, opts);
+    if (r.status === "could_not_check") return r;
+    fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
+    if (r.status === "ok") {
+      filings.push(...r.rows);
+      truncated ??= r.truncated;
+    }
+  }
+  const by = new Map<number, { id: number; name: string; first: [number, number]; forms: Map<string, ClientLobbyist["forms"][number]>; clientNames: Set<string> }>();
+  for (const f of filings) { // searchFilings has applied the amendments
+    const q = QUARTER[f.filing_period ?? ""];
+    const client = { id: f.client?.id ?? 0, name: f.client?.name ?? "" };
+    for (const a of f.lobbying_activities ?? []) {
+      for (const l of (a.lobbyists as readonly { lobbyist?: LdaPerson }[] | undefined) ?? []) {
+        const p = l.lobbyist;
+        if (p?.id == null) continue;
+        const at: [number, number] = [f.filing_year, q ?? 1]; // ponytail: a period lda.gov does not name counts as the year's start
+        const cur = by.get(p.id) ?? { id: p.id, name: personName(p), first: at, forms: new Map(), clientNames: new Set<string>() };
+        if (at[0] < cur.first[0] || (at[0] === cur.first[0] && at[1] < cur.first[1])) cur.first = at;
+        cur.forms.set(f.filing_uuid, {
+          filing_uuid: f.filing_uuid, filing_type: f.filing_type, filing_year: f.filing_year, filing_period: f.filing_period ?? null, client,
+          registrant: f.registrant ? { id: f.registrant.id, name: f.registrant.name ?? "" } : null,
+        });
+        if (client.name) cur.clientNames.add(client.name);
+        by.set(p.id, cur);
+      }
+    }
+  }
+  if (by.size === 0) return { status: "none", fetchedAt };
+  const rows: ClientLobbyist[] = [...by.values()].map((x) => ({
+    id: x.id,
+    name: x.name,
+    firstQuarterNamed: `${x.first[0]}-Q${x.first[1]}`,
+    firstNamedOn: `${x.first[0]}-${String((x.first[1] - 1) * 3 + 1).padStart(2, "0")}-01`,
+    forms: [...x.forms.values()],
+    clientNames: [...x.clientNames].sort(),
+  }));
+  return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated } : {}) };
+}

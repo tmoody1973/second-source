@@ -1,0 +1,983 @@
+{
+  "count": 5,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "url": "https://lda.gov/api/v1/filings/c252e4d1-6aa3-42e5-b21d-b4e6caf9c393/",
+      "filing_uuid": "c252e4d1-6aa3-42e5-b21d-b4e6caf9c393",
+      "filing_type": "RR",
+      "filing_type_display": "Registration",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/c252e4d1-6aa3-42e5-b21d-b4e6caf9c393/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Amy Tejral",
+      "dt_posted": "2026-01-20T09:04:23-05:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "401 9th St. NW",
+      "registrant_address_2": "Suite 720",
+      "registrant_different_address": null,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20004",
+      "registrant": {
+        "id": 72111,
+        "url": "https://lda.gov/api/v1/registrants/72111/",
+        "house_registrant_id": 35940,
+        "name": "AVENUE SOLUTIONS",
+        "description": "Government representation",
+        "address_1": "401 9th St. NW",
+        "address_2": "Suite 720",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20004",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "AMY TEJRAL",
+        "contact_telephone": "+1 202-347-9848",
+        "dt_updated": "2026-07-30T13:56:38.410932-04:00"
+      },
+      "client": {
+        "id": 70749,
+        "url": "https://lda.gov/api/v1/clients/70749/",
+        "client_id": 70749,
+        "name": "ANTHROPIC, PBC",
+        "general_description": "AI safety and research company that builds frontier AI systems.",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "CA",
+        "state_display": "California",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "CA",
+        "ppb_state_display": "California",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-01-01"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Issues related to AI.",
+          "foreign_entity_issues": null,
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 10838,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "AMY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "TEJRAL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Legislative Director, Sen. Ben Nelson",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 63195,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JORDAN",
+                "nickname": null,
+                "middle_name": "A",
+                "last_name": "LACROSSE",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 23462,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "TRACY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "SPICER",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": []
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/ca8b4015-a7ac-47e8-a198-9c6ffd429694/",
+      "filing_uuid": "ca8b4015-a7ac-47e8-a198-9c6ffd429694",
+      "filing_type": "Q1",
+      "filing_type_display": "1st Quarter - Report",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/ca8b4015-a7ac-47e8-a198-9c6ffd429694/print/",
+      "filing_document_content_type": "text/html",
+      "income": "130000.00",
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Sara Nuvy",
+      "dt_posted": "2026-04-14T17:58:54-04:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "601 Thirteenth St, NW",
+      "registrant_address_2": "Suite 250 S",
+      "registrant_different_address": false,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20005",
+      "registrant": {
+        "id": 401104288,
+        "url": "https://lda.gov/api/v1/registrants/401104288/",
+        "house_registrant_id": null,
+        "name": "BALLARD PARTNERS",
+        "description": "Government relations and advocacy services",
+        "address_1": "601 Thirteenth St, NW",
+        "address_2": "Suite 250 S",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20005",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "SARA NUVY",
+        "contact_telephone": "+1 202-800-5620",
+        "dt_updated": "2026-10-22T11:27:44.246261-04:00"
+      },
+      "client": {
+        "id": 72378,
+        "url": "https://lda.gov/api/v1/clients/72378/",
+        "client_id": 72378,
+        "name": "ANTHROPIC, PBC",
+        "general_description": "AI company",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "CA",
+        "state_display": "California",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "CA",
+        "ppb_state_display": "California",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-03-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Advocacy regarding DOW procurement.",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 65360,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BRIAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BALLARD",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 65365,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "SYLVESTER",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "LUKIS",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 152173,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICAH",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "KETCHEL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Advisor, State Dept. 2025; Special Assistant to the President & Senior Advisor to the NSA, White House 2025;Chief of Staff, US Rep. Mike Waltz 2019-2025;Counsel, House Vet. Affairs Comm. 2011-2012;Staff Assistant, House Vet.AffairsComm.2011",
+              "new": false
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 11,
+              "name": "Executive Office of the President (EOP)"
+            },
+            {
+              "id": 12,
+              "name": "White House Office"
+            }
+          ]
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/90cc74f3-1bd5-40c1-bba0-8d6e00fbb200/",
+      "filing_uuid": "90cc74f3-1bd5-40c1-bba0-8d6e00fbb200",
+      "filing_type": "Q1",
+      "filing_type_display": "1st Quarter - Report",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/90cc74f3-1bd5-40c1-bba0-8d6e00fbb200/print/",
+      "filing_document_content_type": "text/html",
+      "income": null,
+      "expenses": "1560000.00",
+      "expenses_method": "A",
+      "expenses_method_display": "A",
+      "posted_by_name": "Anthony Cimino",
+      "dt_posted": "2026-04-20T20:55:32-04:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "548 Market Street",
+      "registrant_address_2": "PMB 90375",
+      "registrant_different_address": false,
+      "registrant_city": "San Francisco",
+      "registrant_state": "CA",
+      "registrant_zip": "94104",
+      "registrant": {
+        "id": 401108320,
+        "url": "https://lda.gov/api/v1/registrants/401108320/",
+        "house_registrant_id": 56430,
+        "name": "ANTHROPIC",
+        "description": null,
+        "address_1": "548 Market Street",
+        "address_2": "PMB 90375",
+        "address_3": null,
+        "address_4": null,
+        "city": "San Francisco",
+        "state": "CA",
+        "state_display": "California",
+        "zip": "94104",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "ANTHONY CIMINO",
+        "contact_telephone": "+1 415-903-2800",
+        "dt_updated": "2026-07-30T17:44:40.059465-04:00"
+      },
+      "client": {
+        "id": 59201,
+        "url": "https://lda.gov/api/v1/clients/59201/",
+        "client_id": 59201,
+        "name": "ANTHROPIC",
+        "general_description": "Anthropic is an AI safety and research company that builds frontier AI systems.",
+        "client_government_entity": null,
+        "client_self_select": true,
+        "state": "CA",
+        "state_display": "California",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "CA",
+        "ppb_state_display": "California",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2024-03-19"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "CPI",
+          "general_issue_code_display": "Computer Industry",
+          "description": "Matters related to Artificial Intelligence Reliability, Infrastructure and National Security Matters related to Export Controls and Distillation Matters related to Artificial Intelligence Legislation, Regulations and Standards Matters related to Artificial Intelligence Energy Infrastructure Matters related to Artificial Intelligence Supply Chain, Interconnection, Permitting BIS-2025-0001: Artificial Intelligence Diffusion Rule and Export Controls Matters related to Artificial Intelligence Procurement, DOW Procurement, Supply Chain Risk and Acceptable Use Policy H.R.7757 - KIDS Act; provisions related to Kids Online Safety Package Matters related to Artificial Intelligence and National Security Matters related to Artificial Intelligence in Health Care Matters related to Artificial Intelligence User Wellbeing Matters related to Artificial Intelligence Workforce and Economy S. 4046 - Economy of the Future Commission Act of 2026; provisions related to economy of the future H.R.6875 - AI OVERWATCH Act; matters related to export controls and model distillation FY2027 National Defense Authorization Act and Defense Appropriations; provisions related to Artificial Intelligence national security and DOW acceptable use policy FY2027 U.S. Government Budget; matters related to U.S. Census Bureau, Food and Drug Administration, Bureau of Labor Statistics, and DoE Genesis Mission Funding",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 149822,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MARY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CROGHAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 151130,
+                "prefix": "ms",
+                "prefix_display": "MS.",
+                "first_name": "LEAH",
+                "nickname": null,
+                "middle_name": "HARRELSON",
+                "last_name": "GRAHAM",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 151129,
+                "prefix": "mr",
+                "prefix_display": "MR.",
+                "first_name": "JARED",
+                "nickname": null,
+                "middle_name": "KERSEY",
+                "last_name": "POWELL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 152656,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BRIAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "PETERS",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 153790,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "ANTHONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CIMINO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Financial Services Committee (Aug 2007-Feb 2012)",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 153791,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BENJAMIN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "MERKEL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Special Asst, President and Senate Liaison (Jan 2024 - Jan 2025); Leg Director, Sen. Murray (May 2019 - Feb 2024); Leg Asst, Sen. Murray (Mar 2015 - Apr 2019); Leg Aide, Sen. Murray (June 2012 - Feb 2015); Staff Asst, Sen. Murray (Feb 2012-June 2012)",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 153792,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JUSTIN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "MATURO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "DepCOS RepTran(Jan25Jan26);SpAsst USDOD(May24Jan25);DepCOS RepTakano(Jun23May24);LDir RepTakano(Aug18Jun23);LAsst RepJohnson(Sep15Aug18);LAsst RepJohnson(Aug11Jun14);SAsst RepJohnson(Feb11Aug11);Int USHouseCmte(Jan10May10);Int RepEngel(Aug07Apr08)",
+              "new": true
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            },
+            {
+              "id": 12,
+              "name": "White House Office"
+            }
+          ]
+        },
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Matters related to Artificial Intelligence Reliability, Infrastructure and National Security Matters related to Export Controls and Distillation Matters related to Artificial Intelligence Legislation, Regulations and Standards Matters related to Artificial Intelligence Energy Infrastructure Matters related to Artificial Intelligence Supply Chain, Interconnection, Permitting BIS-2025-0001: Artificial Intelligence Diffusion Rule and Export Controls Matters related to Artificial Intelligence Procurement, DOW Procurement, Supply Chain Risk and Acceptable Use Policy H.R.7757 - KIDS Act; provisions related to Kids Online Safety Package Matters related to Artificial Intelligence and National Security Matters related to Artificial Intelligence in Health Care Matters related to Artificial Intelligence User Wellbeing Matters related to Artificial Intelligence Workforce and Economy S. 4046 - Economy of the Future Commission Act of 2026; provisions related to economy of the future H.R.6875 - AI OVERWATCH Act; matters related to export controls and model distillation FY2027 National Defense Authorization Act and Defense Appropriations; provisions related to Artificial Intelligence national security and DOW acceptable use policy FY2027 U.S. Government Budget; matters related to U.S. Census Bureau, Food and Drug Administration, Bureau of Labor Statistics, and DoE Genesis Mission Funding",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 149822,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MARY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CROGHAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 151130,
+                "prefix": "ms",
+                "prefix_display": "MS.",
+                "first_name": "LEAH",
+                "nickname": null,
+                "middle_name": "HARRELSON",
+                "last_name": "GRAHAM",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 151129,
+                "prefix": "mr",
+                "prefix_display": "MR.",
+                "first_name": "JARED",
+                "nickname": null,
+                "middle_name": "KERSEY",
+                "last_name": "POWELL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 152656,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BRIAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "PETERS",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 153790,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "ANTHONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CIMINO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Financial Services Committee (Aug 2007-Feb 2012)",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 153791,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BENJAMIN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "MERKEL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Special Asst, President and Senate Liaison (Jan 2024 - Jan 2025); Leg Director, Sen. Murray (May 2019 - Feb 2024); Leg Asst, Sen. Murray (Mar 2015 - Apr 2019); Leg Aide, Sen. Murray (June 2012 - Feb 2015); Staff Asst, Sen. Murray (Feb 2012-June 2012)",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 153792,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JUSTIN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "MATURO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "DepCOS RepTran(Jan25Jan26);SpAsst USDOD(May24Jan25);DepCOS RepTakano(Jun23May24);LDir RepTakano(Aug18Jun23);LAsst RepJohnson(Sep15Aug18);LAsst RepJohnson(Aug11Jun14);SAsst RepJohnson(Feb11Aug11);Int USHouseCmte(Jan10May10);Int RepEngel(Aug07Apr08)",
+              "new": true
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            },
+            {
+              "id": 12,
+              "name": "White House Office"
+            }
+          ]
+        },
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Matters related to Artificial Intelligence Reliability, Infrastructure and National Security Matters related to Export Controls and Distillation Matters related to Artificial Intelligence Legislation, Regulations and Standards Matters related to Artificial Intelligence Energy Infrastructure Matters related to Artificial Intelligence Supply Chain, Interconnection, Permitting BIS-2025-0001: Artificial Intelligence Diffusion Rule and Export Controls Matters related to Artificial Intelligence Procurement, DOW Procurement, Supply Chain Risk and Acceptable Use Policy Matters related to Artificial Intelligence and National Security H.R.6875 - AI OVERWATCH Act; matters related to export controls and model distillation FY2027 National Defense Authorization Act and Defense Appropriations; provisions related to Artificial Intelligence national security and DOW acceptable use policy FY2027 U.S. Government Budget; matters related to U.S. Census Bureau, Food and Drug Administration, Bureau of Labor Statistics, and DoE Genesis Mission Funding",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 149822,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MARY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CROGHAN",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 151130,
+                "prefix": "ms",
+                "prefix_display": "MS.",
+                "first_name": "LEAH",
+                "nickname": null,
+                "middle_name": "HARRELSON",
+                "last_name": "GRAHAM",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 151129,
+                "prefix": "mr",
+                "prefix_display": "MR.",
+                "first_name": "JARED",
+                "nickname": null,
+                "middle_name": "KERSEY",
+                "last_name": "POWELL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 152656,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BRIAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "PETERS",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 153790,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "ANTHONY",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "CIMINO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Financial Services Committee (Aug 2007-Feb 2012)",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 153791,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BENJAMIN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "MERKEL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Special Asst, President and Senate Liaison (Jan 2024 - Jan 2025); Leg Director, Sen. Murray (May 2019 - Feb 2024); Leg Asst, Sen. Murray (Mar 2015 - Apr 2019); Leg Aide, Sen. Murray (June 2012 - Feb 2015); Staff Asst, Sen. Murray (Feb 2012-June 2012)",
+              "new": true
+            },
+            {
+              "lobbyist": {
+                "id": 153792,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JUSTIN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "MATURO",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "DepCOS RepTran(Jan25Jan26);SpAsst USDOD(May24Jan25);DepCOS RepTakano(Jun23May24);LDir RepTakano(Aug18Jun23);LAsst RepJohnson(Sep15Aug18);LAsst RepJohnson(Aug11Jun14);SAsst RepJohnson(Feb11Aug11);Int USHouseCmte(Jan10May10);Int RepEngel(Aug07Apr08)",
+              "new": true
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            },
+            {
+              "id": 12,
+              "name": "White House Office"
+            }
+          ]
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/5bff38a9-0656-42de-a27e-7958ec1f5005/",
+      "filing_uuid": "5bff38a9-0656-42de-a27e-7958ec1f5005",
+      "filing_type": "Q1",
+      "filing_type_display": "1st Quarter - Report",
+      "filing_year": 2026,
+      "filing_period": "first_quarter",
+      "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/5bff38a9-0656-42de-a27e-7958ec1f5005/print/",
+      "filing_document_content_type": "text/html",
+      "income": "20000.00",
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Jed Bhuta",
+      "dt_posted": "2026-04-20T23:26:10-04:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "1056 Nowita Place",
+      "registrant_address_2": null,
+      "registrant_different_address": false,
+      "registrant_city": "Venice",
+      "registrant_state": "CA",
+      "registrant_zip": "90291",
+      "registrant": {
+        "id": 401105158,
+        "url": "https://lda.gov/api/v1/registrants/401105158/",
+        "house_registrant_id": null,
+        "name": "TOWER 19",
+        "description": "Government Affairs firm",
+        "address_1": "1056 Nowita Place",
+        "address_2": null,
+        "address_3": null,
+        "address_4": null,
+        "city": "Venice",
+        "state": "CA",
+        "state_display": "California",
+        "zip": "90291",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "JED BHUTA",
+        "contact_telephone": "+1 202-600-1706",
+        "dt_updated": "2026-08-31T21:14:44.937367-04:00"
+      },
+      "client": {
+        "id": 54583,
+        "url": "https://lda.gov/api/v1/clients/54583/",
+        "client_id": 54583,
+        "name": "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC",
+        "general_description": "Government affairs and consulting firm on behalf of AI Safety and Research Firm",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "VA",
+        "state_display": "Virginia",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "VA",
+        "ppb_state_display": "Virginia",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2023-01-23"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "SCI",
+          "general_issue_code_display": "Science/Technology",
+          "description": "Issues related to Artificial Intelligence, generally;",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 96834,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "JED",
+                "nickname": null,
+                "middle_name": "NICHOLAS",
+                "last_name": "BHUTA",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "NC-11- Legislative Director; TN-8- Legislative Assistant; Senate FL- Staff Assistant",
+              "new": false
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            }
+          ]
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    },
+    {
+      "url": "https://lda.gov/api/v1/filings/8db3955e-600c-4e0a-8944-91a7878ae110/",
+      "filing_uuid": "8db3955e-600c-4e0a-8944-91a7878ae110",
+      "filing_type": "Q2",
+      "filing_type_display": "2nd Quarter - Report",
+      "filing_year": 2026,
+      "filing_period": "second_quarter",
+      "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+      "filing_document_url": "https://lda.gov/filings/public/filing/8db3955e-600c-4e0a-8944-91a7878ae110/print/",
+      "filing_document_content_type": "text/html",
+      "income": "380000.00",
+      "expenses": null,
+      "expenses_method": null,
+      "expenses_method_display": null,
+      "posted_by_name": "Sara Nuvy",
+      "dt_posted": "2026-07-14T12:47:00-04:00",
+      "termination_date": null,
+      "registrant_country": "United States of America",
+      "registrant_ppb_country": null,
+      "registrant_address_1": "601 Thirteenth St, NW",
+      "registrant_address_2": "Suite 250 S",
+      "registrant_different_address": false,
+      "registrant_city": "Washington",
+      "registrant_state": "DC",
+      "registrant_zip": "20005",
+      "registrant": {
+        "id": 401104288,
+        "url": "https://lda.gov/api/v1/registrants/401104288/",
+        "house_registrant_id": null,
+        "name": "BALLARD PARTNERS",
+        "description": "Government relations and advocacy services",
+        "address_1": "601 Thirteenth St, NW",
+        "address_2": "Suite 250 S",
+        "address_3": null,
+        "address_4": null,
+        "city": "Washington",
+        "state": "DC",
+        "state_display": "District of Columbia",
+        "zip": "20005",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "contact_name": "SARA NUVY",
+        "contact_telephone": "+1 202-800-5620",
+        "dt_updated": "2026-10-22T11:27:44.246261-04:00"
+      },
+      "client": {
+        "id": 72378,
+        "url": "https://lda.gov/api/v1/clients/72378/",
+        "client_id": 72378,
+        "name": "ANTHROPIC, PBC",
+        "general_description": "AI company",
+        "client_government_entity": null,
+        "client_self_select": false,
+        "state": "CA",
+        "state_display": "California",
+        "country": "US",
+        "country_display": "United States of America",
+        "ppb_state": "CA",
+        "ppb_state_display": "California",
+        "ppb_country": "US",
+        "ppb_country_display": "United States of America",
+        "effective_date": "2026-03-09"
+      },
+      "lobbying_activities": [
+        {
+          "general_issue_code": "DEF",
+          "general_issue_code_display": "Defense",
+          "description": "Advocacy regarding DOW procurement.",
+          "foreign_entity_issues": "",
+          "lobbyists": [
+            {
+              "lobbyist": {
+                "id": 65360,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "BRIAN",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "BALLARD",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 65365,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "SYLVESTER",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "LUKIS",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 152173,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "MICAH",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "KETCHEL",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": "Senior Advisor, State Dept. 2025; Special Assistant to the President & Senior Advisor to the NSA, White House 2025;Chief of Staff, US Rep. Mike Waltz 2019-2025;Counsel, House Vet. Affairs Comm. 2011-2012;Staff Assistant, House Vet.AffairsComm.2011",
+              "new": false
+            },
+            {
+              "lobbyist": {
+                "id": 153908,
+                "prefix": null,
+                "prefix_display": null,
+                "first_name": "RICHARD",
+                "nickname": null,
+                "middle_name": null,
+                "last_name": "HASELWOOD",
+                "suffix": null,
+                "suffix_display": null
+              },
+              "covered_position": null,
+              "new": true
+            }
+          ],
+          "government_entities": [
+            {
+              "id": 11,
+              "name": "Executive Office of the President (EOP)"
+            },
+            {
+              "id": 2,
+              "name": "HOUSE OF REPRESENTATIVES"
+            },
+            {
+              "id": 16,
+              "name": "Natl Security Council (NSC)"
+            },
+            {
+              "id": 1,
+              "name": "SENATE"
+            },
+            {
+              "id": 12,
+              "name": "White House Office"
+            }
+          ]
+        }
+      ],
+      "conviction_disclosures": [],
+      "foreign_entities": [],
+      "affiliated_organizations": []
+    }
+  ]
+}
