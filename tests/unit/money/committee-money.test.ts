@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { committeeMoney, recipientTier, twoYearPeriodsSince, type MoneyDeps } from "@/lib/money/committee-money";
-import { getCandidateCommittees, getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, type FecCandidateCommittee } from "@/lib/sources/fec";
+import { getCandidateCommittees, getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, getUnlinkedJointGifts, type FecCandidateCommittee } from "@/lib/sources/fec";
 import { getContributionsByLobbyist, type ClientLobbyist, type LdaContributionItem } from "@/lib/sources/lda";
 import { resetHttpState } from "@/lib/sources/http";
 import type { Legislator } from "@/lib/sources/legislators";
@@ -55,6 +55,11 @@ const employerByCommittee = (async (u: URL) => {
   const has = (id: string) => ids.includes(id);
   return json(has("C00832949") ? fx("fec/schedule-a-employer-anthropic-C00832949.json") : has("C00438713") ? fx("fec/schedule-a-employer-anthropic-C00438713.json") : EMPTY_FEC);
 }) as unknown as typeof fetch;
+/** The recorded Anthropic-employer gifts to two J committees, answered as one page of the query that names no committee. */
+const unlinkedJointRows = (async () => {
+  const [a, b] = ["C00772228", "C00487207"].map((id) => JSON.parse(fx(`fec/schedule-a-joint-employer-anthropic-${id}.json`)) as { results: unknown[] });
+  return json(JSON.stringify({ results: [...a!.results, ...b!.results], pagination: { last_indexes: { last_index: "1" } } }));
+}) as unknown as typeof fetch;
 const once = (f: typeof fetch) => {
   const seen = new Set<string>();
   return (async (u: URL) => {
@@ -75,6 +80,8 @@ const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
   getContributionsFrom: (q) => getContributionsFrom(q, { fetchImpl: thenEmpty(fx("fec/contributions-from-C00946111.json")) }),
   getDisbursements: (q) => getDisbursements(q, { fetchImpl: scheduleB }),
   getJointTransfers: (q) => getJointTransfers(q, { fetchImpl: thenEmpty(fx("fec/schedule-a-transfers-line12-2026.json")) }),
+  // The recorded rows of the J committees (TEAM CRAMER, which FEC files under no candidate id, and the Van Hollen Victory Fund, which it does).
+  getUnlinkedJointGifts: (q) => getUnlinkedJointGifts(q, { fetchImpl: once(unlinkedJointRows) }),
   lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist], fetchedAt: "t", nearClients: [{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }] }),
   getContributionsByLobbyist: async (id, years) => {
     const j = JSON.parse(fx("lda/contributions-lobbyist-65360.json"));
@@ -415,9 +422,101 @@ describe("committeeMoney", () => {
     walk(r, "r");
     expect(totalsAt.length).toBeGreaterThan(0);
     // A channel's total, or a set-apart sum inside it (memo lines, before_named, one other item type, one joint committee), or
-    // one shared joint committee's own sum: each the sum of the rows beside it.
-    const allowed = /^r\.(members\[\d+\]\.(employees|pac|lobbyists|viaJoint)(\.memo|\.before_named|\.otherItems\[\d+\]|\.committees\[\d+\](\.memo)?)?|sharedJointCommittees\[\d+\](\.memo)?)$/;
+    // one shared joint committee's own sum, or the block of committees FEC files under no candidate (the sum of its own committees
+    // only, read apart from every member): each the sum of the rows beside it.
+    const allowed = /^r\.(members\[\d+\]\.(employees|pac|lobbyists|viaJoint)(\.memo|\.before_named|\.otherItems\[\d+\]|\.committees\[\d+\](\.memo)?)?|sharedJointCommittees\[\d+\](\.memo)?|unattributed)$/;
     expect(totalsAt.filter((p) => !allowed.test(p))).toEqual([]);
     expect(totalsAt.some((p) => p.includes("viaJoint"))).toBe(true);
+  });
+});
+
+describe("committeeMoney: joint committees FEC links to no member (decision 056)", () => {
+  const CRAMER = "C00772228";
+  /** The real read, then its rows relabelled to another committee id in memory (marked in each test). */
+  const relabelled = (id: string): Partial<MoneyDeps> => ({
+    getUnlinkedJointGifts: async (q) => {
+      const r = await getUnlinkedJointGifts(q, { fetchImpl: once(unlinkedJointRows) });
+      if (r.status !== "ok") return r;
+      return { ...r, rows: [...r.rows, ...r.rows.map((x) => ({ ...x, sub_id: `${x.sub_id}-copy`, committee_id: id }))] };
+    },
+  });
+
+  it("a J committee with no candidate id and Anthropic-employer gifts appears apart, with its own sum and each row's filing", async () => {
+    const r = await committeeMoney(Q, deps(FOUR));
+    if (r.unattributed.status !== "checked") throw new Error("expected checked");
+    expect(r.unattributed.rows.map((c) => [c.committeeId, c.committeeName, c.designation, c.amountUsd, c.rowCount])).toEqual([[CRAMER, "TEAM CRAMER", "J", 50000, 6]]);
+    const c = r.unattributed.rows[0]!;
+    expect(c.rows).toHaveLength(6);
+    expect(c.rows.every((x) => x.sub_id && x.date && x.amount > 0 && x.pdf_url?.startsWith("https://docquery.fec.gov/"))).toBe(true);
+    expect(r.unattributed.total).toBe(50000);
+  });
+
+  it("it is credited to no member: not in any employee, joint or shared channel", async () => {
+    const r = await committeeMoney(Q, deps(FOUR));
+    for (const m of r.members) {
+      if (m.employees.status === "checked") expect(m.employees.rows.map((x) => x.committee_id)).not.toContain(CRAMER);
+      if (m.viaJoint.status === "checked") expect([...m.viaJoint.committees.map((x) => x.committee_id), ...m.viaJoint.shared.map((x) => x.committee_id)]).not.toContain(CRAMER);
+    }
+    expect(r.sharedJointCommittees.map((c) => c.committee_id)).not.toContain(CRAMER);
+    // Nothing on a block carries a member's name, party or state.
+    expect(JSON.stringify(r.unattributed)).not.toMatch(/bioguide|"party"|"state"/);
+  });
+
+  it("a shared joint committee already shown is not shown again here (in-memory: its rows relabelled to NRSC VICTORY)", async () => {
+    const r = await committeeMoney(Q, deps({ ...FOUR, ...relabelled("C00837518") }));
+    expect(r.sharedJointCommittees.map((c) => c.committee_id)).toEqual(["C00837518"]);
+    if (r.unattributed.status !== "checked") throw new Error("expected checked");
+    expect(r.unattributed.rows.map((c) => c.committeeId)).toEqual([CRAMER]);
+  });
+
+  it("a joint committee read as a member's own committee, or reached by a transfer to one, is not repeated (in-memory relabel to the Ricketts Victory Fund)", async () => {
+    const r = await committeeMoney(Q, deps({ ...FOUR, ...relabelled("C00832949") }));
+    if (r.unattributed.status !== "checked") throw new Error("expected checked");
+    expect(r.unattributed.rows.map((c) => c.committeeId)).toEqual([CRAMER]);
+    const own = [...committees, { committee_id: "C00832949", name: "PETE RICKETTS VICTORY FUND", designation: "J", committee_type: "N", link: "candidate" as const, candidate_ids: ["S6NE00129"] }];
+    const r2 = await committeeMoney(Q, deps({ ...FOUR, ...relabelled("C00832949"), getCandidateCommittees: async () => ({ status: "ok", rows: own, fetchedAt: "t" }) }));
+    if (r2.unattributed.status !== "checked") throw new Error("expected checked");
+    expect(r2.unattributed.rows.map((c) => c.committeeId)).toEqual([CRAMER]);
+  });
+
+  it("the company's own PAC is never listed here, even if a row names it (in-memory relabel)", async () => {
+    const r = await committeeMoney(Q, deps({ ...FOUR, ...relabelled("C00946111") }));
+    if (r.unattributed.status !== "checked") throw new Error("expected checked");
+    expect(r.unattributed.rows.map((c) => c.committeeId)).toEqual([CRAMER]);
+  });
+
+  it("a source that did not answer is could-not-check, never an empty list or $0", async () => {
+    const down = (async () => new Response("{}", { status: 500 })) as unknown as typeof fetch;
+    const r = await committeeMoney(Q, deps({ ...FOUR, getUnlinkedJointGifts: (q) => getUnlinkedJointGifts(q, { fetchImpl: down, sleepImpl: async () => {} }) }));
+    expect(r.unattributed).toMatchObject({ status: "could_not_check", rowsRead: [] });
+    expect(r.unattributed).not.toHaveProperty("total");
+  });
+
+  it("an answer with nothing in it is an empty list: no records found", async () => {
+    const r = await committeeMoney(Q, deps({ ...FOUR, getUnlinkedJointGifts: async () => ({ status: "none", fetchedAt: "t" }) }));
+    expect(r.unattributed).toMatchObject({ status: "checked", total: 0, rows: [] });
+  });
+
+  it("the block cannot move any member's figure", async () => {
+    const without = await committeeMoney(Q, deps({ ...FOUR, getUnlinkedJointGifts: async () => ({ status: "none", fetchedAt: "t" }) }));
+    const withIt = await committeeMoney(Q, deps(FOUR));
+    expect(withIt.members).toEqual(without.members);
+  });
+
+  it("joint fundraising: a transfer onto a member's A committee is read (an A committee is read like a principal one)", async () => {
+    // In memory: the recorded transfers, relabelled to land on an A committee that is the only committee of the member.
+    const aOnly: FecCandidateCommittee[] = [{ committee_id: "C00800623", name: "RICKETTS AUTHORIZED", designation: "A", committee_type: "S", link: "candidate", candidate_ids: ["S6NE00129"] }];
+    const transfers = JSON.parse(fx("fec/schedule-a-transfers-line12-2026.json")) as { results: Record<string, unknown>[] };
+    const onA = JSON.stringify({ ...transfers, results: transfers.results.map((x) => ({ ...x, committee_id: "C00800623" })) });
+    const asked: string[][] = [];
+    const r = await committeeMoney(Q, deps({
+      members: () => [{ bioguide: "R000618", title: null }],
+      getCandidateCommittees: async () => ({ status: "ok", rows: aOnly, fetchedAt: "t" }),
+      getJointTransfers: (q) => (asked.push([...q.committeeIds]), getJointTransfers(q, { fetchImpl: thenEmpty(onA) })),
+    }));
+    expect(asked.flat()).toContain("C00800623");
+    const ri = r.members[0]!;
+    if (ri.viaJoint.status !== "checked") throw new Error("expected checked");
+    expect(ri.viaJoint.committees.map((c) => c.committee_id)).toContain("C00832949"); // every recorded transfer was relabelled onto the one A committee
   });
 });

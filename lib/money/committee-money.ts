@@ -12,6 +12,7 @@ import {
   getDisbursements as fecDisbursements,
   getEmployerGifts as fecEmployer,
   getJointTransfers as fecJoint,
+  getUnlinkedJointGifts as fecUnlinked,
   type BatchedRead,
   type EmployerGifts,
   type FecCandidateCommittee,
@@ -30,8 +31,8 @@ import {
 import { byBioguide, load, type Legislator } from "@/lib/sources/legislators";
 import type { SourceResult } from "@/lib/sources/result";
 import {
-  fecChannel, jointCommittee, lobbyistChannel, pacChannel, recipientTier, sum, unchecked,
-  type DatedItem, type FecChannel, type JointChannel, type JointCommittee, type LobbyistChannel, type PacChannel, type UnreadLobbyist,
+  fecChannel, jointCommittee, lobbyistChannel, pacChannel, recipientTier, sum, unattributedBlock, unchecked,
+  type DatedItem, type FecChannel, type JointChannel, type JointCommittee, type LobbyistChannel, type PacChannel, type UnattributedBlock, type UnreadLobbyist,
 } from "./channels";
 
 export { recipientTier } from "./channels";
@@ -46,6 +47,7 @@ export type MoneyDeps = {
   getJointTransfers: (q: { committeeIds: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string }) => Promise<BatchedRead>;
   getDisbursements: (q: { committeeId: string; twoYearPeriod: number; minDate?: string }) => Promise<SourceResult<FecDisbursement>>;
   getContributionsFrom: (q: { committeeId: string; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
+  getUnlinkedJointGifts: (q: { employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string }) => Promise<SourceResult<FecReceipt>>;
   lobbyistsOnClientForms: (q: { search: string; companyNames: readonly string[] }, years: readonly number[]) => Promise<ClientForms>;
   getContributionsByLobbyist: (id: number, years: readonly number[]) => Promise<SourceResult<LdaContributionItem>>;
 };
@@ -59,6 +61,7 @@ const DEFAULTS: MoneyDeps = {
   getJointTransfers: (q) => fecJoint(q),
   getDisbursements: (q) => fecDisbursements(q),
   getContributionsFrom: (q) => fecFrom(q),
+  getUnlinkedJointGifts: (q) => fecUnlinked(q),
   lobbyistsOnClientForms: (q, y) => ldaLobbyists(q, y),
   getContributionsByLobbyist: (id, y) => ldaByLobbyist(id, y),
 };
@@ -104,6 +107,8 @@ export type CommitteeMoney = {
   lobbyistGiftsElsewhere: number;
   /** Joint fundraising committees that transferred to more than one member: their own sums, never one member's. */
   sharedJointCommittees: readonly JointCommittee[];
+  /** Joint committees FEC files under no candidate: shown apart, credited to no member and in no member's figure (decision 056). */
+  unattributed: UnattributedBlock;
   members: readonly MemberMoney[];
 };
 
@@ -195,6 +200,15 @@ async function readJoint({ q, d, periods }: Ctx, comms: ReadonlyMap<string, FecC
     ? await d.getEmployerGifts({ committeeIds: [...jfcs.keys()], employers: q.company.employerSpellings, twoYearPeriods: periods, minDate: q.since })
     : null;
   return { transfers, gifts, jfcs };
+}
+
+/** Employer gifts to J committees FEC files under no candidate. Committees already shown elsewhere are left out: a member's own
+ *  (found by candidate id), the joint committees reached by transfers (via or shared), and the company's own PAC. */
+async function readUnattributed({ q, d, periods }: Ctx, comms: ReadonlyMap<string, FecCandidateCommittee>, jointIds: Iterable<string>): Promise<UnattributedBlock> {
+  const r = await d.getUnlinkedJointGifts({ employers: q.company.employerSpellings, twoYearPeriods: periods, minDate: q.since });
+  if (r.status === "could_not_check") return unchecked(`the FEC did not answer for the joint committees filed under no candidate (${r.reason})`);
+  const exclude = new Set([...comms.keys(), ...jointIds, ...(q.company.pacCommitteeId ? [q.company.pacCommitteeId] : [])]);
+  return r.status === "none" ? unattributedBlock([], exclude, false) : unattributedBlock(r.rows.filter(dated(q.since)), exclude, Boolean(r.truncated));
 }
 
 /** The lobbyists on the company's LD-2 forms and their own LD-203 lines; a lobbyist whose reports went unread is listed. */
@@ -328,6 +342,7 @@ export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<Money
   const pac = failure === null && q.company.pacCommitteeId ? await readPac(ctx, q.company.pacCommitteeId) : null;
   const joint = fecOk ? await readJoint(ctx, comms) : { transfers: null, gifts: null, jfcs: new Map() as Jfcs };
   const lobby = await readLobbyists(ctx);
+  const unattributed = await readUnattributed(ctx, comms, joint.jfcs.keys());
   const jointCommittees = jointCommitteesOf(joint, comms, people);
   const reads: Reads = { committeesFailure: failure, comms, gifts, pac, joint, jointCommittees, lobby };
 
@@ -349,6 +364,7 @@ export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<Money
     nearClients: lobby.nearClients,
     lobbyistGiftsElsewhere: lobby.items.length - tied.size,
     sharedJointCommittees: [...jointCommittees.values()].filter((c) => c.label === "shared joint committee"),
+    unattributed,
     members,
   };
 }

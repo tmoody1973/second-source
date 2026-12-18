@@ -19,6 +19,27 @@ export type Unlinked<R> = { count: number; rows: readonly R[] };
 export type FecChannel = (Checked<FecReceipt> & { memo: Apart<FecReceipt>; unlinked: Unlinked<FecReceipt> }) | Unchecked<FecReceipt>;
 
 export const PAC_LABEL = "as the PAC filed it";
+/** Wording for the block of joint committees FEC files under no candidate (decision 056). Later screens use these strings as they are. */
+export const UNATTRIBUTED_LABEL = "Gifts to joint committees FEC links to no member";
+export const UNATTRIBUTED_NOTE = "FEC files these committees under no candidate, so they are not counted for any senator.";
+/** One Schedule A row as filed: amount, date, FEC sub_id and its own filing image address (`pdf_url`) when the record carries one. */
+export type FecReceiptRef = FecReceipt;
+/** A joint committee FEC files under no candidate, with the employer gifts on its own reports. Never a member's, never in a total
+ *  of theirs; carries no member's name, party or state. */
+export type UnattributedCommittee = {
+  committeeId: string;
+  /** The committee's own name as FEC files it. */
+  committeeName: string;
+  /** FEC's designation: "J" (joint fundraising). */
+  designation: string;
+  amountUsd: number;
+  rowCount: number;
+  rows: readonly FecReceiptRef[];
+  /** Rows with no filing link: returned so nothing is hidden, in neither `amountUsd` nor `rowCount`. */
+  unlinked: Unlinked<FecReceipt>;
+};
+/** The block's own sum and rows only; `total` adds committees to one another, never to any member or channel. */
+export type UnattributedBlock = Checked<UnattributedCommittee> | Unchecked<UnattributedCommittee>;
 /** The PAC's gifts read from the PAC's own Schedule B, matched to the member by the recipient committee id the PAC filed.
  *  `receivedSideTotal`: the same PAC's gifts as the member's committees filed them (their Schedule A), a cross-check with its own
  *  figure, never added; null when that side could not be read. */
@@ -137,6 +158,18 @@ export function jointCommittee(c: { committee_id: string; name: string; transfer
   const { counted, memo, unlinked } = splitFec(rows);
   const label = c.transfersTo.length > 1 ? "shared joint committee" : "via joint committee";
   return { ...c, label, total: sum(counted), rows: counted, memo, unlinked, ...partialMark(partial) };
+}
+
+/** The J committees FEC files under no candidate, from rows already read and filtered; a committee in `exclude` is left out (it is a
+ *  member's own, one already shown as a joint committee, or the company's PAC). */
+export function unattributedBlock(rows: readonly FecReceipt[], exclude: ReadonlySet<string>, partial: boolean): Checked<UnattributedCommittee> {
+  const by = new Map<string, FecReceipt[]>();
+  for (const r of rows) if (!exclude.has(r.committee_id)) by.set(r.committee_id, [...(by.get(r.committee_id) ?? []), r]);
+  const committees = [...by].map(([committeeId, rs]): UnattributedCommittee => {
+    const { counted, unlinked } = splitFec(rs);
+    return { committeeId, committeeName: rs[0]!.committee_name ?? committeeId, designation: rs[0]!.committee_designation ?? "J", amountUsd: sum(counted), rowCount: counted.length, rows: counted, unlinked };
+  }).sort((a, b) => a.committeeName.localeCompare(b.committeeName));
+  return { status: "checked", total: sum(committees.map((c) => ({ amount: c.amountUsd }))), rows: committees, ...partialMark(partial) };
 }
 
 /** A lobbyist's gift with the first day of the first quarter the company's forms name that lobbyist. */
