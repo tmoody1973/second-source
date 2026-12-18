@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getJson, onWait, redactUrl, resetHttpState } from "@/lib/sources/http";
 
 const url = new URL("https://lda.gov/api/v1/filings/");
@@ -135,5 +135,38 @@ describe("redactUrl", () => {
     expect(out).toContain("api_key=REDACTED");
     expect(out).not.toContain("abc");
     expect(out).toContain("q=1");
+  });
+});
+
+describe("the FEC limiter (decision 054)", () => {
+  beforeEach(() => resetHttpState());
+  afterEach(() => vi.useRealTimers());
+
+  // The clock moves only when the limiter sleeps, so the waits it asks for are the whole story.
+  const run = async (calls: number) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-18T12:00:00Z"));
+    const waits: number[] = [];
+    const sleepImpl = async (ms: number) => {
+      waits.push(ms);
+      vi.setSystemTime(Date.now() + ms);
+    };
+    for (let i = 0; i < calls; i++) await getJson("fec", url, {}, { fetchImpl: async () => json({ results: [{ a: 1 }] }), sleepImpl });
+    return { waits, elapsedMs: waits.reduce((s, ms) => s + ms, 0) };
+  };
+
+  it("keeps 60 a minute: the 61st call in a minute waits about a second", async () => {
+    const { waits } = await run(61);
+    expect(waits.length).toBe(1);
+    expect(waits[0]).toBeGreaterThan(900);
+    expect(waits[0]).toBeLessThanOrEqual(1000);
+  });
+
+  it("also keeps 1,000 an hour: 1,500 calls take longer than the minute bucket alone would allow", async () => {
+    const { waits, elapsedMs } = await run(1500);
+    // The minute bucket alone: 60 at once, then one a second, about 1,440 s. The hour bucket (1,000, refilling one every 3.6 s)
+    // runs dry near the 1,360th call; from then on each call waits about 3.6 s, so the run takes about 1,800 s.
+    expect(Math.max(...waits)).toBeGreaterThan(3000);
+    expect(elapsedMs).toBeGreaterThan(1_700_000);
   });
 });

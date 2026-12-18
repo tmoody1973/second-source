@@ -1,13 +1,18 @@
 import type { SourceName, SourceResult } from "./result";
 
 type Bucket = { tokens: number; updatedAt: number };
-// Requests allowed per window, per source. lda.gov: 120/min with a key. OpenFEC: this key's answers carry X-RateLimit-Limit 60,
-// and X-RateLimit-Remaining comes back to 59 a minute later (checked 2026-12-18), so 60 a minute, not 1,000 an hour.
-const LIMITS: Partial<Record<SourceName, { max: number; windowMs: number }>> = {
-  lda: { max: 120, windowMs: 60_000 },
-  fec: { max: 60, windowMs: 60_000 },
+// Requests allowed per window, per source; a call waits until every window of its source has room. lda.gov: 120/min with a
+// key. OpenFEC (decision 054): this key's answers carry X-RateLimit-Limit 60 and X-RateLimit-Remaining comes back a minute
+// later (checked 2026-12-18), and api.data.gov documents 1,000 an hour for a standard key, so both are kept.
+const LIMITS: Partial<Record<SourceName, readonly { max: number; windowMs: number }[]>> = {
+  lda: [{ max: 120, windowMs: 60_000 }],
+  fec: [
+    { max: 60, windowMs: 60_000 },
+    { max: 1000, windowMs: 3_600_000 },
+  ],
 };
-const buckets = new Map<SourceName, Bucket>();
+/** One bucket per source and window, keyed "fec:0". */
+const buckets = new Map<string, Bucket>();
 /**
  * The longest Retry-After a page is held for. lda.gov asked for 38 s and 46 s in Task 27; a first answer waits up to 60 s for
  * its bill count, and a count that runs past its wait still fills the cache for the next open. Past this, the page is
@@ -69,18 +74,19 @@ export function redactUrl(url: URL | string): string {
 }
 
 async function takeToken(source: SourceName, sleep: (ms: number) => Promise<void>): Promise<void> {
-  const limit = LIMITS[source];
-  if (!limit) return;
+  const windows = LIMITS[source];
+  if (!windows) return;
   const now = Date.now();
-  const b = buckets.get(source) ?? { tokens: limit.max, updatedAt: now };
-  const refilled = Math.min(limit.max, b.tokens + ((now - b.updatedAt) / limit.windowMs) * limit.max);
-  if (refilled >= 1) {
-    buckets.set(source, { tokens: refilled - 1, updatedAt: now });
-    return;
-  }
-  const waitMs = Math.ceil(((1 - refilled) / limit.max) * limit.windowMs);
-  buckets.set(source, { tokens: 0, updatedAt: now });
-  await sleep(waitMs);
+  // Each window gives up a token now; one that goes below zero holds the call until its refill pays the debt back, so calls
+  // waiting together are spaced out rather than all sent at the same moment. The call waits for the slowest window.
+  let waitMs = 0;
+  windows.forEach((w, i) => {
+    const b = buckets.get(`${source}:${i}`) ?? { tokens: w.max, updatedAt: now };
+    const tokens = Math.min(w.max, b.tokens + ((now - b.updatedAt) / w.windowMs) * w.max) - 1;
+    buckets.set(`${source}:${i}`, { tokens, updatedAt: now });
+    if (tokens < 0) waitMs = Math.max(waitMs, Math.ceil((-tokens / w.max) * w.windowMs));
+  });
+  if (waitMs > 0) await sleep(waitMs);
 }
 
 /** The wait a 429 with no usable Retry-After gets: retrying at once only meets the same limit (quality review 14). */
