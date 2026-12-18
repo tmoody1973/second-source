@@ -2,7 +2,7 @@
 // lobbied on it (2), the firm one of them hired (3), what the firm reported (4). The same boxes, words and rules as the big
 // map: a solid line is one filed form, and its square opens that form. Columns sit side by side from 1024px, stacked below.
 import type { ReactNode } from "react";
-import type { LearnStory } from "@/lib/learn/story";
+import type { LearnStory } from "@/lib/learn/types";
 
 /** How many organizations the map draws: the thread's, then the first featured names. */
 export const MAP_ORGS = 5;
@@ -38,7 +38,9 @@ function Square({ href, from, to, how, at }: { href: string; from: string; to: s
 const line = "pointer-events-none absolute bg-bone";
 
 /** One organization's row: a stub off the trunk (rows after the first), its box, and, for the thread, the firm. */
-function OrgRow({ first, last, children, square }: { first: boolean; last: boolean; children: ReactNode; square: ReactNode }) {
+function OrgRow({ first, last, children, square }: { first: boolean; last: boolean; children: ReactNode; square: ReactNode | null }) {
+  // No bill on the map: no form ties these organizations to one bill, so no trunk is drawn (product rule 1).
+  if (square === null) return <li className="relative pb-3">{children}</li>;
   return (
     <li className="relative pb-3 pl-14">
       {/* the trunk at x 28: down from this row's line to the next row, and up from the row above */}
@@ -53,17 +55,23 @@ function OrgRow({ first, last, children, square }: { first: boolean; last: boole
   );
 }
 
+const STEP_WORDS = ["the bill", "who lobbied on it", "how the form was filed", "what the form reported", "what the forms show"];
+
 export function StoryMap({ story, step }: { story: LearnStory; step: number }) {
   const t = story.thread;
+  if (!t) return null;
+  const b = story.bill;
   const orgs = [{ name: t.client, url: t.url }, ...story.featured.slice(0, MAP_ORGS - 1)];
   const more = story.count.names - orgs.length;
   const focus = step >= 3; // from HOW on, the story follows one organization; the rest step back
+  const own = t.firm === null;
+  const figure = (thread: boolean) => (!thread ? undefined : step >= 4 ? (t.box ?? "No dollar amount on this form") : step === 3 && own ? "Files its own forms" : undefined);
   return (
-    <figure aria-label={`Map of ${story.bill.label}: ${["the bill", "who lobbied on it", "the firm one of them hired", "what the firm reported", "what the forms show"][step - 1]}`} className="m-0">
+    <figure aria-label={`Map of ${b?.label ?? "these forms"}: ${STEP_WORDS[step - 1]}`} className="m-0">
       <div className="flex flex-col lg:flex-row lg:items-start">
-        <Box kind="bill" label="Bill">{`${story.bill.label} ${story.bill.title}`}</Box>
-        {step >= 2 ? (
-          <div className="mt-6 lg:mt-0">
+        {b ? <Box kind="bill" label="Bill">{b.title ? `${b.label} ${b.title}` : b.label}</Box> : null}
+        {step >= 2 || !b ? (
+          <div className={b ? "mt-6 lg:mt-0" : ""}>
             <ol className="m-0 list-none p-0">
               {orgs.map((o, i) => {
                 const thread = i === 0;
@@ -72,11 +80,11 @@ export function StoryMap({ story, step }: { story: LearnStory; step: number }) {
                     key={o.name}
                     first={i === 0}
                     last={i === orgs.length - 1}
-                    square={<Square href={o.url} from={story.bill.label} to={o.name} how="lobbied on" at="left-5 top-[18px]" />}
+                    square={b ? <Square href={o.url} from={b.label} to={o.name} how="lobbied on" at="left-5 top-[18px]" /> : null}
                   >
                     <div className="flex flex-col lg:flex-row lg:items-start">
-                      <Box kind="client" label="Company or group" tone={focus ? (thread ? "selected" : "quiet") : "normal"} figure={thread && step >= 4 ? t.box : undefined}>{o.name}</Box>
-                      {thread && step >= 3 ? (
+                      <Box kind="client" label="Company or group" tone={focus ? (thread ? "selected" : "quiet") : "normal"} figure={figure(thread)}>{o.name}</Box>
+                      {thread && step >= 3 && t.firm !== null ? (
                         <div className="flex flex-col lg:flex-row lg:items-start">
                           <span className="relative block h-12 w-full lg:h-20 lg:w-14">
                             <span className={`${line} left-7 top-0 h-12 w-0.5 lg:left-0 lg:top-10 lg:h-0.5 lg:w-14`} />
@@ -90,7 +98,7 @@ export function StoryMap({ story, step }: { story: LearnStory; step: number }) {
                 );
               })}
             </ol>
-            <p className="m-0 pl-14 font-mono text-xs uppercase tracking-wider text-mute">+ {more} more names</p>
+            {more > 0 ? <p className={`m-0 font-mono text-xs uppercase tracking-wider text-mute ${b ? "pl-14" : ""}`}>+ {more} more {more === 1 ? "name" : "names"}</p> : null}
           </div>
         ) : null}
       </div>

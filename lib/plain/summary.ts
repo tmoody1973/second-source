@@ -72,7 +72,7 @@ function subcontractSentence(rows: readonly FactRow[], f: Facts, after: boolean)
 }
 
 /** In-house: the filing marks it (client_self_select); a row without the mark falls back to the filer and client names. */
-const ownFiling = (r: FactRow): boolean => r.selfFiled ?? (r.firm !== null && r.client !== null && r.firm.name.toUpperCase() === r.client.name.toUpperCase());
+export const ownFiling = (r: FactRow): boolean => r.selfFiled ?? (r.firm !== null && r.client !== null && r.firm.name.toUpperCase() === r.client.name.toUpperCase());
 
 /**
  * Expenses as their filer reported them, one sentence per filer (review I1): the registrant files, so the registrant is

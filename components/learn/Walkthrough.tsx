@@ -1,13 +1,14 @@
 "use client";
-// Task 32a: "New to this? Show me how lobbying works". Five screens, one idea each, on one real bill, from saved records: no
-// model call and no network call; the only links go out to the government forms and the bill's Congress.gov page. The facts
-// arrive as props (a LearnStory), so Task 32b can feed the same screens from any investigation.
+// Task 32: "New to this? Show me how lobbying works". Five screens, one idea each, from checked records: no model call and no
+// network call; the only links go out to the government forms and the bill's Congress.gov page. The facts arrive as a
+// LearnStory: the saved S. 1367 story (32a), any finished investigation's map (32b, opened over the map with onClose), or a
+// bill picked from a topic (32c). A story with no lobbying form at all shows one screen that says so.
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { LearnStory } from "@/lib/learn/story";
+import type { LearnStory } from "@/lib/learn/types";
 import { verdict } from "@/lib/learn/verdict";
 import { StoryMap } from "./StoryMap";
-import { BillCard, GuessScreen, HowMuchScreen, HowScreen, UnknownsScreen, WhoScreen } from "./screens";
+import { BillCard, EmptyScreen, GuessScreen, HowMuchScreen, HowScreen, UnknownsScreen, WhoScreen } from "./screens";
 
 export const STEPS = ["Guess", "Who", "How", "How much", "What we don't know"] as const;
 const LAST = STEPS.length;
@@ -18,7 +19,15 @@ const BUTTON = "min-h-11 rounded-none border-2 border-bone px-5 text-sm font-sem
 const ignoreKey = (e: KeyboardEvent): boolean =>
   e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
 
-export function Walkthrough({ story }: { story: LearnStory }) {
+type Props = {
+  story: LearnStory;
+  /** Opened over a map: the header and the last screen go back to it instead of to the search page. */
+  onClose?: () => void;
+  /** The line under the name in the header. */
+  title?: string;
+};
+
+export function Walkthrough({ story, onClose, title = "How lobbying works, on one real bill" }: Props) {
   const [step, setStep] = useState(1);
   const [guess, setGuess] = useState<number | null>(null);
   const screen = useRef<HTMLElement>(null);
@@ -52,13 +61,38 @@ export function Walkthrough({ story }: { story: LearnStory }) {
     go(1);
   };
 
+  const header = (
+    <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-3">
+      {onClose ? (
+        <span className="font-display text-[22px] leading-none uppercase text-bone">Second Source</span>
+      ) : (
+        <Link href="/" className="font-display text-[22px] leading-none uppercase text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Second Source</Link>
+      )}
+      <h1 className="m-0 font-mono text-xs font-bold tracking-[0.08em] text-mute">{title}</h1>
+      {onClose ? (
+        <button type="button" onClick={onClose} className="ml-auto min-h-11 text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Back to the map</button>
+      ) : (
+        <Link href="/" className="ml-auto text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Back to search</Link>
+      )}
+    </header>
+  );
+
+  if (story.empty) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-ground text-bone">
+        {header}
+        <main className="flex flex-1 flex-col gap-5 px-6 py-8 lg:px-12 lg:py-10">
+          <section aria-label="No records" className="flex max-w-[640px] flex-col gap-5">
+            <EmptyScreen story={story} onClose={onClose} />
+          </section>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh flex-col bg-ground text-bone">
-      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-3">
-        <Link href="/" className="font-display text-[22px] leading-none uppercase text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Second Source</Link>
-        <h1 className="m-0 font-mono text-xs font-bold tracking-[0.08em] text-mute">How lobbying works, on one real bill</h1>
-        <Link href="/" className="ml-auto text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Back to search</Link>
-      </header>
+      {header}
 
       <nav aria-label="Steps" className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule px-6 py-3 lg:px-12">
         <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 font-mono text-xs uppercase tracking-wider">
@@ -78,7 +112,7 @@ export function Walkthrough({ story }: { story: LearnStory }) {
           {step === 2 ? <WhoScreen story={story} verdict={verdict(story, guess)} /> : null}
           {step === 3 ? <HowScreen story={story} /> : null}
           {step === 4 ? <HowMuchScreen story={story} /> : null}
-          {step === 5 ? <UnknownsScreen story={story} onRestart={restart} /> : null}
+          {step === 5 ? <UnknownsScreen story={story} onRestart={restart} onClose={onClose} /> : null}
         </section>
         <div className="min-w-0">
           <StoryMap story={story} step={step} />

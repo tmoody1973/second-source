@@ -40,8 +40,8 @@ describe("the saved records behind the story", () => {
 
 describe("the story, written by code from those records", () => {
   it("the bill's status is as of the day its records were read, and says that day (review I4)", () => {
-    expect(story.bill.checked).toBe("December 17, 2026");
-    expect(story.bill.line).toMatch(/A proposed law\. Not passed yet\.$/); // read on 2026-12-17, before the 119th Congress ended
+    expect(story.bill!.checked).toBe("December 17, 2026");
+    expect(story.bill!.line).toMatch(/A proposed law\. Not passed yet\.$/); // read on 2026-12-17, before the 119th Congress ended
   });
 
   it("is plain data, so a server page can hand it to the browser", () => {
@@ -49,13 +49,13 @@ describe("the story, written by code from those records", () => {
   });
 
   it("every fact on a screen links to the filing or record it came from", () => {
-    const sources = [story.count.source, ...story.featured.map((f) => f.url), story.thread.url, story.inHouse.url];
+    const sources = [story.count.source, ...story.featured.map((f) => f.url), story.thread!.url, story.inHouse!.url];
     for (const u of sources) {
       const m = PRINT.exec(u);
       expect(m, u).not.toBeNull();
       expect(uuids.has(m![1]!), u).toBe(true);
     }
-    expect(story.bill.url).toMatch(CONGRESS);
+    expect(story.bill!.url).toMatch(CONGRESS);
   });
 
   it("counts the names on the forms and says that is how it counts (product rule 3)", () => {
@@ -68,16 +68,16 @@ describe("the story, written by code from those records", () => {
   });
 
   it("the money sentence is the firm's report, in the Task 31 template", () => {
-    expect(story.thread.sentence).toBe("THORN RUN PARTNERS, a lobbying firm, reported that ASCAP paid it $110,000 for lobbying from July to September 2026.");
-    expect(story.thread.amount).toBe("$110,000");
-    expect(story.thread.box).toBe("$110,000 paid to the firm, on the 1 form shown here");
-    expect(story.thread.caveat).toMatch(/all the lobbying THORN RUN PARTNERS did for ASCAP/);
-    expect(story.thread.caveat).toMatch(/not just S\. 1367/);
+    expect(story.thread!.sentence).toBe("THORN RUN PARTNERS, a lobbying firm, reported that ASCAP paid it $110,000 for lobbying from July to September 2026.");
+    expect(story.thread!.amount).toBe("$110,000");
+    expect(story.thread!.box).toBe("$110,000 paid to the firm, on the 1 form shown here");
+    expect(story.thread!.caveat).toMatch(/all the lobbying THORN RUN PARTNERS did for ASCAP/);
+    expect(story.thread!.caveat).toMatch(/not just S\. 1367/);
   });
 
   it("the in-house example filed for itself", () => {
-    const r = data.names.find((n) => n.name === story.inHouse.name)!.reports;
-    expect(r.every((x) => x.filer === story.inHouse.name && x.kind !== "income")).toBe(true);
+    const r = data.names.find((n) => n.name === story.inHouse!.name)!.reports;
+    expect(r.every((x) => x.filer === story.inHouse!.name && x.kind !== "income")).toBe(true);
   });
 
   it("names who was contacted in plain case, from the form", () => {

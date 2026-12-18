@@ -8,60 +8,14 @@ import { panelFacts, type FactRow } from "@/lib/panel/facts";
 import { billLine, monthsPhrase, summarySentence } from "@/lib/plain/summary";
 import { plainText } from "@/lib/plain/words";
 import data from "./no-fakes.json";
+import type { LearnStory, StoryLink } from "./types";
+import { dateWords, listWords } from "./words";
 import { verdict } from "./verdict";
 
-export type StoryLink = { readonly name: string; readonly url: string };
-
-export type LearnStory = {
-  readonly bill: {
-    /** "S. 1367" */
-    readonly label: string;
-    readonly title: string;
-    /** billLine: what Congress.gov says it is, and whether it has passed. */
-    readonly line: string;
-    /** Congress's researchers' own first sentence, quoted. */
-    readonly summary: string;
-    /** That sentence in plain words, shown beside it. */
-    readonly gloss: string;
-    readonly url: string;
-    /** Other bills with the same short title: "H.R. 2794, S. 4591 and H.R. 8915". */
-    readonly namesakes: string;
-    readonly latestAction: string;
-    /** The day these records were read from Congress.gov and lda.gov, in words. */
-    readonly checked: string;
-  };
-  readonly guesses: readonly { readonly label: string; readonly value: number }[];
-  readonly count: { readonly names: number; readonly forms: number; readonly months: string; readonly how: string; readonly source: string };
-  readonly featured: readonly StoryLink[];
-  readonly inHouse: StoryLink;
-  readonly thread: {
-    readonly client: string;
-    readonly short: string;
-    readonly firm: string;
-    readonly amount: string;
-    /** "<Firm>, a lobbying firm, reported that <Client> paid it $X for lobbying from <months>." */
-    readonly sentence: string;
-    /** What a box on the map says: the same words as the workspace map. */
-    readonly box: string;
-    readonly caveat: string;
-    /** The form's own words for what was lobbied on. */
-    readonly activity: string;
-    readonly posted: string;
-    readonly url: string;
-  };
-  readonly unknowns: { readonly contacted: string };
-};
+export type { LearnStory, StoryLink } from "./types";
 
 const BILL_LABEL: Readonly<Record<string, string>> = { S: "S.", HR: "H.R." };
 const billLabel = (type: string, number: string): string => `${BILL_LABEL[type] ?? type} ${number}`;
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/** "2025-04-09" -> "April 9, 2025" */
-const dateWords = (iso: string): string => {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return `${MONTHS[(m ?? 1) - 1]} ${d}, ${y}`;
-};
-/** "a, b and c" */
-const listWords = (xs: readonly string[]): string => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 /** A filed government body in plain case: "HOUSE OF REPRESENTATIVES" -> "the House of Representatives". */
 const bodyWords = (filed: string): string =>
   `the ${filed.toLowerCase().replace(/\b[a-z]+/g, (w) => (["of", "the", "and", "for", "on"].includes(w) ? w : w[0]!.toUpperCase() + w.slice(1)))}`;
@@ -109,7 +63,13 @@ export function noFakesStory(): LearnStory {
   const months = monthsPhrase([t.period]) ?? "";
   const amount = formatUsd(Number(t.amount));
   const newest = latest(reports);
+  const official = `${amount} income, on the 1 filing shown here`;
+  const allMonths = monthsPhrase(reports.map((r) => r.period)) ?? "";
+  // The short title and the number: "Who lobbied on the NO FAKES Act (S. 1367)?". The server reads a bare number as the current Congress.
+  const question = `Who lobbied on the ${b.title.replace(/ of \d{4}$/, "")} (${label})?`;
   return {
+    heading: `${label}: the ${b.title}`,
+    ask: "How many companies and groups lobbied on it?",
     bill: {
       label,
       title: b.title,
@@ -117,38 +77,48 @@ export function noFakesStory(): LearnStory {
       summary: b.summary,
       gloss: b.gloss,
       url: b.url,
-      namesakes: listWords(b.namesakes.map((n) => billLabel(n.type, n.number))),
+      scope: [`Four bills in this Congress are called the NO FAKES Act. This story follows ${label} only: ${listWords(b.namesakes.map((n) => billLabel(n.type, n.number)))} are left out, and a form counts only when it names ${label}.`],
       latestAction: `${dateWords(b.latestAction.date)}: “${b.latestAction.text}”`,
       checked: dateWords(data.retrieved),
     },
+    noBill: null,
+    empty: null,
     guesses: GUESSES,
     count: {
       names,
+      unit: "company and group names",
       forms: reports.length,
-      months: monthsPhrase(reports.map((r) => r.period)) ?? "",
+      months: allMonths,
       how: `Counted by the name written on each of ${reports.length.toLocaleString("en-US")} lobbying forms that name ${label}. A group listed under two names counts twice, so the number of groups may be a little lower.`,
       source: ldaPrintUrl(newest.uuid),
+      shown: null,
+      lead: `Forms that name ${label}, ${allMonths}, include some names you may know:`,
     },
     featured: data.featured.map(nameLink),
     inHouse: nameLink(data.inHouse),
+    hired: null,
     thread: {
       client: t.client,
       short: t.short,
       firm: t.firm,
       amount,
+      under: "paid to the firm",
       sentence: summarySentence("client", t.short, rows, panelFacts(rows, "client")),
-      box: plainText(`${amount} income, on the 1 filing shown here`, { bill: false }),
+      box: plainText(official, { bill: false }),
+      boxOfficial: official,
       caveat: `That covers all the lobbying ${t.firm} did for ${t.short} ${months}, not just ${label}. The form lists these topics together and does not say how much went to any one of them:`,
       activity: t.activity,
       posted: dateWords(t.posted),
       url: ldaPrintUrl(t.uuid),
     },
     unknowns: { contacted: listWords(t.contacted.map(bodyWords)) },
+    search: { href: `/?q=${encodeURIComponent(question)}`, label: "Search the records yourself" },
   };
 }
 
 /** Every sentence the story puts on a screen, for the wording checks. */
-export const storyText = (s: LearnStory): string[] => [
-  s.bill.line, s.bill.summary, s.bill.gloss, s.bill.latestAction, s.count.how, verdict(s, 20),
-  s.thread.sentence, s.thread.box, s.thread.caveat, s.unknowns.contacted,
-];
+export const storyText = (s: LearnStory): string[] =>
+  [
+    s.heading, s.ask, s.noBill, s.empty, s.bill?.line, s.bill?.summary, s.bill?.gloss, s.bill?.latestAction, ...(s.bill?.scope ?? []),
+    s.count.how, s.count.shown, s.count.lead, verdict(s, 20), s.thread?.sentence, s.thread?.box, s.thread?.caveat, s.unknowns.contacted,
+  ].filter((x): x is string => typeof x === "string");

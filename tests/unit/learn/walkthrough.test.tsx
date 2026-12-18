@@ -24,9 +24,9 @@ describe("1 GUESS", () => {
   it("names the bill from its record, says which of the four NO FAKES bills it is, and asks for a guess with three buttons", () => {
     toStep(1);
     expect(heading().textContent).toBe("S. 1367: the NO FAKES Act of 2025");
-    expect(document.body.textContent).toContain(story.bill.gloss);
-    expect(document.body.textContent).toContain(story.bill.summary);
-    expect(document.body.textContent).toContain(story.bill.line);
+    expect(document.body.textContent).toContain(story.bill!.gloss);
+    expect(document.body.textContent).toContain(story.bill!.summary);
+    expect(document.body.textContent).toContain(story.bill!.line);
     expect(document.body.textContent).toContain("H.R. 2794, S. 4591 and H.R. 8915");
     expect(screen.getByText("How many companies and groups lobbied on it?")).toBeTruthy();
     for (const g of ["About 5", "About 20", "About 60"]) expect(screen.getByRole("button", { name: g })).toBeTruthy();
@@ -52,7 +52,7 @@ describe("3 HOW", () => {
     toStep(3);
     expect(heading().textContent).toMatch(/hire a lobbying firm/i);
     expect(document.body.textContent).toContain("ASCAP hired a lobbying firm, THORN RUN PARTNERS.");
-    expect(screen.getByRole("link", { name: story.inHouse.name }).getAttribute("href")).toBe(story.inHouse.url);
+    expect(screen.getByRole("link", { name: story.inHouse!.name }).getAttribute("href")).toBe(story.inHouse!.url);
     expect(boxes()).toContain("firm");
   });
 });
@@ -60,11 +60,11 @@ describe("3 HOW", () => {
 describe("4 HOW MUCH", () => {
   it("says what the firm reported, that it covers the whole form, and links the form", () => {
     toStep(4);
-    expect(screen.getByText(story.thread.sentence)).toBeTruthy();
-    expect(screen.getByText(story.thread.caveat)).toBeTruthy();
-    expect(screen.getByText(`“${story.thread.activity}”`)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /See the government form/ }).getAttribute("href")).toBe(story.thread.url);
-    expect(within(map()).getByText(story.thread.box)).toBeTruthy();
+    expect(screen.getByText(story.thread!.sentence)).toBeTruthy();
+    expect(screen.getByText(story.thread!.caveat)).toBeTruthy();
+    expect(screen.getByText(`“${story.thread!.activity}”`)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /See the government form/ }).getAttribute("href")).toBe(story.thread!.url);
+    expect(within(map()).getByText(story.thread!.box!)).toBeTruthy();
   });
 });
 
@@ -73,7 +73,7 @@ describe("5 WHAT WE DON'T KNOW", () => {
     toStep(5);
     for (const h of ["Which side", "What was said", "Whether it made a difference"]) expect(screen.getByRole("heading", { level: 3, name: h })).toBeTruthy();
     expect(document.body.textContent).toContain(story.unknowns.contacted);
-    expect(document.body.textContent).toContain(story.bill.latestAction);
+    expect(document.body.textContent).toContain(story.bill!.latestAction);
     const go = screen.getByRole("link", { name: "Search the records yourself" });
     // Names the bill unambiguously (the owner's S. 1367 bug): its short title and its number, which the server reads as the current Congress.
     expect(go.getAttribute("href")).toBe(`/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`);
