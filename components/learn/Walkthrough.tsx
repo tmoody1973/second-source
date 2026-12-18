@@ -27,9 +27,11 @@ type Props = {
   title?: string;
   /** Drawn under the header, above the steps: the /learn page's topic box (32c). */
   top?: ReactNode;
+  /** False while the topic box lists other bills (Task 30b, h): the steps of the story on screen would read as an answer. */
+  steps?: boolean;
 };
 
-export function Walkthrough({ story, onClose, title = "How lobbying works, on one real bill", top }: Props) {
+export function Walkthrough({ story, onClose, title = "How lobbying works, on one real bill", top, steps = true }: Props) {
   const [step, setStep] = useState(1);
   const [guess, setGuess] = useState<number | null>(null);
   // A new story (a bill picked on /learn) starts again at step 1, while `top`, the topic box, keeps its own state.
@@ -85,6 +87,15 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
       )}
     </header>
   );
+
+  if (!steps) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-ground text-bone">
+        {header}
+        {top}
+      </div>
+    );
+  }
 
   if (story.empty) {
     return (

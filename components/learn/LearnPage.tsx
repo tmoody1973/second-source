@@ -9,12 +9,14 @@ import { Walkthrough } from "./Walkthrough";
 
 export function LearnPage({ initial, initialLabel }: { initial: LearnStory; initialLabel: string }) {
   const [shown, setShown] = useState({ story: initial, label: initialLabel, n: 0 });
+  const [choosing, setChoosing] = useState(false); // a topic's bills are listed: the story's steps step aside (Task 30b, h)
   const picked = shown.n > 0;
   return (
     <Walkthrough
       story={shown.story}
       title={picked ? `How lobbying works, on ${shown.label}` : undefined}
-      top={<TopicPicker showing={shown.label} onStory={(story, label) => setShown((s) => ({ story, label, n: s.n + 1 }))} />}
+      steps={!choosing}
+      top={<TopicPicker showing={shown.label} onChoosing={setChoosing} onStory={(story, label) => setShown((s) => ({ story, label, n: s.n + 1 }))} />}
     />
   );
 }

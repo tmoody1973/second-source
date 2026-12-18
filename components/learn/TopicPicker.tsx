@@ -85,7 +85,8 @@ const useTopicParam = (): string =>
   useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("topic")?.trim().slice(0, 120) ?? "", () => "");
 
 /** A topic typed on the home screen arrives as /learn?topic=… and is searched once on arrival. `showing`: the bill on screen now. */
-export function TopicPicker({ onStory, showing }: { onStory: (story: LearnStory, label: string) => void; showing: string }) {
+/** `onChoosing`: told whether a topic's answer is on screen, so the page hides the story it would otherwise seem to answer. */
+export function TopicPicker({ onStory, showing, onChoosing }: { onStory: (story: LearnStory, label: string) => void; showing: string; onChoosing?: (choosing: boolean) => void }) {
   const param = useTopicParam();
   const [state, setState] = useState<State>({ kind: "start" });
   const [typed, setTyped] = useState<string | null>(null);
@@ -120,6 +121,8 @@ export function TopicPicker({ onStory, showing }: { onStory: (story: LearnStory,
   };
 
   const answer = view.kind === "found" || view.kind === "loading" || view.kind === "failed" ? view.answer : undefined;
+  const choosing = view.kind === "searching" || answer !== undefined;
+  useEffect(() => onChoosing?.(choosing), [choosing, onChoosing]);
   return (
     <section aria-label="Pick any topic" className="flex flex-col gap-4 border-b border-rule px-6 py-5 lg:px-12">
       <form
@@ -155,6 +158,11 @@ export function TopicPicker({ onStory, showing }: { onStory: (story: LearnStory,
         {view.kind === "failed" ? <p role="alert" className="m-0 text-[15px]">{view.message}</p> : null}
       </div>
       {answer ? <Answer answer={answer} onPick={(b) => void pick(b, answer)} busy={view.kind === "loading" ? view.bill.id : null} /> : null}
+      {choosing && view.kind !== "loading" ? (
+        <button type="button" onClick={() => setState({ kind: "idle" })} className={`min-h-11 self-start text-[13px] ${LINK}`}>
+          Back to the walkthrough of {showing}
+        </button>
+      ) : null}
     </section>
   );
 }

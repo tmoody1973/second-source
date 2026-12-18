@@ -45,7 +45,9 @@ describe("Type any topic", () => {
     expect(item.textContent).toContain("Latest action, December 1, 2026: Referred to the House Committee on Energy and Commerce.");
     expect(within(item).getByRole("link", { name: "Read H.R. 10227 (119th) on Congress.gov" }).getAttribute("href")).toBe("https://www.congress.gov/bill/119th-congress/house-bill/10227");
     expect(screen.getByText(/Congress\.gov did not answer for 1 more/)).toBeTruthy();
-    expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025"); // nothing changes until a pick
+    // Task 30b (h): while bills are listed the old story's steps are not drawn under them; nothing is taught until a pick
+    expect(screen.queryByRole("main")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Steps" })).toBeNull();
     await expectNoAxeViolations(container);
     fireEvent.click(within(item).getByRole("button", { name: "Walk through H.R. 10227" }));
     await waitFor(() => expect(h2().textContent).toBe("H.R. 10227: Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026"));
@@ -84,6 +86,16 @@ describe("Type any topic", () => {
     expect(await screen.findByText(/^Could not check\. GovInfo's bill search did not answer just now/)).toBeTruthy();
     typeTopic("insulin");
     expect((await screen.findByRole("alert")).textContent).toBe("You've used today's free answers. They reset at midnight Eastern.");
+    await waitFor(() => expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025")); // no bills listed: the story is back
+  });
+
+  it("Back to the walkthrough puts the story on screen back, as it was (Task 30b, h)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => reply(OK)));
+    render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    typeTopic("insulin");
+    await screen.findByRole("list", { name: "Did you mean one of these?" });
+    fireEvent.click(screen.getByRole("button", { name: "Back to the walkthrough of S. 1367" }));
+    expect(screen.queryByRole("list", { name: "Did you mean one of these?" })).toBeNull();
     expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025");
   });
 
