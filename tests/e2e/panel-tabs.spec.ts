@@ -52,7 +52,7 @@ test("tabs: only those with content, a real tablist, keyboard operable", async (
   await openHogan(page);
   const tabs = page.getByRole("tab");
   const names = await tabs.allTextContents();
-  expect(names.filter((n) => n !== "Outside the filings")).toEqual(["Overview", "Clients", "Timeline", "Leads (2)", "Sources"]); // the web tab only with web keys
+  expect(names.filter((n) => n !== "Outside the filings")).toEqual(["Overview", "Clients", "Timeline", "Leads (7)", "Sources"]); // the web tab only with web keys; 2 leads the model wrote and 5 dropped ones the server added (rules I7)
   await expect(page.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Overview" }).focus();
   await page.keyboard.press("ArrowRight");
@@ -65,7 +65,7 @@ test("tabs: only those with content, a real tablist, keyboard operable", async (
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Leads (2)" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Leads (7)" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Overview" }).click();
   const panel = await page.getByRole("complementary", { name: "Side panel" }).boundingBox();
   expect(panel?.width).toBe(480);
