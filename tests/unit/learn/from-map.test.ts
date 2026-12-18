@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { billCard } from "@/lib/bill/card";
-import { investigationInput, readBillCard } from "@/lib/learn/from-map";
+import { investigationInput, readBillCard, walkBillOf } from "@/lib/learn/from-map";
 import { walkStory } from "@/lib/learn/walk";
 import { billCardStatement } from "@/lib/panel/statements";
 import { getBill, type CongressBill } from "@/lib/sources/congress";
@@ -69,6 +69,11 @@ describe("with the server's bill card, the search's cut and boxes left off", () 
     expect(story.bill?.line).toBe('S. 1367 is a bill in the 119th Congress titled "NO FAKES Act of 2025". A proposed law. Not passed yet.');
     expect(story.bill?.latestAction).toMatch(/^April 9, 2025: “Read twice and referred to the Committee on the Judiciary/);
     expect(story.count.shown).toBe("These are 5 of the 277 forms on record that name S. 1367, so more organizations may have lobbied on it. 2 more boxes were left off the map.");
+  });
+
+  it("dates the bill's check by the day in Washington, not in UTC", async () => {
+    const card = billCard({ nodeId: "bill:s1367-119", result: { status: "ok", bill: await s1367(), fetchedAt: "2026-12-18T00:50:00.000Z" }, lobbying: { status: "ok", rows: [], searched: [] }, today: TODAY });
+    expect(walkBillOf(card, "bill:s1367-119")?.read).toBe("2026-12-17");
   });
 });
 

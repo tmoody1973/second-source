@@ -76,6 +76,9 @@ export function readBillCard(text: string): BillTimelineProps | null {
   }
 }
 
+/** YYYY-MM-DD in Washington: a record read at 8 pm Eastern was read that day, not the next UTC one. */
+const EASTERN = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+
 /** The bill as the walkthrough reads it, from the server's card: its record's title, summary, actions and the day it was read. */
 export function walkBillOf(card: BillTimelineProps, nodeId: string): WalkBill | null {
   const ref = nodeId.startsWith("bill:") ? parseBillId(nodeId.slice(5)) : null;
@@ -100,7 +103,7 @@ export function walkBillOf(card: BillTimelineProps, nodeId: string): WalkBill | 
     summary: ok ? (card.summary?.text ?? null) : null,
     latest: ok ? latest : null,
     actions: ok && t ? dated.map((d) => ({ text: d.text })) : null,
-    read: card.bill.fetchedAt?.slice(0, 10) ?? null,
+    read: card.bill.fetchedAt ? EASTERN.format(new Date(card.bill.fetchedAt)) : null,
   };
 }
 
