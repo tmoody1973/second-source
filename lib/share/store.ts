@@ -37,8 +37,10 @@ export async function createShare(db: Db, owner: string, investigationId: string
   const log = await readLog(db, owner, investigationId);
   if (log === null) return { status: "not_found" };
   if (log.segments.length === 0) return { status: "empty" };
-  const snapshot: Snapshot = { v: 1, question: log.question, bill: billOf(log.segments), segments: log.segments };
-  const bytes = Buffer.byteLength(JSON.stringify(snapshot));
+  // A NearMatch statement names its investigation; the copy never does (a link runs no tool, so it needs no id).
+  const text = JSON.stringify({ v: 1, question: log.question, bill: billOf(log.segments), segments: log.segments } satisfies Snapshot).replaceAll(investigationId, "saved");
+  const snapshot = JSON.parse(text) as Snapshot;
+  const bytes = Buffer.byteLength(text);
   if (bytes > MAX_SHARE_BYTES) return { status: "too_large" };
   const id = newShareId();
   await db.insert(shares).values({ id, investigationId, snapshot, bytes });

@@ -89,8 +89,11 @@ describe("POST /api/share", () => {
   it("the copy holds no guest id, no network key, no spend and no investigation id", async () => {
     const g = guest();
     const { id } = await asked(g);
+    // A NearMatch statement carries its investigation's id; the copy must not.
+    await appendLog(db, { investigationId: id, kind: "panel", nodeId: "client:1", person: "reporter", events: [{ type: "statements", target: "panel", text: `m = NearMatch("${id}", {nodeId: "client:1", label: "A"}, {nodeId: "client:2", label: "B"}, [], [], "name_only")` }], startedAt: new Date() });
     const { id: shareId } = (await (await share(g, id)).json()) as { id: string };
     const text = JSON.stringify(await readShare(db, shareId));
+    expect(text).toContain("NearMatch(");
     expect(text).not.toContain(g);
     expect(text).not.toContain("guest:");
     expect(text).not.toContain("net:");
