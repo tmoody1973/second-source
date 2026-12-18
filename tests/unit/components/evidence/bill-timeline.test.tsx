@@ -188,14 +188,15 @@ describe("BillTimeline", () => {
   // The CHIPS run (2026-12-17): lda.gov too busy to answer every page. The bars count what was read, the card says plainly
   // how much was not, and nothing on it reads as the whole count.
   it("lda.gov too busy to finish: bars of what was read, and how much was not, in both wordings", () => {
-    const busy = { read: 300, of: 1770, unanswered: 2, unchecked: 5 };
+    const busy = { read: 300, of: 1770, searches: 1, unanswered: 2, unchecked: 5 };
     for (const plain of [false, true]) {
       cleanup();
       draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy }, today: "2026-12-17" }), plain);
       const fig = screen.getByRole("figure");
       expect(screen.getByRole("list", { name: /forms per quarter/i })).toBeTruthy();
       const note = within(fig).getByRole("note").textContent ?? "";
-      expect(note).toMatch(/read 300 of 1,770/i);
+      expect(note).toMatch(/one search/i); // read/of are that search's own results, not every search's
+      expect(note).toMatch(/300 of (its )?1,770/i);
       expect(note).toMatch(/lda\.gov was busy/i);
       expect(note).toMatch(/2 searches/);
       expect(note).toMatch(/5 /);
@@ -206,10 +207,10 @@ describe("BillTimeline", () => {
   });
 
   it("lda.gov too busy and nothing read names the bill: never 'no records found'", () => {
-    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [], searched: SEARCHED, busy: { read: 25, of: 508 } }, today: "2026-12-17" }), false);
+    draw(billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: [], searched: SEARCHED, busy: { read: 25, of: 508, searches: 1 } }, today: "2026-12-17" }), false);
     const text = screen.getByRole("figure").textContent ?? "";
     expect(text).not.toMatch(/no records found/i);
-    expect(text).toMatch(/read 25 of 508/i);
+    expect(text).toMatch(/25 of (its )?508/i);
   });
 
   it("no filing on record names the bill: says so and draws no bars", () => {

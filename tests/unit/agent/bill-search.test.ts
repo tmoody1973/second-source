@@ -266,7 +266,7 @@ describe("a bill search that lda.gov is too busy to answer in full", () => {
     };
     const { billFilings } = await import("@/lib/agent/tools");
     const r = await billFilings([{ type: "s", number: 1367, congress: 119 }], deps);
-    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", read: 25, of: 69 });
+    expect(r.result.status === "ok" && r.result.truncated).toMatchObject({ reason: "source_busy", read: 25, of: 69, searches: 1 });
   });
 
   it("every search unanswered is could not check: nothing was read", async () => {

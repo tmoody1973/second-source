@@ -110,7 +110,8 @@ describe("results cut short", () => {
   });
   // The CHIPS run (2026-12-17): lda.gov too busy to answer every page. The walkthrough says it read only part.
   it("lda.gov busy: says part was read and never gives a count as the whole; nothing read is could not check, not no records", () => {
-    expect(walkStory(base({ busy: { read: 50, of: 508 } })).count.shown).toBe("lda.gov was busy, so the app read 50 of 508 search results for S. 1367 and the rest were not read. More organizations may have lobbied on it.");
+    expect(walkStory(base({ busy: { read: 50, of: 69, searches: 1 } })).count.shown).toBe("lda.gov was busy partway through one search for S. 1367, so the app read 50 of its 69 results and the rest were not read. More organizations may have lobbied on it.");
+    expect(walkStory(base({ busy: { read: 75, of: 130, searches: 2 } })).count.shown).toBe("lda.gov was busy partway through 2 searches for S. 1367, so the app read 75 of their 130 results and the rest were not read. More organizations may have lobbied on it.");
     expect(walkStory(base({ busy: {} })).count.shown).toBe("lda.gov was busy, so the app read only part of the search results for S. 1367 and the rest were not read. More organizations may have lobbied on it.");
     expect(walkStory(base({ rows: [], busy: {}, none: "could_not_check" })).empty).toMatch(/^Could not check\./);
   });

@@ -90,6 +90,8 @@ export const billTimelineProps = z.object({
           .object({
             read: z.number().int().min(0).optional(),
             of: z.number().int().min(0).optional(),
+            /** How many searches read and of add up: the ones lda.gov stopped answering partway. */
+            searches: z.number().int().min(1).optional(),
             unanswered: z.number().int().min(1).optional(),
             unchecked: z.number().int().min(1).optional(),
           })

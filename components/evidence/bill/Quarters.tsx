@@ -41,11 +41,19 @@ const num = (n: number): string => n.toLocaleString("en-US");
 
 /** lda.gov was too busy to answer every page (the CHIPS run, 2026-12-17): what was read, what was not, and that the full count
  * is not known. Never worded as the whole record. */
-function busyNote(b: Busy, bill: string, terms: string, plain: boolean): string {
-  const read = b.read !== undefined && b.of !== undefined ? (plain ? `The app read ${num(b.read)} of ${num(b.of)} search results` : `Read ${num(b.read)} of ${num(b.of)} search results`) : plain ? "The app read part of the search results" : "Read part of the search results";
-  const searches = b.unanswered ? (plain ? `; ${b.unanswered} searches got no answer` : `; ${b.unanswered} searches were not answered`) : "";
-  const amended = b.unchecked ? (plain ? `; for ${b.unchecked} groups of forms, later corrections were not checked` : `; amendments were not looked up for ${b.unchecked} report groups`) : "";
-  return `${read} for ${terms} before lda.gov was busy${searches}${amended}. The counts are of what was read; the full count is not known. Open this panel again to read the rest.`;
+function busyNote(b: Busy, terms: string, plain: boolean): string {
+  const n = b.searches ?? 1;
+  const which = n === 1 ? "one search" : `${n} searches`;
+  const parts = [
+    b.read !== undefined && b.of !== undefined
+      ? plain
+        ? `lda.gov was busy partway through ${which}: the app read ${num(b.read)} of ${n === 1 ? "its" : "their"} ${num(b.of)} results`
+        : `lda.gov was busy partway through ${which}: ${num(b.read)} of ${n === 1 ? "its" : "their"} ${num(b.of)} results were read`
+      : "lda.gov was busy and part of the results were not read",
+    ...(b.unanswered ? [plain ? `${b.unanswered} searches got no answer` : `${b.unanswered} searches were not answered`] : []),
+    ...(b.unchecked ? [plain ? `for ${num(b.unchecked)} groups of forms, later corrections were not checked` : `amendments were not looked up for ${num(b.unchecked)} report groups`] : []),
+  ];
+  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}. The counts are of what was read; the full count is not known. Open this panel again to read the rest.`;
 }
 
 export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bill: string; congress: number }) {
@@ -111,7 +119,7 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
         <p className="text-[13px]">{lobbying.counted === 0 ? (plain ? `None of the forms read so far names ${bill}.` : `No filing read so far names ${bill}.`) : plain ? "None of these forms names a quarter." : "No filing here names a quarter."}</p>
       )}
       {lobbying.busy ? (
-        <p role="note" className="text-[13px] text-bone">{busyNote(lobbying.busy, bill, terms, plain)}</p>
+        <p role="note" className="text-[13px] text-bone">{busyNote(lobbying.busy, terms, plain)}</p>
       ) : (
         <p className={NOTE}>{coverage}</p>
       )}

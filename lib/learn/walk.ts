@@ -40,7 +40,7 @@ export type WalkInput = {
   /** The search sent back only its first N filings. */
   readonly searchCut: number | null;
   /** lda.gov was too busy to answer every page: search results read of those listed, when known (the CHIPS run, 2026-12-17). */
-  readonly busy?: { readonly read?: number; readonly of?: number } | null;
+  readonly busy?: { readonly read?: number; readonly of?: number; readonly searches?: number } | null;
   /** Boxes the map left off (its cap). */
   readonly leftOff: number;
   /** Other bills on the map, by label. */
@@ -156,7 +156,7 @@ function shownText(i: WalkInput, forms: number, bill: string | null): string | n
   const what = bill ? ` for ${bill}` : "";
   const busy = i.busy
     ? i.busy.read !== undefined && i.busy.of !== undefined
-      ? `lda.gov was busy, so the app read ${i.busy.read.toLocaleString("en-US")} of ${i.busy.of.toLocaleString("en-US")} search results${what} and the rest were not read. More organizations may have lobbied on it.`
+      ? `lda.gov was busy partway through ${(i.busy.searches ?? 1) === 1 ? "one search" : `${i.busy.searches} searches`}${what}, so the app read ${i.busy.read.toLocaleString("en-US")} of ${(i.busy.searches ?? 1) === 1 ? "its" : "their"} ${i.busy.of.toLocaleString("en-US")} results and the rest were not read. More organizations may have lobbied on it.`
       : `lda.gov was busy, so the app read only part of the search results${what} and the rest were not read. More organizations may have lobbied on it.`
     : null;
   const parts = [

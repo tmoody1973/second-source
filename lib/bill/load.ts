@@ -90,7 +90,7 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
 }
 
 const busyOf = (t: Truncated): BusyRead => ({
-  ...(t.read !== undefined && t.of !== undefined ? { read: t.read, of: t.of } : {}),
+  ...(t.read !== undefined && t.of !== undefined ? { read: t.read, of: t.of, searches: t.searches ?? 1 } : {}),
   ...(t.unanswered ? { unanswered: t.unanswered } : {}),
   ...(t.unchecked ? { unchecked: t.unchecked } : {}),
 });

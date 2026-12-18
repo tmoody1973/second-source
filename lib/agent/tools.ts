@@ -214,7 +214,7 @@ function partOf(answered: readonly SourceResult<LdaFiling>[], unanswered: number
   return {
     fetched,
     reason: busy ? "source_busy" : "page_cap",
-    ...(cut.length > 0 && read !== undefined && of !== undefined ? { read, of } : {}),
+    ...(cut.length > 0 && read !== undefined && of !== undefined ? { read, of, searches: cut.length } : {}),
     ...(unanswered > 0 ? { unanswered } : {}),
     ...(unchecked > 0 ? { unchecked } : {}),
   };

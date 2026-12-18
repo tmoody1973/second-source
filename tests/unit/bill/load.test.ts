@@ -100,7 +100,7 @@ describe("billLoader", () => {
   it("lda.gov too busy to finish: counted from what was read, with how much was not", async () => {
     const part = async () => ({ status: "ok" as const, rows: [filing(1, 2026, 3, 1377), filing(2, 2026, 4, 1377)], fetchedAt: "x", truncated: { fetched: 2, reason: "source_busy" as const, read: 50, of: 508 } });
     const r = await billLoader({ db, sources: sources(bill("1377"), part) })("bill:s1377-119");
-    expect(r?.lobbying).toMatchObject({ status: "ok", busy: { read: 400, of: 4064 } }); // 8 searches, each read 50 of 508
+    expect(r?.lobbying).toMatchObject({ status: "ok", busy: { read: 400, of: 4064, searches: 8 } }); // 8 searches, each read 50 of 508
     if (r?.lobbying.status !== "ok") return;
     expect(r.lobbying.rows).toHaveLength(2);
   });

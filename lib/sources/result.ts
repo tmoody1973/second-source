@@ -35,4 +35,6 @@ export type Truncated = {
   of?: number;
   unanswered?: number;
   unchecked?: number;
+  /** How many searches `read` and `of` add up: the ones cut short, not every search sent. */
+  searches?: number;
 };
