@@ -39,6 +39,9 @@ import { TopBar } from "./TopBar";
 import { ASK_LIMIT } from "@/components/controls/AskBox";
 import { Working } from "./Working";
 import { EXAMPLES } from "@/lib/examples";
+import { congressOf } from "@/lib/sources/lda";
+import { useActPick } from "@/lib/workspace/use-act-pick";
+import { ActPicker } from "./ActPicker";
 
 const recordFor = (ref: string): RecordLookup | null => {
   const url = recordUrl(ref);
@@ -219,6 +222,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
     requestAnimationFrame(() => walkRef.current?.focus());
   }, []);
   const away = expanded || walking;
+  // A question that names an act or a topic is resolved to real bills first, and the person picks one (no model call).
+  const acts = useActPick(inv.ask);
 
   return (
     <RecordProvider value={records}>
@@ -226,7 +231,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
         <div inert={away} className="contents">
           <TopBar
             initialQuestion={question}
-            onAsk={inv.ask}
+            onAsk={acts.onAsk}
             person={inv.person}
             onPerson={inv.setPerson}
             codeOpen={codeOpen}
@@ -261,6 +266,9 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             ) : null}
             <div className="relative min-h-0 flex-1">
             {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
+            {acts.pick && !saved ? (
+              <ActPicker pick={acts.pick} plain={mapWords.plain} current={congressOf(new Date().getUTCFullYear())} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
+            ) : null}
             {inv.map === "" ? (
               <div className="absolute bottom-5 left-6"><Legend /></div>
             ) : (

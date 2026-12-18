@@ -1,8 +1,9 @@
 // Named-act search: real bills of every loaded Congress (117th to 119th, scripts/bills/load-bulk.mjs) whose titles hold a typed
 // phrase. Every title a bill has carried counts (popular, short titles of any version or portion, official), because a name
 // like "CHIPS and Science Act" is a popular title, not the display title. Postgres only: no model, no embeddings.
-// Order: an exact title match first, then bills whose titles hold every word, then those holding the phrase's rarest word,
-// then near spellings (pg_trgm). Within each, enacted laws first, then the closer text match, then the later Congress.
+// Order: an exact title match first, then bills whose titles hold every word, then those holding some, rare words counting
+// for more than common ones; then near spellings (pg_trgm). Ties go to enacted laws, then to bills more of whose titles hold
+// the words (a bill named for the topic carries it in every version's title), then the closer text match, then the later Congress.
 // Bills are never merged by name (rule 3): each candidate is one (congress, type, number), and a bill Congress.gov lists as
 // related to another candidate says so, side by side. Nothing found is "none", with the words no title holds (rule 5).
 import { and, desc, eq, or, sql, type SQL } from "drizzle-orm";
@@ -12,6 +13,7 @@ import { billUrl } from "@/lib/bill/card";
 import { billLabel, type BillRef } from "@/lib/sources/lda";
 
 export const MAX_CANDIDATES = 10;
+export { LOADED_FROM } from "./detect";
 
 export type BillMatch = "exact" | "all_words" | "some_words" | "near";
 export type BillCandidate = {
@@ -155,10 +157,3 @@ export async function searchBillTitles(db: Db, phrase: string): Promise<BillSear
   if (found.length === 0) return { status: "none", phrase, words, missing };
   return { status: "ok", phrase, words, bills: found };
 }
-
-/** For tests and the loader's report: whether any bill is loaded at all. */
-export async function billsLoaded(db: Db): Promise<boolean> {
-  const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(sql`(select 1 from ${bills} limit 1) as one`);
-  return (r?.n ?? 0) > 0;
-}
-
