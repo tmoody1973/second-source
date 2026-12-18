@@ -57,6 +57,26 @@ describe("POST /api/ask: the asked-about bill", () => {
   });
 });
 
+// Quality review 4: completing the map failed after the model had answered in full. The answer stood, was charged, and was then
+// told "could not be completed" with the map finished a second time and the reply's checks skipped.
+describe("POST /api/ask: completing the map fails after a full reply", () => {
+  it("no error is shown, the map is finished once, and the reply is still checked; the turn is charged", async () => {
+    const session: SessionFn = async function* (req) {
+      req.onBill?.({ congress: 119, type: "s", number: 1368 }); // not cached: reading its record throws below
+      yield REPLY;
+    };
+    const sources = {
+      searchFilings: async () => ({ status: "none" as const, fetchedAt: "x" }), getFiling: async () => ({ status: "none" as const, fetchedAt: "x" }),
+      getBill: async () => { throw new Error("database gone"); }, getReceipts: async () => ({ status: "none" as const, fetchedAt: "x" }),
+    };
+    const es = await events(await post(db, session, FIRST, { sources }));
+    expect(es.some((e) => e.type === "error")).toBe(false);
+    expect(es.filter((e) => e.type === "done")).toHaveLength(1);
+    expect(mapText(es)).toContain('MapNode("client:155665"');
+    expect(es.some((e) => e.type === "statements" && e.target === "panel" && /TextBlock\("A record-based sentence\."\)/.test(e.text))).toBe(true);
+  });
+});
+
 describe("POST /api/ask: a bare bill number (the owner's S. 1367 bug)", () => {
   const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on S. 1367?" } as const;
   const WITH_OTHER_BILLS = [

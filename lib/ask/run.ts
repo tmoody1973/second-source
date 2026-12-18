@@ -402,8 +402,9 @@ async function* finishMap(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent
   try {
     yield* completeMap(t, deps, bills, known, clock);
   } catch (e) {
-    if (why === null) throw e;
-    console.error(`ask: completing the map failed (${errorClass(e)})`); // the reply already failed: its notice still comes
+    // Never rethrown (quality review 4): after a full reply, the answer stands and its checks still run; after a failed one, its
+    // own notice comes. Either way the map keeps what was drawn and finishMap runs once.
+    console.error(`ask: completing the map failed (${errorClass(e)})`);
   }
   if (drewNone && t.nodes.size > 0 && t.ranked) {
     const shown = (t.ranked.records ?? []).filter((r) => t.nodes.has(`client:${r.id}`)).length;
