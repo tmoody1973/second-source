@@ -8,7 +8,7 @@ import { useCallTool } from "@/components/testing/tool-context";
 import { BTN } from "@/components/testing/style";
 import type { CheckState } from "@/lib/web/compare";
 import type { CheckReply } from "@/lib/web/tools";
-import { readFooter } from "./footer";
+import { capturedAt, readFooter } from "./footer";
 
 export type WebBox = { nodeId?: string; leadId?: string };
 
@@ -55,12 +55,14 @@ function Rows({ reply }: { reply: CheckReply }) {
 
 function Result({ reply }: { reply: CheckReply }) {
   const footer = <p className={NOTE}>{readFooter(reply.ran, reply.ms, reply.status === "ok")}</p>;
+  const saved = reply.savedAt ? <p className={NOTE}>{`Read ${capturedAt(reply.savedAt)}. This is that saved reading, not a new one.`}</p> : null;
   if (reply.status === "unreadable") {
     return (
       <div className="flex flex-col gap-1">
         <p className="m-0 text-[13px] font-semibold text-bone">Could not open this article</p>
         <p className={NOTE}>The page did not load for the readers, or was not the article. Open the link to read it yourself.</p>
         {footer}
+        {saved}
       </div>
     );
   }
@@ -76,6 +78,7 @@ function Result({ reply }: { reply: CheckReply }) {
       {checked ? <p className={NOTE}>{checked}</p> : null}
       <p className={NOTE}>Not in these records means only that the filings held here do not show it.</p>
       {footer}
+      {saved}
     </div>
   );
 }

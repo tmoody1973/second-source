@@ -62,6 +62,26 @@ describe("CoverageList", () => {
     expect(screen.queryByRole("button", { name: "Has this been reported?" })).toBeNull();
   });
 
+  it("a saved search shows the day and time it ran, and says no new call was made (Task 28)", async () => {
+    const { tools } = stubTools({ web_coverage: () => coverage({ savedAt: "2026-12-17T21:04:00.000Z" }) });
+    renderTesting(<CoverageList nodeId={NODE} />, tools);
+    open();
+    expect(await screen.findByText("Searched with Exa via Monid · 7.7 s · $0.004 · searched Dec 17, 2026 at 21:04 UTC, a saved search, no new call")).toBeTruthy();
+  });
+
+  it("a saved article check shows when it was read; a new one shows no capture line (Task 28)", async () => {
+    const { tools } = stubTools({ web_coverage: () => coverage(), check_article: (a) => check(a.resultId === "id-0" ? { savedAt: "2026-12-17T21:05:00.000Z" } : {}) });
+    renderTesting(<CoverageList nodeId={NODE} />, tools);
+    open();
+    await screen.findByText("Web results");
+    const [first, second] = screen.getAllByRole("button", { name: /Check against the filings/ });
+    fireEvent.click(first!);
+    expect(await screen.findByText("Read Dec 17, 2026 at 21:05 UTC. This is that saved reading, not a new one.")).toBeTruthy();
+    fireEvent.click(second!);
+    await screen.findAllByText("The article says");
+    expect(screen.getAllByText(/This is that saved reading/)).toHaveLength(1);
+  });
+
   it("without Monid the footer does not say via Monid, and gives no price it was not told", async () => {
     const { tools } = stubTools({ web_coverage: () => coverage({ ran: { tool: "Exa", viaMonid: false, ms: 2100, costUsd: null, ok: true } }) });
     renderTesting(<CoverageList nodeId={NODE} />, tools);

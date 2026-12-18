@@ -87,6 +87,12 @@ describe("a saved copy's web results (Task 27)", () => {
     await expect(savedWeb([first, web, again]).tools.web_coverage!({ nodeId: "client:61115" })).resolves.toMatchObject({ status: "none" });
   });
 
+  it("an article check replayed from the copy carries when it was read, so an old reading is never shown as new (Task 28)", async () => {
+    const check = { status: "ok", domain: "cryptobriefing.com", rows: [], checked: null, ran: [], ms: 4100 };
+    const read: Segment = { ...tapPanel, web: [{ type: "web_reply", tool: "check_article", args: { nodeId: "client:61115", resultId: "r1" }, reply: check, at: "2026-12-17T20:05:00.000Z" }] };
+    await expect(savedWeb([first, read]).tools.check_article!({ nodeId: "client:61115", resultId: "r1" })).resolves.toEqual({ ...check, savedAt: "2026-12-17T20:05:00.000Z" });
+  });
+
   it("a lead's press counts for no box", () => {
     const lead: Segment = { ...tapPanel, web: [{ type: "web_reply", tool: "web_coverage", args: { leadId: "l1" }, reply: coverage, at: "2026-12-17T20:00:00.000Z" }] };
     expect(savedWeb([lead]).nodes.size).toBe(0);

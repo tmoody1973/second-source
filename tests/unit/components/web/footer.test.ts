@@ -1,6 +1,6 @@
 // The web footer shows only costs a service returned, and never a partial sum as the total (review, minor).
 import { describe, expect, it } from "vitest";
-import { readFooter, searchFooter } from "@/components/web/footer";
+import { capturedAt, readFooter, searchFooter } from "@/components/web/footer";
 
 const tf = { tool: "TinyFish" as const, viaMonid: true, ms: 14729, ok: false };
 const fc = { tool: "Firecrawl" as const, viaMonid: true, ms: 3000, ok: true };
@@ -20,5 +20,9 @@ describe("web footer costs", () => {
 
   it("no cost returned at all: no price", () => {
     expect(searchFooter({ tool: "Exa", viaMonid: false, ms: 2100, costUsd: null, ok: true })).toBe("Searched with Exa · 2.1 s");
+  });
+
+  it("a saved search's capture time carries its date, never the time alone (Task 28)", () => {
+    expect(capturedAt("2026-12-17T21:04:33.000Z")).toBe("Dec 17, 2026 at 21:04 UTC");
   });
 });

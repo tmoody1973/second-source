@@ -100,6 +100,13 @@ describe("MemberSaid", () => {
     expect(within(box).getByRole("region", { name: "News" }).textContent).toContain("Nothing is known yet: this is not the same as no news.");
   });
 
+  it("a saved search shows the day and time it ran, not the time alone (Task 28)", async () => {
+    const { tools } = stubTools({ member_said: () => reply({ savedAt: "2026-12-17T21:04:00.000Z" }) });
+    renderTesting(<MemberSaid m={M} />, tools);
+    press();
+    expect(await screen.findByText("Searched Dec 17, 2026 at 21:04 UTC. This is that saved search, not a new one.")).toBeTruthy();
+  });
+
   it("a post is shown as written, with its date and a link to it", async () => {
     const items = [{ text: "Recorded-shape test post naming the NO FAKES Act.", url: "https://x.com/ChrisCoons/status/1", date: "2025-05-01" }];
     const { tools } = stubTools({ member_said: () => reply({ posts: { ...reply().posts, status: "ok", items } }) });

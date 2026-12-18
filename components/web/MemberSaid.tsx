@@ -12,7 +12,7 @@ import type { MemberProfileProps } from "@/lib/openui/member-schema";
 import { usePlain } from "@/lib/plain/wording-context";
 import type { Ran, WebHit } from "@/lib/web/search";
 import type { SaidPost, SaidReply } from "@/lib/web/member";
-import { searchFooter } from "./footer";
+import { capturedAt, searchFooter } from "./footer";
 
 type State = { s: "idle" } | { s: "busy" } | { s: "done"; reply: SaidReply } | { s: "error"; message: string };
 
@@ -141,7 +141,7 @@ function Done({ reply, retry }: { reply: SaidReply; retry: () => void }) {
       <Posts p={reply.posts} bill={reply.bill} since={reply.since} />
       <Site s={reply.site} since={since} bill={reply.bill} />
       <News n={reply.news} since={since} />
-      {reply.savedAt ? <p className={NOTE}>{`Saved search from ${reply.savedAt.slice(11, 16)} UTC, no new call.`}</p> : null}
+      {reply.savedAt ? <p className={NOTE}>{`Searched ${capturedAt(reply.savedAt)}. This is that saved search, not a new one.`}</p> : null}
       {failed ? <button type="button" className={`${BTN} self-start`} onClick={retry}>Try again</button> : null}
       <p className={NOTE}>Shown as published, with the date and a link. Web results never become lines on the map.</p>
     </section>

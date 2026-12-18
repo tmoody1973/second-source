@@ -1,6 +1,13 @@
 // The footer words for a web call: which tool ran, whether Monid served it, the time, and only a cost the service returned.
 import type { Ran } from "@/lib/web/search";
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** When a saved search or reading ran, with its day: a saved reply is never shown with a bare time, which reads as today. */
+export function capturedAt(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(iso);
+  return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]} at ${m[4]} UTC` : iso;
+}
+
 export const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 export const dollars = (n: number): string => `$${n.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
 const via = (r: Ran) => `${r.tool}${r.viaMonid ? " via Monid" : ""}`;

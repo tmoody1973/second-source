@@ -33,7 +33,8 @@ export type CoverageReply = {
   /** Set when this reply was served from an earlier identical search: when that search ran. No new call was made. */
   savedAt: string | null;
 };
-export type CheckReply = { status: "ok" | "unreadable"; domain: string; rows: readonly CheckRow[]; checked: Comparison["checked"] | null; ran: Ran[]; ms: number };
+/** `savedAt`: set only on a saved copy's replay (lib/share/replay.ts), when the article was read. A live check has none. */
+export type CheckReply = { status: "ok" | "unreadable"; domain: string; rows: readonly CheckRow[]; checked: Comparison["checked"] | null; ran: Ran[]; ms: number; savedAt?: string | null };
 
 const SUBJECT_OF: Readonly<Record<string, SubjectKind>> = { registrant: "registrant", client: "client", lobbyist: "lobbyist", bill: "bill" };
 const TTL_MS = 6 * 3_600_000;

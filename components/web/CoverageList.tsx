@@ -9,7 +9,7 @@ import { useCallTool, useHasTool } from "@/components/testing/tool-context";
 import { BTN } from "@/components/testing/style";
 import type { CoverageReply } from "@/lib/web/tools";
 import { ArticleCheck, type WebBox } from "./ArticleCheck";
-import { searchFooter } from "./footer";
+import { capturedAt, searchFooter } from "./footer";
 
 type Hit = CoverageReply["results"][number];
 type State = { s: "idle" } | { s: "busy" } | { s: "done"; reply: CoverageReply } | { s: "error"; message: string };
@@ -34,7 +34,7 @@ function Item({ hit, box, canCheck }: { hit: Hit; box: WebBox; canCheck: boolean
 }
 
 function Done({ reply, box, canCheck, retry }: { reply: CoverageReply; box: WebBox; canCheck: boolean; retry: () => void }) {
-  const footer = reply.ran ? <p className={NOTE}>{searchFooter(reply.ran)}{reply.savedAt ? ` · saved search from ${reply.savedAt.slice(11, 16)} UTC, no new call` : ""}</p> : null;
+  const footer = reply.ran ? <p className={NOTE}>{searchFooter(reply.ran)}{reply.savedAt ? ` · searched ${capturedAt(reply.savedAt)}, a saved search, no new call` : ""}</p> : null;
   if (reply.status === "could_not_check") return <Failed message="The news search did not answer." retry={retry} footer={footer} />;
   if (reply.status === "no_name") return <p className={NOTE}>The filings held here give no name to search the news for.</p>;
   if (reply.status === "none") {

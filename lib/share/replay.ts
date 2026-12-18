@@ -66,7 +66,8 @@ export function savedWeb(segments: readonly Segment[]): { tools: ToolMap; caps: 
     const r = replies.get(webKey(tool, args));
     if (!r) throw new Error(NOT_SAVED);
     const reply = r.reply as Record<string, unknown>;
-    return "savedAt" in reply ? { ...reply, savedAt: reply.savedAt ?? r.at } : reply;
+    // Every saved reply says when it ran (Task 28): an old search or reading is never shown as a new one.
+    return { ...reply, savedAt: reply.savedAt ?? r.at };
   };
   return {
     tools: Object.fromEntries(WEB_TOOLS.filter(has).map((t) => [t, answer(t)])),
