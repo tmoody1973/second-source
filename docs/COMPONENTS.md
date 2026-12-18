@@ -74,7 +74,7 @@ Every node is the same square box with a 2px bone border, as in mockup 07; the k
 
 ## Evidence components
 
-Eighteen components show records in the side panel: eleven are built for the model to use, two are written only by the server, and five are planned. The model picks among the built ones by what the selected node is and what was asked.
+Nineteen components show records in the side panel: eleven are built for the model to use, three are written only by the server, and five are planned. The model picks among the built ones by what the selected node is and what was asked.
 
 | Component | Status | What it shows | Key properties | Used for | Records |
 | --- | --- | --- | --- | --- | --- |
@@ -96,6 +96,7 @@ Eighteen components show records in the side panel: eleven are built for the mod
 | `CouldNotCheck` | Built | The source did not answer, with the cause and a Retry; never used for no records | source, cause | Any screen | All |
 | `BillTimeline` | Built, server only | The bill card: number, title, Congress's summary, sponsor and co-sponsors, where it is in the process, and the lobbying forms that name it per quarter. Written by the server from the bill's Congress.gov record; never offered to the model | written by the server (`lib/bill/card.ts`) | Bill | Congress, lobbying |
 | `MemberProfile` | Built, server only | A sponsor or co-sponsor inside the bill card: photo, chamber, party, state, committees, official website and accounts | written by the server (`lib/member/card.ts`) | Bill | Congress, congress-legislators |
+| `CommitteeBoard` | Built, server only | One committee's seats against one company's money records: a table with employee gifts, the PAC's gifts and lobbyists' gifts in three columns never added, each figure opening its filings; a sort button per column (alphabetical stays the default); the PAC question with yes and no; shared joint committees, rows set apart, and "how this was counted" | written by the server (`lib/money/board`, `committeeBoardStatement`) | Committee | FEC, lobbying, congress-legislators |
 
 **Default screen by node kind**
 
@@ -310,11 +311,11 @@ Built and registered in Phase 1, by the group each is registered in:
 | Map | 3 | `MapCanvas`, `MapNode`, `MapLink` |
 | Evidence | 11 | `SourceChip`, `StatTile`, `Ledger`, `Timeline`, `FilingCard`, `Bars`, `CareerLine`, `PeerComparison`, `MemberCard`, `NoRecords`, `CouldNotCheck` |
 | Testing | 6 | `LeadCard`, `CheckSteps`, `VerdictChip`, `TierChip`, `NearMatch`, `EntityPicker` |
-| Server only | 3 | `BillTimeline`, `MemberProfile`, `CoverageList` |
+| Server only | 4 | `BillTimeline`, `MemberProfile`, `CommitteeBoard`, `CoverageList` |
 | Outputs | 1 | `CallSheet` |
 | Controls | 1 | `PersonSwitch` |
 | Layout | 4 | `Panel`, `Section`, `Stack`, `TextBlock` |
-| Total | 29 | |
+| Total | 30 | |
 
 Planned (not built in Phase 1), 20: `BranchCluster`, `PathView`, `MoneyFlow`, `StatementVsMoney`, `FilingDiff`, `Explainer`, `TargetBoard`, `ReconcileTable`, `DateRange`, `Threshold`, `MoneySourceToggle`, `CompanyListEditor`, `WatchForm`, `Memo`, `CitationList`, `OnePager`, `SelfAuditReport`, `QueueCard`, `ExportMenu`, `Storyboard`. The question box (`AskBox` in the plan) is built as the app's own input, not as an OpenUI component.
 
