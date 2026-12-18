@@ -92,6 +92,13 @@
       "when": 1797566575529,
       "tag": "0012_bills_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797609302079,
+      "tag": "0013_bill_embeddings",
+      "breakpoints": true
     }
   ]
 }

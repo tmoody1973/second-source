@@ -21,7 +21,8 @@ export function getDb(): Db {
 export async function createTestDb(): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { pg_trgm } = await import("@electric-sql/pglite/contrib/pg_trgm"); // migration 0012's trigram index needs it
-  const db = drizzlePglite({ client: new PGlite({ extensions: { pg_trgm } }), schema });
+  const { vector } = await import("@electric-sql/pglite-pgvector"); // migration 0013's halfvec column and HNSW index need it
+  const db = drizzlePglite({ client: new PGlite({ extensions: { pg_trgm, vector } }), schema });
   await migrate(db, { migrationsFolder: "drizzle" });
   // In tests `$client` is a PGlite, not a Neon Pool, and raw `db.execute()` results differ
   // (rowCount vs affectedRows). App code must use the query builder, never $client or raw result fields.

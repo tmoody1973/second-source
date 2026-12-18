@@ -4,6 +4,7 @@ import {
   check,
   date,
   foreignKey,
+  halfvec,
   index,
   integer,
   jsonb,
@@ -322,6 +323,33 @@ export const billTitles = pgTable(
     index("bill_titles_fts_idx").using("gin", sql`to_tsvector('english', ${t.title})`),
     // Trigram (pg_trgm, created at the top of the migration): near spellings of a title.
     index("bill_titles_trgm_idx").using("gin", t.title.op("gin_trgm_ops")),
+  ],
+);
+
+// One meaning vector per loaded bill (scripts/bills/embed-bills.mjs, migration 0013), so a topic typed in plain words ("AI voice
+// cloning") finds a bill whose titles say it differently ("digital replicas"). openai/text-embedding-3-small through AI Gateway,
+// shortened to 512 numbers and stored at half precision (halfvec): about a quarter of the space of the full 1,536 at full
+// precision, for a small loss in ranking (decision 052). `textHash`: the text embedded, hashed, so a reload that changes a
+// bill's titles embeds it again. Read only by lib/bills/search.ts, always joined to `bills`: a vector never stands for a bill
+// that is not a loaded record.
+export const EMBEDDING_DIMENSIONS = 512;
+export const billEmbeddings = pgTable(
+  "bill_embeddings",
+  {
+    congress: integer("congress").notNull(),
+    type: text("type").notNull(),
+    number: integer("number").notNull(),
+    embedding: halfvec("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+    textHash: text("text_hash").notNull(),
+    model: text("model").notNull(), // "openai/text-embedding-3-small@512"
+    embeddedAt: timestamp("embedded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.congress, t.type, t.number] }),
+    foreignKey({ columns: [t.congress, t.type, t.number], foreignColumns: [bills.congress, bills.type, bills.number], name: "bill_embeddings_bill_fk" }).onDelete("cascade"),
+    // HNSW (an index that finds the nearest vectors without reading every row), cosine distance: queries order by
+    // `embedding <=> query` to use it.
+    index("bill_embeddings_hnsw_idx").using("hnsw", t.embedding.op("halfvec_cosine_ops")),
   ],
 );
 
