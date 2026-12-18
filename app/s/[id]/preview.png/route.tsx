@@ -10,6 +10,7 @@ import { getDb } from "@/lib/db/client";
 import { BOX_H } from "@/lib/map/layout";
 import { previewCounts, previewMap } from "@/lib/share/preview";
 import { savedOn } from "@/lib/share/saved-on";
+import { withoutQuery } from "@/lib/share/canonical";
 import { readShare } from "@/lib/share/store";
 
 const SIZE = { width: 1200, height: 630 };
@@ -22,9 +23,11 @@ const FRAME = { x: 48, y: 236, w: 1104, h: 334 };
 const headingSize = (q: string) => (q.length <= 40 ? 52 : q.length <= 80 ? 40 : 32);
 const cut = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await connection(); // read at request time: a link can be deleted
+  const plain = withoutQuery(req); // one address, one cached picture (security review M4)
+  if (plain) return plain;
   const saved = await readShare(getDb(), id);
   if (!saved) return new Response("Link not found", { status: 404 });
   const [archivo, mono, monoBold] = await FONTS;
