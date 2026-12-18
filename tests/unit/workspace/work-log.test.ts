@@ -203,4 +203,18 @@ describe("the bill card the server streams first (streaming wave)", () => {
     expect(rows(l)[0]).toMatch(/^done \| Counted the filings that name H\.R\. 4346/);
     expect(rows(l).at(-1)).toBe("done | Showed the bill card from the records");
   });
+
+  // Job D: the model could not answer, so the map waited for the count and was drawn from it.
+  it("the map drawn from the records once the count landed has its own row; one the count never reached says so", () => {
+    const l = feed([
+      [act("records_map", "records_map", "running", { detail: "Live answers are paused" }), 1000],
+      [act("records_map", "records_map", "done", { detail: "Live answers are paused", count: 13 }), 95_000],
+    ]);
+    expect(rows(l)[0]).toBe("done | Map from the records · 13 boxes | 94.0 s");
+    const running = feed([[act("records_map", "records_map", "running"), 1000]]);
+    expect(rows(running, 3000)[0]).toBe("running | Waiting for the count to draw the map from the records | 2.0 s");
+    const late = feed([[act("records_map", "records_map", "running"), 1000], [act("records_map", "records_map", "could_not_check"), 270_000]]);
+    expect(rows(late)[0]).toBe("could_not_check | Could not check every filing in time to draw the map | 269.0 s");
+  });
 });
+

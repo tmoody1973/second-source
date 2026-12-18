@@ -29,10 +29,10 @@ export const fakeRepair = (text = VALID_REPAIR): Repairs => {
 };
 
 /** `session` answers both kinds unless `panelSession` is given (the route's real panel session is lib/ask/panel-session.ts). */
-export const post = (db: Db, session: SessionFn, body: unknown, o: { repair?: Repairs; cookie?: string | undefined; panelSession?: SessionFn; sources?: ToolSources; loadBill?: BillLoader; billStages?: BillStages } = {}): Promise<Response> =>
+export const post = (db: Db, session: SessionFn, body: unknown, o: { repair?: Repairs; cookie?: string | undefined; panelSession?: SessionFn; sources?: ToolSources; loadBill?: BillLoader; billStages?: BillStages; recordsWaitMs?: number } = {}): Promise<Response> =>
   handleAsk(
     new Request("http://localhost/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "content-type": "application/json" } }),
-    { db, cookies: jar("cookie" in o ? o.cookie : GUEST), session, panelSession: o.panelSession ?? session, sources: o.sources, repair: (o.repair ?? fakeRepair()).fn, loadBill: o.loadBill, billStages: o.billStages },
+    { db, cookies: jar("cookie" in o ? o.cookie : GUEST), session, panelSession: o.panelSession ?? session, sources: o.sources, repair: (o.repair ?? fakeRepair()).fn, loadBill: o.loadBill, billStages: o.billStages, recordsWaitMs: o.recordsWaitMs },
   );
 
 /** An investigation owned by `guest` whose saved map holds `ids`, for panel requests. */

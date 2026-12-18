@@ -14,9 +14,14 @@ import type { ActivityState, StreamEvent } from "@/lib/stream/events";
 export type CardStream = {
   /** Settles once the facts are sent (or could not be read); a model panel statement waits on it so the card is pinned first. */
   readonly first: Promise<void>;
-  /** Settles once the count is sent (with what was counted) or failed (null); a run whose model was refused waits on it and
-   *  draws its map from the count's rows (Job C). */
+  /** Settles once the count is sent (with what was counted) or failed (null), or the card's own wait ran out ("late"). */
   readonly counted: Promise<BillLobbying | null>;
+  /**
+   * The model could not answer (Job D): the count itself is waited for past the card's own wait, its row keeps saying what
+   * lda.gov asked us to wait, and the counted card is sent when it lands. Null when there is no card or `stop` came first
+   * (the route's time nearly up, or the person left); the card then ends as still being counted.
+   */
+  keepCounting(stop: Promise<unknown>): Promise<BillLobbying | null>;
   /** The answer is ending: a card still waiting on its count says the forms are still being counted. Nothing is sent after. */
   finish(): StreamEvent[];
 };
@@ -41,13 +46,16 @@ type Options = {
 const BILL_STATE: Record<BillResult["status"], ActivityState> = { ok: "done", none: "none", could_not_check: "could_not_check" };
 const COUNTING: BillLobbying = { status: "not_counted", reason: "counting" };
 const LATE: BillLobbying = { status: "not_counted", reason: "late" };
+const isLate = (l: BillLobbying): boolean => l.status === "not_counted" && l.reason === "late";
 
 export function streamCard(o: Options): CardStream {
   const at = o.at ?? (() => 0);
   const today = o.today ?? easternDay();
   let result: BillResult | null = null; // set once the facts are sent
-  let counted = false;
+  let shown: BillLobbying | null = null; // the count the card shows, once it shows one ("late" included)
+  let keep = false; // keepCounting was asked: a "late" from the card's own wait is not sent, the count itself is waited for
   let finished = false;
+  const landed = () => shown !== null && !isLate(shown);
   const activity = (id: string, step: "get_bill" | "count_bill", state: ActivityState, count?: number, more: { busy?: true; waitSec?: number } = {}) =>
     o.send({ type: "activity", atMs: at(), id, step, state, source: step === "get_bill" ? "congress" : "lda", detail: o.label, ...(count !== undefined ? { count } : {}), ...more });
   const card = (r: BillResult, l: BillLobbying): StreamEvent => {
@@ -55,13 +63,27 @@ export function streamCard(o: Options): CardStream {
     o.pin("bill_card", text);
     return { type: "statements", target: "panel", text, by: "app" };
   };
+  // A 429 pauses every lda.gov request in this process (lib/sources/http.ts), this count's among them: its row says how long.
+  const listen = () =>
+    (o.onLdaWait ?? ((fn) => onWait("lda", fn)))((sec) => {
+      if (!landed() && !finished) activity("card:count", "count_bill", "running", undefined, { waitSec: sec });
+    });
+  let unhear: (() => void) | null = listen();
+  const stopListening = () => {
+    unhear?.();
+    unhear = null;
+  };
+  /** The card with its count, and the count's row; once per count that lands. */
+  const show = (l: BillLobbying) => {
+    if (finished || result === null || landed()) return;
+    shown = l;
+    o.send(card(result, l));
+    if (l.status === "ok") activity("card:count", "count_bill", "done", l.rows.length, l.busy ? { busy: true } : {});
+    else activity("card:count", "count_bill", "could_not_check");
+  };
 
   activity("card:bill", "get_bill", "running");
   activity("card:count", "count_bill", "running");
-  // A 429 pauses every lda.gov request in this process (lib/sources/http.ts), this count's among them: its row says how long.
-  const unhear = (o.onLdaWait ?? ((fn) => onWait("lda", fn)))((sec) => {
-    if (!counted && !finished) activity("card:count", "count_bill", "running", undefined, { waitSec: sec });
-  });
 
   const first = o.stages.bill.then(
     (r) => {
@@ -79,20 +101,20 @@ export function streamCard(o: Options): CardStream {
 
   const countedP = first.then(() => o.stages.lobbying).then(
     (l) => {
-      counted = true;
-      unhear();
+      if (keep && isLate(l) && o.stages.uncapped) return l; // keepCounting sends the count when it lands
+      stopListening();
       if (finished || result === null) return null;
-      o.send(card(result, l));
-      if (l.status === "ok") activity("card:count", "count_bill", "done", l.rows.length, l.busy ? { busy: true } : {});
-      else activity("card:count", "count_bill", "could_not_check");
+      show(l);
       return l;
     },
     (e: unknown) => {
-      counted = true;
-      unhear();
+      stopListening();
       console.error(`ask: the bill card's count failed (${e instanceof Error ? e.constructor.name : typeof e})`);
       if (finished) return null;
-      if (result !== null) o.send(card(result, { status: "not_counted", reason: "could_not_check" }));
+      if (result !== null && !landed()) {
+        shown = { status: "not_counted", reason: "could_not_check" };
+        o.send(card(result, shown));
+      }
       activity("card:count", "count_bill", "failed");
       return null;
     },
@@ -101,11 +123,29 @@ export function streamCard(o: Options): CardStream {
   return {
     first,
     counted: countedP,
+    async keepCounting(stop) {
+      const uncapped = o.stages.uncapped;
+      if (!uncapped) return countedP;
+      keep = true;
+      await first;
+      if (result === null || finished) return null;
+      if (landed()) return shown;
+      if (shown !== null) {
+        // The card already said "late": it is counting again, and says lda.gov's waits again.
+        activity("card:count", "count_bill", "running");
+        unhear ??= listen();
+      }
+      const l = await Promise.race([uncapped, stop.then(() => null)]);
+      if (l === null || finished) return null;
+      stopListening();
+      show(l);
+      return shown;
+    },
     finish() {
       if (finished) return [];
       finished = true;
-      unhear();
-      return result !== null && !counted ? [card(result, LATE)] : [];
+      stopListening();
+      return result !== null && shown === null ? [card(result, LATE)] : [];
     },
   };
 }

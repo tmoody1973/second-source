@@ -117,6 +117,8 @@ function words(x: Entry): [string, string, string] {
       return ["Reading committee receipts", "Read committee receipts", "committee receipts"];
     case "get_lead":
       return ["Reading a saved lead", "Read a saved lead", "a saved lead"];
+    case "records_map": // the model could not answer: the map waits for the count and is drawn from it (Job D)
+      return ["Waiting for the count to draw the map from the records", "Map from the records", "every filing in time to draw the map"];
   }
 }
 
@@ -131,6 +133,7 @@ function countWords(x: Entry): string {
   if (x.step === "count_bill") return x.count === 0 ? " · no records found" : ` · ${plural(x.count, "filing", "filings")}`;
   if (x.step === "get_links") return ` · ${plural(x.count, "line", "lines")}`;
   if (x.step === "get_committee_money") return ` · ${plural(x.count, "receipt", "receipts")}`;
+  if (x.step === "records_map") return ` · ${plural(x.count, "box", "boxes")}`;
   return "";
 }
 

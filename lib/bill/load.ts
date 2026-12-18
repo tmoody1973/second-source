@@ -21,17 +21,27 @@ const TIMEOUT_MS = 8_000;
 export type BillLoad = { readonly bill: BillResult; readonly lobbying: BillLobbying };
 export type BillLoader = (nodeId: string) => Promise<BillLoad | null>;
 /** The two reads as they land: a first answer sends the record before the count (lib/ask/card-stream.ts). */
-export type CardStages = { readonly bill: Promise<BillResult>; readonly lobbying: Promise<BillLobbying> };
+/** `lobbying` settles by the card's own wait ("late" after it); `uncapped`, when given, is the same count with no wait of its
+ *  own, for a first answer whose model could not answer (Job D): its map is drawn from the count, so it waits for it. */
+export type CardStages = { readonly bill: Promise<BillResult>; readonly lobbying: Promise<BillLobbying>; readonly uncapped?: Promise<BillLobbying> };
 export type BillStages = (nodeId: string) => CardStages | null;
 
 const why = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
 
 /** Resolves to `late` after `ms`; the work itself keeps running, so a slow read still fills the cache for the next open. */
 async function within<T>(work: Promise<T>, ms: number, late: T, failed: T, label: string): Promise<T> {
-  const guarded = work.catch((e: unknown) => {
+  return capped(guard(work, failed, label), ms, late);
+}
+
+/** The work, or `failed` (logged by class) if it throws. */
+const guard = <T>(work: Promise<T>, failed: T, label: string): Promise<T> =>
+  work.catch((e: unknown) => {
     console.error(`bill card: ${label} failed (${why(e)})`);
     return failed;
   });
+
+/** The guarded work, or `late` after `ms`; the work keeps running. */
+async function capped<T>(guarded: Promise<T>, ms: number, late: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<T>((resolve) => {
     timer = setTimeout(() => resolve(late), ms);
@@ -108,8 +118,9 @@ export function billStages(d: ToolDeps, o: { timeoutMs?: number; countMs?: numbe
     if (!b) return null;
     // The count waits on the record only for the bill's short title.
     const bill = within<BillResult>(readBill(d, b), ms, { status: "could_not_check" }, { status: "could_not_check" }, "Congress.gov read");
-    const lobbying = within<BillLobbying>(countLobbying(d, b, bill), countMs, { status: "not_counted", reason: "late" }, { status: "not_counted", reason: "could_not_check" }, "lobbying count");
-    return { bill, lobbying };
+    const uncapped = guard<BillLobbying>(countLobbying(d, b, bill), { status: "not_counted", reason: "could_not_check" }, "lobbying count");
+    const lobbying = capped<BillLobbying>(uncapped, countMs, { status: "not_counted", reason: "late" });
+    return { bill, lobbying, uncapped };
   };
 }
 

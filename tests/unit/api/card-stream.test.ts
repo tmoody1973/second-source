@@ -27,14 +27,15 @@ function setup(modelStarted = false) {
   const waits = new Set<(sec: number) => void>();
   const bill = deferred<BillResult>();
   const lobbying = deferred<BillLobbying>();
+  const uncapped = deferred<BillLobbying>();
   const sent: StreamEvent[] = [];
   const pins = new Map<string, string>();
   const card = streamCard({
-    nodeId: "bill:s1367-119", label: "S. 1367", title: "Who lobbied on the NO FAKES Act (S. 1367)?", stages: { bill: bill.promise, lobbying: lobbying.promise },
+    nodeId: "bill:s1367-119", label: "S. 1367", title: "Who lobbied on the NO FAKES Act (S. 1367)?", stages: { bill: bill.promise, lobbying: lobbying.promise, uncapped: uncapped.promise },
     send: (e) => sent.push(e), pin: (name, text) => pins.set(name, text), modelStarted: () => modelStarted, today: "2026-12-17",
     onLdaWait: (fn) => (waits.add(fn), () => waits.delete(fn)),
   });
-  return { bill, lobbying, sent, pins, card, wait: (sec: number) => waits.forEach((fn) => fn(sec)), waits };
+  return { bill, lobbying, uncapped, sent, pins, card, wait: (sec: number) => waits.forEach((fn) => fn(sec)), waits };
 }
 
 describe("the bill card, streamed in two steps", () => {
@@ -98,5 +99,69 @@ describe("the bill card, streamed in two steps", () => {
     await tick();
     expect(s.sent.at(-1)).toMatchObject({ type: "activity", id: "card:count", state: "done", count: 2, busy: true });
     expect(s.waits.size).toBe(0);
+  });
+
+  // Job D (2026-12-17): the model could not answer, so the map is drawn from the count. The count is waited for past the card's own
+  // wait (60 s on a first answer), and the row keeps saying what lda.gov asked for, so the screen never looks frozen.
+  describe("keepCounting: the model could not answer", () => {
+    const LATE: BillLobbying = { status: "not_counted", reason: "late" };
+
+    it("waits past the card's own wait for the count itself, keeps saying lda.gov's waits, then sends the counted card", async () => {
+      const s = setup();
+      s.bill.resolve(ok);
+      const kept = s.card.keepCounting(new Promise(() => {}));
+      s.lobbying.resolve(LATE); // the card's own wait ran out
+      await tick();
+      expect(s.sent.map(what).filter((x) => x.includes("late") || x.includes("could_not_check"))).toEqual([]);
+      s.wait(46);
+      expect(s.sent.at(-1)).toMatchObject({ type: "activity", id: "card:count", state: "running", waitSec: 46 });
+      s.uncapped.resolve(counted);
+      expect(await kept).toEqual(counted);
+      expect(s.sent.slice(-2).map(what)).toEqual(["panel (app): bill_card = BillTimeline(counted: 2", "activity count_bill done 2"]);
+      expect(s.sent.map(what).filter((x) => x.includes("counted: 2"))).toHaveLength(1); // sent once
+      expect(s.waits.size).toBe(0);
+      expect(s.card.finish()).toEqual([]);
+    });
+
+    it("a count that already landed is returned as it is, and sent only once", async () => {
+      const s = setup();
+      s.bill.resolve(ok);
+      s.lobbying.resolve(counted);
+      s.uncapped.resolve(counted);
+      await tick();
+      expect(await s.card.keepCounting(new Promise(() => {}))).toEqual(counted);
+      expect(s.sent.map(what).filter((x) => x.includes("counted: 2"))).toHaveLength(1);
+    });
+
+    it("a card that already said 'late' listens again and is replaced by the count", async () => {
+      const s = setup();
+      s.bill.resolve(ok);
+      s.lobbying.resolve(LATE);
+      await tick();
+      expect(s.sent.map(what)).toContain("panel (app): bill_card = BillTimeline(late");
+      const kept = s.card.keepCounting(new Promise(() => {}));
+      await tick();
+      expect(s.sent.at(-1)).toMatchObject({ type: "activity", id: "card:count", state: "running" });
+      s.wait(38);
+      expect(s.sent.at(-1)).toMatchObject({ waitSec: 38 });
+      s.uncapped.resolve(counted);
+      expect(await kept).toEqual(counted);
+      expect(s.sent.slice(-2).map(what)).toEqual(["panel (app): bill_card = BillTimeline(counted: 2", "activity count_bill done 2"]);
+    });
+
+    it("stopped (the route's time is nearly up, or the person left): null, and the card ends as still being counted", async () => {
+      const s = setup();
+      s.bill.resolve(ok);
+      let stop!: () => void;
+      const kept = s.card.keepCounting(new Promise<void>((r) => (stop = r)));
+      s.lobbying.resolve(LATE);
+      await tick();
+      stop();
+      expect(await kept).toBeNull();
+      expect(s.card.finish().map(what)).toEqual(["panel (app): bill_card = BillTimeline(late"]);
+      s.uncapped.resolve(counted);
+      await tick();
+      expect(s.sent.map(what).filter((x) => x.includes("counted: 2"))).toEqual([]);
+    });
   });
 });

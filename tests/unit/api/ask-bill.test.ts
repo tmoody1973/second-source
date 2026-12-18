@@ -286,3 +286,62 @@ describe("POST /api/ask: a map from the records when the model cannot answer", (
     expect(es.some((e) => e.type === "records_map")).toBe(false);
   });
 });
+
+// Job D (2026-12-17): for H.R. 4346 the count was not done when the first answer's 60 s count wait ended, so the records map never
+// came. When the model cannot answer, the server now waits for the count itself (up to the route's limit), saying what it waits
+// for, and then draws the map.
+describe("POST /api/ask: the model could not answer and the count runs past the card's own wait", () => {
+  const ASKED = { kind: "first_answer", person: "reporter", question: "Who lobbied on the NO FAKES Act (S. 1367)?" } as const;
+  const ok = { status: "ok", bill: BILL_RECORD.payload, fetchedAt: "2026-12-17T00:00:00.000Z" } as never;
+  const counted = { status: "ok", rows: [factRow(RIAA.payload as LdaFiling, RIAA.ref as RecordRef)], searched: ['"S. 1367"'] };
+  const LATE = { status: "not_counted", reason: "late" };
+  const refused: SessionFn = async function* (req) {
+    req.onActivity?.({ id: "model:1", step: "model", state: "running" });
+    throw new ModelPaused();
+  };
+
+  it("waits for the count, says so while it waits, then draws the map from it before the paused notice", async () => {
+    let land!: (l: unknown) => void;
+    const uncapped = new Promise((r) => (land = r));
+    // The card's own wait runs out after the model was refused, as on the real H.R. 4346 run (refused at once, 60 s wait).
+    const stages = () => ({ bill: Promise.resolve(ok), lobbying: new Promise((r) => setTimeout(() => r(LATE), 30)) as never, uncapped: uncapped as never });
+    const res = await post(db, refused, ASKED, { billStages: stages });
+    setTimeout(() => land(counted), 80);
+    const es = await events(res);
+    const at = (p: (e: (typeof es)[number]) => boolean) => es.findIndex(p);
+    const waiting = at((e) => e.type === "activity" && e.step === "records_map" && e.state === "running");
+    expect(waiting).toBeGreaterThan(-1);
+    expect(es[waiting]).toMatchObject({ detail: "Live answers are paused" });
+    expect(at((e) => e.type === "activity" && e.id === "model:1" && e.state === "failed")).toBeLessThan(waiting); // no "Reading the question" while it waits
+    expect(es.some((e) => e.type === "statements" && /notCounted: "late"/.test(e.text))).toBe(false);
+    expect(mapText(es)).toMatch(/MapLink\("registrant:48827", "client:155665", "hired", "lda:00378105-c9a7-4056-9518-092b71a301a1", "ground_truth"/);
+    expect(at((e) => e.type === "activity" && e.step === "records_map" && e.state === "done")).toBeGreaterThan(waiting);
+    expect(at((e) => e.type === "records_map")).toBeLessThan(at((e) => e.type === "model_paused"));
+    expect(es.at(-1)?.type).toBe("done");
+  });
+
+  it("the route's time runs out first: no map, the card says still being counted, and the paused notice still comes", async () => {
+    const stages = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve(LATE) as never, uncapped: new Promise(() => {}) as never });
+    const es = await events(await post(db, refused, ASKED, { billStages: stages, recordsWaitMs: 100 }));
+    expect(mapText(es)).toBe("");
+    expect(es.some((e) => e.type === "records_map")).toBe(false);
+    expect(es.filter((e) => e.type === "statements" && e.text.startsWith("bill_card = ")).at(-1)).toMatchObject({ text: expect.stringContaining('notCounted: "late"') });
+    expect(es.find((e) => e.type === "activity" && e.step === "records_map" && e.state !== "running")).toMatchObject({ state: "could_not_check" });
+    expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
+  });
+
+  it("a model that already drew boxes is not held for the count", async () => {
+    let waited = false;
+    const stages = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve(LATE) as never, uncapped: new Promise(() => ((waited = true), undefined)) as never });
+    const drew: SessionFn = async function* () {
+      yield `${REPLY.split("\n").filter((l) => l.startsWith("n1 ") || l.startsWith("n2 ")).join("\n")}\n`;
+      await new Promise((r) => setTimeout(r, 20));
+      throw new ModelPaused();
+    };
+    const es = await events(await post(db, drew, ASKED, { billStages: stages, recordsWaitMs: 60_000 }));
+    expect(es.some((e) => e.type === "activity" && e.step === "records_map")).toBe(false);
+    expect(es.at(-1)?.type).toBe("done");
+    expect(waited).toBe(true); // the promise exists; it simply is not awaited
+  });
+});
+

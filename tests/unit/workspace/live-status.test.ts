@@ -48,6 +48,19 @@ describe("the one-line status", () => {
     expect(liveStatus(l, true)).toBe("Counting the forms that name H.R. 4346 · lda.gov asked us to wait 46 s");
   });
 
+  // Job D: the model could not answer and the map waits for the count. The line says why, what it waits for, and lda.gov's wait.
+  it("the model could not answer: says so, that the map waits for the count, and lda.gov's wait; never 'Reading the question'", () => {
+    const l = feed([
+      act("model:1", "model", "running"),
+      act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }),
+      act("model:1", "model", "failed"),
+      act("records_map", "records_map", "running", { detail: "Live answers are paused" }),
+      act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346", waitSec: 46 }),
+    ]);
+    expect(liveStatus(l, false)).toBe("Counting the filings that name H.R. 4346 · Live answers are paused: the map will be drawn from the filings once they are counted · lda.gov asked us to wait 46 s");
+    expect(liveStatus(l, true)).toBe("Counting the forms that name H.R. 4346 · Live answers are paused: the map will be drawn from the forms once they are counted · lda.gov asked us to wait 46 s");
+  });
+
   it("goes away when the answer is done or stops", () => {
     expect(liveStatus(feed([act("c1", "search_lobbying", "running"), { type: "done" }]), false)).toBeNull();
     expect(liveStatus(feed([act("c1", "search_lobbying", "running"), { type: "error", message: "x" }]), false)).toBeNull();

@@ -18,6 +18,7 @@ import type { ToolSources } from "@/lib/agent/tools";
 import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { Activity, StreamEvent } from "@/lib/stream/events";
+import type { BillLobbying } from "@/lib/bill/card";
 import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
@@ -37,7 +38,10 @@ import { ModelPaused } from "@/lib/model/paused";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
-export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader; billStages?: BillStages };
+export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader; billStages?: BillStages;
+  /** How long from the question a first answer whose model could not answer waits for its bill's count, to draw the map from
+   *  it (Job D). Default RECORDS_WAIT_MS. */
+  recordsWaitMs?: number };
 export type AskStart =
   | { status: "not_found" }
   | { status: "bad_node" }
@@ -114,6 +118,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
   let answered = false; // the model sent its first word: from then on the call is charged, whatever happens after
   let unanswered = false; // refused or failed before its first word: refunded (Job D)
+  const openModels = new Set<string>(); // model steps still running, closed if the model fails (Job D)
   try {
     if (scope) yield scopeEvent(scope);
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
@@ -121,6 +126,10 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const onFigures = (byName: ReadonlyMap<string, string>) => { tally.figures = byName; };
     const onRows: SessionRequest["onRows"] = (r) => side.push({ type: "panel_rows", ...r });
     const onActivity: SessionRequest["onActivity"] = (a) => {
+      if (a.step === "model") {
+        if (a.state === "running") openModels.add(a.id);
+        else openModels.delete(a.id);
+      }
       tally.read = readFrom(tally.read, a);
       side.push({ type: "activity", atMs: since(clock), ...a });
     };
@@ -166,15 +175,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const paused = e instanceof ModelPaused;
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
     console.error(paused ? "ask: AI Gateway refused the model call (credit or key)" : `ask: stream failed (${errorClass(e)})`);
-    // The bill card's filings are free: they still reach the screen, and an empty map is drawn from them (Job C).
-    const counted = await tally.card?.counted;
-    if (body.kind === "first_answer" && counted?.status === "ok") {
-      try {
-        yield* recordsMap(tally, deps, counted.rows, scope?.bills ?? bills, known, clock);
-      } catch (m) {
-        console.error(`ask: drawing the map from the records failed (${errorClass(m)})`);
-      }
-    }
+    // The bill card's filings are free: they still reach the screen, and an empty map is drawn from them (Jobs C and D).
+    if (body.kind === "first_answer") yield* fromRecords(tally, deps, side, openModels, paused, scope?.bills ?? bills, known, clock);
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     try {
@@ -334,6 +336,55 @@ async function* askedBill(t: Tally, deps: AskDeps, bills: readonly BillRef[], kn
   const text = missingBillStatements(bill, record?.source === "congress" ? (record.payload as CongressBill) : null, { nodeIds, solidRefs }, records);
   // The bill is the server's box, not the model's: it has its own allowance of one past the model's cap.
   if (text !== "") yield* pass(t, deps, (async function* () { yield text; })(), nodeIds, 1, clock);
+}
+
+/** How long from the question a first answer whose model could not answer waits for its bill's count: the route allows 300 s,
+ * and the rest is for drawing the map, saving it and ending the stream (Job D). */
+const RECORDS_WAIT_MS = 270_000;
+
+/**
+ * The model could not answer (Job D). With nothing on the map yet, the bill's count is waited for past the card's own 60 s, up
+ * to RECORDS_WAIT_MS from the question or until the person leaves, and the map is then drawn from its rows (recordsMap). While it
+ * waits, the model's steps are closed and a records_map row says why and what for; the count's row says lda.gov's waits.
+ * A map the model already started is left as it is.
+ */
+async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, paused: boolean, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+  const card = t.card;
+  if (!card) return;
+  if (t.nodes.size > 0) {
+    await card.counted; // nothing is drawn; the count still reaches the card
+    return;
+  }
+  const row = (state: Activity["state"], count?: number): StreamEvent => ({ type: "activity", atMs: since(clock), id: "records_map", step: "records_map", state, detail: paused ? "Live answers are paused" : "The model could not answer", ...(count !== undefined ? { count } : {}) });
+  for (const id of openModels) yield { type: "activity", atMs: since(clock), id, step: "model", state: "failed" };
+  yield row("running");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, Math.max(0, (deps.recordsWaitMs ?? RECORDS_WAIT_MS) - since(clock)));
+    deps.signal.addEventListener("abort", () => resolve(), { once: true });
+  });
+  const got: { l: BillLobbying | null } = { l: null };
+  try {
+    // ponytail: a generator with no values, so withSide sends the count's rows and lda.gov's waits as they come while it waits.
+    for await (const x of withSide((async function* () { got.l = await card.keepCounting(stop); })(), side)) if ("side" in x) yield x.side;
+  } finally {
+    clearTimeout(timer);
+  }
+  const counted = got.l;
+  if (counted?.status !== "ok") {
+    yield row("could_not_check");
+    return;
+  }
+  let drawn = 0;
+  try {
+    for await (const e of recordsMap(t, deps, counted.rows, bills, known, clock)) {
+      if (e.type === "records_map") drawn = e.drawn;
+      yield e;
+    }
+  } catch (m) {
+    console.error(`ask: drawing the map from the records failed (${errorClass(m)})`);
+  }
+  yield drawn > 0 ? row("done", drawn) : row("none");
 }
 
 /**

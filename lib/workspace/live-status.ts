@@ -30,6 +30,11 @@ function phrase(x: Step): [string, string] {
       return ["Reading committee receipts", "Reading campaign money records"];
     case "get_lead":
       return ["Reading a saved lead", "Reading a saved lead"];
+    case "records_map": {
+      // The model could not answer (Job D): why, then what the wait is for. lda.gov's own wait is said beside it.
+      const why = x.detail ?? "The model could not answer";
+      return [`${why}: the map will be drawn from the filings once they are counted`, `${why}: the map will be drawn from the forms once they are counted`];
+    }
   }
 }
 
