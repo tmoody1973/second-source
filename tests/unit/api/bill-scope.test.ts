@@ -7,6 +7,9 @@ import { buildMessage } from "@/lib/ask/message";
 const NOW = new Date("2026-12-17T12:00:00Z");
 
 describe("billScope", () => {
+  it("the current Congress is Washington's year, not UTC's: 11:30 pm Eastern on Dec 31, 2026 is still the 119th (quality 13)", () => {
+    expect(billScope("Who lobbied on S. 1367?", new Date("2026-12-31T23:30:00-05:00"))).toMatchObject({ congress: 119, current: 119 });
+  });
   it("a fiscal year is the Congress of the year before it, and the year in an Act's title is no year at all (review I3)", () => {
     expect(billScope("Who lobbied on the NDAA for Fiscal Year 2025 (H.R. 8070)?", NOW)).toMatchObject({ congress: 118, named: true });
     expect(billScope("Who lobbied on the FY2025 NDAA, H.R. 8070?", NOW)).toMatchObject({ congress: 118, named: true });

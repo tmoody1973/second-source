@@ -269,7 +269,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             <div className="relative min-h-0 flex-1">
             {inv.map === "" && inv.work === null && inv.investigationId === null ? <NewToThis /> : null}
             {acts.pick && !saved ? (
-              <ActPicker pick={acts.pick} plain={mapWords.plain} current={congressOf(new Date().getUTCFullYear())} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
+              <ActPicker pick={acts.pick} plain={mapWords.plain} current={congressOf(Number(easternDay().slice(0, 4)))} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
             ) : null}
             {inv.map === "" ? (
               <div className="absolute bottom-5 left-6"><Legend /></div>

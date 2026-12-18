@@ -1,6 +1,7 @@
 // Which Congress a bill question means (the owner's S. 1367 bug, 2026-12-17). Bill numbers start over every Congress, so a bare
 // "S. 1367" is the current Congress's; a year or a Congress named in the question picks that one. Worked out from the question
 // alone, before the agent runs: the agent is told which, the map keeps only these bill boxes, and the screen says which.
+import { easternDay } from "@/lib/eastern-day";
 import { billNodeId } from "@/lib/map/bill-node";
 import { billLabel, billsIn, congressOf, ordinal, withoutBills, yearsOf, type BillRef } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
@@ -38,7 +39,7 @@ function namedCongress(rest: string, year: number): number | null {
 export function billScope(question: string, now: Date): BillScope | null {
   const found = billsIn(question);
   if (found.length === 0) return null;
-  const year = now.getUTCFullYear();
+  const year = Number(easternDay(now).slice(0, 4)); // Washington's year, as the rest of the app (quality 13)
   const current = congressOf(year);
   const named = namedCongress(withoutBills(question), year);
   const congress = named ?? current;
