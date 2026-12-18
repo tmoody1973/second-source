@@ -10,12 +10,12 @@ import { useCallTool, useHasTool } from "@/components/testing/tool-context";
 import { BTN } from "@/components/testing/style";
 import type { CoverageReply } from "@/lib/web/tools";
 import { ArticleCheck, type WebBox } from "./ArticleCheck";
-import { capturedAt, searchFooter } from "./footer";
+import { capturedAt, searchFooter, webLabel } from "./footer";
 
 type Hit = CoverageReply["results"][number];
 type State = { s: "idle" } | { s: "busy" } | { s: "done"; reply: CoverageReply } | { s: "error"; message: string };
 
-function Item({ hit, box, canCheck }: { hit: Hit; box: WebBox; canCheck: boolean }) {
+function Item({ hit, box, canCheck, via }: { hit: Hit; box: WebBox; canCheck: boolean; via: boolean }) {
   const url = openableUrl(hit.url);
   return (
     <li className="flex flex-col gap-2 border border-dashed border-bone px-2.5 py-2">
@@ -28,7 +28,7 @@ function Item({ hit, box, canCheck }: { hit: Hit; box: WebBox; canCheck: boolean
       ) : (
         <p className="m-0 text-[13px] font-semibold text-bone">{hit.title}</p>
       )}
-      <p className={`m-0 ${NOTE}`}>{hit.date ?? "no date"} · Web result</p>
+      <p className={`m-0 ${NOTE}`}>{webLabel(hit.date ?? "no date", via)}</p>
       {canCheck && hit.id ? <ArticleCheck box={box} resultId={hit.id} title={hit.title} /> : null}
     </li>
   );
@@ -51,7 +51,7 @@ function Done({ reply, box, canCheck, retry }: { reply: CoverageReply; box: WebB
     <div className="flex flex-col gap-2">
       <p className={`m-0 ${LABEL} font-bold`}>Web results</p>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {reply.results.map((h) => <Item key={h.url} hit={h} box={box} canCheck={canCheck} />)}
+        {reply.results.map((h) => <Item key={h.url} hit={h} box={box} canCheck={canCheck} via={reply.ran?.viaMonid === true} />)}
       </ul>
       <p className={NOTE}>Searched: {reply.query}</p>
       {footer}

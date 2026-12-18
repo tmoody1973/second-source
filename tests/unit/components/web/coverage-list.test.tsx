@@ -95,6 +95,17 @@ describe("CoverageList", () => {
     renderTesting(<CoverageList nodeId={NODE} />, tools);
     open();
     expect(await screen.findByText("Searched with Exa · 2.1 s")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")[0]!.textContent).toContain("2026-07-21 · Web result");
+    expect(document.body.textContent).not.toContain("via Monid");
+  });
+
+  it("each result carries a small via Monid label when Monid served it, in 12px text (Task 28)", async () => {
+    const { tools } = stubTools({ web_coverage: () => coverage() });
+    renderTesting(<CoverageList nodeId={NODE} />, tools);
+    open();
+    await screen.findByText("Web results");
+    const label = within(screen.getAllByRole("listitem")[0]!).getByText("2026-07-21 · Web result · via Monid");
+    expect(label.className).toContain("text-xs");
   });
 
   it("zero results say so and name what was searched; a failure says Could not check, not zero", async () => {

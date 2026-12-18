@@ -8,6 +8,9 @@ export function capturedAt(iso: string): string {
   return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]} at ${m[4]} UTC` : iso;
 }
 
+/** The small label under each web result: its date, that it is a web result, and "via Monid" when Monid served it. */
+export const webLabel = (date: string, viaMonid: boolean): string => `${date} · Web result${viaMonid ? " · via Monid" : ""}`;
+
 export const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 export const dollars = (n: number): string => `$${n.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
 const via = (r: Ran) => `${r.tool}${r.viaMonid ? " via Monid" : ""}`;

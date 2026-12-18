@@ -64,7 +64,7 @@ describe("MemberSaid", () => {
     expect(links).toHaveLength(2);
     expect(links[0]!.getAttribute("href")).toBe(hits[0]!.url);
     expect(links[0]!.getAttribute("target")).toBe("_blank");
-    expect(site.textContent).toContain(`${hits[0]!.date} · Web result`);
+    expect(site.textContent).toContain(`${hits[0]!.date} · Web result · via Monid`);
     expect(site.textContent).toContain("Searched with Exa via Monid");
     const news = within(box).getByRole("region", { name: "News" });
     expect(news.textContent).toContain("No news results found since 2025-04-09.");
@@ -122,7 +122,7 @@ describe("MemberSaid", () => {
     const x = await screen.findByRole("region", { name: "Their posts on X (@ChrisCoons)" });
     expect(within(x).getByText("Recorded-shape test post naming the NO FAKES Act.")).toBeTruthy();
     expect(within(x).getByRole("link", { name: /Open the post on X/ }).getAttribute("href")).toBe("https://x.com/ChrisCoons/status/1");
-    expect(x.textContent).toContain("2025-05-01 · Web result");
+    expect(x.textContent).toContain("2025-05-01 · Web result · via Monid");
   });
 
   it("no account on record, and a group that could not be checked, say so; Try again asks again", async () => {

@@ -13,7 +13,7 @@ import type { MemberProfileProps } from "@/lib/openui/member-schema";
 import { usePlain } from "@/lib/plain/wording-context";
 import type { Ran, WebHit } from "@/lib/web/search";
 import type { SaidPost, SaidReply } from "@/lib/web/member";
-import { capturedAt, searchFooter } from "./footer";
+import { capturedAt, searchFooter, webLabel } from "./footer";
 
 type State = { s: "idle" } | { s: "busy" } | { s: "done"; reply: SaidReply } | { s: "error"; message: string };
 
@@ -37,7 +37,7 @@ function Group({ title, children, ran }: { title: string; children: ReactNode; r
   );
 }
 
-function Hit({ hit }: { hit: WebHit }) {
+function Hit({ hit, via }: { hit: WebHit; via: boolean }) {
   const day = useDay();
   const url = openableUrl(hit.url);
   return (
@@ -51,18 +51,18 @@ function Hit({ hit }: { hit: WebHit }) {
       ) : (
         <p className="m-0 text-[13px] font-semibold text-bone">{hit.title}</p>
       )}
-      <p className={`m-0 ${NOTE}`}>{day(hit.date)} · Web result</p>
+      <p className={`m-0 ${NOTE}`}>{webLabel(day(hit.date), via)}</p>
     </li>
   );
 }
 
-function Post({ post }: { post: SaidPost }) {
+function Post({ post, via }: { post: SaidPost; via: boolean }) {
   const day = useDay();
   const url = openableUrl(post.url);
   return (
     <li className={ITEM}>
       <p className="m-0 whitespace-pre-line text-[13px] text-bone">{post.text}</p>
-      <p className={`m-0 ${NOTE}`}>{day(post.date)} · Web result</p>
+      <p className={`m-0 ${NOTE}`}>{webLabel(day(post.date), via)}</p>
       {url ? (
         <a href={url} target="_blank" rel="noopener noreferrer" className={`${LINK} self-start`}>
           Open the post on X<span className="sr-only"> (opens in a new tab)</span>
@@ -72,7 +72,7 @@ function Post({ post }: { post: SaidPost }) {
   );
 }
 
-const Hits = ({ hits }: { hits: readonly WebHit[] }) => <ul className="m-0 flex list-none flex-col gap-2 p-0">{hits.map((h) => <Hit key={h.url} hit={h} />)}</ul>;
+const Hits = ({ hits, ran }: { hits: readonly WebHit[]; ran: Ran | null }) => <ul className="m-0 flex list-none flex-col gap-2 p-0">{hits.map((h) => <Hit key={h.url} hit={h} via={ran?.viaMonid === true} />)}</ul>;
 const Line = ({ children }: { children: ReactNode }) => <p className="m-0 text-[13px] text-bone">{children}</p>;
 
 /** Said when a search did not answer: never worded as "none found" (rule 5). */
@@ -101,7 +101,7 @@ function Posts({ p, bill, since }: { p: SaidReply["posts"]; bill: string; since:
       {p.status === "none" && read && read.count > 0 ? (
         <p className={NOTE}>{plain ? `None of the ${read.count} posts read${span}, name ${bill} or its short title.` : `No posts naming ${bill} or its short title among the ${read.count} posts read${span}.`}</p>
       ) : null}
-      {p.status === "ok" ? <ul className="m-0 flex list-none flex-col gap-2 p-0">{p.items.map((x) => <Post key={x.url} post={x} />)}</ul> : null}
+      {p.status === "ok" ? <ul className="m-0 flex list-none flex-col gap-2 p-0">{p.items.map((x) => <Post key={x.url} post={x} via={p.ran?.viaMonid === true} />)}</ul> : null}
       {p.status === "ok" && read ? <p className={NOTE}>{`${p.items.length} of the ${read.count} posts read${span} name ${bill} or its short title. Reposts and other accounts are left out.`}</p> : null}
       {(p.status === "ok" || p.status === "none") && since ? <p className={NOTE}>{`Only posts dated on or after ${day(since)}, the day ${bill} was introduced, are used.`}</p> : null}
       {reached && read && read.count > 0 ? <p className={NOTE}>{reached}</p> : null}
@@ -115,7 +115,7 @@ function Site({ s, since, bill }: { s: SaidReply["site"]; since: string; bill: s
     <Group title={`Their official website (${s.domain})`} ran={s.ran}>
       {s.status === "could_not_check" ? <Line>{`Could not check: the website search did not answer. ${unknown("pages")}`}</Line> : null}
       {s.status === "none" ? <Line>{`No pages on ${s.domain} with ${bill} or its short title in the title found${since}.`}</Line> : null}
-      {s.status === "ok" ? <Hits hits={s.hits} /> : null}
+      {s.status === "ok" ? <Hits hits={s.hits} ran={s.ran} /> : null}
       {s.status === "ok" ? <p className={NOTE}>{`Only pages whose title names ${bill} or its short title are shown.`}</p> : null}
     </Group>
   );
@@ -127,7 +127,7 @@ function News({ n, since }: { n: SaidReply["news"]; since: string }) {
       <p className={NOTE}>News whose headline names the member, found for the bill. An article may not quote the member.</p>
       {n.status === "could_not_check" ? <Line>{`Could not check: the news search did not answer. ${unknown("news")}`}</Line> : null}
       {n.status === "none" ? <Line>{`No news results found${since}.`}</Line> : null}
-      {n.status === "ok" ? <Hits hits={n.hits} /> : null}
+      {n.status === "ok" ? <Hits hits={n.hits} ran={n.ran} /> : null}
     </Group>
   );
 }
