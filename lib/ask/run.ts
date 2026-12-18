@@ -34,7 +34,7 @@ import { billScope, scopeEvent, type BillScope } from "./bill-scope";
 import { getBillTool } from "../agent/tools";
 import type { BillLoader, BillStages, CardStages } from "@/lib/bill/load";
 import { streamCard, type CardStream } from "./card-stream";
-import { coverageLine, onceScrubber, type Read } from "./prose-counts";
+import { coverageLine, onceScrubber, scrubProseCounts, type Read } from "./prose-counts";
 import { plainFor } from "@/lib/openui/persons-core";
 import { ModelPaused } from "@/lib/model/paused";
 
@@ -117,7 +117,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   // The agent's tool calls and model steps, sent as they happen while the reply is still being written (Task 29).
   const side: SideChannel<StreamEvent> = sideChannel();
   const maxNew = body.kind === "first_answer" ? FIRST_ANSWER_MAX_NEW_NODES : TAP_MAX_NEW_NODES;
-  if (body.kind === "first_answer") tally.scrub = onceScrubber(() => coverageLine(tally.read, plainFor(body.person)));
+  // A panel answer's prose loses a count the model wrote too, with no coverage line: its figures are the server's (rules review I5).
+  tally.scrub = body.kind === "first_answer" ? onceScrubber(() => coverageLine(tally.read, plainFor(body.person))) : (s) => scrubProseCounts(s, "");
   const bills: BillRef[] = []; // the bills the agent looked up, for the asked bill's box
   // What AI Gateway priced this turn's model answers at: topped up past the reserve while the caps allow, settled at the end (C1).
   const meter = spendMeter(deps.db, deps.who, body.kind, day);
@@ -305,7 +306,7 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
       }
     }
     let out = e.type === "statements" && e.target === "panel" ? await vetPanelStatement(deps.db, e.text, await suppliedLeads(deps.db, t), t.figures, t.investigationId, t.pins) : e;
-    if (out.type === "statements" && out.target === "panel" && t.scrub) {
+    if (out.type === "statements" && out.target === "panel" && t.scrub && !serverWrote(t, out.text)) {
       const text = t.scrub(out.text); // a first answer's prose never states a count the model wrote (the owner's ruling)
       if (text === null) continue;
       out = { ...out, text };
@@ -316,6 +317,9 @@ async function* pass(t: Tally, deps: AskDeps, source: AsyncIterable<string>, exi
   }
   return { reply, cutOff };
 }
+
+/** A statement the server wrote itself (a tap panel's figures and summary, a bill's pinned card): its numbers are the server's. */
+const serverWrote = (t: Tally, text: string): boolean => [...(t.figures?.values() ?? []), ...(t.pins?.values() ?? [])].includes(text);
 
 function note(t: Tally, e: StreamEvent): void {
   if (e.type === "statement_dropped") t.dropped.add(e.name);

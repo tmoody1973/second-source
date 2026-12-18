@@ -281,7 +281,7 @@ export function shortTitle(title: string | undefined): string | null {
 }
 
 // Longest prefix first, so "S.Con.Res." is not read as "S." and "H.Res." not as "H.R.".
-const BILL_IN_TEXT =
+export const BILL_IN_TEXT =
   /(?<![A-Za-z])(S\.?\s?J\.?\s?Res\.?|H\.?\s?J\.?\s?Res\.?|S\.?\s?Con\.?\s?Res\.?|H\.?\s?Con\.?\s?Res\.?|S\.?\s?Res\.?|H\.?\s?Res\.?|H\.?\s?R\.?|S\.?)\s*(\d{1,5})(?!\d)/gi;
 const typeOf = (prefix: string): BillRef["type"] => {
   const k = prefix.toLowerCase().replace(/[.\s]/g, "");

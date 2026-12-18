@@ -3,7 +3,7 @@
 // server's, so a sentence with one is taken out and the server's coverage line, from what the searches really returned, is said
 // in its place. Bill numbers, years, Congresses, quarters and dates are not counts and stay as written.
 import { readWindow } from "@/lib/bill/words";
-import { withoutBills } from "@/lib/sources/lda";
+import { BILL_IN_TEXT, withoutBills } from "@/lib/sources/lda";
 
 /** What the first answer's searches returned, summed from the agent's own activity (lib/ask/activity.ts). */
 /** `busy`: lda.gov was too busy to answer every page, so `filings` is what was read, not all there are. */
@@ -41,6 +41,18 @@ const NOT_COUNTS: readonly RegExp[] = [
 function carriesCount(sentence: string): boolean {
   const masked = NOT_COUNTS.reduce((s, re) => s.replace(re, " "), withoutBills(sentence));
   return /[$\d]|\b(?:million|billion)\b/i.test(masked);
+}
+
+const COUNT = /\$?\d[\d,]*(?:\.\d+)?\s*%?(?:\s*(?:thousand|million|billion)\b)?|\b(?:million|billion)\b|%/gi;
+const HELD = 0xe000; // private-use characters stand in for the masked names and dates while counts are taken out
+
+/** A title or label with every count, dollar figure and percentage taken out; bill numbers, years, Congresses, quarters and dates stay (rules review I5). */
+export function stripCounts(text: string): string {
+  if (!carriesCount(text) && !text.includes("%")) return text;
+  const kept: string[] = [];
+  const masked = [BILL_IN_TEXT, ...NOT_COUNTS].reduce((s, re) => s.replace(re, (m) => String.fromCharCode(HELD + kept.push(m) - 1)), text);
+  const out = masked.replace(COUNT, "").replace(/\s{2,}/g, " ").replace(/^[\s,;.–-]+|[\s,;–-]+$/g, "");
+  return out.replace(/[\ue000-\uf8ff]/g, (c) => kept[c.charCodeAt(0) - HELD] ?? "");
 }
 
 const TEXT_BLOCK = /^(\s*[A-Za-z_]\w*\s*=\s*TextBlock\()("(?:[^"\\]|\\.)*")(\)\s*)$/;

@@ -7,6 +7,7 @@ import { leadWithSteps, type LeadStep, type LeadWithSteps } from "@/lib/leads/st
 import type { StreamEvent } from "@/lib/stream/events";
 import { literal } from "@/lib/openui/literal";
 import { recordProblem } from "./panel-records";
+import { BADGE_COMPONENTS, owned } from "./server-owned";
 
 export { literal };
 
@@ -28,7 +29,7 @@ function serverStatement(name: string, component: string, l: LeadWithSteps): str
   return `${name} = LeadCard(${args.map(literal).join(", ")})\n`;
 }
 
-type Shape = { name: string; root: ASTNode; nested: string[]; figures: string[]; serverOnly: string[] };
+type Shape = { name: string; root: ASTNode; nested: string[]; figures: string[]; serverOnly: string[]; badges: string[] };
 function shapeOf(text: string): Shape | null {
   try {
     const st = split(tokenize(text))[0];
@@ -37,12 +38,14 @@ function shapeOf(text: string): Shape | null {
     const nested: string[] = [];
     const figures: string[] = [];
     const serverOnly: string[] = [];
+    const badges: string[] = [];
     walkAST(root, (n) => {
       if (n !== root && n.k === "Comp" && LEAD_COMPONENTS.has(n.name)) nested.push(n.name);
       if (n.k === "Comp" && FIGURE_COMPONENTS.has(n.name)) figures.push(n.name);
       if (n.k === "Comp" && SERVER_ONLY.has(n.name)) serverOnly.push(n.name);
+      if (n.k === "Comp" && BADGE_COMPONENTS.has(n.name)) badges.push(n.name);
     });
-    return { name: st.id, root, nested, figures, serverOnly };
+    return { name: st.id, root, nested, figures, serverOnly, badges };
   } catch {
     return null;
   }
@@ -62,6 +65,10 @@ function langOf(n: ASTNode): string | null {
     case "Null": return "null";
     case "Ref": return n.n;
     case "Arr": { const e = all(n.els); return e && `[${e.join(", ")}]`; }
+    case "Obj": {
+      const vs = all(n.entries.map(([, v]) => v));
+      return vs && `{${n.entries.map(([k], i) => `${/^[A-Za-z_]\w*$/.test(k) ? k : JSON.stringify(k)}: ${vs[i]}`).join(", ")}}`;
+    }
     case "Comp": { const a = n.mappedProps || n.fn ? null : all(n.args); return a && `${n.name}(${a.join(", ")})`; }
     default: return null;
   }
@@ -88,12 +95,18 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
 /** `investigationId`: the lead is shown as this investigation sees it (its own person answers, no one else's). */
 /** `pins`: server statements a first answer's panel opens with (a bill question's card): kept first, never written by the model. */
 export async function vetPanelStatement(db: Db, written: string, supplied: ReadonlySet<string>, figures?: ReadonlyMap<string, string>, investigationId?: string, pins?: ReadonlyMap<string, string>): Promise<StreamEvent> {
-  const text = recordsOnly(written); // rule 4: "lobbied for themselves" is written "in-house"
-  const s = shapeOf(text);
+  const said = recordsOnly(written); // rule 4: "lobbied for themselves" is written "in-house"
+  const parsed = shapeOf(said);
   // A statement the check cannot read is never passed on unvetted (security review I3).
-  if (!s) return { type: "statement_dropped", name: /^\s*([A-Za-z_]\w*)\s*=/.exec(text)?.[1] ?? "", reason: "malformed" };
-  const pinned = pins?.get(s.name);
+  if (!parsed) return { type: "statement_dropped", name: /^\s*([A-Za-z_]\w*)\s*=/.exec(said)?.[1] ?? "", reason: "malformed" };
+  const pinned = pins?.get(parsed.name);
   if (pinned !== undefined) return { type: "statements", target: "panel", text: pinned };
+  // Rules review I4 and I5: tiers set from the records, titles without the model's numbers.
+  const mine = owned(parsed.root);
+  const lang = mine === parsed.root ? null : langOf(mine);
+  if (mine !== parsed.root && lang === null && !figures?.has(parsed.name)) return { type: "statement_dropped", name: parsed.name, reason: "invalid_props" };
+  const s = lang === null ? parsed : { ...parsed, root: mine };
+  const text = lang === null ? said : `${parsed.name} = ${lang}\n`;
   const out = await vetShape(db, s, text, supplied, figures, investigationId);
   const root = out.type === "statements" && out.text === text && pins && !figures ? pinnedRoot(s, pins) : null;
   if (root) return { type: "statements", target: "panel", text: root };
@@ -109,6 +122,7 @@ async function vetShape(db: Db, s: Shape, text: string, supplied: ReadonlySet<st
   if (server !== undefined) return { type: "statements", target: "panel", text: server };
   if (s.serverOnly.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.serverOnly[0] };
   if (s.figures.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_figure", component: s.figures[0] };
+  if (s.badges.length > 0) return { type: "statement_dropped", name: s.name, reason: "model_wrote_badge", component: s.badges[0] };
   if (figures) {
     const root = pinnedRoot(s, figures);
     if (root) return { type: "statements", target: "panel", text: root };

@@ -179,6 +179,17 @@ describe("POST /api/ask kind panel", { timeout: 60_000 }, () => { // each panel 
     expect(await spentRow(db, `guest:${g}`)).toMatchObject({ replies: 1, cents: COST_CENTS.panel });
   });
 
+  // Rules review I5: a panel answer's prose never states a count the model wrote, as a first answer's does not; the server's own
+  // summary statement keeps its numbers.
+  it("a panel answer's TextBlock loses the sentence with the model's count; the server's statements keep theirs", async () => {
+    const reply = 'panel = Panel("A firm", [t])\nt = TextBlock("The firm filed 12 reports worth $90,000. It lobbied on S. 1367 in 2026.")';
+    const es = await events(await askPanel(guest(), NODE, panelSession(db, fakeChat(reply))));
+    const text = panelText(es);
+    expect(text).toContain("It lobbied on S. 1367 in 2026.");
+    expect(text).not.toContain("12 reports");
+    expect(text).not.toContain("$90,000");
+  });
+
   it("sends the node's fact rows once, as panel_rows, so the dials can count again in the browser (Task 23)", async () => {
     const es = await events(await askPanel(guest(), NODE, panelSession(db, fakeChat(PANEL))));
     const rows = es.filter((e) => e.type === "panel_rows");
