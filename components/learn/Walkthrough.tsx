@@ -32,6 +32,13 @@ type Props = {
 export function Walkthrough({ story, onClose, title = "How lobbying works, on one real bill", top }: Props) {
   const [step, setStep] = useState(1);
   const [guess, setGuess] = useState<number | null>(null);
+  // A new story (a bill picked on /learn) starts again at step 1, while `top`, the topic box, keeps its own state.
+  const [shown, setShown] = useState(story);
+  if (shown !== story) {
+    setShown(story);
+    setStep(1);
+    setGuess(null);
+  }
   const screen = useRef<HTMLElement>(null);
   const moved = useRef(false);
   const canNext = step < LAST && (step > 1 || guess !== null);

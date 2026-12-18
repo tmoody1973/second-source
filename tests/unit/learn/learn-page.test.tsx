@@ -76,4 +76,18 @@ describe("Type any topic", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect((screen.getByRole("searchbox", { name: "Or type any topic" }) as HTMLInputElement).value).toBe("insulin");
   });
+
+  it("after a pick, the topic box stays as it was: no second search, and it can search again", async () => {
+    window.history.replaceState(null, "", "/learn?topic=insulin");
+    const fetchMock = vi.fn(async (url: string) => (url === "/api/learn/topic" ? reply(OK) : reply({ story: PICKED })));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Walk through H.R. 10227" }));
+    await waitFor(() => expect(screen.getByText("How lobbying works, on H.R. 10227")).toBeTruthy());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/^Looking for bills/)).toBeNull();
+    expect((screen.getByRole("button", { name: "Find bills" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByText("Step 1 of 5")).toBeTruthy();
+  });
 });
