@@ -96,18 +96,19 @@ export function rankFamilies(rows: readonly FactRow[], named: ReadonlySet<Record
 }
 
 /**
- * The map's size (owner's rulings of 2026-12-18, decision 039): up to 12 organization (client-record) boxes. The bill's box and
- * the outside firms' boxes are not counted, so a full map holds about 25 boxes.
+ * The map's size (owner's rulings of 2026-12-18, decisions 039 and 040): up to 14 organization (client-record) boxes. The bill's
+ * box and the outside firms' boxes are not counted, so a full map holds about 30 boxes. With FAMILY_MAX 2, about seven name
+ * families fit (CHIPS: Intel, Xcel, Business Roundtable, EEI, TSMC Arizona, Applied Materials, Texas Instruments).
  */
-export const MAP_ORG_CAP = 12;
-/** A family draws at most its 3 records with the most forms naming the bill; the rest are counted in a note, never drawn. */
-export const FAMILY_MAX = 3;
+export const MAP_ORG_CAP = 14;
+/** A family draws at most its 2 records with the most forms naming the bill; the rest are counted in a note, never drawn. */
+export const FAMILY_MAX = 2;
 
 export type MapSet = { readonly families: readonly Family[]; readonly records: readonly RankedClient[] };
 
 /**
  * Families in rank order, each giving its top `perFamily` records (its records are already ranked), until `cap` records are
- * drawn. A family that does not fit whole gives what fits, so the 12 are always filled from the top of the ranking: no family
+ * drawn. A family that does not fit whole gives what fits, so the cap is always filled from the top of the ranking: no family
  * is skipped for a later one. `families` keeps each chosen family whole, for its counts; `records` is what is drawn.
  */
 export function chooseFamilies(families: readonly Family[], cap: number = MAP_ORG_CAP, perFamily: number = FAMILY_MAX): MapSet {

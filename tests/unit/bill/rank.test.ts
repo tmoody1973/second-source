@@ -83,17 +83,18 @@ describe("name families over the real H.R. 4346 list", () => {
     );
   });
 
-  // The owner's rulings of 2026-12-18 (decision 039): 12 organization boxes, firms not counted, at most 3 records a family.
-  it("the map fills 12 organization boxes in family rank order, at most 3 records a family, never skipping a family", () => {
+  // The owner's rulings of 2026-12-18 (decisions 039 and 040): 14 organization boxes, firms not counted, at most 2 records a family,
+  // so the seven families the owner named all fit: Intel, Xcel, Business Roundtable, EEI, TSMC Arizona, Applied Materials, TI.
+  it("the map fills 14 organization boxes in family rank order, at most 2 records a family, never skipping a family", () => {
     const set = chooseFamilies(families);
-    expect(MAP_ORG_CAP).toBe(12);
-    expect(set.records).toHaveLength(12);
+    expect([MAP_ORG_CAP, FAMILY_MAX]).toEqual([14, 2]);
+    expect(set.records).toHaveLength(14);
     expect(set.families.map((f) => f.key)).toEqual(families.slice(0, set.families.length).map((f) => f.key)); // the top, in order
-    expect(set.families.map((f) => f.key).slice(0, 7)).toEqual(["intel", "xcel energy", "business roundtable", "edison electric institute", "tsmc arizona", "applied materials", "texas instruments incorporated"].slice(0, set.families.length));
+    expect(set.families.map((f) => f.key).slice(0, 7)).toEqual(["intel", "xcel energy", "business roundtable", "edison electric institute", "tsmc arizona", "applied materials", "texas instruments incorporated"]);
     for (const f of set.families) expect(set.records.filter((r) => r.family === f.key).length).toBeLessThanOrEqual(FAMILY_MAX);
-    // Intel draws its 3 records with the most naming forms; the fourth is counted, not drawn.
+    // Intel draws its 2 records with the most naming forms; the other two are counted, not drawn.
     const intel = families[0]!;
-    expect(set.records.filter((r) => r.family === "intel").map((r) => r.client.id)).toEqual(intel.records.slice(0, 3).map((r) => r.client.id));
+    expect(set.records.filter((r) => r.family === "intel").map((r) => r.client.id)).toEqual(intel.records.slice(0, 2).map((r) => r.client.id));
   });
 
   it("each drawn record carries its rank and its family's counts; the family's last drawn record says how many are not drawn", () => {
@@ -101,16 +102,16 @@ describe("name families over the real H.R. 4346 list", () => {
     const drawn = mapRecords(set);
     expect(drawn.map((r) => r.rank)).toEqual(drawn.map((_, i) => i + 1));
     const intel = drawn.filter((r) => r.family === "intel");
-    expect(intel.map((r) => [r.familyForms, r.familyRecords])).toEqual([[7, 4], [7, 4], [7, 4]]);
-    expect(intel.map((r) => r.notDrawn)).toEqual([0, 0, 1]);
+    expect(intel.map((r) => [r.familyForms, r.familyRecords])).toEqual([[7, 4], [7, 4]]);
+    expect(intel.map((r) => r.notDrawn)).toEqual([0, 2]);
     const br = drawn.filter((r) => r.family === "business roundtable");
-    expect(br.at(-1)?.notDrawn).toBe(2); // 5 records, 3 drawn
+    expect(br.at(-1)?.notDrawn).toBe(3); // 5 records, 2 drawn
     expect(drawn.filter((r) => r.family === "xcel energy").map((r) => r.notDrawn)).toEqual([0]);
   });
 
-  it("a family cut short by the 12 gives what fits, and its note counts the rest", () => {
-    const set = chooseFamilies(families, 5);
-    expect(set.records.map((r) => r.family)).toEqual(["intel", "intel", "intel", "xcel energy", "business roundtable"]);
+  it("a family cut short by the cap gives what fits, and its note counts the rest", () => {
+    const set = chooseFamilies(families, 4);
+    expect(set.records.map((r) => r.family)).toEqual(["intel", "intel", "xcel energy", "business roundtable"]);
     expect(mapRecords(set).at(-1)?.notDrawn).toBe(4);
   });
 });

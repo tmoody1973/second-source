@@ -252,18 +252,18 @@ describe("a report replaced by an amendment that no longer names the bill", () =
 // in place of "the 40 newest" filings; the records map draws the same ranked set.
 describe("a bill search returns the clients ranked by forms naming the bill", () => {
   const form = (i: number, client: number, posted: string) => ({ ...NOW_SPACE, filing_uuid: `00000000-0000-4000-8000-${String(700 + i).padStart(12, "0")}`, dt_posted: posted, client: { id: client, name: `CLIENT ${client}` } });
-  // 14 clients: client 1 on three forms, client 2 on two, the rest on one each (newest posted first among those).
+  // 16 clients: client 1 on three forms, client 2 on two, the rest on one each (newest posted first among those).
   const forms = [form(1, 1, "2026-01-20T10:00:00-05:00"), form(2, 1, "2026-04-20T10:00:00-04:00"), form(3, 1, "2026-07-20T10:00:00-04:00"), form(4, 2, "2026-02-20T10:00:00-05:00"), form(5, 2, "2026-03-20T10:00:00-04:00"),
-    ...Array.from({ length: 12 }, (_, i) => form(10 + i, 100 + i, `2026-05-${String(10 + i).padStart(2, "0")}T10:00:00-04:00`))];
+    ...Array.from({ length: 14 }, (_, i) => form(10 + i, 100 + i, `2026-05-${String(10 + i).padStart(2, "0")}T10:00:00-04:00`))];
   type Out = { records: { ref: string }[]; total?: number; ranked?: { clients: number; top: { client: { id: number }; forms: number; ref: string }[] }; bill?: { note: string } };
 
-  it("ranks the top 12 clients by forms, most first, ties by newest, and says how many clients there were", async () => {
+  it("ranks the top 14 clients by forms, most first, ties by newest, and says how many clients there were", async () => {
     const { deps } = fakeLda(forms);
     const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
-    expect(out.total).toBe(17);
-    expect(out.ranked?.clients).toBe(14);
-    expect(out.ranked?.top.map((c) => [c.client.id, c.forms]).slice(0, 4)).toEqual([[1, 3], [2, 2], [111, 1], [110, 1]]);
-    expect(out.ranked?.top).toHaveLength(12);
+    expect(out.total).toBe(19);
+    expect(out.ranked?.clients).toBe(16);
+    expect(out.ranked?.top.map((c) => [c.client.id, c.forms]).slice(0, 4)).toEqual([[1, 3], [2, 2], [113, 1], [112, 1]]);
+    expect(out.ranked?.top).toHaveLength(14);
     expect(out.ranked?.top[0]?.ref).toBe("lda:00000000-0000-4000-8000-000000000703"); // client 1's newest form
   });
 
@@ -271,10 +271,10 @@ describe("a bill search returns the clients ranked by forms naming the bill", ()
     const { deps } = fakeLda(forms);
     const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
     const top = new Set(out.ranked?.top.map((c) => c.ref));
-    expect(out.records.slice(0, 12).every((r) => top.has(r.ref))).toBe(true);
-    expect(out.records.map((r) => r.ref)).not.toContain("lda:00000000-0000-4000-8000-000000000710"); // client 100: 13th and 14th are not drawn
-    expect(out.records).toHaveLength(15); // the 12 clients' 15 forms
-    expect(out.bill?.note).toMatch(/12 client records to draw, ranked in code by the forms that name S\. 1367 and one of its titles in the same activity, then by all forms naming S\. 1367/);
+    expect(out.records.slice(0, 14).every((r) => top.has(r.ref))).toBe(true);
+    expect(out.records.map((r) => r.ref)).not.toContain("lda:00000000-0000-4000-8000-000000000710"); // client 100: 15th and 16th are not drawn
+    expect(out.records).toHaveLength(17); // the 14 clients' 17 forms
+    expect(out.bill?.note).toMatch(/14 client records to draw, ranked in code by the forms that name S\. 1367 and one of its titles in the same activity, then by all forms naming S\. 1367/);
     expect(out.bill?.note).toMatch(/2 other client records/);
     expect(out.bill?.note).toMatch(/count of forms/);
     expect(out.bill?.note).not.toMatch(/newest/);
@@ -308,13 +308,14 @@ describe("a bill search ranks by number and title, in name families, to the map'
     expect(out.ranked?.top[0]?.firm).toBeNull();
   });
 
-  it("draws at most 3 records of one family, and firms do not count against the 12 organizations (decision 039)", async () => {
-    // 13 clients of one name, each through its own firm: the family's top 3 are drawn, the other 10 are counted.
+  it("draws at most 2 records of one family, and firms do not count against the 14 organizations (decisions 039 and 040)", async () => {
+    // 13 clients of one name, each through its own firm: the family's top 2 are drawn, the other 11 are counted.
     const big = Array.from({ length: 13 }, (_, i) => form(10 + i, { id: 100 + i, name: "BIG CO" }, "S. 1367 - NO FAKES Act", { id: 200 + i, name: `FIRM ${i}` }));
     const { deps } = fakeLda(big, () => false, "NO FAKES Act of 2025");
     const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
-    expect(out.ranked?.top).toHaveLength(3);
-    expect(out.ranked?.top.map((t) => (t as { notDrawn?: number }).notDrawn)).toEqual([0, 0, 10]);
+    expect(out.ranked?.top).toHaveLength(2);
+    expect(out.ranked?.top.map((t) => (t as { notDrawn?: number }).notDrawn)).toEqual([0, 11]);
+    expect(out.bill?.note).toMatch(/At most 2 records of a family are listed/);
     expect(out.ranked?.clients).toBe(13);
   });
 });
