@@ -121,3 +121,28 @@ test("1440 by 900 screenshot on the fixture streams", async ({ page }) => {
   expect(panel?.width).toBe(480);
   await page.screenshot({ path: process.env.SCREENSHOT_PATH ?? test.info().outputPath("workspace-1440x900.png") });
 });
+
+// The CHIPS run (2026-12-17): lda.gov too busy to answer every page. tests/fixtures/streams/partial-busy.ndjson is the real card
+// pipeline (billStages, streamCard) over S. 1367's recorded Congress.gov record and lda.gov's own pages of 2026-12-17, with one
+// change: page 3 of "S. 1367" in 2025, and the amendment lookups after it, answered 429. The bars count what was read; the
+// card, the working list and the status line say lda.gov was busy, and nothing claims the full count.
+test("a bill count lda.gov was too busy to finish: bars of what was read, and a notice that it is not all", async ({ page }) => {
+  await page.route("**/api/ask", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson; charset=utf-8", headers: { "x-investigation-id": INV }, body: ndjson("partial-busy") }));
+  await page.goto("/");
+  const answered = page.waitForResponse("**/api/ask");
+  await page.getByRole("textbox", { name: /Ask a question/ }).fill("Who lobbied on the NO FAKES Act (S. 1367)?");
+  await page.keyboard.press("Enter");
+  await answered;
+  await expect(page.getByRole("list", { name: /forms per quarter/i })).toBeVisible();
+  const notice = page.getByRole("note").filter({ hasText: /lda\.gov was busy/ });
+  await expect(notice).toContainText(/partway through one search/);
+  await expect(notice).toContainText(/50 of its 69 results/);
+  await expect(notice).toContainText(/full count is not known/);
+  await expect(page.getByText(/Counted from all/)).toHaveCount(0);
+  await page.getByText(/see how/).click(); // the working list, folded once the answer is done
+  await expect(page.getByText(/Counted the filings that name S\. 1367 .*254 filings read; lda\.gov was busy, the rest not read/)).toBeVisible();
+  if (process.env.SHOT_DIR) {
+    await page.getByRole("list", { name: /forms per quarter/i }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOT_DIR}/partial-1.png` });
+  }
+});
