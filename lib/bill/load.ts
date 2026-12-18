@@ -85,7 +85,8 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
   // read, and the card says how much was not (the CHIPS run, 2026-12-17).
   if (r.truncated && r.truncated.reason !== "source_busy") return { status: "not_counted", reason: "partial" };
   const { rows, alsoHeld } = await withHeld(d, nodeId, r.rows);
-  const busy = r.truncated ? busyOf(r.truncated) : null;
+  // A busy list kept from an earlier read says when it was read (decision 036); one read just now says nothing more.
+  const busy = r.truncated ? { ...busyOf(r.truncated), ...(r.kept ? { readAt: r.fetchedAt } : {}) } : null;
   return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}), ...(busy ? { busy } : {}) };
 }
 

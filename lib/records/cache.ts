@@ -58,7 +58,15 @@ export async function getRecords(db: Db, refs: readonly RecordRef[]): Promise<Re
 // `truncatedFetched`: how manifests saved before partial lists kept their reason marked a page cap.
 type Manifest = { refs: readonly RecordRef[]; fetchedAt: string; truncated?: Truncated; truncatedFetched?: number };
 
-async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, maxAgeHours: number): Promise<SourceResult<T> | null> {
+/**
+ * How long a list cut short because the source was busy is served from the cache (decision 036). lda.gov's busy replies asked for
+ * waits of 38 to 46 s and its limit is per minute, so asking again within a few minutes meets the same wall and spends another
+ * 120 or more requests; it posts new filings a few times a day, so a five-minute-old list is not stale. The list stays marked
+ * partial and kept; Try again passes 0 and reads it again, and a whole read replaces it.
+ */
+export const BUSY_KEEP_MS = 5 * 60_000;
+
+async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, maxAgeHours: number, busyKeepMs: number): Promise<SourceResult<T> | null> {
   const cutoff = new Date(Date.now() - maxAgeHours * 3_600_000);
   const [run] = await db
     .select()
@@ -68,8 +76,9 @@ async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, 
     .limit(1);
   const m = run?.refs as Manifest | null | undefined;
   if (!run || !m) return null;
-  // A list cut short because the source was busy is never served again: asking again (Try again) reads it again.
-  if (m.truncated?.reason === "source_busy") return null;
+  // A list cut short because the source was busy is served only while it is kept; after that, or on Try again, it is read again.
+  const busy = m.truncated?.reason === "source_busy";
+  if (busy && !(run.startedAt.getTime() > Date.now() - busyKeepMs)) return null;
   if (run.status === "none") return { status: "none", fetchedAt: m.fetchedAt };
   const have = await getRecords(db, m.refs);
   const rows = m.refs.map((r) => have.get(r)?.payload as T | undefined);
@@ -79,6 +88,7 @@ async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, 
     rows: rows as T[],
     fetchedAt: m.fetchedAt,
     ...(m.truncated ? { truncated: m.truncated } : m.truncatedFetched !== undefined ? { truncated: { fetched: m.truncatedFetched, reason: "page_cap" as const } } : {}),
+    ...(busy ? { kept: true as const } : {}),
   };
 }
 
@@ -88,9 +98,10 @@ export async function cached<T>(
   fetcher: () => Promise<SourceResult<T>>,
   toRecord: (row: T) => SourceRecord,
   maxAgeHours: number,
+  busyKeepMs: number = BUSY_KEEP_MS,
 ): Promise<SourceResult<T>> {
   // Age 0 means "read it again": never from the cache, since a run saved in the same millisecond is not older than Date.now().
-  const hit = maxAgeHours > 0 ? await fromCache<T>(db, key, maxAgeHours) : null;
+  const hit = maxAgeHours > 0 ? await fromCache<T>(db, key, maxAgeHours, busyKeepMs) : null;
   if (hit) return hit;
 
   const result = await fetcher();

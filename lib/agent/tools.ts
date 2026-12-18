@@ -20,7 +20,8 @@ export type ToolSources = {
   getBill: (b: CongressBillRef) => Promise<SourceResult<CongressBill>>;
   getReceipts: (q: { committeeIds: readonly string[]; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
 };
-export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number };
+/** `busyKeepMs`: how long a list lda.gov was too busy to finish is served from the cache; 0 reads it again (the card's Try again). */
+export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number };
 
 export type CouldNotCheckResult = { status: "could_not_check"; source: SourceName; reason: string; retryAfterSec?: number };
 export type ToolResult<T> =
@@ -42,7 +43,7 @@ async function through<T, V>(
   toRecord: (row: T) => SourceRecord,
   view: (row: T, ref: RecordRef) => V,
 ): Promise<ToolResult<V>> {
-  return shaped(await cached(d.db, key, fetcher, toRecord, d.maxAgeHours ?? MAX_AGE_HOURS), source, toRecord, view);
+  return shaped(await cached(d.db, key, fetcher, toRecord, d.maxAgeHours ?? MAX_AGE_HOURS, d.busyKeepMs), source, toRecord, view);
 }
 
 /** A cached source answer as the model sees it. */
@@ -175,7 +176,7 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
   };
   // "bills-newest": lists cached under "bills-all" were read oldest first, so a list cut at the page cap held the oldest filings.
   const key = { source: "lda" as const, query: `bills-newest/${congress}/${bills.map((b) => `${b.type}${b.number}`).join("+")}${named.length ? `/${named.join("+")}` : ""}` };
-  const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS);
+  const r = await cached(d.db, key, fetcher, filingRecord(d), d.maxAgeHours ?? MAX_AGE_HOURS, d.busyKeepMs);
   if (r.status !== "ok") return { searched, result: r, near: [] };
   const verdicts = r.rows.map((f) => {
     const ms = bills.map((b, i) => billMatch(f, b, facts[i] ?? undefined));

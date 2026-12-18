@@ -57,7 +57,24 @@ function busyNote(b: Busy, terms: string, plain: boolean): string {
     ...(b.unchecked ? [plain ? `for ${num(b.unchecked)} groups of forms, later corrections were not checked` : `amendments were not looked up for ${num(b.unchecked)} report groups`] : []),
   ];
   const window = readWindow(b, plain);
-  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}.${window ? ` ${window}` : ""} The counts are of what was read; the full count is not known.`;
+  const kept = b.readAt ? ` ${keptNote(b.readAt, plain)}` : "";
+  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}.${window ? ` ${window}` : ""}${kept} The counts are of what was read; the full count is not known.`;
+}
+
+/** "4 minutes ago", from when the kept list was read to now (a saved copy opened later says the longer time, which is true). */
+function ago(readAt: string): string {
+  const min = Math.floor((Date.now() - Date.parse(readAt)) / 60_000);
+  if (!(min >= 1)) return "less than a minute ago";
+  if (min < 120) return `${min} minute${min === 1 ? "" : "s"} ago`;
+  const h = Math.floor(min / 60);
+  return h < 48 ? `${h} hours ago` : `${Math.floor(h / 24)} days ago`;
+}
+
+/** A busy list kept from an earlier read (decision 036): how long ago, and that Try again reads it again. */
+function keptNote(readAt: string, plain: boolean): string {
+  return plain
+    ? `The app read this list ${ago(readAt)} and keeps it for five minutes while lda.gov is busy; Try again reads it again.`
+    : `Read ${ago(readAt)} and kept for five minutes while lda.gov is busy; Try again reads it again.`;
 }
 
 /** The busy card's Try again: reads the bill again (no model call) and the new card replaces this one. */

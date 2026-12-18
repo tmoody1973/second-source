@@ -105,6 +105,22 @@ describe("billLoader", () => {
     expect(r.lobbying.rows).toHaveLength(2);
   });
 
+  // Job D: a busy list is kept five minutes. Served from the cache it says when it was read; Try again (busyKeepMs 0) reads again.
+  it("a busy list asked again within five minutes is the kept one, with when it was read; Try again reads it again", async () => {
+    let calls = 0;
+    const part = async () => (calls++, { status: "ok" as const, rows: [filing(1, 2026, 3, 1379)], fetchedAt: "2026-12-17T10:00:00.000Z", truncated: { fetched: 1, reason: "source_busy" as const, read: 50, of: 508 } });
+    const fresh = await billLoader({ db, sources: sources(bill("1379"), part) })("bill:s1379-119");
+    expect(fresh?.lobbying).toMatchObject({ status: "ok", busy: { read: 400 } });
+    expect(fresh?.lobbying.status === "ok" && fresh.lobbying.busy).not.toHaveProperty("readAt");
+    const sent = calls;
+    const again = await billLoader({ db, sources: sources(bill("1379"), part) })("bill:s1379-119");
+    expect(calls).toBe(sent);
+    expect(again?.lobbying).toMatchObject({ status: "ok", busy: { read: 400, readAt: "2026-12-17T10:00:00.000Z" } });
+    const retried = await billLoader({ db, sources: sources(bill("1379"), part), busyKeepMs: 0 })("bill:s1379-119");
+    expect(calls).toBeGreaterThan(sent);
+    expect(retried?.lobbying.status === "ok" && retried.lobbying.busy).not.toHaveProperty("readAt");
+  });
+
   it("the title read again when a cached record predates titles, so the count checks the number against every title", async () => {
     let calls = 0;
     const old = { ...TRAIN, number: "1378" };

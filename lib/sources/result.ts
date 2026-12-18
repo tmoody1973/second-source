@@ -17,6 +17,9 @@ export type SourceResult<T> =
       fetchedAt: string;
       /** Set when the rows are a partial list: a page cap stopped the fetch with more left, or the source stopped answering. */
       truncated?: Truncated;
+      /** A list cut short because the source was busy, served from the record cache within BUSY_KEEP_MS (lib/records/cache.ts):
+       *  `fetchedAt` is when it was read, so the screen can say how long ago. */
+      kept?: true;
     }
   | { status: "none"; fetchedAt: string }
   | CouldNotCheck;

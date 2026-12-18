@@ -99,6 +99,8 @@ export const billTimelineProps = z.object({
             title: z.enum(["whole", "part", "none"]).optional(),
             /** The first and last day the filings read were posted, as filed. */
             posted: z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).optional(),
+            /** The list was kept from an earlier read (lda.gov was busy, decision 036): when that read was, so the card says how long ago. */
+            readAt: z.iso.datetime({ offset: true }).optional(),
           })
           .optional(),
       }),

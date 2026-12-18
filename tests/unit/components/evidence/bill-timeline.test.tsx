@@ -217,6 +217,31 @@ describe("BillTimeline", () => {
     }
   });
 
+  // Job D (decision 036): a busy list kept from an earlier read says how long ago it was read, beside its read window, and still
+  // never reads as the whole count.
+  it("lda.gov too busy, the list kept from an earlier read: says how long ago, beside the read window, never whole", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T10:04:30.000Z"));
+    try {
+      const busy = { read: 300, of: 1770, searches: 1, numbers: "part" as const, posted: { from: "2022-10-20", to: "2024-05-24" }, readAt: "2026-12-17T10:00:00.000Z" };
+      for (const [plain, want] of [[false, /posted 2022-10-20 to 2024-05-24\. Read 4 minutes ago and kept for five minutes while lda\.gov is busy; Try again reads it again\./], [true, /May 24, 2024\. The app read this list 4 minutes ago and keeps it for five minutes while lda\.gov is busy; Try again reads it again\./]] as const) {
+        cleanup();
+        draw(billCard({ nodeId: "bill:hr4346-117", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy }, today: "2026-12-17" }), plain);
+        const note = within(screen.getByRole("figure")).getByRole("note").textContent ?? "";
+        expect(note).toMatch(want);
+        expect(note).toMatch(/full count is not known/);
+      }
+      cleanup();
+      draw(billCard({ nodeId: "bill:hr4346-117", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy: { read: 300, of: 1770, readAt: "2026-12-17T10:04:10.000Z" } }, today: "2026-12-17" }), false);
+      expect(screen.getByRole("note").textContent).toMatch(/Read less than a minute ago/);
+      cleanup();
+      draw(billCard({ nodeId: "bill:hr4346-117", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy: { read: 300, of: 1770 } }, today: "2026-12-17" }), false);
+      expect(screen.getByRole("note").textContent).not.toMatch(/ago/); // read just now: no age
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("the day the record was read is the day in Washington: 23:30 Eastern on Dec 17 reads Dec 17, not the UTC Dec 18 (Job C)", () => {
     const read = { ...NOFAKES, bill: { ...(NOFAKES as { bill: object }).bill, fetchedAt: "2026-12-18T04:30:00.000Z" } } as BillTimelineProps;
     for (const [plain, want] of [[true, "Read from Congress.gov on Dec 17, 2026"], [false, "Congress.gov, read 2026-12-17"]] as const) {

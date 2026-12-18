@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { sourceRecords, syncRuns } from "@/lib/db/schema";
-import { cached, getRecord, getRecords, putRecords, refFor, type SourceRecord } from "@/lib/records/cache";
+import { BUSY_KEEP_MS, cached, getRecord, getRecords, putRecords, refFor, type SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 import type { SourceResult } from "@/lib/sources/result";
 
@@ -127,12 +127,31 @@ describe("cached", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("never serves a list cut short by a busy source from the cache: asking again reads it again (Try again)", async () => {
+  // Job D (2026-12-17): every ask of H.R. 4346 read it again and was late again. A list cut short because the source was busy is
+  // kept five minutes, still marked partial and marked as kept; Try again (no keeping) reads it again.
+  it("serves a list cut short by a busy source for five minutes, still partial, and says it was kept", async () => {
     const fetcher = vi.fn(async () => ok([filing], { truncated: { fetched: 1, reason: "source_busy", read: 25, of: 508 } }));
-    await cached(db, key, fetcher, toRecord, 24);
+    const first = await cached(db, key, fetcher, toRecord, 24);
+    expect(first).not.toHaveProperty("kept");
     const again = await cached(db, key, fetcher, toRecord, 24);
-    expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(again).toMatchObject({ truncated: { reason: "source_busy" } });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(again).toMatchObject({ status: "ok", truncated: { reason: "source_busy", read: 25, of: 508 }, kept: true, fetchedAt: "2026-12-14T00:00:00.000Z" });
+    expect(BUSY_KEEP_MS).toBe(5 * 60_000);
+  });
+
+  it("past five minutes, or with no keeping (Try again), a busy list is read again; a whole read then replaces it", async () => {
+    const busy = vi.fn(async () => ok([filing], { truncated: { fetched: 1, reason: "source_busy" } }));
+    await cached(db, key, busy, toRecord, 24);
+    await cached(db, key, busy, toRecord, 24, 0);
+    expect(busy).toHaveBeenCalledTimes(2);
+    await db.update(syncRuns).set({ startedAt: new Date(Date.now() - BUSY_KEEP_MS - 1000) });
+    await cached(db, key, busy, toRecord, 24);
+    expect(busy).toHaveBeenCalledTimes(3);
+    const whole = vi.fn(async () => ok([filing]));
+    await cached(db, key, whole, toRecord, 24, 0);
+    const after = await cached(db, key, busy, toRecord, 24);
+    expect(after).not.toHaveProperty("truncated");
+    expect(busy).toHaveBeenCalledTimes(3);
   });
 
   it("reads a manifest saved before partial lists kept their reason as a page cap", async () => {
