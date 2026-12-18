@@ -34,8 +34,9 @@ describe("a saved bill map keeps its rank order", () => {
   });
 
   it("a replayed copy with no ranked notice orders the organization column by rank, not by the order the boxes came", async () => {
-    const events = (await served()).filter((e) => e.type === "statements");
-    expect(events.some((e) => e.type === "ranked")).toBe(false);
+    const all = await served();
+    expect(all.some((e) => e.type === "ranked")).toBe(false);
+    const events = all.filter((e) => e.type === "statements");
     const saved: Segment = { kind: "first", nodeId: null, person: "reporter", events: [{ type: "statements", target: "map", text: "root = MapCanvas([], [])" }, ...events] };
     const { nodes, links } = readMap(replay([saved]).map);
     expect(nodes.map((n) => [n.id, n.rank, n.notDrawn])).toEqual([["client:1", 3, 0], ["client:2", 2, 1], ["client:3", 1, 0]]);
