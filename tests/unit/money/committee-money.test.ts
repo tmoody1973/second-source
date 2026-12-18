@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { committeeMoney, recipientTier, twoYearPeriodsSince, type MoneyDeps } from "@/lib/money/committee-money";
-import { getEmployerGifts, getContributionsFrom, type FecCandidateCommittee } from "@/lib/sources/fec";
+import { getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, type FecCandidateCommittee } from "@/lib/sources/fec";
 import { getContributionsByLobbyist, type ClientLobbyist, type LdaContributionItem } from "@/lib/sources/lda";
 import { resetHttpState } from "@/lib/sources/http";
 import type { Legislator } from "@/lib/sources/legislators";
@@ -18,12 +18,16 @@ const thenEmpty = (body: string) => {
 
 const WARNER: Legislator = { bioguide: "W000805", fec: ["S6VA00093"], name: "Mark R. Warner", first: "Mark", last: "Warner", party: "Democrat", state: "VA", chamber: "sen", appointed: false };
 const ROUNDS: Legislator = { bioguide: "R000605", fec: ["S4SD00049"], name: "Mike Rounds", first: "Marion", last: "Rounds", nickname: "Mike", party: "Republican", state: "SD", chamber: "sen", appointed: false };
-const PEOPLE: Record<string, Legislator> = { W000805: WARNER, R000605: ROUNDS };
+const RICKETTS: Legislator = { bioguide: "R000618", fec: ["S6NE00129"], name: "Pete Ricketts", first: "Pete", last: "Ricketts", party: "Republican", state: "NE", chamber: "sen", appointed: false };
+const SCOTT: Legislator = { bioguide: "S001184", fec: ["H0SC01279", "S4SC00240"], name: "Tim Scott", first: "Tim", last: "Scott", party: "Republican", state: "SC", chamber: "sen", appointed: false };
+const PEOPLE: Record<string, Legislator> = { W000805: WARNER, R000605: ROUNDS, R000618: RICKETTS, S001184: SCOTT };
 
 const committees: FecCandidateCommittee[] = [
   { committee_id: "C00438713", name: "FRIENDS OF MARK WARNER", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S6VA00093"] },
   { committee_id: "C00412791", name: "FORWARD TOGETHER PAC", designation: "D", committee_type: "Q", link: "sponsor", candidate_ids: ["S6VA00093"] },
   { committee_id: "C00532465", name: "ROUNDS FOR SENATE", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S4SD00049"] },
+  { committee_id: "C00832436", name: "PETE RICKETTS FOR SENATE", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S6NE00129"] },
+  { committee_id: "C00540302", name: "TIM SCOTT FOR SENATE", designation: "P", committee_type: "S", link: "candidate", candidate_ids: ["S4SC00240"] },
 ];
 
 const lobbyist: ClientLobbyist = {
@@ -39,14 +43,38 @@ const ldaByYear = (j: { results: { filing_year: number }[] }) =>
     return json(JSON.stringify({ count: results.length, next: null, results }));
   }) as unknown as typeof fetch;
 
+/** The PAC's own Schedule B: page 1, then page 2 when asked with page 1's last_indexes, then an empty page. */
+const scheduleB = (async (u: URL) => {
+  const at = new URL(String(u)).searchParams.get("last_index");
+  return json(at === null ? fx("fec/schedule-b-C00946111-2026-page1.json") : at === "4090120261595617356" ? fx("fec/schedule-b-C00946111-2026-page2.json") : EMPTY_FEC);
+}) as unknown as typeof fetch;
+
+/** Employer rows by committee: Warner's committee and the Pete Ricketts Victory Fund answer with their recordings. */
+const employerByCommittee = (async (u: URL) => {
+  const ids = new URL(String(u)).searchParams.getAll("committee_id");
+  const has = (id: string) => ids.includes(id);
+  return json(has("C00832949") ? fx("fec/schedule-a-employer-anthropic-C00832949.json") : has("C00438713") ? fx("fec/schedule-a-employer-anthropic-C00438713.json") : EMPTY_FEC);
+}) as unknown as typeof fetch;
+const once = (f: typeof fetch) => {
+  const seen = new Set<string>();
+  return (async (u: URL) => {
+    const k = String(u);
+    if (seen.has(k)) return json(EMPTY_FEC);
+    seen.add(k);
+    return f(u);
+  }) as unknown as typeof fetch;
+};
+
 const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
   members: () => [{ bioguide: "W000805", title: null }, { bioguide: "R000605", title: null }],
   legislator: async (id) => PEOPLE[id] ?? null,
   today: () => "2026-12-18",
   getCandidateCommittees: async () => ({ status: "ok", rows: committees, fetchedAt: "t" }),
-  // Warner's committee answers with the recorded Anthropic-employer rows; Rounds's with none.
-  getEmployerGifts: (q) => getEmployerGifts(q, { fetchImpl: thenEmpty(fx("fec/schedule-a-employer-anthropic-C00438713.json")) }),
+  // Warner's committee and the Ricketts joint committee answer with the recorded Anthropic-employer rows; others with none.
+  getEmployerGifts: (q) => getEmployerGifts(q, { fetchImpl: once(employerByCommittee) }),
   getContributionsFrom: (q) => getContributionsFrom(q, { fetchImpl: thenEmpty(fx("fec/contributions-from-C00946111.json")) }),
+  getDisbursements: (q) => getDisbursements(q, { fetchImpl: scheduleB }),
+  getJointTransfers: (q) => getJointTransfers(q, { fetchImpl: thenEmpty(fx("fec/schedule-a-transfers-line12-2026.json")) }),
   lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist], fetchedAt: "t", nearClients: [{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }] }),
   getContributionsByLobbyist: async (id, years) => {
     const j = JSON.parse(fx("lda/contributions-lobbyist-65360.json"));
@@ -54,6 +82,7 @@ const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
   },
   ...over,
 });
+const FOUR = { members: () => ["W000805", "R000605", "R000618", "S001184"].map((bioguide) => ({ bioguide, title: null })) };
 const Q = { committeeCode: "SSBK", company: { clientName: "Anthropic", employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" }, since: "2025-01-01" };
 
 beforeEach(() => {
@@ -130,7 +159,7 @@ describe("committeeMoney", () => {
     const [w, ro] = r.members;
     expect(w!.employees.status).toBe("could_not_check");
     expect(w!.employees).not.toHaveProperty("total");
-    expect(ro!.employees).toEqual({ status: "checked", total: 0, rows: [], memo: { total: 0, rows: [] } });
+    expect(ro!.employees).toEqual({ status: "checked", total: 0, rows: [], memo: { total: 0, rows: [] }, unlinked: { count: 0, rows: [] } });
   });
 
   it("a committee list that could not be read leaves every money channel could-not-check", async () => {
@@ -142,14 +171,36 @@ describe("committeeMoney", () => {
     }
   });
 
-  it("the PAC channel: the company PAC's gifts as the receiving committee filed them, refunds kept as filed", async () => {
+  it("the PAC channel reads the PAC's own Schedule B by the recipient committee id the PAC filed, every page, each row with its link and date", async () => {
     const r = await committeeMoney(Q, deps());
     const ro = r.members.find((m) => m.bioguide === "R000605")!;
     if (ro.pac.status !== "checked") throw new Error("expected checked");
-    expect(ro.pac.rows.map((x) => x.amount).sort()).toEqual([-1500, 1500, 1500]);
+    expect(ro.pac.label).toBe("as the PAC filed it");
+    // Rounds is on page 2 of the PAC's report: read only because every page is read.
+    expect(ro.pac.rows.map((x) => [x.recipient_committee_id, x.amount, x.date])).toEqual([["C00532465", 1500, "2026-07-07"]]);
+    expect(ro.pac.rows[0]!.pdf_url).toMatch(/^https:\/\/docquery\.fec\.gov\//);
     expect(ro.pac.total).toBe(1500);
     const w = r.members.find((m) => m.bioguide === "W000805")!;
     expect(w.pac).toMatchObject({ status: "checked", total: 2500 });
+  });
+
+  it("the receiving committees' side is a cross-check only: its own figure, never added to the PAC's", async () => {
+    const r = await committeeMoney(Q, deps());
+    const ro = r.members.find((m) => m.bioguide === "R000605")!;
+    if (ro.pac.status !== "checked") throw new Error("expected checked");
+    // Rounds's report lists 1,500, a 1,500 refund and 1,500 again: 1,500 net, beside the PAC's own 1,500, not added to it.
+    expect(ro.pac.receivedSideTotal).toBe(1500);
+    expect(ro.pac.total).toBe(1500);
+  });
+
+  it("a PAC report FEC does not answer makes the channel could-not-check, whatever the receiving side says", async () => {
+    const r = await committeeMoney(Q, deps({ getDisbursements: async () => ({ status: "could_not_check", source: "fec", reason: "rate_limited" }) }));
+    expect(r.members.every((m) => m.pac.status === "could_not_check")).toBe(true);
+  });
+
+  it("a PAC report cut short by the page cap is marked partial", async () => {
+    const r = await committeeMoney(Q, deps({ getDisbursements: (q) => getDisbursements({ ...q, maxPages: 1 }, { fetchImpl: scheduleB }) }));
+    expect(r.members[0]!.pac).toMatchObject({ status: "checked", partial: true });
   });
 
   it("no PAC id given: the channel says it was not asked, not zero", async () => {
@@ -177,13 +228,148 @@ describe("committeeMoney", () => {
     expect(r.lobbyistGiftsElsewhere).toBeGreaterThan(0);
   });
 
-  it("an unread lobbyist report leaves the lobbyist channel could-not-check for every senator", async () => {
-    const r = await committeeMoney(Q, deps({ getContributionsByLobbyist: async () => ({ status: "could_not_check", source: "lda", reason: "rate_limited" }) }));
+  // Items built in memory on top of the recorded reports (the recording has none of these shapes for these senators).
+  const withItems = (add2025: object[], add2026: object[], patch2026: object = {}) => {
+    const j = JSON.parse(fx("lda/contributions-lobbyist-65360.json"));
+    const base = j.results.find((f: { filing_year: number }) => f.filing_year === 2026).contribution_items[0];
+    for (const f of j.results as { filing_year: number; filing_type: string; contribution_items: object[] }[]) {
+      if (f.filing_year === 2025 && f.filing_type === "YA") f.contribution_items.push(...add2025.map((x) => ({ ...base, ...x })));
+      if (f.filing_year === 2026) {
+        f.contribution_items.push(...add2026.map((x) => ({ ...base, ...x })));
+        Object.assign(f, patch2026);
+      }
+    }
+    return deps({ getContributionsByLobbyist: (id, years) => getContributionsByLobbyist(id, years, { fetchImpl: ldaByYear(j) }) });
+  };
+  const toWarner = { payee_name: "FRIENDS OF MARK WARNER", honoree_name: "Senator Mark Warner" };
+
+  it("only FECA contributions are counted; other item types are returned apart, by the form's own type name, with their own sum", async () => {
+    const r = await committeeMoney(Q, withItems([], [
+      { ...toWarner, amount: "3300.00", date: "2026-03-02" },
+      { ...toWarner, contribution_type: "me", contribution_type_display: "Meeting Expenses", amount: "800.00", date: "2026-03-04" },
+      { ...toWarner, contribution_type: "he", contribution_type_display: "Honorary Expenses", amount: "250.00", date: "2026-03-05" },
+    ]));
+    const w = r.members.find((m) => m.bioguide === "W000805")!;
+    if (w.lobbyists.status !== "checked") throw new Error("expected checked");
+    expect(w.lobbyists.total).toBe(3300);
+    expect(w.lobbyists.otherItems.map((o) => [o.type, o.total, o.rows.length])).toEqual([["Honorary Expenses", 250, 1], ["Meeting Expenses", 800, 1]]);
+  });
+
+  it("first-named rule: gifts dated before the first quarter the company's forms name the lobbyist are returned apart in before_named", async () => {
+    const r = await committeeMoney(Q, withItems([{ ...toWarner, amount: "2000.00", date: "2025-06-01" }], [{ ...toWarner, amount: "3300.00", date: "2026-03-02" }]));
+    const w = r.members.find((m) => m.bioguide === "W000805")!;
+    if (w.lobbyists.status !== "checked") throw new Error("expected checked");
+    expect(w.lobbyists.total).toBe(3300);
+    expect(w.lobbyists.before_named).toMatchObject({ total: 2000, rows: [expect.objectContaining({ date: "2025-06-01", onOrAfterFirstNamed: false })] });
+    expect(w.lobbyists.rule).toMatch(/first .*quarter.*named/i);
+  });
+
+  it("a gift on a report with no filing link is returned in unlinked and counted nowhere", async () => {
+    const r = await committeeMoney(Q, withItems([], [{ ...toWarner, amount: "3300.00", date: "2026-03-02" }], { filing_document_url: null }));
+    const w = r.members.find((m) => m.bioguide === "W000805")!;
+    if (w.lobbyists.status !== "checked") throw new Error("expected checked");
+    expect(w.lobbyists.total).toBe(0);
+    expect(w.lobbyists.unlinked.count).toBe(1);
+    expect(w.lobbyists.unlinked.rows[0]).toMatchObject({ amount: 3300 });
+  });
+
+  it("an employee row with no filing image is returned in unlinked and counted nowhere", async () => {
+    const r = await committeeMoney(Q, deps({
+      getEmployerGifts: async (q) => {
+        const g = await getEmployerGifts(q, { fetchImpl: once(employerByCommittee) });
+        return { ...g, rows: g.rows.map((x, i) => (i === 0 ? { ...x, pdf_url: null } : x)) };
+      },
+    }));
+    const w = r.members.find((m) => m.bioguide === "W000805")!;
+    if (w.employees.status !== "checked") throw new Error("expected checked");
+    expect(w.employees.unlinked.count).toBe(1);
+    expect([...w.employees.rows, ...w.employees.memo.rows].every((x) => x.pdf_url !== null)).toBe(true);
+  });
+
+  it("one unread lobbyist report marks only that lobbyist unread: the channel stays checked, partial, and names who was not read", async () => {
+    const other: ClientLobbyist = { ...lobbyist, id: 153908, name: "OTHER LOBBYIST", firstQuarterNamed: "2026-Q2", firstNamedOn: "2026-04-01" };
+    const read = withItems([], [{ ...toWarner, amount: "3300.00", date: "2026-03-02" }]);
+    const r = await committeeMoney(Q, {
+      ...read,
+      lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist, other], fetchedAt: "t", nearClients: [] }),
+      getContributionsByLobbyist: async (id, years) => (id === 153908 ? { status: "could_not_check", source: "lda", reason: "rate_limited" } : read.getContributionsByLobbyist!(id, years)),
+    });
+    const w = r.members.find((m) => m.bioguide === "W000805")!;
+    expect(w.lobbyists).toMatchObject({ status: "checked", total: 3300, partial: true, unreadLobbyists: [{ id: 153908, name: "OTHER LOBBYIST", reason: "rate_limited" }] });
+    const all = await committeeMoney(Q, read);
+    expect(all.members.find((m) => m.bioguide === "W000805")!.lobbyists).toMatchObject({ status: "checked", unreadLobbyists: [] });
+  });
+
+  it("forms that could not be read leave the lobbyist channel could-not-check for every senator", async () => {
+    const r = await committeeMoney(Q, deps({ lobbyistsOnClientForms: async () => ({ status: "could_not_check", source: "lda", reason: "rate_limited", nearClients: [] }) }));
     expect(r.members.every((m) => m.lobbyists.status === "could_not_check")).toBe(true);
   });
 
-  it("keeps the three channels apart: no total anywhere outside a channel, and nothing named as a combined figure", async () => {
-    const r = await committeeMoney(Q, deps());
+  it("joint fundraising: Anthropic-employer gifts to a joint committee that transfers to one member are that member's, labelled via joint committee, by the joint committee's id", async () => {
+    const r = await committeeMoney(Q, deps(FOUR));
+    const ri = r.members.find((m) => m.bioguide === "R000618")!;
+    if (ri.viaJoint.status !== "checked") throw new Error("expected checked");
+    expect(ri.viaJoint.committees.map((c) => [c.committee_id, c.name, c.label, c.total])).toEqual([["C00832949", "PETE RICKETTS VICTORY FUND", "via joint committee", 57000]]);
+    expect(ri.viaJoint.total).toBe(57000);
+    expect(ri.viaJoint.committees[0]!.rows.every((x) => x.committee_id === "C00832949" && x.pdf_url)).toBe(true);
+    // Not added to the gifts on his own committee.
+    expect(ri.employees).toMatchObject({ status: "checked", total: 0 });
+  });
+
+  it("a joint committee that transfers to more than one member is shared: its own sum, listed apart, never attributed to one member", async () => {
+    const r = await committeeMoney(Q, deps(FOUR));
+    expect(r.sharedJointCommittees.map((c) => [c.committee_id, c.name, c.label, [...c.transfersTo].sort()])).toEqual([["C00837518", "NRSC VICTORY", "shared joint committee", ["R000618", "S001184"]]]);
+    const ri = r.members.find((m) => m.bioguide === "R000618")!;
+    if (ri.viaJoint.status !== "checked") throw new Error("expected checked");
+    expect(ri.viaJoint.committees.map((c) => c.committee_id)).not.toContain("C00837518");
+    expect(ri.viaJoint.shared).toEqual([{ committee_id: "C00837518", name: "NRSC VICTORY" }]);
+  });
+
+  it("a joint committee that is already one of the member's own committees is not read again", async () => {
+    const asked: string[][] = [];
+    const own = [...committees, { committee_id: "C00832949", name: "PETE RICKETTS VICTORY FUND", designation: "J", committee_type: "N", link: "candidate" as const, candidate_ids: ["S6NE00129"] }];
+    const r = await committeeMoney(Q, deps({
+      ...FOUR,
+      getCandidateCommittees: async () => ({ status: "ok", rows: own, fetchedAt: "t" }),
+      getEmployerGifts: (q) => (asked.push([...q.committeeIds]), getEmployerGifts(q, { fetchImpl: once(employerByCommittee) })),
+    }));
+    expect(asked.filter((ids) => ids.includes("C00832949"))).toHaveLength(1);
+    const ri = r.members.find((m) => m.bioguide === "R000618")!;
+    expect(ri.employees).toMatchObject({ status: "checked", total: 57000 });
+    expect(ri.viaJoint).toMatchObject({ status: "checked", total: 0, committees: [] });
+  });
+
+  it("transfers that could not be read leave the joint channel could-not-check", async () => {
+    const r = await committeeMoney(Q, deps({ ...FOUR, getJointTransfers: async (q) => ({ rows: [], checked: [], truncated: [], fetchedAt: "t", unchecked: [{ committeeIds: [...q.committeeIds], reason: { status: "could_not_check", source: "fec", reason: "timeout" } }] }) }));
+    expect(r.members.every((m) => m.viaJoint.status === "could_not_check")).toBe(true);
+  });
+
+  it("no FEC candidate id: both FEC channels say could not check with reason no_candidate_id, never a checked zero", async () => {
+    const r = await committeeMoney(Q, deps({ legislator: async (id) => (id === "R000605" ? { ...ROUNDS, fec: [] } : PEOPLE[id] ?? null) }));
+    const ro = r.members.find((m) => m.bioguide === "R000605")!;
+    for (const ch of [ro.employees, ro.pac, ro.viaJoint]) expect(ch).toMatchObject({ status: "could_not_check", reason: "no_candidate_id" });
+    expect(ro.lobbyists.status).toBe("checked");
+    expect(r.members.find((m) => m.bioguide === "W000805")!.employees.status).toBe("checked");
+  });
+
+  it("a roster seat missing from the legislators snapshot: could not check, reason not_in_legislators, in every channel", async () => {
+    const r = await committeeMoney(Q, deps({ legislator: async (id) => (id === "R000605" ? null : PEOPLE[id] ?? null) }));
+    const ro = r.members.find((m) => m.bioguide === "R000605")!;
+    for (const ch of [ro.employees, ro.pac, ro.viaJoint, ro.lobbyists]) expect(ch).toMatchObject({ status: "could_not_check", reason: "not_in_legislators" });
+  });
+
+  it("no candidate id for anyone: nothing is asked of FEC and every FEC channel is could-not-check, no_candidate_id", async () => {
+    const asked = vi.fn();
+    const r = await committeeMoney(Q, deps({
+      legislator: async (id) => (PEOPLE[id] ? { ...PEOPLE[id]!, fec: [] } : null),
+      getCandidateCommittees: async () => (asked(), { status: "ok", rows: committees, fetchedAt: "t" }),
+    }));
+    expect(asked).not.toHaveBeenCalled();
+    for (const m of r.members) for (const ch of [m.employees, m.pac, m.viaJoint]) expect(ch).toMatchObject({ status: "could_not_check", reason: "no_candidate_id" });
+  });
+
+  it("keeps the channels apart: no total anywhere outside a channel, and nothing named as a combined figure", async () => {
+    const r = await committeeMoney(Q, deps(FOUR));
     const totalsAt: string[] = [];
     const walk = (v: unknown, path: string) => {
       if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${path}[${i}]`));
@@ -195,7 +381,10 @@ describe("committeeMoney", () => {
     };
     walk(r, "r");
     expect(totalsAt.length).toBeGreaterThan(0);
-    // A channel's total, or the memo lines' own sum inside it: each a sum of the rows beside it.
-    expect(totalsAt.every((p) => /\.members\[\d+\]\.(employees|pac|lobbyists)(\.memo)?$/.test(p))).toBe(true);
+    // A channel's total, or a set-apart sum inside it (memo lines, before_named, one other item type, one joint committee), or
+    // one shared joint committee's own sum: each the sum of the rows beside it.
+    const allowed = /^r\.(members\[\d+\]\.(employees|pac|lobbyists|viaJoint)(\.memo|\.before_named|\.otherItems\[\d+\]|\.committees\[\d+\](\.memo)?)?|sharedJointCommittees\[\d+\](\.memo)?)$/;
+    expect(totalsAt.filter((p) => !allowed.test(p))).toEqual([]);
+    expect(totalsAt.some((p) => p.includes("viaJoint"))).toBe(true);
   });
 });
