@@ -70,7 +70,7 @@ const party = (id: number | undefined) => (id === undefined ? null : { id, name:
  * The panel's amendment rule (lib/sources/lda.ts applyAmendments), on stamped lines: within one registrant, client and report
  * period, the latest-posted amendment replaces the report and earlier amendments (review I1).
  */
-function amendmentsApplied(links: readonly LinkView[]): LinkView[] {
+export function amendmentsApplied(links: readonly LinkView[]): LinkView[] {
   const one = [...new Map(links.map((l) => [l.recordRef, l])).values()];
   const keyOf = (l: LinkView) => {
     const kind = l.filedType ? reportKind(l.filedType) : null;
