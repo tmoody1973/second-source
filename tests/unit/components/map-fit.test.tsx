@@ -105,19 +105,31 @@ describe("the map fits what it draws", () => {
     expect(growthFits().at(-1)?.nodes).toBeUndefined();
   });
 
-  // Ruling 5 (2026-12-18, decision 038): a bill question's ranked map is held to about 14 boxes and fitted whole on load, below the
-  // reading zoom if it must be, so every drawn box is in view.
-  it("a ranked bill map fits every box into view, even when that is below reading zoom", () => {
+  // Ruling 2 of 2026-12-18 (decision 039): a ranked bill map now holds about 25 boxes. Its text never drops under DESIGN.md's 12px
+  // floor: too big to fit at reading zoom, it opens at reading zoom on its top-left corner (the bill and the top of the ranking),
+  // and the rest is a pan or the Fit map button away, which also stays at reading zoom.
+  it("a ranked bill map too big to fit opens at reading zoom on its top-left corner, and Fit map never goes below it", () => {
     bounds = LARGE;
-    const ranked = boxes(9).map((b) => b.id);
-    const { rerender } = render(view(boxes(9), null, true, ranked));
+    const ranked = boxes(25).map((b) => b.id);
+    const { rerender } = render(view(boxes(25), null, true, ranked));
     fitView.mockClear();
-    rerender(view(boxes(9), null, false, ranked));
-    expect(wholeMapFits()).toHaveLength(1);
-    expect(wholeMapFits()[0]?.minZoom).toBeUndefined();
+    setViewport.mockClear();
+    rerender(view(boxes(25), null, false, ranked));
+    expect(wholeMapFits()).toHaveLength(0);
+    expect(setViewport).toHaveBeenCalledTimes(1);
+    expect(setViewport.mock.calls[0]?.[0]).toEqual({ zoom: 1, x: 24, y: 24 }); // the layout's corner, in the padded corner
     fitView.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Fit map" }));
-    expect(fitView).toHaveBeenCalledWith(expect.not.objectContaining({ minZoom: 1 }));
+    expect(fitView).toHaveBeenCalledWith(expect.objectContaining({ minZoom: 1, maxZoom: 1 }));
+  });
+
+  it("a ranked bill map that fits at reading zoom is fitted whole", () => {
+    const ranked = boxes(3).map((b) => b.id);
+    const { rerender } = render(view(boxes(3), null, true, ranked));
+    fitView.mockClear();
+    rerender(view(boxes(3), null, false, ranked));
+    expect(wholeMapFits()).toHaveLength(1);
+    expect(wholeMapFits()[0]?.maxZoom).toBe(1);
   });
 
   it("puts the legend outside the flow area, as a plain text row", () => {
