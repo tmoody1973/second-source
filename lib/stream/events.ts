@@ -81,6 +81,8 @@ export type StreamEvent =
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers
   // start over every Congress). Written by the server from the question alone, before the agent runs.
   | { type: "bill_scope"; text: string; other: { label: string; question: string } }
+  // lda.gov asked this request to wait `waitSec` seconds (its 429's Retry-After, as sent): a panel's loading line says so. Live only.
+  | { type: "source_wait"; source: "lda"; waitSec: number }
   // atMs: ms since the request began, when the server saw it.
   | ({ type: "activity"; atMs: number } & Activity);
 

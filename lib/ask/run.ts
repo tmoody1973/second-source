@@ -38,13 +38,17 @@ import { streamCard, type CardStream } from "./card-stream";
 import { coverageLine, onceScrubber, scrubProseCounts, type Read } from "./prose-counts";
 import { plainFor } from "@/lib/openui/persons-core";
 import { ModelPaused } from "@/lib/model/paused";
+import { onWait } from "@/lib/sources/http";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
+export type LdaWaitListener = (fn: (sec: number) => void) => () => void;
 export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; signal: AbortSignal; loadBill?: BillLoader; billStages?: BillStages;
   /** How long from the question a first answer whose model could not answer waits for its bill's count, to draw the map from
    *  it (Job D). Default RECORDS_WAIT_MS. */
-  recordsWaitMs?: number };
+  recordsWaitMs?: number;
+  /** Hears each wait lda.gov asks for (lib/sources/http.ts onWait); returns the way to stop. A panel request tells the browser. */
+  onLdaWait?: LdaWaitListener };
 export type AskStart =
   | { status: "not_found" }
   | { status: "bad_node" }
@@ -126,6 +130,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   let answered = false; // the model sent its first word: from then on the call is charged, whatever happens after
   let unanswered = false; // refused or failed before its first word: refunded unless the person left (Job D, I1)
   const openModels = new Set<string>(); // model steps still running, closed if the model fails (Job D)
+  // lda.gov holds every request for the seconds it asked: a panel says so, with that number only (a first answer's card does already).
+  const stopWait = body.kind === "panel" ? (deps.onLdaWait ?? ((fn) => onWait("lda", fn)))((waitSec) => side.push({ type: "source_wait", source: "lda", waitSec })) : () => undefined;
   try {
     if (scope) yield scopeEvent(scope);
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
@@ -195,6 +201,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     if (body.kind === "first_answer") yield* finishMap(tally, deps, side, openModels, paused ? "Live answers are paused" : "The model could not answer", scope?.bills ?? bills, known, clock);
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
+    stopWait();
     try {
       // Security review I1: a person who leaves, or a call the caps stopped, is never refunded: what ran was billed.
       const left = deps.signal.aborted || meter.signal.aborted;

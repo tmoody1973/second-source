@@ -7,14 +7,14 @@ import { easternDay } from "@/lib/limits/spend";
 import type { RepairRequest } from "@/lib/model/autofix";
 import { encodeEvent, type StreamEvent } from "@/lib/stream/events";
 import { parseBody } from "./body";
-import { ask } from "./run";
+import { ask, type LdaWaitListener } from "./run";
 import { recorded } from "@/lib/share/log";
 import type { ToolSources } from "@/lib/agent/tools";
 import type { SessionFn } from "./session";
 import type { BillLoader, BillStages } from "@/lib/bill/load";
 
 /** `leaseWaitMs`: how long a guest's second request waits for the first to end before "one answer at a time" (default LEASE_WAIT_MS). */
-export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; loadBill?: BillLoader; billStages?: BillStages; recordsWaitMs?: number; leaseWaitMs?: number };
+export type HandlerDeps = { db: Db; cookies: CookieReader; session: SessionFn; panelSession: SessionFn; sources?: ToolSources; repair: (req: RepairRequest) => Promise<string>; loadBill?: BillLoader; billStages?: BillStages; recordsWaitMs?: number; leaseWaitMs?: number; onLdaWait?: LdaWaitListener };
 
 /**
  * One open /api/ask per guest (security review C1b). Held until the stream ends; it runs out on its own after the route's 300 s
@@ -71,7 +71,7 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   const abort = new AbortController();
   let started: Awaited<ReturnType<typeof ask>>;
   try {
-    started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, ...chargedAs(deps.cookies, req.headers, easternDay()) }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal, loadBill: deps.loadBill, billStages: deps.billStages, recordsWaitMs: deps.recordsWaitMs });
+    started = await ask(parsed.body, { db: deps.db, who: { kind: "guest", id: guest.id, ...chargedAs(deps.cookies, req.headers, easternDay()) }, session: deps.session, panelSession: deps.panelSession, sources: deps.sources, repair: deps.repair, signal: abort.signal, loadBill: deps.loadBill, billStages: deps.billStages, recordsWaitMs: deps.recordsWaitMs, onLdaWait: deps.onLdaWait });
   } catch (e) {
     await dropLease(deps.db, lease);
     throw e;
