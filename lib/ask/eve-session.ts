@@ -4,6 +4,7 @@ import { Client } from "eve/client";
 import { replyText } from "./eve-events";
 import { buildMessage } from "./message";
 import type { SessionFn } from "./session";
+import { usableSecret } from "@/lib/env";
 
 // Vercel Deployment Protection answers this server's call to its own URL with 401. The project's automation bypass secret
 // (a Vercel system env var) gets it through, sent only over https to a host Vercel's server env names as this deployment's,
@@ -43,9 +44,9 @@ export function agentOrigin(requestUrl: string, env: Record<string, string | und
   return own !== null && LOOPBACK.has(new URL(own).hostname) ? own : null;
 }
 
-export function eveSession(origin: string | null, token: string | undefined = process.env.EVE_INTERNAL_TOKEN): SessionFn {
+export function eveSession(origin: string | null, token: string | undefined = usableSecret("EVE_INTERNAL_TOKEN")): SessionFn {
   return async function* (req) {
-    if (!token) throw new Error("EVE_INTERNAL_TOKEN is not set");
+    if (!token) throw new Error("EVE_INTERNAL_TOKEN is not set, or shorter than 32 characters");
     if (origin === null) throw new Error("The agent's origin is not configured: set EVE_AGENT_ORIGIN");
     const client = new Client({ baseUrl: origin, headers: { "x-internal-token": token, ...bypassHeader(origin) } });
     const { session, delivery } = await client.sessions.create({ message: buildMessage(req) });
