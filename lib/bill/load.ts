@@ -79,7 +79,7 @@ async function withHeld(d: ToolDeps, nodeId: string, found: readonly LdaFiling[]
 async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>): Promise<BillLobbying> {
   const got = await bill;
   // Without the bill's own record its introduction date is unknown, so no filing can be checked against it (review C1).
-  if (got.status !== "ok") return { status: "not_counted", reason: "could_not_check" };
+  if (got.status !== "ok") return { status: "not_counted", reason: "bill_record" }; // Congress.gov's failure, named as such (fix 4b)
   const nodeId = `bill:${b.type}${b.number}-${b.congress}`;
   const { searched, result: r } = await billFilings([b], d, [got.bill]);
   if (r.status === "none") {
@@ -96,9 +96,16 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
   if (r.truncated && r.truncated.reason !== "source_busy") return { status: "not_counted", reason: "partial" };
   const { rows, alsoHeld } = await withHeld(d, nodeId, r.rows);
   // A busy list kept from an earlier read says when it was read (decision 036); one read just now says nothing more.
-  const busy = r.truncated ? { ...busyOf(r.truncated), ...(r.kept ? { readAt: r.fetchedAt } : {}) } : null;
+  // The read window is the posted days of the rows counted here, held ones included (fix 4a): never another list's.
+  const window = r.truncated ? postedOf(rows) : null;
+  const busy = r.truncated ? { ...busyOf(r.truncated), ...(window ? { posted: window } : {}), ...(r.kept ? { readAt: r.fetchedAt } : {}) } : null;
   return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}), ...(busy ? { busy } : {}) };
 }
+
+const postedOf = (rows: readonly FactRow[]): { from: string; to: string } | null => {
+  const days = rows.flatMap((r) => (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? [r.date] : [])).sort();
+  return days.length > 0 ? { from: days[0]!, to: days.at(-1)! } : null;
+};
 
 const busyOf = (t: Truncated): BusyRead => ({
   ...(t.read !== undefined && t.of !== undefined ? { read: t.read, of: t.of, searches: t.searches ?? 1 } : {}),

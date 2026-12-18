@@ -182,7 +182,18 @@ describe("billLoader", () => {
 
   it("the bill's own record could not be read: not counted, since no filing's dates can be checked against it", async () => {
     const r = await billLoader({ db, sources: sources(async () => ({ status: "could_not_check", source: "congress", reason: "server_error" }), ok([filing(80, 2026, 2, 1376)])) })("bill:s1376-119");
-    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "could_not_check" });
+    // Fix 4b (2026-12-18): it is Congress.gov that did not answer, and the card must not say lda.gov did.
+    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "bill_record" });
+  });
+
+  // Fix 4a (2026-12-18): the live card gave a read window of "October 2021 to January 2022" beside bars drawn from other forms.
+  // The window is now the posted days of the very rows the card counts, held filings included.
+  it("a busy list's read window is the posted days of the rows the card counts", async () => {
+    const held = { ...filing(90, 2026, 1, 1369), filing_uuid: "00000000-0000-4000-8000-000000000090" };
+    await putRecords(db, [{ ref: `lda:${held.filing_uuid}` as never, source: "lda", nativeId: held.filing_uuid, url: "https://lda.gov/filings/public/filing/90/print/", fetchedAt: "2026-12-17T00:00:00.000Z", payload: held }]);
+    const part = async () => ({ status: "ok" as const, rows: [filing(91, 2026, 3, 1369)], fetchedAt: "x", truncated: { fetched: 1, reason: "source_busy" as const, read: 50, of: 508, posted: { from: "2021-10-01", to: "2022-01-31" } } });
+    const r = await billLoader({ db, sources: sources(bill("1369"), part) })("bill:s1369-119");
+    expect(r?.lobbying).toMatchObject({ status: "ok", busy: { posted: { from: "2026-03-20", to: "2026-09-20" } } });
   });
 
   it("no filing names the bill: counted, zero", async () => {

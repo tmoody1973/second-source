@@ -24,7 +24,7 @@ export type BusyRead = { readonly read?: number; readonly of?: number; readonly 
  * `busy`: lda.gov was too busy to answer every page, so the rows are what was read, and the card says so. */
 export type BillLobbying =
   | { readonly status: "ok"; readonly rows: readonly FactRow[]; /** The phrases lda.gov was searched for. */ readonly searched: readonly string[]; /** Filings the app already held that name the bill, which that search did not return. */ readonly alsoHeld?: number; readonly busy?: BusyRead }
-  | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late" | "counting"; readonly retryAfterSec?: number };
+  | { readonly status: "not_counted"; readonly reason: "could_not_check" | "bill_record" | "rate_limited" | "partial" | "late" | "counting"; readonly retryAfterSec?: number };
 
 const MAX_EXCERPT = 320;
 const PATH: Readonly<Record<BillRef["type"], string>> = {

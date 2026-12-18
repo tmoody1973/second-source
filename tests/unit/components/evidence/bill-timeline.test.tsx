@@ -175,6 +175,10 @@ describe("BillTimeline", () => {
     expect(at({ status: "not_counted", reason: "rate_limited", retryAfterSec: 40 }, false)).toMatch(/lda\.gov asked the app to wait.*40 seconds/i);
     expect(at({ status: "not_counted", reason: "could_not_check" }, true)).toMatch(/lda\.gov did not answer/i);
     expect(at({ status: "not_counted", reason: "late" }, false)).toMatch(/still being counted.*open this panel again/i);
+    // Fix 4b (2026-12-18): Congress.gov failed, not lda.gov; the card says which.
+    const noRecord = at({ status: "not_counted", reason: "bill_record" }, false);
+    expect(noRecord).toMatch(/Congress\.gov did not answer/);
+    expect(noRecord).not.toMatch(/lda\.gov did not answer/);
   });
 
   it("while a first answer counts the forms: a placeholder the bars replace, the height they will take kept (streaming wave)", () => {
