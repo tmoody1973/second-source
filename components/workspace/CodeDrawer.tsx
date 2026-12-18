@@ -57,7 +57,7 @@ export function CodeDrawer({ code, onClose }: { code: readonly CodeLine[]; onClo
                 onClick={() => light(codeTarget(c))[0]?.scrollIntoView?.({ block: "nearest", behavior: "smooth" })}
                 className="flex w-full gap-3 border border-transparent text-left hover:border-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
               >
-                <span className="w-12 shrink-0 pt-px font-mono text-[11px] uppercase tracking-wider text-mute">{c.target}</span>
+                <span className="w-12 shrink-0 pt-px font-mono text-xs uppercase tracking-wider text-mute">{c.target}</span>
                 <span className="block min-w-0 flex-1 whitespace-pre-wrap font-mono [overflow-wrap:anywhere] text-xs leading-relaxed text-bone">{c.text.trimEnd()}</span>
               </button>
             </li>

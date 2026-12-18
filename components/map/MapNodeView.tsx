@@ -45,8 +45,10 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
   const selected = node.state === "selected" || (selectedNodeId != null && selectedNodeId === node.id);
   const lead = node.kind === "lead" && !dropped;
   // Selected is a coral border (DESIGN.md); a lead is already coral, so it gets a bone outline outside the box instead.
-  const edge = selected && !lead ? "border-coral" : dropped ? "border-dim" : lead ? "border-coral" : "border-bone";
-  const tone = `${edge} ${dropped ? "text-mute" : lead ? "bg-coral text-on-light" : "bg-panel text-bone"}`;
+  // Hover dims the other boxes by colour, never opacity, so their text keeps 4.5:1: mute on panel (quality review 9). A lead
+  // keeps its coral fill and dark text; only its border dims.
+  const edge = dim ? "border-dim" : selected && !lead ? "border-coral" : dropped ? "border-dim" : lead ? "border-coral" : "border-bone";
+  const tone = `${edge} ${dropped ? "text-mute" : lead ? "bg-coral text-on-light" : dim ? "bg-panel text-mute" : "bg-panel text-bone"}`;
   const ring = selected && lead ? "outline outline-2 outline-offset-2 outline-bone" : "";
   const inHouse = box?.inHouse === true;
   const kind = `${w(inHouse ? "Organization" : (KIND_LABEL[node.kind] ?? node.kind))}${dropped ? ", dropped" : ""}`;
@@ -94,7 +96,8 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
         onMouseLeave={() => onHover?.(null)}
         onFocus={() => onHover?.(node.id)}
         onBlur={() => onHover?.(null)}
-        className={`peer map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col gap-1 rounded-none ${ownUrl ? "justify-between py-1.5" : "justify-center"} border-2 px-3 text-left transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring} ${dim ? "opacity-25" : ""}`}
+        className={`peer map-box-in nodrag nopan pointer-events-auto flex h-full w-full cursor-pointer flex-col gap-1 rounded-none ${ownUrl ? "justify-between py-1.5" : "justify-center"} border-2 px-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${border === "dashed" ? "border-dashed" : "border-solid"} ${tone} ${ring}`}
+        data-dim={dim ? "true" : undefined}
       >
         <span ref={nameRef} data-box-name className="line-clamp-2 shrink-0 break-words font-body text-[13px] font-bold leading-tight">{node.label}{alias ? <span className="sr-only">, {alias}</span> : null}</span>
         {figure ? <span className="font-body text-xs leading-tight">{figure}</span> : null}
@@ -115,7 +118,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           rel="noopener noreferrer"
           aria-label={`In-house filing for ${node.label}. Opens the filing.`}
           title="In-house: the organization files for itself. Opens the filing."
-          className={`nodrag nopan pointer-events-auto absolute bottom-2 right-2 border border-current bg-panel px-1 font-mono text-xs uppercase tracking-wider text-bone underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral ${dim ? "opacity-25" : ""}`}
+          className={`nodrag nopan pointer-events-auto absolute bottom-2 right-2 border border-current bg-panel px-1 font-mono text-xs uppercase tracking-wider text-bone underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral`}
         >
           In-house
         </a>
@@ -125,7 +128,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           {node.label}
         </span>
       ) : null}
-      {note ? <p id={noteId} data-family-note className={`m-0 absolute left-0 top-full mt-0.5 w-full font-body text-xs leading-[14px] text-mute ${dim ? "opacity-25" : ""}`}>{note}</p> : null}
+      {note ? <p id={noteId} data-family-note className={`m-0 absolute left-0 top-full mt-0.5 w-full font-body text-xs leading-[14px] text-mute`}>{note}</p> : null}
       <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />
     </div>
   );

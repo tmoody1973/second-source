@@ -40,7 +40,7 @@ const draw = (links: LinkView[], over: Over = {}) => {
 describe("map components", () => {
   it("draws a ground_truth link solid, named for a screen reader, and opens the stored record's filing in a new tab", () => {
     const { container } = draw([solid]);
-    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" });
+    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, filed record" });
     expect(a.getAttribute("href")).toBe(STORED_URL);
     expect(a.getAttribute("target")).toBe("_blank");
     expect(a.getAttribute("rel")).toBe("noopener noreferrer");
@@ -54,7 +54,7 @@ describe("map components", () => {
     const { container } = draw([dashed]);
     expect(container.querySelector('path[data-tier="dashed"]')!.getAttribute("stroke-dasharray")).toBe("6 6");
     expect(screen.queryByRole("link", { name: /^PATH ROBOTICS/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "From DLA PIPER LLP (US) to PATH ROBOTICS, hired" }));
+    fireEvent.click(screen.getByRole("button", { name: "From DLA PIPER LLP (US) to PATH ROBOTICS, hired, inferred, needs a check" }));
     expect(screen.getByRole("status").textContent).toBe("Inferred. Needs a check.");
     expect(open).not.toHaveBeenCalled();
     open.mockRestore();
@@ -63,7 +63,7 @@ describe("map components", () => {
   it("a solid link with no record address is not a link and says so", () => {
     draw([solid], { recordFor: () => null });
     expect(screen.queryByRole("link", { name: /^FANUC/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /FANUC AMERICA CORPORATION, hired$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /FANUC AMERICA CORPORATION, hired, filed record$/ }));
     expect(screen.getByRole("status").textContent).toBe("Record link not available");
   });
 
@@ -262,7 +262,7 @@ describe("the canvas reports how many nodes it draws (task 24b)", () => {
 describe("the square's target (DESIGN.md: 44px touch targets)", () => {
   it("a lone line's square has a 44px target around its 10px square", () => {
     draw([solid]);
-    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" });
+    const a = screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, filed record" });
     expect([a.style.width, a.style.height]).toEqual(["44px", "44px"]);
   });
 });
@@ -290,8 +290,8 @@ describe("dollars the model typed never reach the screen (review I3)", () => {
     const onBill: LinkView = { ...solid, to: "bill:s1367-119", relationship: "lobbied_on", amountLabel: "$40,000", filedUsd: 40000, filedKind: "income", filedFirm: 76855, filedClient: 70592 };
     const bill: NodeView = { id: "bill:s1367-119", kind: "bill", label: "S. 1367", tier: "tentative" };
     draw([hired, onBill], { nodes: [...nodes, bill] });
-    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, $40,000 income, whole filing" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to S. 1367, lobbied on" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, filed record, $40,000 income, whole filing" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to S. 1367, lobbied on, filed record" })).toBeTruthy();
     expect(document.body.textContent).not.toContain("$999");
   });
 
@@ -379,19 +379,22 @@ describe("a map a person can read (task 24a)", () => {
     const fanuc = screen.getByRole("button", { name: /^FANUC/ });
     // T30a: a box the map slides under a still pointer (after a tap re-ranks it) is not lit; only the pointer moving lights it.
     fireEvent.mouseEnter(fanuc);
-    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).not.toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).getAttribute("data-dim")).toBeNull();
     fireEvent.pointerMove(fanuc);
-    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).className).not.toContain("opacity-25");
-    expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).toContain("opacity-25");
-    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).getAttribute("data-dim")).toBeNull();
+    expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).getAttribute("data-dim")).toBe("true");
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).getAttribute("data-dim")).toBe("true");
+    // Quality review 9: a dimmed box keeps its text at 4.5:1 (mute on panel), so it is dimmed by colour, never by opacity.
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toMatch(/\bborder-dim\b.*\btext-mute\b|\btext-mute\b.*\bborder-dim\b/);
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).not.toMatch(/opacity-/);
     // the lit line stays at full strength and the other fades; widths stay, since width carries dollars (task 24b)
     const paths = [...container.querySelectorAll<SVGPathElement>("path[data-tier]")];
     expect(paths.map((p) => p.style.opacity).sort()).toEqual(["0.15", "1"]);
     expect(paths.map((p) => p.style.strokeWidth)).toEqual(["2", "2"]);
     fireEvent.mouseLeave(fanuc);
-    expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).className).not.toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^PATH ROBOTICS/ }).getAttribute("data-dim")).toBeNull();
     fireEvent.focus(fanuc); // keyboard focus does the same
-    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).className).toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^OTHER FIRM/ }).getAttribute("data-dim")).toBe("true");
   });
 });
 
@@ -431,7 +434,7 @@ describe("a box's name comes from its filing where a solid line carries it (map 
     const line: LinkView = { ...solid, filedFirm: 76855, filedClient: 70592, filedFirmName: "DLA PIPER LLP (US)", filedClientName: "FANUC AMERICA CORPORATION" };
     draw([line], { nodes: typed });
     expect(screen.getByRole("button", { name: /^DLA PIPER LLP \(US\)/ }).getAttribute("title")).not.toContain("$9,000");
-    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "From DLA PIPER LLP (US) to FANUC AMERICA CORPORATION, hired, filed record" })).toBeTruthy();
     expect(document.body.textContent).not.toContain("$9,000");
   });
 });
@@ -452,7 +455,7 @@ describe("Everyone's words on the map (Task 31)", () => {
     expect(box.textContent).toContain("$30,000 paid to the firm, on the 1 form shown here");
     expect(box.textContent).toContain("Company or group");
     expect(box.getAttribute("title")).toContain("for all their lobbying in those quarters");
-    expect(screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired, \$30,000 paid to the firm, for all their lobbying that quarter$/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^From DLA PIPER LLP \(US\) to FANUC AMERICA CORPORATION, hired, filed record, \$30,000 paid to the firm, for all their lobbying that quarter$/ })).toBeTruthy();
   });
 });
 
@@ -491,7 +494,7 @@ describe("unique accessible names on a map of same-name records", () => {
     expect(screen.getByRole("button", { name: /^ACME CORPORATION, client record 2/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "From ACME CORPORATION (client record 1) to ACME CORPORATION (client record 2), similar name, not confirmed to be one organization" })).toBeTruthy();
     // Two lines from one record to the bill differ by their filing.
-    expect(screen.getByRole("link", { name: `From ACME CORPORATION (client record 3) to H.R. 4346 CHIPS and Science Act, lobbied on, Q4 2022, form ending ${ref(4).slice(-8)}` })).toBeTruthy();
+    expect(screen.getByRole("link", { name: `From ACME CORPORATION (client record 3) to H.R. 4346 CHIPS and Science Act, lobbied on, filed record, Q4 2022, form ending ${ref(4).slice(-8)}` })).toBeTruthy();
   });
 
   // Ruling 6 (decision 039; rule 3): the dashed similar-name line opens the near-match choice, by keyboard, for display only.
@@ -613,9 +616,9 @@ describe("a panel figure shown on the map (Task 30b, item 6)", () => {
 
   it("lights the boxes its filings' lines join, dims the rest, and says what is shown", () => {
     const clear = show([FILING]);
-    expect(screen.getByRole("button", { name: /^OTHER CO/ }).className).toContain("opacity-25");
-    expect(screen.getByRole("button", { name: /^FANUC/ }).className).not.toContain("opacity-25");
-    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).className).not.toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^OTHER CO/ }).getAttribute("data-dim")).toBe("true");
+    expect(screen.getByRole("button", { name: /^FANUC/ }).getAttribute("data-dim")).toBeNull();
+    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).getAttribute("data-dim")).toBeNull();
     expect(document.querySelector("[data-figure-line]")?.textContent).toBe("Shown on the map: All 1 filing behind $740,000, Reported, as 1 line joining 2 boxes. Esc clears.");
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(clear).toHaveBeenCalled();
@@ -623,7 +626,7 @@ describe("a panel figure shown on the map (Task 30b, item 6)", () => {
 
   it("a figure whose filings are not drawn dims nothing", () => {
     show(["lda:00000000-0000-0000-0000-000000000000"]);
-    expect(screen.getByRole("button", { name: /^OTHER CO/ }).className).not.toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^OTHER CO/ }).getAttribute("data-dim")).toBeNull();
     expect(document.querySelector("[data-figure-line]")?.textContent).toBe("The 1 filing behind $740,000, Reported is not drawn on this map.");
   });
 });

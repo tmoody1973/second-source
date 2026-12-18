@@ -34,12 +34,15 @@ const similarName = (l: LinkView): boolean => l.relationship === "same_as" && !i
 const filedAmount = (l: LinkView): string | null =>
   l.relationship === "hired" && l.filedUsd !== undefined ? `${formatUsd(l.filedUsd)}${l.filedKind ? ` ${l.filedKind}` : ""}, whole filing` : null;
 
-/** "From <from> to <to>, <relationship>[, <filed amount>]": the text equivalent of the line (DESIGN.md accessibility). */
+/** "From <from> to <to>, <relationship>, <filed record | inferred, needs a check>[, <filed amount>]": the text equivalent of the line (DESIGN.md accessibility). */
 /** `words`: Everyone's plain words for the filed amount (Task 31); the names are never rewritten. */
 export const linkName = (d: MapEdgeData, words: (s: string) => string = (s) => s): string => {
   const amount = filedAmount(d.link);
-  const relation = similarName(d.link) ? SIMILAR_NAME : relationshipLabel(d.link.relationship as Relationship);
-  return ["From " + d.fromLabel + " to " + d.toLabel, relation, amount === null ? null : words(amount)].filter(Boolean).join(", ") + (d.suffix ?? "");
+  const similar = similarName(d.link);
+  const relation = similar ? SIMILAR_NAME : relationshipLabel(d.link.relationship as Relationship);
+  // Solid or dashed in words, not by the stroke alone (quality review 10); a similar-name line's own words already say it.
+  const tier = similar ? null : isSolid(d.link.tier) ? "filed record" : "inferred, needs a check";
+  return ["From " + d.fromLabel + " to " + d.toLabel, relation, tier, amount === null ? null : words(amount)].filter(Boolean).join(", ") + (d.suffix ?? "");
 };
 
 export const pathOf = (ps: readonly Point[]): string => ps.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
@@ -93,10 +96,11 @@ export function MapLinkEdge(props: EdgeProps<MapFlowEdge>) {
         style={{ stroke, strokeWidth: linkWidth(data.link), opacity }} // width carries dollars on hired lines only; hover dims the rest
       />
       <EdgeLabelRenderer>
-        {/* The receipt opens on hover or focus and stays while the pointer is over it (WCAG 1.4.13); Escape closes it. */}
+        {/* The receipt opens on hover or focus and stays while the pointer is over it (WCAG 1.4.13); Escape closes it. An open
+            receipt is never dimmed, so its text keeps 4.5:1 (quality review 9). */}
         <div
           // Open, the receipt is lifted over the boxes, which React Flow paints after this layer (a selected box at 1000).
-          style={{ position: "absolute", transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none", opacity, zIndex: open ? RECEIPT_Z : undefined }}
+          style={{ position: "absolute", transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`, pointerEvents: "none", opacity: open ? 1 : opacity, zIndex: open ? RECEIPT_Z : undefined }}
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
           onFocus={() => setOpen(true)}
