@@ -25,7 +25,7 @@ An LD-203 list entry is "a filing that lists it", not "an owner": the filer stat
 - **B. Draw a dashed company-to-PAC line when two filings agree.** Fewer taps, but the app would present its own name comparison as a link.
 - **C. No grade, just show the two filings.** Simplest, but a person has to work out how strong the case is.
 
-**What we chose and why.** A, by Claude, following decision 016 (Tarik's choice there). The grade counts how many independent filings point at the same company, not how strong the link is.
+**What we chose and why.** A. Decided by Claude as controller, following decision 016; Tarik can veto. The grade counts how many independent filings point at the same company, not how strong the link is.
 
 **What we gave up.** An LD-203 `pacs` entry that spells the PAC differently from FEC (an abbreviation, a renamed fund) is not counted and the grade falls. A company that files its LD-203 through a lobbying firm has no own reports, so only FEC can speak. Reports are not collapsed for amendments (an organization's report has no lobbyist id to group on), so an amended report and its original both appear.
 

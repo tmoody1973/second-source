@@ -78,6 +78,8 @@ export async function pacEvidence(co: ConfirmedCompany, deps: PacEvidenceDeps = 
   }
   const ld203: Ld203Side =
     ldRead.status === "could_not_check" ? { status: "could_not_check", reason: ldRead.reason }
+    // A page-capped read that found no listing may have missed the report that has it: unread, never "no" (rule 5).
+    : ldRead.status === "ok" && ldRead.truncated && listed.length === 0 ? { status: "could_not_check", reason: ldRead.truncated.reason }
     : { status: "read", reportsRead: ldRead.status === "ok" ? ldRead.rows.length : 0, mentionsPac: listed.length > 0 };
 
   const unread: PacEvidence["unread"] = [...(fec.status === "could_not_check" ? ["fec" as const] : []), ...(ld203.status === "could_not_check" ? ["ld203" as const] : [])];
