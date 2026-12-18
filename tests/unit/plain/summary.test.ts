@@ -227,6 +227,13 @@ describe("billLine", () => {
     expect(billLine({ ...referred, congress: 118 }, TODAY)).not.toMatch(/yet/);
   });
 
+  it("a resolution is called a resolution, never a proposed law, and a title's own full stop is not doubled", () => {
+    const res = { congress: 119, type: "SRES", number: "514", title: 'A resolution designating November 2025 as "American Diabetes Month".', latestAction: { actionDate: "2025-11-20", text: "Referred to the Committee on the Judiciary." }, actions: [] };
+    expect(billLine(res, TODAY)).toBe('S.Res. 514 is a resolution in the 119th Congress titled "A resolution designating November 2025 as "American Diabetes Month"."');
+    expect(billLine({ ...res, type: "hjres", number: "7", title: "Joint resolution x" }, TODAY)).toBe('H.J.Res. 7 is a joint resolution in the 119th Congress titled "Joint resolution x". A proposed law. Not passed yet.');
+    expect(billLine({ ...res, type: "sconres", number: "3", title: "A concurrent resolution y" }, TODAY)).toBe('S.Con.Res. 3 is a concurrent resolution in the 119th Congress titled "A concurrent resolution y".');
+  });
+
   it("House bills read H.R.", () => {
     expect(billLine({ ...bill(null), type: "HR", number: "2794" }, TODAY)).toMatch(/^H\.R\. 2794 is a bill/);
   });

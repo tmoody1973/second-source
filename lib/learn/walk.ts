@@ -6,7 +6,7 @@
 import { formatUsd } from "@/components/evidence/style";
 import { recordUrl } from "@/lib/map/record-url";
 import { panelFacts, type FactRow } from "@/lib/panel/facts";
-import { billLine, billNumberLabel, congressEnds, monthsPhrase, ownFiling, summarySentence } from "@/lib/plain/summary";
+import { billLine, billNumberLabel, congressEnds, measureKind, monthsPhrase, ownFiling, summarySentence } from "@/lib/plain/summary";
 import { plainText } from "@/lib/plain/words";
 import { ordinal, yearsOf } from "@/lib/sources/lda";
 import type { LearnBill, LearnStory, LearnThread, StoryLink } from "./types";
@@ -75,7 +75,7 @@ function learnBill(b: WalkBill, i: WalkInput): LearnBill {
   ];
   const line = b.actions !== null && b.title
     ? billLine({ congress: b.congress, type: b.type, number: b.number, title: b.title, latestAction: b.latest ? { actionDate: b.latest.date, text: b.latest.text } : null, actions: b.actions }, b.read ?? i.today)
-    : `${label} is a bill in the ${ordinal(b.congress)} Congress.`;
+    : `${label} is ${measureKind(b.type)} in the ${ordinal(b.congress)} Congress.`;
   return {
     label,
     title: b.title,

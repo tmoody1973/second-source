@@ -166,8 +166,16 @@ export const congressEnds = (congress: number): string => `${1789 + 2 * congress
  * "S. 1367 is a bill in the 119th Congress titled "…". A proposed law. Not passed yet." The status only when the record
  * settles it, and "yet" only while that Congress is in session (review I4): `today` is YYYY-MM-DD, the day the record was read.
  */
+/** What the measure is: a simple or concurrent resolution is not a proposed law, so it never gets "A proposed law". */
+const KIND: Readonly<Record<string, string>> = { sjres: "a joint resolution", hjres: "a joint resolution", sres: "a resolution", hres: "a resolution", sconres: "a concurrent resolution", hconres: "a concurrent resolution" };
+const NOT_A_LAW = new Set(["sres", "hres", "sconres", "hconres"]);
+export const measureKind = (type: string): string => KIND[type.toLowerCase()] ?? "a bill";
+
 export function billLine(b: BillFacts, today: string): string {
-  const head = `${billNumberLabel(b.type, b.number)} is a bill in the ${ordinal(b.congress)} Congress titled "${b.title}".`;
+  const type = b.type.toLowerCase();
+  const end = /[.?!]$/.test(b.title) ? "" : "."; // a title that ends in a full stop keeps its own
+  const head = `${billNumberLabel(b.type, b.number)} is ${measureKind(type)} in the ${ordinal(b.congress)} Congress titled "${b.title}"${end}`;
+  if (NOT_A_LAW.has(type)) return head;
   const latest = b.latestAction?.text ?? "";
   const notPassed = NOT_PASSED.test(latest) && !PASSED_OR_LAW.test(latest) && !b.actions.some((a) => PASSED_OR_LAW.test(a.text));
   if (!notPassed) return head;
