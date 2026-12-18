@@ -1,60 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { committeeBoard } from "@/lib/money/board";
-import { committeeMoney, type CommitteeMoney, type MoneyDeps } from "@/lib/money/committee-money";
+import { committeeMoney, type CommitteeMoney } from "@/lib/money/committee-money";
 import { companyBySlug, type ConfirmedCompany } from "@/lib/money/companies";
 import type { PacEvidence } from "@/lib/money/pac-evidence";
 import type { CommitteeBoardProps } from "@/lib/openui/committee-board-schema";
-import { getDisbursements, getEmployerGifts } from "@/lib/sources/fec";
 import { resetHttpState } from "@/lib/sources/http";
-import { getContributionsByLobbyist, type ClientLobbyist } from "@/lib/sources/lda";
 import type { Legislator } from "@/lib/sources/legislators";
-import { deps, employerByCommittee, FOUR, fx, ldaByYear, lobbyist, once, PEOPLE, Q, recordedEvidence, ROUNDS, scheduleB } from "./recorded";
+import { deps, FOUR, Q, recordedEvidence, STATES } from "./recorded";
 
-// The states the recordings do not contain, made IN MEMORY by handing the real committeeMoney a reader that fails, stops at a page
-// cap or leaves an id out (each labelled below); every other read in these cases is the real recording.
+// The states the recordings do not contain (STATES in ./recorded), made IN MEMORY; every other read is the real recording.
 const company = companyBySlug("anthropic") as ConfirmedCompany;
-const unreadFec = { status: "could_not_check", source: "fec", reason: "rate_limited" } as const;
-const OTHER: ClientLobbyist = { ...lobbyist, id: 153908, name: "OTHER LOBBYIST", firstQuarterNamed: "2026-Q2", firstNamedOn: "2026-04-01" };
-
-/** IN MEMORY: lobbyist items added to the recorded reports (the recording ties none to these four senators), as the money tests do. */
-const withLobbyistItems = (): Partial<MoneyDeps> => {
-  const j = JSON.parse(fx("lda/contributions-lobbyist-65360.json"));
-  const base = j.results.find((f: { filing_year: number }) => f.filing_year === 2026).contribution_items[0];
-  const toWarner = { payee_name: "FRIENDS OF MARK WARNER", honoree_name: "Senator Mark Warner" };
-  for (const f of j.results as { filing_year: number; filing_type: string; contribution_items: object[] }[]) {
-    if (f.filing_year === 2025 && f.filing_type === "YA") f.contribution_items.push({ ...base, ...toWarner, amount: "2000.00", date: "2025-06-01" });
-    if (f.filing_year === 2026) f.contribution_items.push(
-      { ...base, ...toWarner, amount: "3300.00", date: "2026-03-02" },
-      { ...base, ...toWarner, contribution_type: "me", contribution_type_display: "Meeting Expenses", amount: "800.00", date: "2026-03-04" },
-    );
-  }
-  return { getContributionsByLobbyist: (id, years) => getContributionsByLobbyist(id, years, { fetchImpl: ldaByYear(j) }) };
-};
-
-const STATES: Record<string, Partial<MoneyDeps>> = {
-  lobbyistItems: withLobbyistItems(),
-  /** IN MEMORY: the first recorded employee row with its filing image removed. */
-  employeeUnlinked: { getEmployerGifts: async (q) => {
-    const g = await getEmployerGifts(q, { fetchImpl: once(employerByCommittee) });
-    return { ...g, rows: g.rows.map((x, i) => (i === 0 ? { ...x, pdf_url: null } : x)) };
-  } },
-  recorded: {},
-  employeesUnread: { getEmployerGifts: async () => ({ rows: [], employersAsFiled: [], checked: [], truncated: [], fetchedAt: "t", unchecked: [{ committeeIds: ["C00438713", "C00412791"], reason: unreadFec }] }) },
-  jointUnread: { getJointTransfers: async (q) => ({ rows: [], checked: [], truncated: [], fetchedAt: "t", unchecked: [{ committeeIds: [...q.committeeIds], reason: unreadFec }] }) },
-  pacUnread: { getDisbursements: async () => unreadFec },
-  lobbyistsUnread: { lobbyistsOnClientForms: async () => ({ status: "could_not_check", source: "lda", reason: "rate_limited", nearClients: [] }) },
-  committeesUnread: { getCandidateCommittees: async () => unreadFec },
-  noCandidateId: { legislator: async (id) => (id === "R000605" ? { ...ROUNDS, fec: [] } : PEOPLE[id] ?? null) },
-  notInLegislators: { legislator: async (id) => (id === "R000605" ? null : PEOPLE[id] ?? null) },
-  pacPageCap: { getDisbursements: (q) => getDisbursements({ ...q, maxPages: 1 }, { fetchImpl: scheduleB }) },
-  oneLobbyistUnread: {
-    lobbyistsOnClientForms: async () => ({ status: "ok", rows: [lobbyist, OTHER], fetchedAt: "t", nearClients: [] }),
-    getContributionsByLobbyist: async (id, years) => (id === OTHER.id ? { status: "could_not_check", source: "lda", reason: "rate_limited" } : deps().getContributionsByLobbyist!(id, years)),
-  },
-  unattributedUnread: { getUnlinkedJointGifts: async () => unreadFec },
-  unattributedPageCapEmpty: { getUnlinkedJointGifts: async () => ({ status: "ok", rows: [], fetchedAt: "t", truncated: { fetched: 0, reason: "page_cap" } }) },
-};
-
 let evidence: PacEvidence;
 const money: Record<string, CommitteeMoney> = {};
 
