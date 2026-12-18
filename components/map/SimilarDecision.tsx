@@ -38,7 +38,7 @@ export function SimilarDecision({ link }: { link: LinkView }) {
       await similar!.decide(link, d);
       if (d === "open") setLeft(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The tool did not answer");
+      setError(e instanceof Error ? e.message : "Your answer could not be saved. Try again.");
     }
   }
   return (
@@ -48,7 +48,7 @@ export function SimilarDecision({ link }: { link: LinkView }) {
           <button key={d} type="button" className={BTN} onClick={() => void answer(d)}>{label}</button>
         ))}
       </div>
-      {error ? <p role="alert" className="m-0 font-semibold">Could not save your answer: {error}</p> : null}
+      {error ? <p role="alert" className="m-0 font-semibold">{error}</p> : null}
     </div>
   );
 }

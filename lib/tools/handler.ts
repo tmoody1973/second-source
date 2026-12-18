@@ -14,7 +14,7 @@ import type { Db } from "@/lib/db/client";
 import type { NodeId, RecordRef } from "@/lib/domain";
 import { getLead, runCheck } from "@/lib/leads/store";
 import { firstHuntContext, ownsLeadHunt } from "@/lib/leads/hunts";
-import { NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
+import { AlreadyDecided, NEAR_MATCH_DECISIONS, resolveNearMatch } from "@/lib/leads/near-match";
 import { guestId, networkFor, type CookieReader } from "@/lib/limits/guest";
 import { charge, easternDay } from "@/lib/limits/spend";
 import { isRecordRef } from "@/lib/map/check-link";
@@ -92,8 +92,11 @@ async function nearMatchCall(a: Args<"resolve_near_match">, c: Ctx): Promise<Res
   if (a.decision === "confirm" && a.evidenceRefs.length === 0) return json(400, "Invalid request. evidenceRefs: a confirm needs at least one filing.", c.cookie);
   try {
     await resolveNearMatch(c.db, { investigationId: a.investigationId, a: a.a as NodeId, b: a.b as NodeId, decision: a.decision, evidenceRefs: a.evidenceRefs as RecordRef[], displayOnly: a.displayOnly });
-  } catch {
-    return json(409, "That pair could not be changed: a confirmed or rejected pair is final.", c.cookie);
+  } catch (e) {
+    // Decision 040: said plainly, with the answer that stands. Anything else is not a decided pair and is not called one.
+    if (e instanceof AlreadyDecided) return json(409, `You already answered this pair on this map: ${e.decision === "confirm" ? "the same" : "not the same"}. That answer stays; it cannot be changed.`, c.cookie);
+    console.error(`tools: resolve_near_match failed (${e instanceof Error ? e.name : "unknown"})`);
+    return json(500, "Your answer could not be saved. Try again.", c.cookie);
   }
   return ok({ status: "ok", decision: a.decision }, c);
 }

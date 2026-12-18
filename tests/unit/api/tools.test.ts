@@ -249,6 +249,17 @@ describe("resolve_near_match (rule 3)", () => {
     expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "confirm", evidenceRefs: [] })).status).toBe(400);
   });
 
+  // Decision 040: after a reload the line asks again; a different answer is refused in plain words naming the saved one, the same
+  // answer again is fine, and an answer left open can still be given.
+  it("a pair already answered: a different answer is 409 naming the saved one; the same answer again is 200", async () => {
+    const id = await owned();
+    expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "reject", evidenceRefs: [], displayOnly: true })).status).toBe(200);
+    const res = await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "confirm", evidenceRefs: [`lda:${UUIDS[0]}`], displayOnly: true });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "You already answered this pair on this map: not the same. That answer stays; it cannot be changed." });
+    expect((await call("resolve_near_match", { investigationId: id, a: A, b: B, decision: "reject", evidenceRefs: [], displayOnly: true })).status).toBe(200);
+  });
+
   // Ruling 6 of 2026-12-18 (decision 039): a dashed similar-name line on a bill map is confirmed for this map's display only.
   it("a display-only confirm records the person's answer for this investigation and adds no same_as edge", async () => {
     const C = "client:70608";

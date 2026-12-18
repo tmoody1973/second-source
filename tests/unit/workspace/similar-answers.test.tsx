@@ -20,9 +20,9 @@ describe("useSimilarAnswers", () => {
   });
 
   it("a failed save keeps nothing and rejects, so the line shows the error; no investigation, no control", async () => {
-    const call = vi.fn(async () => Promise.reject(new Error("That pair could not be changed: a confirmed or rejected pair is final.")));
+    const call = vi.fn(async () => Promise.reject(new Error("You already answered this pair on this map: not the same. That answer stays; it cannot be changed.")));
     const { result } = renderHook(() => useSimilarAnswers(INV, { resolve_near_match: call }));
-    await expect(act(() => result.current!.decide(line, "confirm"))).rejects.toThrow(/final/);
+    await expect(act(() => result.current!.decide(line, "confirm"))).rejects.toThrow(/already answered/);
     expect(result.current!.decided.size).toBe(0);
     expect(renderHook(() => useSimilarAnswers(null, { resolve_near_match: call })).result.current).toBeNull();
   });

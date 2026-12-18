@@ -18,6 +18,13 @@ export type NearMatchInput = {
   displayOnly?: boolean;
 };
 
+/** A confirmed or rejected pair given a different answer: the saved answer stands (Phase 1). */
+export class AlreadyDecided extends Error {
+  constructor(readonly decision: string) {
+    super(`Already decided: ${decision}`);
+  }
+}
+
 /**
  * Record a person's answer on a possible same-entity pair (rule 3, decision 016).
  * confirm adds ONE same_as edge (never a second) and never touches either node. reject and open add no edge.
@@ -48,7 +55,7 @@ export async function resolveNearMatch(db: Db, input: NearMatchInput): Promise<v
       .where(and(eq(nearMatchDecisions.investigationId, investigationId), eq(nearMatchDecisions.nodeA, a), eq(nearMatchDecisions.nodeB, b)))
       .for("update");
     if (!row) throw new Error("Near-match decision row is missing");
-    if (row.decision !== "open" && row.decision !== decision) throw new Error(`Already decided: ${row.decision}`);
+    if (row.decision !== "open" && row.decision !== decision) throw new AlreadyDecided(row.decision);
 
     await tx
       .update(nearMatchDecisions)
