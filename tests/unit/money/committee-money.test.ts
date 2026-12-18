@@ -497,6 +497,11 @@ describe("committeeMoney: joint committees FEC links to no member (decision 056)
     expect(r.unattributed).toMatchObject({ status: "checked", total: 0, rows: [] });
   });
 
+  it("a read cut short that kept no committee is a partial empty block, not 'no records found'", async () => {
+    const r = await committeeMoney(Q, deps({ ...FOUR, getUnlinkedJointGifts: async () => ({ status: "ok", rows: [], fetchedAt: "t", truncated: { fetched: 0, reason: "page_cap" } }) }));
+    expect(r.unattributed).toMatchObject({ status: "checked", total: 0, rows: [], partial: true });
+  });
+
   it("the block cannot move any member's figure", async () => {
     const without = await committeeMoney(Q, deps({ ...FOUR, getUnlinkedJointGifts: async () => ({ status: "none", fetchedAt: "t" }) }));
     const withIt = await committeeMoney(Q, deps(FOUR));

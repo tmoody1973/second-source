@@ -48,4 +48,14 @@ describe("getUnlinkedJointGifts", () => {
     );
     expect(r.status).toBe("could_not_check");
   });
+
+  it("a read cut short by the page cap with no row kept is a partial empty answer, never 'none'", async () => {
+    // Recorded rows of a committee that names a candidate, so none is kept; the page says more follow and the cap is one page.
+    const page = { results: fx("C00487207").results, pagination: { last_indexes: { last_index: "1" } } };
+    const r = await getUnlinkedJointGifts(
+      { employers: ["ANTHROPIC"], twoYearPeriods: [2026] },
+      { maxPages: 1, fetchImpl: (async () => json(page)) as unknown as typeof fetch },
+    );
+    expect(r).toMatchObject({ status: "ok", rows: [], truncated: { fetched: 0, reason: "page_cap" } });
+  });
 });

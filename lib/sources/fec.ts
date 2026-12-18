@@ -374,7 +374,8 @@ export async function getUnlinkedJointGifts(
     }
   }
   fetchedAt ||= new Date().toISOString();
-  if (seen.size === 0) return { status: "none", fetchedAt };
+  // A read cut short is never "none": it answers ok with what it kept (maybe nothing) and says it stopped early.
+  if (seen.size === 0 && !truncated) return { status: "none", fetchedAt };
   const rows = [...seen.values()];
   return { status: "ok", rows, fetchedAt, ...(truncated ? { truncated: { fetched: rows.length, reason: "page_cap" as const } } : {}) };
 }
