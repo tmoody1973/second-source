@@ -38,7 +38,7 @@ const closeModel = (es: readonly Entry[], at: number): readonly Entry[] => es.ma
 const stopRunning = (es: readonly Entry[], at: number): readonly Entry[] => es.map((x) => (x.endMs === null ? { ...x, state: "failed", endMs: at, stopped: true } : x));
 
 function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
-  const { id, step, state, source, count, detail, truncated, busy, waitSec, hunted, of } = a;
+  const { id, step, state, source, count, detail, truncated, busy, waitSec, hunted, of, cause } = a;
   const was = l.entries.find((x) => x.id === id);
   const next: Entry = {
     id, step, state,
@@ -47,6 +47,7 @@ function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
     ...((detail ?? was?.detail) ? { detail: detail ?? was?.detail } : {}),
     ...(truncated ? { truncated } : {}),
     ...(busy ? { busy } : {}),
+    ...(cause ? { cause } : {}),
     // A wait lda.gov asked for is said while the step runs; an update without one keeps the last.
     ...(state === "running" && (waitSec ?? was?.waitSec) !== undefined ? { waitSec: waitSec ?? was?.waitSec } : {}),
     ...(hunted !== undefined && of !== undefined ? { hunted, of } : {}),
@@ -133,7 +134,7 @@ function countWords(x: Entry): string {
   if (x.step === "count_bill") return x.count === 0 ? " · no records found" : ` · ${plural(x.count, "filing", "filings")}`;
   if (x.step === "get_links") return ` · ${plural(x.count, "line", "lines")}`;
   if (x.step === "get_committee_money") return ` · ${plural(x.count, "receipt", "receipts")}`;
-  if (x.step === "records_map") return ` · ${plural(x.count, "box", "boxes")}`;
+  if (x.step === "records_map") return x.count === 0 ? " · nothing drawn" : ` · ${plural(x.count, "box", "boxes")}`;
   return "";
 }
 
@@ -141,14 +142,27 @@ const isHunt = (x: Entry) => x.step === "hunts" || x.step === "run_hunts";
 /** "Ran the lead hunts on 40 of 41 filings": said only when the hunts did not cover every filing they were given. */
 const covered = (x: Entry): string => (isHunt(x) && x.hunted !== undefined && x.of !== undefined && x.hunted < x.of ? ` on ${x.hunted} of ${x.of} filings` : "");
 
+/** Why a step could not check, in words. A read with nothing in it that lda.gov cut short, busy or at its page cap, is one. */
+const CAUSE_WORDS: Record<NonNullable<Activity["cause"]>, string> = {
+  rate_limited: "the source asked the app to wait",
+  timeout: "no answer in time",
+  server_error: "the source did not answer",
+  bad_request: "the source refused the request",
+  failed: "an error stopped it",
+};
+const causeOf = (x: Entry): string => (x.cause ? ` · ${CAUSE_WORDS[x.cause]}` : x.busy ? " · lda.gov was busy, none read" : x.truncated ? " · the list was cut short" : "");
+const isSearch = (x: Entry) => x.step === "search_lobbying" || x.step === "count_bill";
+
 function entryRow(x: Entry, now: number): WorkRow {
   const [running, done, thing] = words(x);
-  const state: RowState = x.state === "done" && x.count === 0 && x.step === "search_lobbying" ? "none" : x.state;
+  // "No records found" only when the source answered with nothing: an empty read lda.gov cut short could not check (rules I1).
+  const empty = x.state === "done" && x.count === 0 && isSearch(x);
+  const state: RowState = empty ? (x.busy || x.truncated ? "could_not_check" : "none") : x.state;
   const label =
     state === "running" ? `${running}${where(x)}${x.waitSec !== undefined ? ` · lda.gov asked us to wait ${x.waitSec} s` : ""}`
     : state === "done" ? `${done}${covered(x)}${where(x)}${countWords(x)}`
     : state === "none" ? `${done}${where(x)} · no records found`
-    : state === "could_not_check" ? `Could not check ${thing}${where(x)}`
+    : state === "could_not_check" ? `Could not check ${thing}${where(x)}${causeOf(x)}`
     : `Stopped: ${running}${where(x)}`;
   const end = x.endMs ?? now;
   return { key: x.id, state, label, elapsed: end > x.startMs ? secs(end - x.startMs) : null };

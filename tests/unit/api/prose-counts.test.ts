@@ -12,6 +12,9 @@ describe("the server's coverage line", () => {
   it("says what the search returned and what the hunts ran on, in both wordings", () => {
     expect(coverageLine({ filings: 41, truncated: false, hunted: 40 }, false)).toBe("What the app read: 41 filings from the Senate LDA search; the lead hunts ran on 40 of them.");
     expect(coverageLine({ filings: 41, truncated: false, hunted: 40 }, true)).toBe("What the app read: 41 government forms from the lobbying search; 40 of them were checked for possible leads.");
+    // Rules review I1: lda.gov busy with nothing read still says so; an empty line would let "no filings" stand as the record.
+    expect(coverageLine({ filings: 0, truncated: true, busy: true, hunted: null }, false)).toBe("What the app read: no filings; lda.gov was busy, so the Senate LDA search could not check.");
+    expect(coverageLine({ filings: 0, truncated: false, hunted: null }, false)).toBe("");
   });
   it("a cut search says it returned its first ones; no search says nothing", () => {
     expect(coverageLine({ filings: 40, truncated: true, hunted: null }, false)).toBe("What the app read: the first 40 filings the Senate LDA search returned.");

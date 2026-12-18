@@ -13,8 +13,9 @@ const filingsWord = (n: number, plain: boolean) => `${n} ${plain ? (n === 1 ? "g
 
 /** "What the app read: 41 filings from the Senate LDA search; the lead hunts ran on 40 of them." "" when nothing was searched. */
 export function coverageLine(r: Read, plain: boolean): string {
-  if (r.filings <= 0) return "";
   const search = plain ? "the lobbying search" : "the Senate LDA search";
+  // Busy with nothing read is a search that could not check, never "no filings" (rules review I1).
+  if (r.filings <= 0) return r.busy ? `What the app read: no ${plain ? "government forms" : "filings"}; lda.gov was busy, so ${search} could not check.` : "";
   if (r.busy) {
     const window = r.posted ? ` ${readWindow({ posted: r.posted }, plain)}` : "";
     const head = `What the app read: ${filingsWord(r.filings, plain)} from ${search} before lda.gov was busy; the rest were not read, so this is not the full count.${window}`;

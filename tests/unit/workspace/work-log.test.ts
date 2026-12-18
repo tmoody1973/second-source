@@ -102,6 +102,24 @@ describe("lda.gov busy", () => {
   });
 });
 
+// Rules review I1: "no records found" means only that a source answered with nothing. lda.gov busy with nothing read, or a tool
+// that could not check, says "Could not check" with the cause.
+describe("could not check is never no records found", () => {
+  it("a bill search lda.gov was too busy to answer, with nothing read: could not check, lda.gov busy", () => {
+    const l = feed([[act("c1", "search_lobbying", "done", { source: "lda", count: 0, busy: true }), 3000]]);
+    expect(rows(l)[0]).toBe("could_not_check | Could not check lobbying filings · Senate LDA · lda.gov was busy, none read");
+    const count = feed([[act("card:count", "count_bill", "done", { source: "lda", detail: "S. 1367", count: 0, busy: true }), 3000]]);
+    expect(rows(count)[0]).toBe("could_not_check | Could not check the filings that name S. 1367 · Senate LDA · lda.gov was busy, none read");
+    expect(workSummary(feed([[act("c1", "search_lobbying", "done", { source: "lda", count: 0, busy: true }), 3000], [{ type: "done" }, 4000]]))).not.toMatch(/no records/i);
+  });
+
+  it("a cut list with nothing in it is not none either; a could-not-check names its cause when the tool gave one", () => {
+    expect(rows(feed([[act("c1", "search_lobbying", "done", { source: "lda", count: 0, truncated: true }), 3000]]))[0]).toBe("could_not_check | Could not check lobbying filings · Senate LDA · the list was cut short");
+    expect(rows(feed([[act("c2", "get_bill", "could_not_check", { source: "congress", detail: "S. 1367", cause: "timeout" }), 3000]]))[0]).toBe("could_not_check | Could not check S. 1367 · Congress.gov · no answer in time");
+    expect(rows(feed([[act("c3", "search_lobbying", "could_not_check", { source: "lda", cause: "rate_limited" }), 3000]]))[0]).toBe("could_not_check | Could not check lobbying filings · Senate LDA · the source asked the app to wait");
+  });
+});
+
 describe("fix round 1", () => {
   it("hunt counts read 'possible leads', so they never contradict the map's leads; partial coverage is named", () => {
     const l = feed([
@@ -215,6 +233,14 @@ describe("the bill card the server streams first (streaming wave)", () => {
     expect(rows(running, 3000)[0]).toBe("running | Waiting for the count to draw the map from the records | 2.0 s");
     const late = feed([[act("records_map", "records_map", "running"), 1000], [act("records_map", "records_map", "could_not_check"), 270_000]]);
     expect(rows(late)[0]).toBe("could_not_check | Could not check every filing in time to draw the map | 269.0 s");
+  });
+
+  // Rules review I3: a failure while drawing is not "no records found", and records that were read but drew nothing say so.
+  it("a map from the records that failed says could not check and why; one whose records drew nothing says nothing drawn", () => {
+    const failed = feed([[act("records_map", "records_map", "running"), 1000], [act("records_map", "records_map", "could_not_check", { cause: "failed" }), 2000]]);
+    expect(rows(failed)[0]).toBe("could_not_check | Could not check every filing in time to draw the map · an error stopped it | 1.0 s");
+    const none = feed([[act("records_map", "records_map", "running"), 1000], [act("records_map", "records_map", "done", { count: 0 }), 2000]]);
+    expect(rows(none)[0]).toBe("done | Map from the records · nothing drawn | 1.0 s");
   });
 });
 

@@ -435,7 +435,7 @@ const RECORDS_WAIT_MS = 270_000;
 async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, detail: string, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
   const card = t.card;
   if (!card) return;
-  const row = (state: Activity["state"], count?: number): StreamEvent => ({ type: "activity", atMs: since(clock), id: "records_map", step: "records_map", state, detail, ...(count !== undefined ? { count } : {}) });
+  const row = (state: Activity["state"], count?: number, cause?: Activity["cause"]): StreamEvent => ({ type: "activity", atMs: since(clock), id: "records_map", step: "records_map", state, detail, ...(count !== undefined ? { count } : {}), ...(cause ? { cause } : {}) });
   for (const id of openModels) yield { type: "activity", atMs: since(clock), id, step: "model", state: "failed" };
   yield row("running");
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -452,7 +452,7 @@ async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEve
   }
   const counted = got.l;
   if (counted?.status !== "ok") {
-    yield row("could_not_check");
+    yield row("could_not_check", undefined, counted?.reason === "rate_limited" ? "rate_limited" : counted?.reason === "could_not_check" ? "server_error" : counted === null || counted.reason === "late" || counted.reason === "counting" ? "timeout" : undefined);
     return;
   }
   let drawn = 0;
@@ -463,8 +463,11 @@ async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEve
     }
   } catch (m) {
     console.error(`ask: drawing the map from the records failed (${errorClass(m)})`);
+    yield row("could_not_check", undefined, "failed"); // a failure is never "no records found" (rules review I3)
+    return;
   }
-  yield drawn > 0 ? row("done", drawn) : row("none");
+  // "No records found" only when the count found none; records that drew no box say "nothing drawn" (rules review I3).
+  yield drawn > 0 ? row("done", drawn) : counted.rows.length === 0 ? row("none") : row("done", 0);
 }
 
 /**

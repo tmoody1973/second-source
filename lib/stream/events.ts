@@ -1,5 +1,5 @@
 import type { FactRow, Facts } from "@/lib/panel/facts";
-import type { SourceName } from "@/lib/sources/result";
+import type { CouldNotCheck, SourceName } from "@/lib/sources/result";
 import type { MapRecord } from "@/lib/bill/rank";
 
 export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap" | "model_wrote_figure" | "record_not_on_file" | "record_does_not_show_value";
@@ -34,6 +34,8 @@ export type Activity = {
   };
   /** A running step: lda.gov answered 429 and asked the app to wait this many seconds before asking again. */
   waitSec?: number;
+  /** A step that could not check: why, when the tool or the server said (rules review I1); "failed" is an error that stopped it. */
+  cause?: CouldNotCheck["reason"] | "failed";
   /** Lead hunts: the filings they ran over, of those they were given. */
   hunted?: number;
   of?: number;

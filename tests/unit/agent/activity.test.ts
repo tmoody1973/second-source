@@ -101,6 +101,7 @@ describe("activityTracker", () => {
       state: "could_not_check",
       source: "congress",
       detail: "S. 1367",
+      cause: "timeout", // rules review I1: the row says why
     });
   });
 
