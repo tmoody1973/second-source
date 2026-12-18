@@ -6,6 +6,7 @@ import { handleTap, type TapDeps } from "@/lib/tap/handler";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
 import { easternDay } from "@/lib/limits/spend";
 import { GatewayCutOffError, type ChatMessage } from "@/lib/model/gateway";
+import { ModelPaused } from "@/lib/model/paused";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
 import { chunked, GEMINI_TAP, nodeIdsOf, REPORTER, reply, SYNTHETIC_TAP_8 } from "../map/helpers";
 import { jar, seedCache } from "./ask-helpers";
@@ -108,6 +109,22 @@ describe("POST /api/tap: the Gemini tap", () => {
     expect(m.map((x) => x.role)).toEqual(["system", "user", "assistant", "user"]);
     expect(m[1]?.content).toContain("lda:2280fc65-a4cc-4736-9acb-dc61c127742a");
     expect(m[2]?.content).toContain('tn_registrant_314237 = MapNode("registrant:314237"');
+    expect(await spent(g)).toMatchObject({ replies: 1, cents: 1 });
+  });
+
+  // Job D: a tap the gateway refused (stubbed) never reached the person, so it counts no reply and costs nothing.
+  it("a refused tap is refunded; one that failed after its first word still charges", async () => {
+    const g = guest();
+    const refused: Chat = async function* () {
+      throw new ModelPaused();
+    };
+    expect((await events(await post(g, body(await seeded(g)), refused))).some((e) => e.type === "model_paused")).toBe(true);
+    expect(await spent(g)).toMatchObject({ replies: 0, cents: 0 });
+    const midway: Chat = async function* () {
+      yield reply(GEMINI_TAP).slice(0, 80);
+      throw new ModelPaused();
+    };
+    await events(await post(g, body(await seeded(g)), midway));
     expect(await spent(g)).toMatchObject({ replies: 1, cents: 1 });
   });
 });

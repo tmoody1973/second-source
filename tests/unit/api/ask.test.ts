@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { investigationNodes, investigations, leadHunts } from "@/lib/db/schema";
 import { GatewayCutOffError } from "@/lib/model/gateway";
+import { ModelPaused } from "@/lib/model/paused";
 import { persistMap } from "@/lib/ask/persist";
 import { leadIdsFor, runHuntsTool } from "@/lib/agent/lead-tools";
 import type { SessionFn } from "@/lib/ask/session";
@@ -94,6 +95,35 @@ describe("POST /api/ask: the stream", () => {
       yield* fakeSession(reply(NO_RECORDS))(req);
     };
     await events(await post(db, cheap, FIRST));
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 25 });
+  });
+
+  // Job D (2026-12-17): five paused runs put 125 cents on the day's rows. A call that never reached the person costs nothing.
+  it("a gateway refusal (stubbed, no model called) counts no reply and charges nothing, on any row", async () => {
+    const refused: SessionFn = async function* () {
+      throw new ModelPaused();
+    };
+    const es = await events(await post(db, refused, FIRST));
+    expect(es.some((e) => e.type === "model_paused")).toBe(true);
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 0, cents: 0 });
+    expect(await spentRow(db, "guest:*")).toMatchObject({ cents: 0 });
+  });
+
+  it("a model error before its first word is refunded too; what the gateway reported it cost is still added", async () => {
+    const failed: SessionFn = async function* (req) {
+      req.onUsage?.(0.031);
+      throw new Error("gateway 500");
+    };
+    await events(await post(db, failed, FIRST));
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 0, cents: 4 });
+  });
+
+  it("a failure after the answer started still charges as before", async () => {
+    const midway: SessionFn = async function* () {
+      yield reply(NO_RECORDS).slice(0, 200);
+      throw new ModelPaused();
+    };
+    await events(await post(db, midway, FIRST));
     expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ replies: 1, cents: 25 });
   });
 });
@@ -261,6 +291,7 @@ describe("POST /api/ask: repair (ruling 3)", () => {
     const es = await events(await post(db, fakeSession(BROKEN), FIRST, { repair: { calls: [], fn: async () => { throw new Error("Autofix returned 500"); } } }));
     expect(es).toContainEqual({ type: "statement_dropped", name: "t", reason: "invalid_props", component: "TextBlock" });
     expect(es.at(-1)?.type).toBe("done");
+    expect(await spentRow(db, `guest:${GUEST}`)).toMatchObject({ cents: 25, replies: 1 }); // the failed repair's 2 cents went back (Job D)
   });
 
   it("a statement dropped on the failed-repair path is reported once, not again by the final panel check", async () => {

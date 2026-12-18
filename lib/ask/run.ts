@@ -5,7 +5,7 @@ import type { OpenUIError } from "@openuidev/lang-core";
 import type { Db } from "@/lib/db/client";
 import { FIRST_ANSWER_MAX_NEW_NODES, TAP_MAX_NEW_NODES } from "@/lib/openui/caps";
 import { libraryForPrompt } from "@/lib/openui/prompt-library";
-import { charge, chargeActual, type Who } from "@/lib/limits/spend";
+import { charge, chargeActual, easternDay, refund, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
 import { billRecordRef, missingBillStatements, recordsMapStatements } from "@/lib/map/bill-node";
 import type { FactRow } from "@/lib/panel/facts";
@@ -68,7 +68,8 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
     if ("start" in gate) return gate.start;
     records = gate.records;
   }
-  const paid = await charge(deps.db, deps.who, body.kind);
+  const day = easternDay(); // a refund goes back to the day charged
+  const paid = await charge(deps.db, deps.who, body.kind, day);
   if (!paid.ok) return { status: "ok", investigationId: null, events: single({ type: "limit", reason: paid.reason, message: paid.message }, done(clock)) };
   let investigationId: string;
   if (body.investigationId) {
@@ -77,7 +78,7 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
     const q = (body.question ?? "").trim();
     investigationId = await createInvestigation(deps.db, owner(deps.who), { title: q.slice(0, 80) || "Untitled", startQuestion: q, personSetting: body.person });
   }
-  return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock, records) };
+  return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock, records, day) };
 }
 
 const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: since(c) } });
@@ -101,7 +102,7 @@ async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string
   return { records };
 }
 
-async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined): AsyncGenerator<StreamEvent> {
+async function* stream(body: AskBody, deps: AskDeps, investigationId: string, known: readonly string[], clock: Clock, records: NodeRecords | undefined, day: string): AsyncGenerator<StreamEvent> {
   // A bill question's Congress, from the question alone (the owner's S. 1367 bug): the agent is told it, the screen says it.
   const scope: BillScope | null = body.kind === "first_answer" ? billScope(body.question ?? "", new Date()) : null;
   const tally: Tally = { read: { filings: 0, truncated: false, hunted: null }, investigationId, ...(scope ? { only: new Set(scope.ids) } : {}), hunted: new Map(), perCall: new Map(), nodes: new Map(), links: [], panel: [], dropped: new Set(), added: 0 };
@@ -111,6 +112,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   if (body.kind === "first_answer") tally.scrub = onceScrubber(() => coverageLine(tally.read, plainFor(body.person)));
   const bills: BillRef[] = []; // the bills the agent looked up, for the asked bill's box
   let costUsd = 0; // what AI Gateway priced this turn's model answers at, when it says (security review I2)
+  let answered = false; // the model sent its first word: from then on the call is charged, whatever happens after
+  let unanswered = false; // refused or failed before its first word: refunded (Job D)
   try {
     if (scope) yield scopeEvent(scope);
     const session = body.kind === "panel" ? deps.panelSession : deps.session;
@@ -143,7 +146,9 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       startCard(b);
     };
     const onUsage = (usd: number) => { costUsd += usd; };
-    const first = yield* pass(tally, deps, session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage }), new Set(known), maxNew, clock, side);
+    const reply = session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal: deps.signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage });
+    const first = yield* pass(tally, deps, heard(reply, () => (answered = true)), new Set(known), maxNew, clock, side);
+    if (first.cutOff && !answered) unanswered = true;
     if (body.kind === "first_answer" && !first.cutOff) yield* askedBill(tally, deps, scope?.bills ?? bills, known, clock);
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
@@ -157,6 +162,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
     }
   } catch (e) {
+    if (!answered) unanswered = true;
     const paused = e instanceof ModelPaused;
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
     console.error(paused ? "ask: AI Gateway refused the model call (credit or key)" : `ask: stream failed (${errorClass(e)})`);
@@ -172,7 +178,8 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     try {
-      if (costUsd > 0) await chargeActual(deps.db, deps.who, body.kind, costUsd);
+      if (unanswered) await refund(deps.db, deps.who, body.kind, day);
+      if (costUsd > 0) await chargeActual(deps.db, deps.who, body.kind, costUsd, day, unanswered ? 0 : undefined);
     } catch (e) {
       console.error(`ask: charging the turn's reported cost failed (${errorClass(e)})`);
     }
@@ -242,6 +249,18 @@ function readFrom(r: Read, a: Activity): Read {
 }
 
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
+
+/** The model's reply as it comes, calling `onWord` at its first text that is not blank: an answer has begun to reach the person. */
+async function* heard(source: AsyncIterable<string>, onWord: () => void): AsyncGenerator<string> {
+  let said = false;
+  for await (const chunk of source) {
+    if (!said && chunk.trim() !== "") {
+      said = true;
+      onWord();
+    }
+    yield chunk;
+  }
+}
 
 type PassResult = { reply: string; cutOff: CutOffReason | null };
 
@@ -345,7 +364,8 @@ function* noted(t: Tally, es: readonly StreamEvent[]): Generator<StreamEvent> {
 
 /** One Autofix call, only if the day's cap allows it. Returns the panel statements the browser now holds. */
 async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: string, known: readonly string[], maxNew: number, clock: Clock): AsyncGenerator<StreamEvent, string[]> {
-  const paid = await charge(deps.db, deps.who, "repair");
+  const day = easternDay();
+  const paid = await charge(deps.db, deps.who, "repair", day);
   if (!paid.ok) {
     yield* noted(t, droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped));
     return t.panel;
@@ -356,6 +376,7 @@ async function* repairOnce(body: AskBody, deps: AskDeps, t: Tally, broken: strin
     const errors = replyErrors(body.kind, body.person, broken).map((e): OpenUIError => ({ source: "parser", code: e.code, message: e.message, statementId: e.statementId, component: e.component, path: e.path }));
     fixed = await deps.repair({ question: body.question ?? "", broken, errors, library: libraryForPrompt(body.person, body.kind === "first_answer" ? "full" : "panel") });
   } catch {
+    await refund(deps.db, deps.who, "repair", day).catch((e: unknown) => console.error(`ask: refunding a failed repair failed (${errorClass(e)})`)); // it never answered (Job D)
     yield* noted(t, droppedForErrors(replyErrors(body.kind, body.person, broken), t.dropped));
     return t.panel;
   }

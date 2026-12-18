@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
 import { COST_CENTS, WEB_DAILY_CENTS, WEB_CAP_MESSAGE, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, USER_DAILY_REPLIES } from "@/lib/limits/config";
-import { charge, easternDay } from "@/lib/limits/spend";
+import { charge, chargeActual, easternDay, refund } from "@/lib/limits/spend";
 
 const PERSON_CAP = "You've used today's free answers. They reset at midnight Eastern.";
 const OVERALL = "Second Source has reached today's limit for guests. Signing in will lift it once sign-in is built; it resets at midnight Eastern.";
@@ -183,5 +183,46 @@ describe("charge: the daily web (Monid) cap", () => {
     expect(await charge(db, G2, "web", NEXT)).toEqual({ ok: false, reason: "web_cap", message: WEB_CAP_MESSAGE });
     expect(await row(`guest:${G2.id}`, NEXT)).toBeUndefined();
     expect(await charge(db, G2, "panel", NEXT)).toEqual({ ok: true });
+  });
+});
+
+// Job D (2026-12-17): a first answer the gateway refused still put its 25 cents and a reply on the day's rows (125 cents for five
+// paused runs). A model call that never reached the person is refunded; what the gateway reported it cost is still added.
+describe("refund: a model call that never answered", () => {
+  const NET = "net:0123456789abcdef";
+  const G = { ...G1, network: NET } as const;
+
+  it("takes back the charge's reply and cents from the person's, the network's and the overall row", async () => {
+    await charge(db, G, "first_answer", DAY);
+    await charge(db, G, "tap_map", DAY);
+    await refund(db, G, "first_answer", DAY);
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 1, replies: 1 });
+    expect(await row(NET)).toMatchObject({ cents: 1, replies: 1 });
+    expect(await row("guest:*")).toMatchObject({ cents: 1, replies: 0 });
+  });
+
+  it("a user's refund touches only the user's row; a repair's gives back no reply; nothing goes below zero", async () => {
+    await charge(db, U1, "panel", DAY);
+    await refund(db, U1, "panel", DAY);
+    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: 0, replies: 0 });
+    expect(await row("guest:*")).toBeUndefined();
+    await charge(db, G1, "first_answer", DAY);
+    await refund(db, G1, "repair", DAY);
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: COST_CENTS.first_answer - COST_CENTS.repair, replies: 1 });
+    await refund(db, U1, "panel", DAY);
+    expect(await row(`user:${U1.id}`)).toMatchObject({ cents: 0, replies: 0 });
+  });
+
+  it("refunds the day it was charged, not today", async () => {
+    await charge(db, G1, "first_answer", DAY);
+    await refund(db, G1, "first_answer", DAY);
+    expect(await row(`guest:${G1.id}`, DAY)).toMatchObject({ cents: 0, replies: 0 });
+  });
+
+  it("after a refund, the gateway's reported cost is added in full (nothing was kept to cover it)", async () => {
+    await charge(db, G1, "first_answer", DAY);
+    await refund(db, G1, "first_answer", DAY);
+    expect(await chargeActual(db, G1, "first_answer", 0.031, DAY, 0)).toBe(4);
+    expect(await row(`guest:${G1.id}`)).toMatchObject({ cents: 4, replies: 0 });
   });
 });

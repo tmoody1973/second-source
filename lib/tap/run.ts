@@ -5,7 +5,7 @@ import { mapRowOf } from "@/lib/ask/map-rows";
 import { persistMap, type MapLinkRow, type MapNodeRow } from "@/lib/ask/persist";
 import { cutOffReason } from "@/lib/ask/session";
 import type { ToolSources } from "@/lib/agent/tools";
-import { charge, type Who } from "@/lib/limits/spend";
+import { charge, easternDay, refund, type Who } from "@/lib/limits/spend";
 import { checkStream } from "@/lib/map/check-stream";
 import { statementName } from "@/lib/map/statements";
 import { savedMap, tapContext, type TapContext } from "@/lib/map/tap-context";
@@ -50,20 +50,26 @@ export async function tap(body: TapBody, deps: TapRunDeps): Promise<TapStart> {
     return { status: "ok", events: single({ type: "could_not_check", source: ctx.source, ...(ctx.retryAfterSec !== undefined ? { retryAfterSec: ctx.retryAfterSec } : {}) }, done(clock)) };
   }
   if (ctx.status === "none") return { status: "ok", events: single({ type: "no_records", source: ctx.source }, done(clock)) };
-  const paid = await charge(deps.db, deps.who, "tap_map");
+  const day = easternDay(); // a refund goes back to the day charged
+  const paid = await charge(deps.db, deps.who, "tap_map", day);
   if (!paid.ok) return { status: "ok", events: single({ type: "limit", reason: paid.reason, message: paid.message }, done(clock)) };
-  return { status: "ok", events: stream(body, deps, saved, ctx, clock) };
+  return { status: "ok", events: stream(body, deps, saved, ctx, clock, day) };
 }
 
-async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string; nodeIds: readonly string[] }, ctx: TapContext, clock: Clock): AsyncGenerator<StreamEvent> {
+async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string; nodeIds: readonly string[] }, ctx: TapContext, clock: Clock, day: string): AsyncGenerator<StreamEvent> {
   const nodes = new Map<string, MapNodeRow>();
   const links: MapLinkRow[] = [];
+  let answered = false; // the model sent its first word; a call refused or failed before it is refunded (Job D)
+  let failed = false;
   try {
     const messages: ChatMessage[] = [{ role: "system", content: promptFor("tap_map", body.person) }, ...ctx.messages];
     let cutOff: ReturnType<typeof cutOffReason> = null;
     async function* tee(): AsyncGenerator<string> {
       try {
-        yield* deps.chat({ messages, signal: deps.signal });
+        for await (const chunk of deps.chat({ messages, signal: deps.signal })) {
+          if (chunk.trim() !== "") answered = true;
+          yield chunk;
+        }
       } catch (e) {
         cutOff = deps.signal.aborted ? "aborted" : cutOffReason(e);
         if (cutOff === null) throw e;
@@ -82,11 +88,18 @@ async function* stream(body: TapBody, deps: TapRunDeps, saved: { program: string
       yield withContentKey(e);
     }
     if (cutOff) yield { type: "reply_cut_off", reason: cutOff };
+    if (cutOff && !answered) failed = true;
   } catch (e) {
+    if (!answered) failed = true;
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
     console.error(`tap: stream failed (${errorClass(e)})`);
     yield e instanceof ModelPaused ? { type: "model_paused" } : { type: "error", message: "The tap could not be completed. Try again." };
   } finally {
+    try {
+      if (failed) await refund(deps.db, deps.who, "tap_map", day);
+    } catch (e) {
+      console.error(`tap: refunding the call failed (${errorClass(e)})`);
+    }
     try {
       await persistMap(deps.db, body.investigationId, [...nodes.values()], links);
     } catch (e) {

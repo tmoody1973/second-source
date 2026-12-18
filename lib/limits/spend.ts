@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { easternDay } from "@/lib/eastern-day";
 import type { Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
@@ -56,10 +56,11 @@ async function bump(tx: Pick<Db, "insert">, day: string, who: string, cents: num
 /**
  * After a call, the cost the Gateway reported beyond what charge() took (security review I2): added to the person's row, the
  * network's and the overall guest ceiling's, with no cap check, since the call has already run. The next charge sees it.
- * Nothing is ever refunded: a call cheaper than its estimate keeps the estimate.
+ * A call cheaper than its estimate keeps the estimate. `paid`: what charge() took and kept; 0 after refund(), so the whole
+ * reported cost is added.
  */
-export async function chargeActual(db: Db, who: Who, what: ChargeKind, costUsd: number, today: string = easternDay()): Promise<number> {
-  const extra = Math.ceil(costUsd * 100) - COST_CENTS[what];
+export async function chargeActual(db: Db, who: Who, what: ChargeKind, costUsd: number, today: string = easternDay(), paid: number = COST_CENTS[what]): Promise<number> {
+  const extra = Math.ceil(costUsd * 100) - paid;
   if (!(extra > 0) || who.id === "" || who.id === "*") return 0;
   const add = (tx: Pick<Db, "insert">, row: string) =>
     tx
@@ -72,6 +73,28 @@ export async function chargeActual(db: Db, who: Who, what: ChargeKind, costUsd: 
     if (who.kind === "guest") await add(tx, OVERALL_ROW);
   });
   return extra;
+}
+
+/**
+ * Gives back what charge() took for a model call that never answered the person: AI Gateway refused it (401, 402, 403) or it
+ * failed before its first word (Job D: five paused runs had put 125 cents on the day's rows). The same rows, on the day it was
+ * charged; never below zero. What the gateway reports the call cost is still added after (chargeActual with paid 0).
+ */
+export async function refund(db: Db, who: Who, what: ChargeKind, day: string): Promise<void> {
+  if (who.id === "" || who.id === "*") return;
+  const cents = COST_CENTS[what];
+  const replies = what === "repair" ? 0 : 1;
+  const take = (tx: Pick<Db, "update">, row: string, r: number) =>
+    tx
+      .update(spendDaily)
+      .set({ cents: sql`greatest(${spendDaily.cents} - ${cents}, 0)`, replies: sql`greatest(${spendDaily.replies} - ${r}, 0)` })
+      .where(and(eq(spendDaily.day, day), eq(spendDaily.who, row)));
+  await db.transaction(async (tx) => {
+    await take(tx, `${who.kind}:${who.id}`, replies);
+    if (who.kind === "guest" && who.network !== undefined && /^net:[0-9a-f]{16}$/.test(who.network)) await take(tx, who.network, replies);
+    if (who.kind === "guest" && cents > 0) await take(tx, OVERALL_ROW, 0);
+    if (what === "web") await take(tx, WEB_ROW, 0);
+  });
 }
 
 /**
