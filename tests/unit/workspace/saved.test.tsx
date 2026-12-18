@@ -59,6 +59,29 @@ describe("a shared link replays the saved copy (shares wave)", () => {
   });
 });
 
+describe("a shared link shows the web results that were saved with it (Task 27)", () => {
+  const hit = { title: "Fanuc hires a lobbying firm", url: "https://example.org/fanuc", domain: "example.org", date: "2026-11-17", id: "r1" };
+  const reply = { status: "ok", subject: "FANUC AMERICA CORPORATION", query: "News article reporting on lobbying by FANUC AMERICA CORPORATION", results: [hit], ran: { tool: "Exa", viaMonid: true, ms: 3600, costUsd: 0.004, ok: true }, savedAt: null };
+  const withWeb: Segment[] = [SEGMENTS[0]!, { ...SEGMENTS[1]!, web: [{ type: "web_reply", tool: "web_coverage", args: { nodeId: "client:70592" }, reply, at: "2026-12-17T20:05:00.000Z" }] }];
+
+  it("Has this been reported? answers from the saved copy, says it is a saved search, and sends no request", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Workspace saved={{ ...SAVED, segments: withWeb }} />);
+    fireEvent.click(screen.getByRole("tab", { name: /Outside the filings/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Has this been reported?" }));
+    await waitFor(() => expect(screen.getByRole("link", { name: /Fanuc hires a lobbying firm/ })).toBeTruthy());
+    expect(screen.getByText(/saved search from 20:05 UTC, no new call/)).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("a link with no saved web results shows no web section", () => {
+    vi.stubGlobal("fetch", vi.fn());
+    render(<Workspace saved={SAVED} />);
+    expect(screen.queryByRole("button", { name: "Has this been reported?" })).toBeNull();
+  });
+});
+
 const stream = (events: StreamEvent[]) => new Response([...events, { type: "done" } as StreamEvent].map(encodeEvent).join(""), { status: 200, headers: { "x-investigation-id": ID } });
 
 describe("the live workspace keeps its investigation in the address, and shares it", () => {

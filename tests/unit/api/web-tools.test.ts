@@ -16,6 +16,7 @@ import { resultId } from "@/lib/web/ids";
 import type { WebEnv } from "@/lib/web/search";
 import { clearWebCache } from "@/lib/web/tools";
 import { jar } from "./ask-helpers";
+import { appendLog, readLog } from "@/lib/share/log";
 
 const fixture = (p: string) => JSON.parse(readFileSync(new URL(`../../fixtures/web/${p}`, import.meta.url), "utf8"));
 const FILINGS = fixture("continental-anthropic-filings.json") as LdaFiling[];
@@ -160,5 +161,33 @@ describe("check_article", () => {
   it("without a Monid key, or without WEB_RESULT_SECRET, the tool is 404", async () => {
     expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(SECRET, NODE, URL_) }, { env: { exaKey: "e", resultSecret: SECRET } })).status).toBe(404);
     expect((await call("check_article", { investigationId, nodeId: NODE, resultId: resultId(KEY, NODE, URL_) }, { env: { monidKey: KEY } })).status).toBe(404);
+  });
+});
+
+describe("a web reply is saved with the box's request, so a share can show it (Task 27)", () => {
+  const URL_ = "https://cryptobriefing.com/anthropic-lobbying-firm-linked-to-rubio/";
+  let inv: string;
+  beforeEach(async () => {
+    inv = await createInvestigation(db, `guest:${OWNER}`, { title: "t", startQuestion: "Who lobbies for Anthropic?", personSetting: "reporter" });
+    await persistMap(db, inv, [{ id: NODE, kind: "organization", label: "ANTHROPIC, PBC", tier: "ground_truth" }], []);
+    await appendLog(db, { investigationId: inv, kind: "first", nodeId: null, person: "reporter", events: [{ type: "statements", target: "map", text: "root = Stack([])" }], startedAt: new Date(Date.now() - 2000) });
+    await appendLog(db, { investigationId: inv, kind: "panel", nodeId: NODE, person: "reporter", events: [{ type: "statements", target: "panel", text: 'panel = Panel("A", [])' }], startedAt: new Date(Date.now() - 1000) });
+  });
+
+  it("a search and an article check land on the box's own panel request, without the investigation id", async () => {
+    await call("web_coverage", { investigationId: inv, nodeId: NODE }, { f: fakeFetch(SEARCH) });
+    const res = await call("check_article", { investigationId: inv, nodeId: NODE, resultId: resultId(SECRET, NODE, URL_) }, { f: fakeFetch(FETCH) });
+    const log = await readLog(db, `guest:${OWNER}`, inv);
+    const panelSeg = log!.segments.find((s) => s.kind === "panel")!;
+    expect(panelSeg.events.map((e) => e.type)).toEqual(["statements"]);
+    expect(panelSeg.web?.map((w) => [w.tool, w.args])).toEqual([["web_coverage", { nodeId: NODE }], ["check_article", { nodeId: NODE, resultId: resultId(SECRET, NODE, URL_) }]]);
+    expect(panelSeg.web?.[1]!.reply).toEqual(await res.json());
+    expect(log!.segments.find((s) => s.kind === "first")!.web ?? []).toEqual([]);
+  });
+
+  it("a refused press saves nothing", async () => {
+    await call("web_coverage", { investigationId: inv, nodeId: "client:1" }, { f: fakeFetch(SEARCH) });
+    const log = await readLog(db, `guest:${OWNER}`, inv);
+    expect(log!.segments.flatMap((s) => s.web ?? [])).toEqual([]);
   });
 });

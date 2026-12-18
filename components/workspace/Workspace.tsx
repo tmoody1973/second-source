@@ -20,7 +20,7 @@ import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
 import { useReplay } from "@/lib/share/use-replay";
-import type { Segment } from "@/lib/share/replay";
+import { savedWeb, type Segment } from "@/lib/share/replay";
 import type { ToolMap } from "@/components/testing/tool-context";
 import { ShareControl } from "./ShareControl";
 import { WalkDialog } from "@/components/learn/WalkDialog";
@@ -157,13 +157,15 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const live = useInvestigation({ restore: saved === undefined });
   const replayed = useReplay(saved?.segments ?? null);
   const inv = saved ? replayed : live;
-  const web = saved ? NO_WEB : webCaps;
+  // A shared link answers only the web presses it saved (Task 27), from the copy: no request.
+  const savedWebTools = useMemo(() => (saved ? savedWeb(saved.segments) : null), [saved]);
+  const web = savedWebTools ? savedWebTools.caps : webCaps;
   const param = useQuestionParam();
   const question = live.question || param;
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry, canRetry: !saved }), [inv.retry, saved]);
   const liveTools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
-  const tools = saved ? SAVED_TOOLS : liveTools;
+  const tools = useMemo(() => (savedWebTools ? { ...SAVED_TOOLS, ...savedWebTools.tools } : liveTools), [savedWebTools, liveTools]);
   const drawing = mapStreaming(inv);
   const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): above the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
@@ -179,7 +181,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const mapWords = useMemo(() => ({ plain: plainFor(inv.person) && !official, bill: false }), [inv.person, official]);
   const now = inv.work ? liveStatus(inv.work, mapWords.plain) : null;
   const panelWords = useMemo(() => ({ plain: plainFor(inv.panelPerson) && !official, bill: inv.selectedNodeId?.startsWith("bill:") === true }), [inv.panelPerson, inv.selectedNodeId, official]);
-  const outside = web.search && canGoDeeper && inv.investigationId !== null && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
+  const webBox = savedWebTools ? inv.selectedNodeId !== null && savedWebTools.nodes.has(inv.selectedNodeId) : canGoDeeper && inv.investigationId !== null;
+  const outside = web.search && webBox && inv.panelPerson !== "broadcast" && inv.pending.panel === 0 ? outsideFilingsLang(inv.selectedNodeId!) : null;
   const outsideView = useMemo(() => (outside ? <Renderer key={inv.selectedNodeId} response={outside} library={libraryFor(inv.panelPerson)} /> : null), [outside, inv.selectedNodeId, inv.panelPerson]);
   const outsideInPanel = outsideInPanelFor(inv.panel, failed);
   // The dials (Task 23): the server's figure statements written again from the rows the dials keep, after the panel's own, so

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keptEvents, panelOf, replay, type Segment } from "@/lib/share/replay";
+import { keptEvents, panelOf, replay, savedWeb, type Segment } from "@/lib/share/replay";
 import type { StreamEvent } from "@/lib/stream/events";
 
 const map = (text: string): StreamEvent => ({ type: "statements", target: "map", text });
@@ -58,5 +58,37 @@ describe("the saved events a reload or a share replays", () => {
     expect(back?.panel).toContain("spotify");
     expect(back?.map).toBe(s.map);
     expect(panelOf([first], s, "registrant:1")).toBeNull();
+  });
+});
+
+describe("a saved copy's web results (Task 27)", () => {
+  const coverage = { status: "ok", subject: "ANTHROPIC, PBC", query: "q", results: [], ran: null, savedAt: null };
+  const web: Segment = { ...tapPanel, web: [{ type: "web_reply", tool: "web_coverage", args: { nodeId: "client:61115" }, reply: coverage, at: "2026-12-17T20:00:00.000Z" }] };
+
+  it("leave the screen as it was: a web reply draws nothing on the map or the panel", () => {
+    expect(replay([first, web])).toEqual(replay([first, tapPanel]));
+  });
+
+  it("answer the same press with the saved reply, marked with when it was searched, and make no request", async () => {
+    const w = savedWeb([first, web]);
+    expect(w.caps).toEqual({ search: true, check: false, said: false });
+    expect(w.nodes.has("client:61115")).toBe(true);
+    await expect(w.tools.web_coverage!({ nodeId: "client:61115", investigationId: "saved" })).resolves.toEqual({ ...coverage, savedAt: "2026-12-17T20:00:00.000Z" });
+  });
+
+  it("refuse a press the link did not save, in words, instead of running anything", async () => {
+    const w = savedWeb([first, web]);
+    await expect(w.tools.web_coverage!({ nodeId: "client:2" })).rejects.toThrow(/saved copy/);
+    expect(w.tools.check_article).toBeUndefined();
+  });
+
+  it("the last reply saved for the same press is the one shown", async () => {
+    const again: Segment = { ...tapPanel, web: [{ type: "web_reply", tool: "web_coverage", args: { nodeId: "client:61115" }, reply: { ...coverage, status: "none" }, at: "2026-12-17T21:00:00.000Z" }] };
+    await expect(savedWeb([first, web, again]).tools.web_coverage!({ nodeId: "client:61115" })).resolves.toMatchObject({ status: "none" });
+  });
+
+  it("a lead's press counts for no box", () => {
+    const lead: Segment = { ...tapPanel, web: [{ type: "web_reply", tool: "web_coverage", args: { leadId: "l1" }, reply: coverage, at: "2026-12-17T20:00:00.000Z" }] };
+    expect(savedWeb([lead]).nodes.size).toBe(0);
   });
 });

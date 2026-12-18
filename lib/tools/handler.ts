@@ -28,6 +28,8 @@ import type { MemberProfileProps } from "@/lib/openui/member-schema";
 import type { CongressBill } from "@/lib/sources/congress";
 import { memberSaidCached } from "@/lib/web/member";
 import { parseBillId } from "@/lib/sources/lda";
+import { appendWebReply } from "@/lib/share/log";
+import { WEB_TOOLS, type WebTool } from "@/lib/share/replay";
 
 export type ToolDeps = {
   db: Db;
@@ -176,5 +178,16 @@ export async function handleTool(name: string, req: Request, deps: ToolDeps): Pr
   }
   const paid = await charge(deps.db, { kind: "guest", id: guest.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, subject === undefined ? "tool" : "web");
   if (!paid.ok) return json(429, paid.message, cookie);
-  return call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl, said });
+  const res = await call(name, parsed.data, { ...deps, guest: guest.id, cookie, subject, articleUrl, said });
+  if (subject !== undefined && res.status === 200 && isWebTool(name)) await saveWebReply(deps.db, name, parsed.data as Args<"web_coverage">, subject, res);
+  return res;
+}
+
+const isWebTool = (n: Name): n is WebTool => (WEB_TOOLS as readonly string[]).includes(n);
+
+/** Task 27: what the person saw is saved with the box's request, so a share replays it with no new call (rule 7). */
+async function saveWebReply(db: Db, tool: WebTool, args: { investigationId: string } & Record<string, unknown>, nodeId: string, res: Response): Promise<void> {
+  const { investigationId, ...rest } = args;
+  const reply: unknown = await res.clone().json();
+  await appendWebReply(db, investigationId, nodeId, { type: "web_reply", tool, args: rest, reply, at: new Date().toISOString() });
 }
