@@ -8,6 +8,8 @@ export type RecordLookup = { url: string };
 export type RecordContextValue = {
   recordFor: (sourceRef: string) => RecordLookup | null;
   onRetry: (source: string) => void;
+  /** False on a shared link (shares wave): it replays saved records, so nothing can be fetched again. */
+  canRetry?: boolean;
 };
 
 const RecordContext = createContext<RecordContextValue>({ recordFor: () => null, onRetry: () => {} });

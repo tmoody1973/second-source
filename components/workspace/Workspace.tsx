@@ -19,6 +19,10 @@ import { mapCounts, mapStreaming, nodeLabel, type InvestigationState } from "@/l
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
 import { useInvestigation } from "@/lib/workspace/use-investigation";
+import { useReplay } from "@/lib/share/use-replay";
+import type { Segment } from "@/lib/share/replay";
+import type { ToolMap } from "@/components/testing/tool-context";
+import { ShareControl } from "./ShareControl";
 import { outsideInPanel as outsideInPanelFor } from "@/lib/workspace/panel-root";
 import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
@@ -92,6 +96,16 @@ function PanelEmpty({ phase }: { phase: EmptyPhase }) {
 
 const NO_WEB: WebCaps = { search: false, check: false };
 
+/** A shared link (shares wave): the saved copy, drawn read-only. `savedAt`: when the link was made (ISO). */
+export type SavedView = { question: string; savedAt: string; segments: readonly Segment[] };
+
+/** "Dec 17, 2026", in Eastern time, the same on the server and in the browser. */
+export const savedOn = (iso: string): string => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }).format(new Date(iso));
+
+/** A shared link runs no tool: a check's button says so instead of sending anything. */
+const SAVED_COPY = "This is a saved copy. Open Second Source and ask the question to run checks.";
+const SAVED_TOOLS: ToolMap = Object.fromEntries(["get_filing", "get_lead", "get_links", "run_check", "resolve_near_match"].map((n) => [n, async () => Promise.reject(new Error(SAVED_COPY))]));
+
 
 /** The dials (Task 23) belong to the rows they were set on: a new panel's rows start them open again, with no effect. */
 function useDials(rows: PanelRows | null) {
@@ -127,20 +141,29 @@ function NewToThis() {
   );
 }
 
-/** `web`: which web tools the server has keys for (app/page.tsx). Without them the "Outside the filings" section is not drawn. */
-export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
-  const inv = useInvestigation();
-  const question = useQuestionParam();
+/**
+ * `web`: which web tools the server has keys for (app/page.tsx). Without them the "Outside the filings" section is not drawn.
+ * `saved`: a shared link's copy (app/s/[id]): no ask box, no person switch, no Go deeper, no Try again, no tool calls.
+ */
+export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; saved?: SavedView } = {}) {
+  const live = useInvestigation({ restore: saved === undefined });
+  const replayed = useReplay(saved?.segments ?? null);
+  const inv = saved ? replayed : live;
+  const web = saved ? NO_WEB : webCaps;
+  const param = useQuestionParam();
+  const question = live.question || param;
   const { failed, onError } = useRenderFailures();
-  const records = useMemo(() => ({ recordFor, onRetry: inv.retry }), [inv.retry]);
-  const tools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
+  const records = useMemo(() => ({ recordFor, onRetry: inv.retry, canRetry: !saved }), [inv.retry, saved]);
+  const liveTools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
+  const tools = saved ? SAVED_TOOLS : liveTools;
   const drawing = mapStreaming(inv);
   const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): above the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
   const mapCtx = useMemo(() => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown }), [inv.tap, inv.selectedNodeId, drawing]);
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
-  const canGoDeeper = inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
+  const canGoDeeper = !saved && inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
+  const notSaved = saved ? nodeLabel(inv.map, replayed.notSaved) ?? replayed.notSaved : null;
   // Code-written Lang, drawn by the same Renderer and library as the panel; broadcast has no buttons, so no web section.
   // Everyone (Task 31): plain words on the map and in a panel built for Everyone; "Show official wording" turns them off.
   const [official, setOfficial] = useState(false);
@@ -165,7 +188,17 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
     <RecordProvider value={records}>
       <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
         <div inert={expanded} className="contents">
-          <TopBar initialQuestion={question} onAsk={inv.ask} person={inv.person} onPerson={inv.setPerson} codeOpen={codeOpen} onCode={() => setCodeOpen((v) => !v)} codeFor={CODE_DRAWER_ID} />
+          <TopBar
+            initialQuestion={question}
+            onAsk={inv.ask}
+            person={inv.person}
+            onPerson={inv.setPerson}
+            codeOpen={codeOpen}
+            onCode={() => setCodeOpen((v) => !v)}
+            codeFor={CODE_DRAWER_ID}
+            saved={saved ? { question: saved.question, savedOn: savedOn(saved.savedAt) } : undefined}
+            share={!saved && inv.investigationId !== null ? <ShareControl key={inv.investigationId} investigationId={inv.investigationId} busy={busy} /> : undefined}
+          />
         </div>
         <main className="flex min-h-0 flex-1">
           <WordingProvider value={mapWords}>
@@ -231,6 +264,7 @@ export function Workspace({ web = NO_WEB }: { web?: WebCaps } = {}) {
               <p id={OFFICIAL_NOTE_ID} className="m-0 border-b border-rule px-6 py-2 text-[13px] text-mute">Labels and figures now use the forms&apos; own terms. The summary sentence stays in plain words.</p>
             ) : null}
             <div ref={scrollRef} data-testid="panel-scroll" className="min-h-0 flex-1 overflow-y-auto">
+              {notSaved !== null ? <p role="status" className="m-0 border-b border-rule px-6 py-3 text-[13px] text-bone">This saved link holds no panel for {notSaved}. The panel below is the one last shown.</p> : null}
               <BillScopeLine notices={inv.notices} />
               {inv.work ? <Working log={inv.work} /> : null}
               <WordingProvider value={panelWords}>

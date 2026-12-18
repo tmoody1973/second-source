@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TYPED_NODE_ID } from "@/lib/ask/body";
 import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
+import { replay, type Segment } from "@/lib/share/replay";
 import { startWork, workEvent } from "./work-log";
 import { applyEvent, channelOf, clickBox, drawingEnded, drawingEvent, drawingStarted, initialState, noDrawing, startPanel, withRetry, type Drawing, type InvestigationState, type Notice } from "./investigation";
 
@@ -15,6 +16,16 @@ type Spec = { kind: Kind; url: "/api/ask" | "/api/tap"; body: Record<string, unk
 const errorKey = (spec: Spec): string => `error:${spec.kind}:${JSON.stringify(spec.body)}`;
 const UNREACHABLE = "Could not reach Second Source. Check the connection and try again.";
 const REFUSED = "The request could not be completed. Try again.";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The address names the investigation on screen, so a reload opens it again (shares wave). Only its owner can read it. */
+const showInAddress = (investigationId: string | null) => {
+  const url = new URL(window.location.href);
+  if (investigationId === null) url.searchParams.delete("i");
+  else url.searchParams.set("i", investigationId);
+  url.searchParams.delete("q");
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+};
 
 const writesPanel = (e: StreamEvent) => (e.type === "statements" ? e.target === "panel" : channelOf(e) === "panel");
 const bump = (s: InvestigationState, kind: Kind, by: 1 | -1): InvestigationState => ({
@@ -32,8 +43,10 @@ async function errorText(res: Response): Promise<string> {
   }
 }
 
-export function useInvestigation() {
+/** `restore`: on mount, draw the investigation the address names (`?i=`) again from what the server saved, if this guest owns it. */
+export function useInvestigation({ restore = true }: { restore?: boolean } = {}) {
   const [state, setState] = useState<InvestigationState>(() => initialState());
+  const [question, setQuestion] = useState(""); // the investigation's question, for the ask box after a reload
   // What actions read between renders. Updated where it changes, never during render.
   const live = useRef({ investigationId: null as string | null, person: DEFAULT_PERSON as Person, selectedNodeId: null as string | null, question: "" });
   const epoch = useRef(0); // a new question starts a new investigation; streams from the old one are ignored
@@ -88,6 +101,7 @@ export function useInvestigation() {
       if (spec.kind === "first" && id !== null && current()) {
         live.current.investigationId = id;
         setState((s) => ({ ...s, investigationId: id }));
+        showInAddress(id);
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -136,6 +150,7 @@ export function useInvestigation() {
       drawing.current = noDrawing; // the old investigation's streams and any held click go with it
       const person = live.current.person;
       live.current = { investigationId: null, person, selectedNodeId: null, question };
+      setQuestion(question);
       setState({ ...initialState(person), work: startWork(question, performance.now()) });
       void run({ kind: "first", url: "/api/ask", body: { kind: "first_answer", person, question } });
     },
@@ -204,5 +219,40 @@ export function useInvestigation() {
     [ask, requestPanel, run],
   );
 
-  return { ...state, ask, tap, setPerson, retry };
+  /** Draws a saved investigation again, live: taps and panels go on from it (a reload, shares wave). No request is sent. */
+  const resume = useCallback((investigationId: string, question: string, segments: readonly Segment[]) => {
+    epoch.current += 1;
+    controllers.current.forEach((c) => c.abort());
+    retries.current.clear();
+    drawing.current = noDrawing;
+    const s = replay(segments);
+    live.current = { investigationId, person: s.person, selectedNodeId: s.selectedNodeId, question };
+    setQuestion(question);
+    setState({ ...s, investigationId });
+  }, []);
+
+  useEffect(() => {
+    if (!restore) return;
+    const id = new URLSearchParams(window.location.search).get("i");
+    if (id === null) return;
+    if (!UUID.test(id)) return showInAddress(null);
+    let gone = false;
+    const at = epoch.current; // a question asked meanwhile wins
+    void (async () => {
+      try {
+        const res = await fetch(`/api/investigations/${id}`);
+        if (gone) return;
+        if (!res.ok) return showInAddress(null); // not this guest's, or not saved: start fresh
+        const saved = (await res.json()) as { question: string; segments: Segment[] };
+        if (!gone && epoch.current === at && saved.segments.length > 0) resume(id, saved.question, saved.segments);
+      } catch {
+        // offline: the empty workspace stays, and the address keeps the id for the next reload
+      }
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [restore, resume]);
+
+  return { ...state, question, ask, tap, setPerson, retry };
 }
