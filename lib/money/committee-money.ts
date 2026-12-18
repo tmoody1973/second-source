@@ -72,6 +72,8 @@ const LOBBYIST_CONCURRENCY = 4;
 export type MemberMoney = {
   bioguide: string;
   name: string;
+  /** The last name as congress-legislators writes it ("Cortez Masto"), for alphabetical order; null when the seat is not in it. */
+  lastName: string | null;
   party: string | null;
   state: string | null;
   /** The roster's title on this committee ("Chairman"), if any. */
@@ -298,6 +300,7 @@ function memberMoney(r: Reads, q: CommitteeMoneyQuery, { seat, l }: Person, tied
   return {
     bioguide: seat.bioguide,
     name: l?.name ?? seat.bioguide,
+    lastName: l?.last ?? null,
     party: l?.party ?? null,
     state: l?.state ?? null,
     title: seat.title,
