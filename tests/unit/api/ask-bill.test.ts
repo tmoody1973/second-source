@@ -262,7 +262,7 @@ describe("POST /api/ask: the server completes the ranked set", () => {
     { client: { id: 155666, name: "Recording Industry Association of America" }, forms: 1, newest: "2026-04-20", ref: TWIN.ref, family: "recording industry association of america", firm },
   ];
   const session: SessionFn = async function* (req) {
-    req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 2, ranked: { ids: ["client:155665", "client:155666"], clients: 5, records: records.map((r) => ({ id: r.client.id, name: r.client.name, ref: r.ref, date: r.newest, firm: r.firm, family: r.family })), bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } } });
+    req.onActivity?.({ id: "s1", step: "search_lobbying", state: "done", source: "lda", count: 2, ranked: { ids: ["client:155665", "client:155666"], clients: 5, records: records.map((r, i) => ({ id: r.client.id, name: r.client.name, ref: r.ref, date: r.newest, firm: r.firm, family: r.family, rank: i + 1, familyForms: 2, familyRecords: 2, notDrawn: 0 })), bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } } });
     yield ["root = Stack([map, panel])", "map = MapCanvas([n2], [])", 'n2 = MapNode("client:155665", "organization", "RIAA", null, "tentative")', 'panel = Panel("NO FAKES", [t])', 't = TextBlock("A record-based sentence.")'].join("\n");
   };
 

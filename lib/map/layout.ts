@@ -61,7 +61,7 @@ export type SceneOptions = {
   /** Every organization, not only the top TOP_ORGS. */
   allOrgs?: boolean;
   /** A bill question's ranked client records, in rank order (ruling 5, 2026-12-18): the organization column follows it, top to
-   *  bottom, and shows every organization (the map is already held to MAP_BOX_CAP boxes). Others follow, by dollars. */
+   *  bottom, and shows every organization (the map is already held to MAP_ORG_CAP organizations). Others follow, by dollars. */
   rank?: readonly string[];
   /** While a stream is drawing: where boxes already stood. They keep their place; new boxes join the end of their column. */
   placed?: ReadonlyMap<string, Point>;

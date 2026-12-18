@@ -96,58 +96,65 @@ export function rankFamilies(rows: readonly FactRow[], named: ReadonlySet<Record
 }
 
 /**
- * The map's readable size (ruling 3): about 14 boxes, counting the bill, each client record and each outside firm drawn (an
- * in-house filer has no firm box). Decision 038.
+ * The map's size (owner's rulings of 2026-12-18, decision 039): up to 12 organization (client-record) boxes. The bill's box and
+ * the outside firms' boxes are not counted, so a full map holds about 25 boxes.
  */
-export const MAP_BOX_CAP = 14;
+export const MAP_ORG_CAP = 12;
+/** A family draws at most its 3 records with the most forms naming the bill; the rest are counted in a note, never drawn. */
+export const FAMILY_MAX = 3;
 
-export type MapSet = { readonly families: readonly Family[]; readonly records: readonly RankedClient[]; /** boxes drawn, the bill included */ readonly boxes: number };
+export type MapSet = { readonly families: readonly Family[]; readonly records: readonly RankedClient[] };
 
 /**
- * Whole families in rank order while their boxes fit `cap` (the bill's box included): the first that does not fit ends it, so what
- * is drawn is always the top of the ranking. A first family too big alone gives its own top records that fit.
+ * Families in rank order, each giving its top `perFamily` records (its records are already ranked), until `cap` records are
+ * drawn. A family that does not fit whole gives what fits, so the 12 are always filled from the top of the ranking: no family
+ * is skipped for a later one. `families` keeps each chosen family whole, for its counts; `records` is what is drawn.
  */
-export function chooseFamilies(families: readonly Family[], cap: number): MapSet {
-  const firms = new Set<number>();
+export function chooseFamilies(families: readonly Family[], cap: number = MAP_ORG_CAP, perFamily: number = FAMILY_MAX): MapSet {
   const chosen: Family[] = [];
   const records: RankedClient[] = [];
-  let boxes = 1; // the bill
-  const cost = (rs: readonly RankedClient[]) => rs.length + new Set(rs.flatMap((r) => (outsideFirm(r) && !firms.has(r.firm.id) ? [r.firm.id] : []))).size;
-  const take = (rs: readonly RankedClient[]) => {
-    boxes += cost(rs);
-    for (const r of rs) if (outsideFirm(r)) firms.add(r.firm.id);
-    records.push(...rs);
-  };
   for (const f of families) {
-    if (boxes + cost(f.records) <= cap) {
-      chosen.push(f);
-      take(f.records);
-      continue;
-    }
-    if (chosen.length === 0) {
-      const part: RankedClient[] = [];
-      for (const r of f.records) if (boxes + cost([...part, r]) <= cap) part.push(r);
-      if (part.length > 0) {
-        chosen.push({ ...f, records: part });
-        take(part);
-      }
-    }
-    break;
+    const room = Math.min(perFamily, cap - records.length);
+    if (room <= 0) break;
+    chosen.push(f);
+    records.push(...f.records.slice(0, room));
   }
-  return { families: chosen, records, boxes };
+  return { families: chosen, records };
 }
 
 /** The record's filer is an outside firm: it gets its own box (ruling 4). */
 export const outsideFirm = (r: RankedClient): r is RankedClient & { firm: Party } => !r.selfFiled && r.firm !== null && r.firm.id !== r.client.id;
 
-/** What the map needs of one ranked record: its box, its newest form naming the bill, its outside firm (null when in-house). */
-export type MapRecord = { readonly id: number; readonly name: string; readonly ref: RecordRef; readonly date: string | null; readonly firm: Party | null; readonly family: string };
-export const mapRecord = (r: RankedClient): MapRecord => ({ id: r.client.id, name: r.client.name, ref: r.ref, date: r.newest, firm: outsideFirm(r) ? r.firm : null, family: r.family });
+/**
+ * What the map needs of one drawn record: its box, its newest form naming the bill, its outside firm (null when in-house), its
+ * place in the ranking (1 first), and its family's counts from the records: distinct forms naming the bill across every record of
+ * the family, how many records the family has, and, on the family's last drawn record only, how many of them are not drawn.
+ */
+export type MapRecord = {
+  readonly id: number; readonly name: string; readonly ref: RecordRef; readonly date: string | null; readonly firm: Party | null; readonly family: string;
+  readonly rank: number; readonly familyForms: number; readonly familyRecords: number; readonly notDrawn: number;
+};
+
+/** The drawn records of `set` as the map needs them, in rank order. */
+export function mapRecords(set: MapSet): MapRecord[] {
+  const fam = new Map(set.families.map((f) => [f.key, f]));
+  const lastOf = new Map(set.records.map((r) => [r.family, r.client.id]));
+  return set.records.map((r, i) => {
+    const f = fam.get(r.family);
+    const total = f?.records.length ?? 1;
+    const drawn = set.records.filter((x) => x.family === r.family).length;
+    return {
+      id: r.client.id, name: r.client.name, ref: r.ref, date: r.newest, firm: outsideFirm(r) ? r.firm : null, family: r.family,
+      rank: i + 1, familyForms: f?.forms ?? r.forms, familyRecords: total, notDrawn: lastOf.get(r.family) === r.client.id ? total - drawn : 0,
+    };
+  });
+}
 
 /** A bill question's ranked set, the same for the agent's bill search and the records map: the families chosen for the map and
  *  their records, how many client records and families the forms hold, and the bill as the line names it. */
-export type BillRanking = MapSet & { readonly clients: number; readonly familiesAll: number };
-export function rankForMap(rows: readonly FactRow[], named: ReadonlySet<RecordRef>, cap: number = MAP_BOX_CAP): BillRanking {
+export type BillRanking = MapSet & { readonly clients: number; readonly familiesAll: number; readonly drawn: readonly MapRecord[] };
+export function rankForMap(rows: readonly FactRow[], named: ReadonlySet<RecordRef>, cap: number = MAP_ORG_CAP): BillRanking {
   const families = rankFamilies(rows, named);
-  return { ...chooseFamilies(families, cap), clients: families.reduce((n, f) => n + f.records.length, 0), familiesAll: families.length };
+  const set = chooseFamilies(families, cap);
+  return { ...set, drawn: mapRecords(set), clients: families.reduce((n, f) => n + f.records.length, 0), familiesAll: families.length };
 }

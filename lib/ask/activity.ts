@@ -107,13 +107,14 @@ const party = (p: unknown): { id: number; name: string } | null => {
   return q && Number.isInteger(q.id) && typeof q.name === "string" ? { id: q.id as number, name: q.name } : null;
 };
 function recordOf(c: unknown): MapRecord | null {
-  const x = c as { client?: unknown; ref?: unknown; newest?: unknown; family?: unknown; firm?: unknown } | null;
+  const x = c as { client?: unknown; ref?: unknown; newest?: unknown; family?: unknown; firm?: unknown; rank?: unknown; familyForms?: unknown; familyRecords?: unknown; notDrawn?: unknown } | null;
   const client = party(x?.client);
   const firm = x?.firm === null ? null : party(x?.firm);
   if (!x || !client || typeof x.ref !== "string" || !/^lda:[\w-]+$/.test(x.ref) || typeof x.family !== "string") return null;
   if (x.firm !== null && firm === null) return null;
   if (x.newest !== null && !(typeof x.newest === "string" && DAY.test(x.newest))) return null;
-  return { id: client.id, name: client.name, ref: x.ref as MapRecord["ref"], date: x.newest as string | null, firm, family: x.family };
+  if (!isCount(x.rank) || !isCount(x.familyForms) || !isCount(x.familyRecords) || !isCount(x.notDrawn)) return null;
+  return { id: client.id, name: client.name, ref: x.ref as MapRecord["ref"], date: x.newest as string | null, firm, family: x.family, rank: x.rank, familyForms: x.familyForms, familyRecords: x.familyRecords, notDrawn: x.notDrawn };
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

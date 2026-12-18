@@ -50,28 +50,27 @@ describe("missingBillStatements", () => {
 describe("rankedStatements and similarNameStatements", () => {
   const ref = (i: number) => `lda:00000000-0000-4000-8000-${String(i).padStart(12, "0")}` as RecordRef;
   // Test records only (never shown in the app): ids and names stand in for filed parties.
-  const rec = (i: number, family: string, firm: number | null): MapRecord => ({ id: i, name: `CLIENT ${i}`, ref: ref(i), date: "2022-10-20", firm: firm === null ? null : { id: firm, name: `FIRM ${firm}` }, family });
+  const rec = (i: number, family: string, firm: number | null): MapRecord => ({ id: i, name: `CLIENT ${i}`, ref: ref(i), date: "2022-10-20", firm: firm === null ? null : { id: firm, name: `FIRM ${firm}` }, family, rank: i, familyForms: 1, familyRecords: 1, notDrawn: 0 });
   const BILL_ID = "bill:hr4346-117";
   const parsed = (text: string) => text.trim().split("\n").filter(Boolean).map((l) => parseStatement(l)!);
   const what = (text: string) => parsed(text).map((p) => [p.component, ...p.args.slice(0, 4).map((a) => stringArg(a))].join(" "));
 
   it("adds each record the model left out with its firm and hired line; lobbied_on lines only once the bill is on the map", () => {
-    const text = rankedStatements([rec(1, "a", 9), rec(2, "b", null)], new Set(["client:1"]), new Set(), BILL_ID, 14);
+    const text = rankedStatements([rec(1, "a", 9), rec(2, "b", null)], new Set(["client:1"]), new Set(), BILL_ID);
     expect(what(text)).toEqual([
       `MapNode registrant:9 lobbying_firm FIRM 9 `,
       `MapLink registrant:9 client:1 hired ${ref(1)}`,
       `MapNode client:2 organization CLIENT 2 `,
     ]);
-    const withBill = rankedStatements([rec(2, "b", null)], new Set([BILL_ID]), new Set(), BILL_ID, 14);
+    const withBill = rankedStatements([rec(2, "b", null)], new Set([BILL_ID]), new Set(), BILL_ID);
     expect(what(withBill)).toEqual([`MapNode client:2 organization CLIENT 2 `, `MapLink client:2 ${BILL_ID} lobbied_on ${ref(2)}`]);
     expect(text).not.toMatch(/ground_truth/); // every line goes out tentative: checkStream decides solid from the form
   });
 
-  it("keeps a line already drawn, and stops at the cap, the bill's box counted, so the drawn set stays the top of the ranking", () => {
-    expect(rankedStatements([rec(1, "a", 9)], new Set(["client:1", "registrant:9"]), new Set(["registrant:9|client:1"]), BILL_ID, 14)).toBe("");
-    // cap 4: the bill (1) and record 1 with its firm (2) fit; record 2 and its firm would make 5, and record 3 after it is not drawn
-    const capped = rankedStatements([rec(1, "a", 9), rec(2, "b", 8), rec(3, "c", null)], new Set(), new Set(), BILL_ID, 4);
-    expect(parsed(capped).filter((p) => p.component === "MapNode").map((p) => stringArg(p.args[0]))).toEqual(["client:1", "registrant:9"]);
+  it("keeps a line already drawn; firms are not counted against the organization cap, which the ranked set already holds", () => {
+    expect(rankedStatements([rec(1, "a", 9)], new Set(["client:1", "registrant:9"]), new Set(["registrant:9|client:1"]), BILL_ID)).toBe("");
+    const all = rankedStatements([rec(1, "a", 9), rec(2, "b", 8), rec(3, "c", null)], new Set(), new Set(), BILL_ID);
+    expect(parsed(all).filter((p) => p.component === "MapNode").map((p) => stringArg(p.args[0]))).toEqual(["client:1", "registrant:9", "client:2", "registrant:8", "client:3"]);
   });
 
   it("a dashed same_as line between drawn records of one family, in rank order, never solid; none for one record or another family", () => {

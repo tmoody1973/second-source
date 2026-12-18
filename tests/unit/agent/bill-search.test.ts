@@ -308,12 +308,13 @@ describe("a bill search ranks by number and title, in name families, to the map'
     expect(out.ranked?.top[0]?.firm).toBeNull();
   });
 
-  it("takes whole families while the map stays at 14 boxes: the bill, each record and each outside firm", async () => {
-    // 13 clients of one name, each through its own firm: 27 boxes, so only the top records that fit are drawn.
+  it("draws at most 3 records of one family, and firms do not count against the 12 organizations (decision 039)", async () => {
+    // 13 clients of one name, each through its own firm: the family's top 3 are drawn, the other 10 are counted.
     const big = Array.from({ length: 13 }, (_, i) => form(10 + i, { id: 100 + i, name: "BIG CO" }, "S. 1367 - NO FAKES Act", { id: 200 + i, name: `FIRM ${i}` }));
     const { deps } = fakeLda(big, () => false, "NO FAKES Act of 2025");
     const out = (await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, deps)) as unknown as Out;
-    expect(out.ranked?.top).toHaveLength(6); // 1 + 6 records + 6 firms = 13; a 7th would make 15
+    expect(out.ranked?.top).toHaveLength(3);
+    expect(out.ranked?.top.map((t) => (t as { notDrawn?: number }).notDrawn)).toEqual([0, 0, 10]);
     expect(out.ranked?.clients).toBe(13);
   });
 });

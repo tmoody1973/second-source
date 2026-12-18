@@ -2,7 +2,7 @@
 // form names it, ties by the newest posted day. Checked on the real stored H.R. 4346 (117th) list.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chooseFamilies, familyKey, MAP_BOX_CAP, rankClients, rankFamilies } from "@/lib/bill/rank";
+import { chooseFamilies, FAMILY_MAX, familyKey, MAP_ORG_CAP, mapRecords, rankClients, rankFamilies } from "@/lib/bill/rank";
 import { factRows } from "@/lib/panel/rows";
 import type { SourceRecord } from "@/lib/records/cache";
 import { billMatch, namesNumberAndTitle, type LdaFiling } from "@/lib/sources/lda";
@@ -83,12 +83,35 @@ describe("name families over the real H.R. 4346 list", () => {
     );
   });
 
-  it("the map takes whole families in rank order to MAP_BOX_CAP boxes, counting the bill, each record and each firm", () => {
-    const set = chooseFamilies(families, MAP_BOX_CAP);
-    expect(set.families.map((f) => f.key)).toEqual(["intel", "xcel energy"]); // the Business Roundtable's 9 boxes would make 18
-    expect(set.records).toHaveLength(5);
-    expect(set.boxes).toBe(9); // the bill, Intel's 4 records and 3 outside firms (one is in-house), Xcel in-house
-    expect(set.boxes).toBeLessThanOrEqual(MAP_BOX_CAP);
+  // The owner's rulings of 2026-12-18 (decision 039): 12 organization boxes, firms not counted, at most 3 records a family.
+  it("the map fills 12 organization boxes in family rank order, at most 3 records a family, never skipping a family", () => {
+    const set = chooseFamilies(families);
+    expect(MAP_ORG_CAP).toBe(12);
+    expect(set.records).toHaveLength(12);
+    expect(set.families.map((f) => f.key)).toEqual(families.slice(0, set.families.length).map((f) => f.key)); // the top, in order
+    expect(set.families.map((f) => f.key).slice(0, 7)).toEqual(["intel", "xcel energy", "business roundtable", "edison electric institute", "tsmc arizona", "applied materials", "texas instruments incorporated"].slice(0, set.families.length));
+    for (const f of set.families) expect(set.records.filter((r) => r.family === f.key).length).toBeLessThanOrEqual(FAMILY_MAX);
+    // Intel draws its 3 records with the most naming forms; the fourth is counted, not drawn.
+    const intel = families[0]!;
+    expect(set.records.filter((r) => r.family === "intel").map((r) => r.client.id)).toEqual(intel.records.slice(0, 3).map((r) => r.client.id));
+  });
+
+  it("each drawn record carries its rank and its family's counts; the family's last drawn record says how many are not drawn", () => {
+    const set = chooseFamilies(families);
+    const drawn = mapRecords(set);
+    expect(drawn.map((r) => r.rank)).toEqual(drawn.map((_, i) => i + 1));
+    const intel = drawn.filter((r) => r.family === "intel");
+    expect(intel.map((r) => [r.familyForms, r.familyRecords])).toEqual([[7, 4], [7, 4], [7, 4]]);
+    expect(intel.map((r) => r.notDrawn)).toEqual([0, 0, 1]);
+    const br = drawn.filter((r) => r.family === "business roundtable");
+    expect(br.at(-1)?.notDrawn).toBe(2); // 5 records, 3 drawn
+    expect(drawn.filter((r) => r.family === "xcel energy").map((r) => r.notDrawn)).toEqual([0]);
+  });
+
+  it("a family cut short by the 12 gives what fits, and its note counts the rest", () => {
+    const set = chooseFamilies(families, 5);
+    expect(set.records.map((r) => r.family)).toEqual(["intel", "intel", "intel", "xcel energy", "business roundtable"]);
+    expect(mapRecords(set).at(-1)?.notDrawn).toBe(4);
   });
 });
 

@@ -37,28 +37,24 @@ const joined = (linked: ReadonlySet<string>, a: string, b: string): boolean => l
 /**
  * The ranked records the map does not hold yet, in rank order (rulings 3 and 4, 2026-12-18; decision 038): each one's box, the
  * outside firm on its newest form naming the bill (none for an in-house filer, which the In-house tag shows), the hired line from
- * that form, and its lobbied_on line once the bill is on the map (else missingBillStatements draws the bill with it). Stops at the
- * first record whose boxes would pass `cap`, the bill's box counted, so what is drawn stays the top of the ranking. Every line
+ * that form, and its lobbied_on line once the bill is on the map (else missingBillStatements draws the bill with it). `records`
+ * is already the ranked set held to MAP_ORG_CAP organizations (lib/bill/rank.ts); firms are not counted. Every line
  * goes out tentative: checkStream decides solid from the form and copies the filed amount. `linked`: "from|to" of lines drawn.
  */
-export function rankedStatements(records: readonly MapRecord[], onMap: ReadonlySet<string>, linked: ReadonlySet<string>, billId: string, cap: number): string {
+export function rankedStatements(records: readonly MapRecord[], onMap: ReadonlySet<string>, linked: ReadonlySet<string>, billId: string): string {
   const s = JSON.stringify;
   const have = new Set(onMap);
-  let boxes = have.size + (have.has(billId) ? 0 : 1);
   const out: string[] = [];
   for (const r of records) {
     const c = `client:${r.id}`;
     const f = r.firm ? `registrant:${r.firm.id}` : null;
     if (!have.has(c)) {
-      if (boxes + 1 + (f && !have.has(f) ? 1 : 0) > cap) break;
       out.push(`rk_c${r.id} = MapNode(${s(c)}, "organization", ${s(r.name)}, null, "tentative")`);
       have.add(c);
-      boxes += 1;
     }
-    if (f && r.firm && !have.has(f) && boxes + 1 <= cap) {
+    if (f && r.firm && !have.has(f)) {
       out.push(`rk_f${r.firm.id} = MapNode(${s(f)}, "lobbying_firm", ${s(r.firm.name)}, null, "tentative")`);
       have.add(f);
-      boxes += 1;
     }
     if (f && have.has(f) && !joined(linked, f, c)) out.push(`rk_h${r.id} = MapLink(${s(f)}, ${s(c)}, "hired", ${s(r.ref)}, "tentative", null, null, ${s(r.date)})`);
     if (have.has(billId) && !joined(linked, c, billId)) out.push(`rk_b${r.id} = MapLink(${s(c)}, ${s(billId)}, "lobbied_on", ${s(r.ref)}, "tentative", null, null, ${s(r.date)})`);

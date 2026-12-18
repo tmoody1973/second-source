@@ -19,7 +19,7 @@ import { nodeRecords, type NodeRecords } from "@/lib/map/tap-context";
 import type { RepairRequest } from "@/lib/model/autofix";
 import type { Activity, StreamEvent } from "@/lib/stream/events";
 import type { BillLobbying } from "@/lib/bill/card";
-import { MAP_BOX_CAP, mapRecord, rankForMap, type MapRecord } from "@/lib/bill/rank";
+import { rankForMap, type MapRecord } from "@/lib/bill/rank";
 import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
 import { leadIdsFor } from "../agent/lead-tools";
@@ -359,7 +359,8 @@ const asApp = async function* (g: AsyncGenerator<StreamEvent, unknown>): AsyncGe
 /**
  * A first answer's map, completed by the server from the ranked records (rulings 3 and 4, 2026-12-18; decision 038). Each ranked
  * record the model left out gets its box, the outside firm on its newest form naming the bill gets a box with the hired line
- * from that form (also for records the model drew without one), each its lobbied_on line, to MAP_BOX_CAP boxes; then the asked
+ * from that form (also for records the model drew without one), each its lobbied_on line (the ranked set is already held to
+ * MAP_ORG_CAP organizations; firms are not counted); then the asked
  * bill if it is missing (askedBill), with lines from the solid forms and the ranked records' forms. Every one of these goes
  * through checkStream like the model's. Last, drawn records of one name family are joined by a dashed similar-name line, the app's
  * alone (checkStream drops any same_as the model writes): never solid, never one box (rule 3).
@@ -370,8 +371,8 @@ async function* completeMap(t: Tally, deps: AskDeps, bills: readonly BillRef[], 
   const records = t.ranked?.records ?? [];
   const bill = bills[0];
   if (records.length > 0 && bill) {
-    const text = rankedStatements(records, onMap(), linked(), billNodeId(bill), MAP_BOX_CAP);
-    if (text !== "") yield* asApp(pass(t, deps, once(text), onMap(), MAP_BOX_CAP, clock));
+    const text = rankedStatements(records, onMap(), linked(), billNodeId(bill));
+    if (text !== "") yield* asApp(pass(t, deps, once(text), onMap(), records.length * 2, clock)); // each record's box and its firm's
   }
   const solid = t.links.flatMap((l) => (l.tier === "ground_truth" && l.recordRef ? [l.recordRef as RecordRef] : []));
   const drawnRefs = records.filter((r) => t.nodes.has(`client:${r.id}`)).map((r) => r.ref);
@@ -443,7 +444,7 @@ async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEve
 
 /**
  * The model could not answer and the map is empty (Job C; rulings 1 to 4): the card's rows ranked as the agent's bill search ranks
- * them (rankForMap: forms naming the bill and a title in one activity, then forms naming it, in name families, to MAP_BOX_CAP),
+ * them (rankForMap: forms naming the bill and a title in one activity, then forms naming it, in name families, to MAP_ORG_CAP organizations),
  * drawn by completeMap through the same checks as the model's statements. Every statement is the app's. Says how many boxes were
  * drawn and how many client records on the forms were not.
  */
@@ -456,7 +457,7 @@ async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bi
   const named = new Set([...forms.values()].filter((f) => bill && f.source === "lda" && namesNumberAndTitle(f.payload as LdaFiling, bill, titles)).map((f) => f.ref));
   const ranked = rankForMap(rows, named);
   if (ranked.records.length === 0) return;
-  t.ranked = { ids: new Set(ranked.records.map((c) => `client:${c.client.id}`)), clients: ranked.clients, records: ranked.records.map(mapRecord), ...(bill ? { bill: { label: billLabel(bill), title: facts?.title ?? null } } : {}) };
+  t.ranked = { ids: new Set(ranked.records.map((c) => `client:${c.client.id}`)), clients: ranked.clients, records: ranked.drawn, ...(bill ? { bill: { label: billLabel(bill), title: facts?.title ?? null } } : {}) };
   yield* completeMap(t, deps, bills, known, clock);
   const shown = ranked.records.filter((c) => t.nodes.has(`client:${c.client.id}`)).length;
   if (t.nodes.size > 0) {

@@ -71,16 +71,16 @@ describe("activityTracker", () => {
   // outside firm and its name family ride along, checked for shape; the bill's label and title name the ranking on the map's line.
   it("a ranked bill search carries each record's form, firm and family, and the bill, when every part has its shape", () => {
     const top = [
-      { client: { id: 1, name: "INTEL CORPORATION" }, forms: 2, ref: "lda:aaa", newest: "2023-01-20", family: "intel", firm: { id: 9, name: "LOCKE LORD LLP" } },
-      { client: { id: 2, name: "XCEL ENERGY INC" }, forms: 7, ref: "lda:bbb", newest: null, family: "xcel energy", firm: null },
+      { client: { id: 1, name: "INTEL CORPORATION" }, forms: 2, ref: "lda:aaa", newest: "2023-01-20", family: "intel", firm: { id: 9, name: "LOCKE LORD LLP" }, rank: 1, familyForms: 7, familyRecords: 4, notDrawn: 1 },
+      { client: { id: 2, name: "XCEL ENERGY INC" }, forms: 7, ref: "lda:bbb", newest: null, family: "xcel energy", firm: null, rank: 2, familyForms: 7, familyRecords: 1, notDrawn: 0 },
     ];
     const ranked = { clients: 315, bill: { label: "H.R. 4346", title: "CHIPS and Science Act" }, top };
     const out = run(req("c1", "search_lobbying"), settled("c1", { status: "ok", source: "lda", records: [{}], total: 507, ranked }));
     expect(out.at(-1)).toMatchObject({ ranked: {
       ids: ["client:1", "client:2"], clients: 315, bill: { label: "H.R. 4346", title: "CHIPS and Science Act" },
       records: [
-        { id: 1, name: "INTEL CORPORATION", ref: "lda:aaa", date: "2023-01-20", family: "intel", firm: { id: 9, name: "LOCKE LORD LLP" } },
-        { id: 2, name: "XCEL ENERGY INC", ref: "lda:bbb", date: null, family: "xcel energy", firm: null },
+        { id: 1, name: "INTEL CORPORATION", ref: "lda:aaa", date: "2023-01-20", family: "intel", firm: { id: 9, name: "LOCKE LORD LLP" }, rank: 1, familyForms: 7, familyRecords: 4, notDrawn: 1 },
+        { id: 2, name: "XCEL ENERGY INC", ref: "lda:bbb", date: null, family: "xcel energy", firm: null, rank: 2, familyForms: 7, familyRecords: 1, notDrawn: 0 },
       ],
     } });
     const bad = run(req("c2", "search_lobbying"), settled("c2", { status: "ok", source: "lda", records: [{}], total: 1, ranked: { ...ranked, top: [{ ...top[0], ref: "https://x" }] } }));

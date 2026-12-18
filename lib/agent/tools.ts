@@ -12,7 +12,7 @@ import { billNodeId } from "@/lib/map/bill-node";
 import { applyAmendments, billLabel, billTitles, namesNumberAndTitle, groupQuery, inBatches, reportKind, billMatch, billsIn, billSpellings, congressOf, onlyBills, ordinal, shortTitle, yearsOf, type BillFacts, type BillMatch, type BillRef, type LdaFiling, type LdaFilingQuery } from "@/lib/sources/lda";
 import type { Legislator, memberMoneyStatus } from "@/lib/sources/legislators";
 import type { PartRead, SourceName, SourceResult, Truncated } from "@/lib/sources/result";
-import { mapRecord, rankForMap } from "@/lib/bill/rank";
+import { rankForMap } from "@/lib/bill/rank";
 import { factRows } from "@/lib/panel/rows";
 
 export type ToolSources = {
@@ -305,7 +305,7 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
     congress,
     years,
     ids: bills.map(billNodeId),
-    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.records.length > 0 ? ` \`ranked\` lists the ${ranked.records.length} client records to draw, ranked in code by the forms that name ${labels} and one of its titles in the same activity, then by all forms naming ${labels} (a count of forms, not money, importance or side)${others > 0 ? `; ${others} other client records name it too and are not listed` : ""}. Records with the same \`family\` have names that match once case, punctuation and endings such as Inc or Corp are set aside: they are separate records and may not be one organization, so draw each as its own box with its own forms, never as one box, and draw no line between them (the app marks them). Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: the bill has more results on lda.gov than the app reads, and the newest were read (the list is its newest part), so give no count or total for the bill and say the list is partial." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
+    note: `Bill numbers start over every Congress: these are the filings of the ${ordinal(congress)} Congress (${years.join(" and ")}) that name ${labels}. Draw only ${bills.map(billNodeId).join(" and ")} as bill boxes.${ranked.records.length > 0 ? ` \`ranked\` lists the ${ranked.records.length} client records to draw, ranked in code by the forms that name ${labels} and one of its titles in the same activity, then by all forms naming ${labels} (a count of forms, not money, importance or side)${others > 0 ? `; ${others} other client records name it too and are not listed` : ""}. Records with the same \`family\` have names that match once case, punctuation and endings such as Inc or Corp are set aside: they are separate records and may not be one organization, so draw each as its own box with its own forms, never as one box, and draw no line between them (the app marks them). At most 3 records of a family are listed; the app says how many more it has. Draw only these clients, from the records given, each one's line from its own forms; the records are their forms${busy ? `, of the ${total} forms read so far` : `, of ${total} forms`}. Say the ranking is by number of forms; give no count in your text.` : ""}${busy ? " This list is partial: lda.gov was busy and some of its results were not read, so give no count or total for the bill and say the list is partial." : partial ? " This list is partial: the bill has more results on lda.gov than the app reads, and the newest were read (the list is its newest part), so give no count or total for the bill and say the list is partial." : ""}${found.near.length > 0 ? ` ${found.near.length} more filings name the number but tie it to another Act, a law or another Congress; they are not this bill's filings and are not listed.` : ""}`,
   };
   if (r.status === "could_not_check") return r;
   if (r.status === "none") return { ...r, bill };
@@ -316,7 +316,10 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const inRank = new Set(ranked.records.map((c) => c.client.id));
   const rest = r.records.filter((x) => x.client !== null && inRank.has(x.client.id) && !firsts.includes(x.ref));
   const records = [...firsts.flatMap((ref) => byRef.get(ref) ?? []), ...rest].slice(0, MAX_BILL_FILINGS);
-  const top = ranked.records.map((c) => ({ client: c.client, forms: c.forms, named: c.named, newest: c.newest, ref: c.ref, family: c.family, filer: c.selfFiled ? "in-house" : (c.firm?.name ?? null), firm: mapRecord(c).firm }));
+  const top = ranked.records.map((c, i) => {
+    const m = ranked.drawn[i];
+    return { client: c.client, forms: c.forms, named: c.named, newest: c.newest, ref: c.ref, family: c.family, filer: c.selfFiled ? "in-house" : (c.firm?.name ?? null), firm: m?.firm ?? null, rank: m?.rank, familyForms: m?.familyForms, familyRecords: m?.familyRecords, notDrawn: m?.notDrawn };
+  });
   return { ...r, records, bill, total, ranked: { clients: ranked.clients, bill: { label: labels, title }, top }, ...(partial || busy ? { truncated: true } : {}), ...(busy ? { busy: true } : {}), ...(posted ? { posted } : {}) };
 }
 
