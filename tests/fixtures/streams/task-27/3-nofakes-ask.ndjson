@@ -1,0 +1,13 @@
+{"type":"activity","atMs":568,"id":"model:1","step":"model","state":"running"}
+{"type":"activity","atMs":1807,"id":"toolu_01Rso33Vwd4NGgiP9HsdARcy","step":"search_lobbying","state":"running","source":"lda"}
+{"type":"activity","atMs":70682,"id":"toolu_01Rso33Vwd4NGgiP9HsdARcy","step":"search_lobbying","state":"could_not_check","source":"lda"}
+{"type":"activity","atMs":70682,"id":"model:1","step":"model","state":"done"}
+{"type":"activity","atMs":70734,"id":"model:2","step":"model","state":"running"}
+{"type":"activity","atMs":71828,"id":"toolu_01MF3TCpRACPVT2RG1sX8TfX","step":"search_lobbying","state":"running","source":"lda"}
+{"type":"activity","atMs":149567,"id":"toolu_01MF3TCpRACPVT2RG1sX8TfX","step":"search_lobbying","state":"could_not_check","source":"lda"}
+{"type":"activity","atMs":149567,"id":"model:2","step":"model","state":"done"}
+{"type":"activity","atMs":149620,"id":"model:3","step":"model","state":"running"}
+{"type":"activity","atMs":150764,"id":"model:3","step":"model","state":"done"}
+{"type":"statements","target":"panel","text":"panel = Panel(\"NO FAKES Act lobbying\", [cnc], \"Bill\")\n"}
+{"type":"statements","target":"panel","text":"cnc = CouldNotCheck(\"Lobbying Disclosure Act filings (lda.gov)\", 38)\n"}
+{"type":"done","timings":{"firstStatementsMs":150766,"totalMs":151072}}
