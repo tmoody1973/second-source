@@ -1,6 +1,6 @@
 // Task 30b item 8: a shared link's preview picture draws the saved map itself, from the saved events only.
 import { describe, expect, it } from "vitest";
-import { previewCounts, previewMap } from "@/lib/share/preview";
+import { BILL_LINE, FRAME_TOP, HEADING_LEADING, HEADING_TOP, previewCounts, previewHeading, previewMap } from "@/lib/share/preview";
 import type { Segment } from "@/lib/share/replay";
 import type { StreamEvent } from "@/lib/stream/events";
 
@@ -34,4 +34,20 @@ describe("previewMap", () => {
     expect(m).toEqual({ boxes: [], lines: [], width: 0, height: 0, solid: 0, dashed: 0 });
     expect(previewCounts(m)).toBe("No boxes were drawn on this saved map.");
   });
+});
+
+// Quality review 16: the heading never runs into the map's frame. It is clamped to at most three lines, fewer where its size
+// leaves no room for three above the frame with the bill line under it.
+describe("previewHeading", () => {
+  it("keeps every size's lines, and the bill line, above the frame", () => {
+    for (const q of ["Who lobbies for Anthropic?", "x".repeat(70), "x".repeat(140)]) {
+      for (const bill of [true, false]) {
+        const h = previewHeading(q, bill);
+        expect(h.lines).toBeGreaterThanOrEqual(1);
+        expect(h.lines).toBeLessThanOrEqual(3);
+        expect(HEADING_TOP + h.lines * h.size * HEADING_LEADING + (bill ? BILL_LINE : 0)).toBeLessThanOrEqual(FRAME_TOP);
+      }
+    }
+  });
+  it("a long question gets three lines at the smallest size", () => expect(previewHeading("x".repeat(140), true)).toEqual({ size: 32, lines: 3 }));
 });

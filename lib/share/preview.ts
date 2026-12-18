@@ -42,3 +42,21 @@ export function previewCounts(m: Pick<PreviewMap, "boxes" | "solid" | "dashed">)
   if (m.dashed > 0) parts.push(`${n(m.dashed, "dashed line", "dashed lines")}, not yet checked`);
   return parts.join(" · ");
 }
+
+// The picture's heading, laid out above the map's frame (quality review 16). Pixels in the 1200 x 630 picture.
+export const FRAME_TOP = 236;
+/** Where the heading starts: the top padding, the name row and the gap under it. */
+export const HEADING_TOP = 94;
+export const HEADING_LEADING = 1.05;
+/** The bill line under the heading, with its gap. */
+export const BILL_LINE = 38;
+const HEADING_WIDTH = 1104;
+const CHAR_EM = 0.72; // ponytail: Archivo Black capitals average about 0.72em; a measured width would be exact
+
+/** The largest size whose wrapped lines fit above the frame, and the lines it may use: at most three, clamped with an ellipsis. */
+export function previewHeading(question: string, bill: boolean): { size: number; lines: number } {
+  const room = FRAME_TOP - HEADING_TOP - (bill ? BILL_LINE : 0);
+  const fit = (size: number) => ({ size, lines: Math.max(1, Math.min(3, Math.floor(room / (size * HEADING_LEADING)))) });
+  const needs = (size: number) => Math.ceil(question.length / Math.floor(HEADING_WIDTH / (size * CHAR_EM)));
+  return [52, 40].map(fit).find((h) => needs(h.size) <= h.lines) ?? fit(32);
+}

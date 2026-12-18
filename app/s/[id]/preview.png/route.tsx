@@ -8,7 +8,7 @@ import { ImageResponse } from "next/og";
 import { connection } from "next/server";
 import { getDb } from "@/lib/db/client";
 import { BOX_H } from "@/lib/map/layout";
-import { previewCounts, previewMap } from "@/lib/share/preview";
+import { FRAME_TOP, HEADING_LEADING, previewCounts, previewHeading, previewMap } from "@/lib/share/preview";
 import { savedOn } from "@/lib/share/saved-on";
 import { withoutQuery } from "@/lib/share/canonical";
 import { readShare } from "@/lib/share/store";
@@ -18,9 +18,8 @@ const C = { ground: "#0E0E0B", panel: "#171712", bone: "#E9E6DC", mute: "#A9A69A
 const font = (f: string) => readFile(join(process.cwd(), "assets/fonts", f));
 const FONTS = Promise.all([font("ArchivoBlack-Regular.ttf"), font("SpaceMono-Regular.ttf"), font("SpaceMono-Bold.ttf")]);
 /** The map's frame in the picture. */
-const FRAME = { x: 48, y: 236, w: 1104, h: 334 };
+const FRAME = { x: 48, y: FRAME_TOP, w: 1104, h: 334 };
 
-const headingSize = (q: string) => (q.length <= 40 ? 52 : q.length <= 80 ? 40 : 32);
 const cut = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -36,6 +35,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // Wide enough to read the names; a tall map shows its top rows, as the screen opens on them.
   const scale = m.boxes.length === 0 ? 1 : Math.max(0.55, Math.min(0.85, FRAME.w / m.width));
   const q = cut(question, 140);
+  const heading = previewHeading(q, bill != null);
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.ground, color: C.bone, padding: "36px 48px 0", fontFamily: "Space Mono" }}>
@@ -43,12 +43,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           <span style={{ fontFamily: "Archivo Black", fontSize: 26, textTransform: "uppercase" }}>Second Source</span>
           <span style={{ color: C.mute, textTransform: "uppercase", letterSpacing: 1 }}>Saved {savedOn(saved.savedAt)}</span>
         </div>
-        <div style={{ display: "flex", marginTop: 22, fontFamily: "Archivo Black", fontSize: headingSize(q), lineHeight: 1.05, textTransform: "uppercase" }}>{q}</div>
+        <div style={{ display: "block", marginTop: 22, fontFamily: "Archivo Black", fontSize: heading.size, lineHeight: HEADING_LEADING, textTransform: "uppercase", lineClamp: heading.lines, overflow: "hidden", maxHeight: heading.size * HEADING_LEADING * heading.lines }}>{q}</div>
         {bill ? <div style={{ display: "flex", marginTop: 12, fontSize: 18, color: C.mute }}>{cut(`${bill.label}: ${bill.title}`, 100)}</div> : null}
         <div style={{ position: "absolute", left: FRAME.x, top: FRAME.y, width: FRAME.w, height: FRAME.h, display: "flex", overflow: "hidden", borderTop: `2px solid ${C.bone}` }}>
-          {m.boxes.length === 0 ? (
-            <div style={{ display: "flex", margin: "auto", fontSize: 22 }}>Nothing drawn on this map</div>
-          ) : (
+          {/* An empty map says so once, in the count line under the frame (quality review 16). */}
+          {m.boxes.length === 0 ? null : (
             <div style={{ position: "relative", display: "flex", width: m.width * scale, height: m.height * scale, marginTop: 20 }}>
               <svg width={m.width * scale} height={m.height * scale} viewBox={`0 0 ${m.width} ${m.height}`} style={{ position: "absolute", left: 0, top: 0 }}>
                 {m.lines.map((l, i) => (
