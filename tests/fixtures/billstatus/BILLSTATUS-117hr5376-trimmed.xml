@@ -1,0 +1,1284 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<billStatus>
+  <version>3.0.0</version>
+  <bill>
+    <number>5376</number>
+    <updateDate>2023-09-05T17:28:32Z</updateDate>
+    <updateDateIncludingText>2023-09-05T17:28:32Z</updateDateIncludingText>
+    <originChamber>House</originChamber>
+    <type>HR</type>
+    <introducedDate>2021-09-27</introducedDate>
+    <congress>117</congress>
+    <relatedBills>
+      <item>
+        <title>CHIPP Act</title>
+        <congress>117</congress>
+        <number>1791</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-16</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>State Health Care Premium Reduction Act of 2021</title>
+        <congress>117</congress>
+        <number>1878</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-16</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>HITS Act</title>
+        <congress>117</congress>
+        <number>1945</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-16</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Investing in Our Communities Act</title>
+        <congress>117</congress>
+        <number>2288</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-29</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>LIFT Act</title>
+        <congress>117</congress>
+        <number>2634</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-16</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Modernizing Agricultural and Manufacturing Bonds Act</title>
+        <congress>117</congress>
+        <number>2737</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-21</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Greener Transportation for Communities Act</title>
+        <congress>117</congress>
+        <number>3633</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-05-28</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>LIFT Homebuyers Act of 2021</title>
+        <congress>117</congress>
+        <number>2797</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-09-22</actionDate>
+          <text>Read twice and referred to the Committee on Banking, Housing, and Urban Affairs.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Health Care Affordability Act of 2021</title>
+        <congress>117</congress>
+        <number>369</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-02-04</actionDate>
+          <text>Sponsor introductory remarks on measure. (CR H332)</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Historic Tax Credit Growth and Opportunity Act of 2021</title>
+        <congress>117</congress>
+        <number>2294</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-01</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Freedom from Price Gouging Act</title>
+        <congress>117</congress>
+        <number>2706</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-21</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Recognizing Military Service in PSLF Act</title>
+        <congress>117</congress>
+        <number>3486</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-05-25</actionDate>
+          <text>Referred to the House Committee on Education and Labor.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Incentivize Residential Energy Efficiency Act of 2021</title>
+        <congress>117</congress>
+        <number>3324</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-05-18</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>School Infrastructure Modernization Act of 2021</title>
+        <congress>117</congress>
+        <number>2883</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-09-29</actionDate>
+          <text>Read twice and referred to the Committee on Finance. (Sponsor introductory remarks on measure: CR S6781)</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>A bill to amend the Internal Revenue Code of 1986 to allow for payments to certain individuals who dye fuel, and for other purposes.</title>
+        <congress>117</congress>
+        <number>2877</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-09-28</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Providing for consideration of the bill (H.R. 5376) to provide for reconciliation pursuant to title II of S. Con. Res. 14; and for other purposes.</title>
+        <congress>117</congress>
+        <number>774</number>
+        <type>HRES</type>
+        <latestAction>
+          <actionDate>2021-11-06</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>00:40:05</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Procedurally-related</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To amend the Internal Revenue Code of 1986 to provide special rules for purposes of determining if financial guaranty insurance companies are qualifying insurance corporations under the passive foreign investment company rules.</title>
+        <congress>117</congress>
+        <number>4422</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-07-13</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>A bill to amend the Internal Revenue Code of 1986 to provide special rules for purposes of determining if financial guaranty insurance companies are qualifying insurance corporations under the passive foreign investment company rules.</title>
+        <congress>117</congress>
+        <number>3217</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-11-17</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>CARING for Kids Act</title>
+        <congress>117</congress>
+        <number>66</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-02-02</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Supplemental Security Income Equality Act</title>
+        <congress>117</congress>
+        <number>537</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-01-28</actionDate>
+          <text>Referred to the Subcommittee on Social Security.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Protecting Married Seniors from Impoverishment Act of 2021</title>
+        <congress>117</congress>
+        <number>1717</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-10</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To amend the Deficit Reduction Act of 2005 to make permanent the Money Follows the Person Rebalancing Demonstration.</title>
+        <congress>117</congress>
+        <number>1880</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-16</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To amend the Internal Revenue Code of 1986 to restore the limitation on downward attribution of stock ownership in applying the constructive ownership rules to controlled foreign corporations, and for other purposes.</title>
+        <congress>117</congress>
+        <number>2847</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-26</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Capping Drug Costs for Seniors Act of 2021</title>
+        <congress>117</congress>
+        <number>4417</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-07-14</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Water Conservation Rebate Tax Parity Act</title>
+        <congress>117</congress>
+        <number>4647</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-07-22</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Disaster Mitigation and Tax Parity Act of 2021</title>
+        <congress>117</congress>
+        <number>4675</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-07-22</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Addressing SILO Act of 2021</title>
+        <congress>117</congress>
+        <number>5005</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-08-10</actionDate>
+          <text>Referred to the Subcommittee on Worker and Family Support.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To amend the Internal Revenue Code of 1986 to allow for payments to certain individuals who dye fuel, and for other purposes.</title>
+        <congress>117</congress>
+        <number>5024</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-08-13</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Energy Efficient Commercial Buildings Act of 2021</title>
+        <congress>117</congress>
+        <number>5181</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-07</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Low-Income Housing Renewable Energy Credit Act</title>
+        <congress>117</congress>
+        <number>5183</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-07</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>CORE Justice Act of 2021</title>
+        <congress>117</congress>
+        <number>5185</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-07</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Home Energy Savings Act of 2021</title>
+        <congress>117</congress>
+        <number>5187</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-07</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Affordable Housing Equity Act of 2021</title>
+        <congress>117</congress>
+        <number>5219</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-10</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To amend the Internal Revenue Code of 1986 to make certain adjustments with respect to the nonbusiness energy property tax credit, and for other purposes.</title>
+        <congress>117</congress>
+        <number>5233</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-10</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To amend the Internal Revenue Code of 1986 to modify the limitation on the deduction for State and local taxes, etc.</title>
+        <congress>117</congress>
+        <number>6049</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-11-18</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023</title>
+        <congress>117</congress>
+        <number>6833</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-09-30</actionDate>
+          <text>Became Public Law No: 117-180.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Make Medicine Affordable Act</title>
+        <congress>117</congress>
+        <number>7497</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-04-12</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>HITS Act</title>
+        <congress>117</congress>
+        <number>752</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-03-16</actionDate>
+          <text>Read twice and referred to the Committee on Finance. (Sponsor introductory remarks on measure: CR S1571-1572)</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Refund Equality Act of 2021</title>
+        <congress>117</congress>
+        <number>2014</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-06-10</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Water Conservation Rebate Tax Parity Act</title>
+        <congress>117</congress>
+        <number>2430</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-07-22</actionDate>
+          <text>Read twice and referred to the Committee on Finance. (Sponsor introductory remarks on measure: CR S5052)</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Disaster Mitigation and Tax Parity Act of 2021</title>
+        <congress>117</congress>
+        <number>2432</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-09-08</actionDate>
+          <text>Committee on Banking, Housing, and Urban Affairs. Hearings held.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Aviation Emissions Reduction Opportunity Act</title>
+        <congress>117</congress>
+        <number>3125</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-11-01</actionDate>
+          <text>Read twice and referred to the Committee on Commerce, Science, and Transportation.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Clean Energy for All Homes Act</title>
+        <congress>117</congress>
+        <number>3140</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-05-18</actionDate>
+          <text>Committee on Banking, Housing, and Urban Affairs. Hearings held.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Manufactured Housing Community Improvement Grant Program Act</title>
+        <congress>117</congress>
+        <number>3188</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-07-21</actionDate>
+          <text>Committee on Banking, Housing, and Urban Affairs. Hearings held.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Pathways to Health Careers Act</title>
+        <congress>117</congress>
+        <number>3189</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-11-04</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>A bill to amend the Internal Revenue Code of 1986 to permanently extend the Health Coverage Tax Credit.</title>
+        <congress>117</congress>
+        <number>3393</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-12-14</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Capping Drug Costs for Seniors Act of 2022</title>
+        <congress>117</congress>
+        <number>4011</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-04-06</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Fairness in Social Security Act of 2021</title>
+        <congress>117</congress>
+        <number>1161</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-02-18</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Parity Enforcement Act of 2021</title>
+        <congress>117</congress>
+        <number>1364</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-02-25</actionDate>
+          <text>Referred to the House Committee on Education and Labor.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>HAPI Act</title>
+        <congress>117</congress>
+        <number>2170</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-03-24</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>BIOSIM Act</title>
+        <congress>117</congress>
+        <number>2815</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-23</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Clean Energy Production Parity Act</title>
+        <congress>117</congress>
+        <number>4010</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-06-17</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Save Affordable Housing Act of 2021</title>
+        <congress>117</congress>
+        <number>4205</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-06-28</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Incentivizing Solar Deployment Act of 2021</title>
+        <congress>117</congress>
+        <number>5175</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-03</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>HAPI Act</title>
+        <congress>117</congress>
+        <number>581</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-03-03</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Biodiesel Tax Credit Extension Act of 2021</title>
+        <congress>117</congress>
+        <number>1806</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-05-25</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>More Help for Seniors Act of 2021</title>
+        <congress>117</congress>
+        <number>2464</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-04-14</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Green VAN Act of 2021</title>
+        <congress>117</congress>
+        <number>5180</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-07</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>New Home Energy Efficiency Act of 2021</title>
+        <congress>117</congress>
+        <number>5188</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-07</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Neighborhood Access and Equity Grants Act</title>
+        <congress>117</congress>
+        <number>5267</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-09-15</actionDate>
+          <text>Referred to the Subcommittee on Highways and Transit.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Small Business Owner Tax Relief Act of 2022</title>
+        <congress>117</congress>
+        <number>8559</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-07-28</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Securing America's Clean Fuels Infrastructure Act</title>
+        <congress>117</congress>
+        <number>975</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-03-25</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Stock Buyback Accountability Act of 2021</title>
+        <congress>117</congress>
+        <number>2758</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-09-20</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>COMPETES Act</title>
+        <congress>117</congress>
+        <number>2962</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-10-07</actionDate>
+          <text>Read twice and referred to the Committee on Energy and Natural Resources.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Zero-Emission Nuclear Power Production Credit Act of 2021</title>
+        <congress>117</congress>
+        <number>2291</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-06-24</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Seniors Prescription Drug Relief Act</title>
+        <congress>117</congress>
+        <number>2327</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2021-07-13</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Providing for further consideration of the bill (H.R. 5376) to provide for reconciliation pursuant to title II of S. Con. Res. 14.</title>
+        <congress>117</congress>
+        <number>803</number>
+        <type>HRES</type>
+        <latestAction>
+          <actionDate>2021-11-18</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>20:14:35</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Providing for consideration of the Senate amendment to the bill (H.R. 5376) to provide for reconciliation pursuant to title II of S. Con. Res. 14.</title>
+        <congress>117</congress>
+        <number>1316</number>
+        <type>HRES</type>
+        <latestAction>
+          <actionDate>2022-08-12</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>11:52:21</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Pathways to Health Careers Act</title>
+        <congress>117</congress>
+        <number>4449</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-07-16</actionDate>
+          <text>Referred to the Subcommittee on Worker and Family Support.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Parity Enforcement Act of 2022</title>
+        <congress>117</congress>
+        <number>4804</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-09-08</actionDate>
+          <text>Read twice and referred to the Committee on Health, Education, Labor, and Pensions.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Affordable EVs for Working Families Act</title>
+        <congress>117</congress>
+        <number>4817</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-07-29</actionDate>
+          <text>Referred to the House Committee on Ways and Means.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Stop Wall Street Landlords Act of 2022</title>
+        <congress>117</congress>
+        <number>9246</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-10-28</actionDate>
+          <text>Referred to the Committee on Ways and Means, and in addition to the Committee on Financial Services, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Family Farmer and Rancher Tax Fairness Act of 2022</title>
+        <congress>117</congress>
+        <number>5224</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-12-08</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>International Competition for American Jobs Act</title>
+        <congress>117</congress>
+        <number>5349</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-12-21</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+    </relatedBills>
+    <sponsors>
+      <item>
+        <bioguideId>Y000062</bioguideId>
+        <fullName>Rep. Yarmuth, John A. [D-KY-3]</fullName>
+        <firstName>John</firstName>
+        <lastName>Yarmuth</lastName>
+        <party>D</party>
+        <state>KY</state>
+        <middleName>A.</middleName>
+        <district>3</district>
+        <isByRequest>N</isByRequest>
+      </item>
+    </sponsors>
+    <laws>
+      <item>
+        <type>Public Law</type>
+        <number>117-169</number>
+      </item>
+    </laws>
+    <policyArea>
+      <name>Economics and Public Finance</name>
+    </policyArea>
+    <title>Inflation Reduction Act of 2022</title>
+    <titles>
+      <item>
+        <titleType>Display Title</titleType>
+        <title>Inflation Reduction Act of 2022</title>
+      </item>
+      <item>
+        <titleType>Override Display Title</titleType>
+        <title>Inflation Reduction Act of 2022</title>
+      </item>
+      <item>
+        <titleType>Official Title as Introduced</titleType>
+        <title>To provide for reconciliation pursuant to title II of S. Con. Res. 14.</title>
+        <billTextVersionName>Reported in House</billTextVersionName>
+        <billTextVersionCode>RH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Reported to House for portions of this bill</titleType>
+        <title>Build Back Better Act</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Reported in House</billTextVersionName>
+        <billTextVersionCode>RH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Introduced for portions of this bill</titleType>
+        <title>Trade Adjustment Assistance Modernization Act of 2021</title>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Introduced for portions of this bill</titleType>
+        <title>Birth Through Five Child Care and Early Learning Entitlement Act</title>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Reported to House for portions of this bill</titleType>
+        <title>Birth Through Five Child Care and Early Learning Entitlement Act</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Reported in House</billTextVersionName>
+        <billTextVersionCode>RH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Reported to House for portions of this bill</titleType>
+        <title>Trade Adjustment Assistance Modernization Act of 2021</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Reported in House</billTextVersionName>
+        <billTextVersionCode>RH</billTextVersionCode>
+      </item>
+    </titles>
+    <latestAction>
+      <actionDate>2022-08-16</actionDate>
+      <text>Became Public Law No: 117-169.</text>
+    </latestAction>
+  </bill>
+  <dublinCore xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:format>text/xml</dc:format>
+    <dc:language>EN</dc:language>
+    <dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+    <dc:contributor>Congressional Research Service, Library of Congress</dc:contributor>
+    <dc:description>This file contains bill summaries and statuses for federal legislation. A bill summary describes the most significant provisions of a piece of legislation and details the effects the legislative text may have on current law and federal programs. Bill summaries are authored by the Congressional Research Service (CRS) of the Library of Congress. As stated in Public Law 91-510 (2 USC 166 (d)(6)), one of the duties of CRS is "to prepare summaries and digests of bills and resolutions of a public general nature introduced in the Senate or House of Representatives". For more information, refer to the User Guide that accompanies this file.</dc:description>
+  </dublinCore>
+</billStatus>

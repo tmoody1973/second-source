@@ -1,0 +1,1008 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<billStatus>
+  <version>3.0.0</version>
+  <bill>
+    <number>815</number>
+    <updateDate>2025-09-12T15:41:02Z</updateDate>
+    <updateDateIncludingText>2025-09-12T15:41:02Z</updateDateIncludingText>
+    <originChamber>House</originChamber>
+    <originChamberCode>H</originChamberCode>
+    <type>HR</type>
+    <introducedDate>2023-02-02</introducedDate>
+    <congress>118</congress>
+    <legislationUrl>https://www.congress.gov/bill/118th-congress/house-bill/815</legislationUrl>
+    <relatedBills>
+      <item>
+        <title>RELIEVE Act</title>
+        <congress>118</congress>
+        <number>1172</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2023-07-12</actionDate>
+          <text>Committee on Veterans' Affairs. Hearings held. Hearings printed: S.Hrg. 118-217.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>FEND Off Fentanyl Act</title>
+        <congress>118</congress>
+        <number>3333</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2023-05-15</actionDate>
+          <text>Referred to the Committee on Foreign Affairs, and in addition to the Committees on Financial Services, the Judiciary, and Oversight and Accountability, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To provide supplemental appropriations for fiscal year 2024, and for other purposes.</title>
+        <congress>118</congress>
+        <number>7245</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-02-06</actionDate>
+          <text>Referred to the Committee on Appropriations, and in addition to the Committee on the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>FEND Off Fentanyl Act</title>
+        <congress>118</congress>
+        <number>1271</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2024-04-09</actionDate>
+          <text>Committee on Banking, Housing, and Urban Affairs. Hearings held.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>21st Century Peace through Strength Act</title>
+        <congress>118</congress>
+        <number>8038</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-23</actionDate>
+          <text>Pursuant to the provisions of H. Res. 1160, H.R. 8038 is laid on the table.</text>
+          <actionTime>10:33:00</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Israel Security Supplemental Appropriations Act, 2024</title>
+        <congress>118</congress>
+        <number>8034</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-23</actionDate>
+          <text>Pursuant to the provisions of H. Res. 1160, H.R. 8034 is laid on the table.</text>
+          <actionTime>10:31:00</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Ukraine Security Supplemental Appropriations Act, 2024</title>
+        <congress>118</congress>
+        <number>8035</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-23</actionDate>
+          <text>Pursuant to the provisions of H. Res. 1160, H.R. 8035 is laid on the table.</text>
+          <actionTime>10:35:00</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>A concurrent resolution providing for a correction in the enrollment of H.R. 815.</title>
+        <congress>118</congress>
+        <number>29</number>
+        <type>SCONRES</type>
+        <latestAction>
+          <actionDate>2024-04-20</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>14:10:38</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Holding Iranian Leaders Accountable Act of 2023</title>
+        <congress>118</congress>
+        <number>6245</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-17</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Banking, Housing, and Urban Affairs.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>MAHSA Act</title>
+        <congress>118</congress>
+        <number>589</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-12-17</actionDate>
+          <text>Referred to the Subcommittee on Trade.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>SHIP Act</title>
+        <congress>118</congress>
+        <number>3774</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2023-11-07</actionDate>
+          <text>Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 240.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Iran-China Energy Sanctions Act of 2023</title>
+        <congress>118</congress>
+        <number>5923</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-16</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Banking, Housing, and Urban Affairs.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>MAHSA Act</title>
+        <congress>118</congress>
+        <number>2626</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2024-05-07</actionDate>
+          <text>Placed on Senate Legislative Calendar under General Orders. Calendar No. 373.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>MISSILES Act</title>
+        <congress>118</congress>
+        <number>2336</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2024-05-07</actionDate>
+          <text>Placed on Senate Legislative Calendar under General Orders. Calendar No. 372.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Strengthening Tools to Counter the Use of Human Shields Act</title>
+        <congress>118</congress>
+        <number>5917</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-17</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Foreign Relations.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>No Technology for Terror Act</title>
+        <congress>118</congress>
+        <number>6603</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-17</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Banking, Housing, and Urban Affairs.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Strategic Humanitarian Investments to Ensure Lasting Democracies Act</title>
+        <congress>118</congress>
+        <number>7493</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-02-29</actionDate>
+          <text>Referred to the Committee on Appropriations, and in addition to the Committee on the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Illicit Captagon Trafficking Suppression Act of 2023</title>
+        <congress>118</congress>
+        <number>4681</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-17</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Foreign Relations.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Fight CRIME Act</title>
+        <congress>118</congress>
+        <number>3152</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2023-09-13</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Foreign Relations.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Holding Iranian Leaders Accountable Act of 2023</title>
+        <congress>118</congress>
+        <number>6051</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2023-10-25</actionDate>
+          <text>Referred to the Committee on Financial Services, and in addition to the Committee on Foreign Affairs, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Hamas and Other Palestinian Terrorist Groups International Financing Prevention Act</title>
+        <congress>118</congress>
+        <number>340</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2023-11-06</actionDate>
+          <text>Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 237.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Protecting Americans from Foreign Adversary Controlled Applications Act</title>
+        <congress>118</congress>
+        <number>7521</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-03-14</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Commerce, Science, and Transportation.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Protecting Americans’ Data from Foreign Adversaries Act of 2024</title>
+        <congress>118</congress>
+        <number>7520</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-03-21</actionDate>
+          <text>Received in the Senate and Read twice and referred to the Committee on Commerce, Science, and Transportation.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Indo-Pacific Security Supplemental Appropriations Act, 2024</title>
+        <congress>118</congress>
+        <number>8036</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-23</actionDate>
+          <text>Pursuant to the provisions of H. Res. 1160, H.R. 8036 is laid on the table.</text>
+          <actionTime>10:34:00</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Making emergency supplemental appropriations for the fiscal year ending September 30, 2024, and for other purposes.</title>
+        <congress>118</congress>
+        <number>815</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2024-04-24</actionDate>
+          <text>Became Public Law No: 118-50.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+    </relatedBills>
+    <sponsors>
+      <item>
+        <bioguideId>M001159</bioguideId>
+        <fullName>Rep. McMorris Rodgers, Cathy [R-WA-5]</fullName>
+        <firstName>Cathy</firstName>
+        <lastName>Rodgers</lastName>
+        <party>R</party>
+        <state>WA</state>
+        <middleName>McMorris</middleName>
+        <district>5</district>
+        <isByRequest>N</isByRequest>
+      </item>
+    </sponsors>
+    <laws>
+      <item>
+        <type>Public Law</type>
+        <number>118-50</number>
+      </item>
+    </laws>
+    <policyArea>
+      <name>Economics and Public Finance</name>
+    </policyArea>
+    <subjects>
+      <legislativeSubjects>
+        <item>
+          <name>Appropriations</name>
+          <updateDate>2024-08-15T12:44:23Z</updateDate>
+        </item>
+        <item>
+          <name>Arab-Israeli relations</name>
+          <updateDate>2024-08-15T12:55:36Z</updateDate>
+        </item>
+        <item>
+          <name>Asia</name>
+          <updateDate>2024-08-15T12:54:14Z</updateDate>
+        </item>
+        <item>
+          <name>China</name>
+          <updateDate>2024-08-15T12:54:02Z</updateDate>
+        </item>
+        <item>
+          <name>Computer security and identity theft</name>
+          <updateDate>2024-08-15T12:52:53Z</updateDate>
+        </item>
+        <item>
+          <name>Department of Defense</name>
+          <updateDate>2024-08-15T12:45:31Z</updateDate>
+        </item>
+        <item>
+          <name>Department of Energy</name>
+          <updateDate>2024-08-15T12:46:07Z</updateDate>
+        </item>
+        <item>
+          <name>Department of Homeland Security</name>
+          <updateDate>2024-08-15T12:45:39Z</updateDate>
+        </item>
+        <item>
+          <name>Department of State</name>
+          <updateDate>2024-08-15T12:45:53Z</updateDate>
+        </item>
+        <item>
+          <name>Diplomacy, foreign officials, Americans abroad</name>
+          <updateDate>2024-08-15T12:45:21Z</updateDate>
+        </item>
+        <item>
+          <name>Disaster relief and insurance</name>
+          <updateDate>2024-08-15T12:48:59Z</updateDate>
+        </item>
+        <item>
+          <name>Drug trafficking and controlled substances</name>
+          <updateDate>2024-08-15T12:46:37Z</updateDate>
+        </item>
+        <item>
+          <name>Europe</name>
+          <updateDate>2024-08-15T12:44:52Z</updateDate>
+        </item>
+        <item>
+          <name>Executive Office of the President</name>
+          <updateDate>2024-08-15T12:48:39Z</updateDate>
+        </item>
+        <item>
+          <name>Executive agency funding and structure</name>
+          <updateDate>2024-08-15T12:44:38Z</updateDate>
+        </item>
+        <item>
+          <name>Federal Emergency Management Agency (FEMA)</name>
+          <updateDate>2024-08-15T12:47:51Z</updateDate>
+        </item>
+        <item>
+          <name>Financial services and investments</name>
+          <updateDate>2024-08-15T12:56:45Z</updateDate>
+        </item>
+        <item>
+          <name>Foreign aid and international relief</name>
+          <updateDate>2024-08-15T12:49:37Z</updateDate>
+        </item>
+        <item>
+          <name>Foreign and international banking</name>
+          <updateDate>2024-08-15T12:52:13Z</updateDate>
+        </item>
+        <item>
+          <name>Foreign property</name>
+          <updateDate>2024-08-15T12:52:04Z</updateDate>
+        </item>
+        <item>
+          <name>Fraud offenses and financial crimes</name>
+          <updateDate>2024-08-15T12:46:54Z</updateDate>
+        </item>
+        <item>
+          <name>Health care costs and insurance</name>
+          <updateDate>2023-03-06T18:15:17Z</updateDate>
+        </item>
+        <item>
+          <name>Health care coverage and access</name>
+          <updateDate>2023-03-06T18:15:16Z</updateDate>
+        </item>
+        <item>
+          <name>Iran</name>
+          <updateDate>2024-08-15T12:53:18Z</updateDate>
+        </item>
+        <item>
+          <name>Israel</name>
+          <updateDate>2024-08-15T12:45:03Z</updateDate>
+        </item>
+        <item>
+          <name>Marine and inland water transportation</name>
+          <updateDate>2024-08-15T12:53:40Z</updateDate>
+        </item>
+        <item>
+          <name>Middle East</name>
+          <updateDate>2024-08-15T12:45:12Z</updateDate>
+        </item>
+        <item>
+          <name>Military assistance, sales, and agreements</name>
+          <updateDate>2024-08-15T12:47:26Z</updateDate>
+        </item>
+        <item>
+          <name>Navigation, waterways, harbors</name>
+          <updateDate>2024-08-15T12:53:54Z</updateDate>
+        </item>
+        <item>
+          <name>Oil and gas</name>
+          <updateDate>2024-08-15T12:53:26Z</updateDate>
+        </item>
+        <item>
+          <name>Presidents and presidential powers, Vice Presidents</name>
+          <updateDate>2024-08-15T12:56:27Z</updateDate>
+        </item>
+        <item>
+          <name>Refugees, asylum, displaced persons</name>
+          <updateDate>2024-08-15T12:49:10Z</updateDate>
+        </item>
+        <item>
+          <name>Sanctions</name>
+          <updateDate>2024-08-15T12:46:29Z</updateDate>
+        </item>
+        <item>
+          <name>Smuggling and trafficking</name>
+          <updateDate>2024-08-15T12:46:43Z</updateDate>
+        </item>
+        <item>
+          <name>Terrorism</name>
+          <updateDate>2024-08-15T12:55:23Z</updateDate>
+        </item>
+        <item>
+          <name>U.S. Agency for International Development (USAID)</name>
+          <updateDate>2024-08-15T12:46:20Z</updateDate>
+        </item>
+        <item>
+          <name>Ukraine</name>
+          <updateDate>2024-08-15T12:44:46Z</updateDate>
+        </item>
+        <item>
+          <name>Veterans' medical care</name>
+          <updateDate>2023-03-06T18:15:16Z</updateDate>
+        </item>
+        <item>
+          <name>Veterans' pensions and compensation</name>
+          <updateDate>2023-03-06T18:15:16Z</updateDate>
+        </item>
+      </legislativeSubjects>
+      <policyArea>
+        <name>Economics and Public Finance</name>
+        <updateDate>2024-05-03T13:59:05Z</updateDate>
+      </policyArea>
+    </subjects>
+    <title>Making emergency supplemental appropriations for the fiscal year ending September 30, 2024, and for other purposes.</title>
+    <titles>
+      <item>
+        <titleType>Short Title(s) from PCS (Placed on Senate Calendar) bill text</titleType>
+        <titleTypeCode>152</titleTypeCode>
+        <title>RELIEVE Act</title>
+        <updateDate>2024-07-24T15:17:22Z</updateDate>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+        <billTextVersionName>Placed on Calendar Senate</billTextVersionName>
+        <billTextVersionCode>PCS</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from PCS (Placed on Senate Calendar) bill text</titleType>
+        <titleTypeCode>152</titleTypeCode>
+        <title>Removing Extraneous Loopholes Insuring Every Veteran Emergency Act</title>
+        <updateDate>2024-07-24T15:17:22Z</updateDate>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+        <billTextVersionName>Placed on Calendar Senate</billTextVersionName>
+        <billTextVersionCode>PCS</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment Senate bill text</titleType>
+        <titleTypeCode>250</titleTypeCode>
+        <title>National Security Act, 2024</title>
+        <updateDate>2024-07-24T15:13:12Z</updateDate>
+        <billTextVersionName>Engrossed Amendment Senate</billTextVersionName>
+        <billTextVersionCode>EAS</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Indo-Pacific Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>21st Century Peace through Strength Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Rebuilding Economic Prosperity and Opportunity for Ukrainians Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>REPO for Ukrainians Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Protecting Americans from Foreign Adversary Controlled Applications Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Protecting Americans’ Data from Foreign Adversaries Act of 2024</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Mahsa Amini Human rights and Security Accountability Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Iran-China Energy Sanctions Act of 2023</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Holding Iranian Leaders Accountable Act of 2024</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Illicit Captagon Trafficking Suppression Act of 2023</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Strengthening Tools to Counter the Use of Human Shields Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>MAHSA Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>No Technology for Terror Act</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Israel Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) from Engrossed Amendment House for portions of this bill</titleType>
+        <titleTypeCode>253</titleTypeCode>
+        <title>Ukraine Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-07-24T15:12:34Z</updateDate>
+        <billTextVersionName>Engrossed Amendment House</billTextVersionName>
+        <billTextVersionCode>EAH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Israel Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Strengthening Tools to Counter the Use of Human Shields Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>No Technology for Terror Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>MAHSA Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Mahsa Amini Human rights and Security Accountability Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Protecting Americans’ Data from Foreign Adversaries Act of 2024</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Protecting Americans from Foreign Adversary Controlled Applications Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>REPO for Ukrainians Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Rebuilding Economic Prosperity and Opportunity for Ukrainians Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>21st Century Peace through Strength Act</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Indo-Pacific Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Ukraine Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Iran-China Energy Sanctions Act of 2023</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Holding Iranian Leaders Accountable Act of 2024</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles for portions of this bill from ENR (Enrolled) bill text</titleType>
+        <titleTypeCode>146</titleTypeCode>
+        <title>Illicit Captagon Trafficking Suppression Act of 2023</title>
+        <updateDate>2024-07-24T15:12:32Z</updateDate>
+        <chamberCode>J</chamberCode>
+        <chamberName>Joint</chamberName>
+        <billTextVersionName>Enrolled Bill</billTextVersionName>
+        <billTextVersionCode>ENR</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Display Title</titleType>
+        <titleTypeCode>45</titleTypeCode>
+        <title>Making emergency supplemental appropriations for the fiscal year ending September 30, 2024, and for other purposes.</title>
+        <updateDate>2024-06-11T15:56:42Z</updateDate>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Introduced</titleType>
+        <titleTypeCode>101</titleTypeCode>
+        <title>Removing Extraneous Loopholes Insuring Every Veteran Emergency Act</title>
+        <updateDate>2024-05-24T13:42:32Z</updateDate>
+        <billTextVersionName>Introduced in House</billTextVersionName>
+        <billTextVersionCode>IH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Introduced</titleType>
+        <titleTypeCode>101</titleTypeCode>
+        <title>RELIEVE Act</title>
+        <updateDate>2024-05-24T13:42:32Z</updateDate>
+        <billTextVersionName>Introduced in House</billTextVersionName>
+        <billTextVersionCode>IH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Passed House</titleType>
+        <titleTypeCode>104</titleTypeCode>
+        <title>Removing Extraneous Loopholes Insuring Every Veteran Emergency Act</title>
+        <updateDate>2024-05-24T13:42:22Z</updateDate>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Engrossed in House</billTextVersionName>
+        <billTextVersionCode>EH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Passed House</titleType>
+        <titleTypeCode>104</titleTypeCode>
+        <title>RELIEVE Act</title>
+        <updateDate>2024-05-24T13:42:22Z</updateDate>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Engrossed in House</billTextVersionName>
+        <billTextVersionCode>EH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <titleTypeCode>26</titleTypeCode>
+        <title>FEND Off Fentanyl Act</title>
+        <updateDate>2024-04-23T12:44:19Z</updateDate>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Official Title as Agreed to by House and Senate</titleType>
+        <titleTypeCode>9</titleTypeCode>
+        <title>Making emergency supplemental appropriations for the fiscal year ending September 30, 2024, and for other purposes.</title>
+        <updateDate>2024-04-21T17:45:03Z</updateDate>
+      </item>
+      <item>
+        <titleType>Official Title as Introduced</titleType>
+        <titleTypeCode>6</titleTypeCode>
+        <title>To amend title 38, United States Code, to make certain improvements relating to the eligibility of veterans to receive reimbursement for emergency treatment furnished through the Veterans Community Care program, and for other purposes.</title>
+        <updateDate>2024-03-18T20:25:40Z</updateDate>
+        <billTextVersionName>Introduced in House</billTextVersionName>
+        <billTextVersionCode>IH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <titleTypeCode>26</titleTypeCode>
+        <title>Fentanyl Eradication and Narcotics Deterrence Off Fentanyl</title>
+        <updateDate>2024-02-14T19:23:55Z</updateDate>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <titleTypeCode>26</titleTypeCode>
+        <title>National Security Supplemental Appropriations Act, 2024</title>
+        <updateDate>2024-02-14T19:23:34Z</updateDate>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate</titleType>
+        <titleTypeCode>18</titleTypeCode>
+        <title>National Security Act, 2024</title>
+        <updateDate>2024-02-14T19:22:56Z</updateDate>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+    </titles>
+    <latestAction>
+      <actionDate>2024-04-24</actionDate>
+      <text>Became Public Law No: 118-50.</text>
+    </latestAction>
+  </bill>
+  <dublinCore xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:format>text/xml</dc:format>
+    <dc:language>EN</dc:language>
+    <dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+    <dc:contributor>Congressional Research Service, Library of Congress</dc:contributor>
+    <dc:description>This file contains bill summaries and statuses for federal legislation. A bill summary describes the most significant provisions of a piece of legislation and details the effects the legislative text may have on current law and federal programs. Bill summaries are authored by the Congressional Research Service (CRS) of the Library of Congress. As stated in Public Law 91-510 (2 USC 166 (d)(6)), one of the duties of CRS is "to prepare summaries and digests of bills and resolutions of a public general nature introduced in the Senate or House of Representatives". For more information, refer to the User Guide that accompanies this file.</dc:description>
+  </dublinCore>
+</billStatus>
