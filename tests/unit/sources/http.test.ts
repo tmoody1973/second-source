@@ -129,6 +129,42 @@ describe("getJson", () => {
   });
 });
 
+describe("onWait says whether the source asked", () => {
+  beforeEach(() => resetHttpState());
+  it("asked is true from a Retry-After header and false from our own default", async () => {
+    const heard: [number, boolean][] = [];
+    const off = onWait("lda", (s, asked) => heard.push([s, asked]));
+    const a = [json({}, 429, { "Retry-After": "7" }), json({ results: [{ a: 1 }] })];
+    await getJson("lda", url, {}, { fetchImpl: async () => a.shift()!, sleepImpl: noSleep });
+    resetHttpState();
+    const b = [json({}, 429), json({ results: [{ a: 1 }] })];
+    await getJson("lda", url, {}, { fetchImpl: async () => b.shift()!, sleepImpl: noSleep });
+    off();
+    expect(heard).toEqual([[7, true], [5, false]]);
+  });
+
+  it("a new subscriber hears a pause already running at once, with the seconds left, rounded up", async () => {
+    const replies = [json({}, 429, { "Retry-After": "30" }), json({ results: [{ a: 1 }] })];
+    await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: noSleep });
+    const heard: [number, boolean][] = [];
+    const off = onWait("lda", (s, asked) => heard.push([s, asked]));
+    off();
+    expect(heard).toHaveLength(1);
+    expect(heard[0]?.[0]).toBeGreaterThan(28);
+    expect(heard[0]?.[0]).toBeLessThanOrEqual(30);
+    expect(heard[0]?.[1]).toBe(true);
+  });
+
+  it("a new subscriber hears nothing when no pause is running, or for another source", async () => {
+    const heard: number[] = [];
+    onWait("lda", (s) => heard.push(s))();
+    const replies = [json({}, 429, { "Retry-After": "30" }), json({ results: [{ a: 1 }] })];
+    await getJson("lda", url, {}, { fetchImpl: async () => replies.shift()!, sleepImpl: noSleep });
+    onWait("fec", (s) => heard.push(s))();
+    expect(heard).toEqual([]);
+  });
+});
+
 describe("redactUrl", () => {
   it("hides the api_key value", () => {
     const out = redactUrl(new URL("https://api.open.fec.gov/v1/x?api_key=abc&q=1"));

@@ -29,13 +29,22 @@ const BACKOFF_MS = [1000, 3000] as const;
  * each keep their own, and lda.gov's limit is per key across both.
  */
 const pausedUntil = new Map<SourceName, number>();
-const listeners = new Map<SourceName, Set<(sec: number) => void>>();
+/** Whether the running pause's seconds came from the source's own Retry-After (true) or from our DEFAULT_RETRY_SEC (false). */
+const pauseAsked = new Map<SourceName, boolean>();
+/** `asked`: the seconds are the source's Retry-After; false when we chose them ourselves, and no one should say the source asked. */
+export type WaitListener = (sec: number, asked: boolean) => void;
+const listeners = new Map<SourceName, Set<WaitListener>>();
 
-/** Calls `fn` with the seconds a source asked this process to wait, each time a 429 starts or lengthens the pause. */
-export function onWait(source: SourceName, fn: (sec: number) => void): () => void {
+/**
+ * Calls `fn` with the seconds a source asked this process to wait, each time a 429 starts or lengthens the pause, and once at
+ * once, with the seconds left (rounded up), if a pause is already running: a panel opened mid-pause must still say so.
+ */
+export function onWait(source: SourceName, fn: WaitListener): () => void {
   const set = listeners.get(source) ?? new Set();
   set.add(fn);
   listeners.set(source, set);
+  const left = Math.ceil(((pausedUntil.get(source) ?? 0) - Date.now()) / 1000);
+  if (left > 0) fn(left, pauseAsked.get(source) ?? false);
   return () => void set.delete(fn);
 }
 
@@ -43,6 +52,7 @@ export function onWait(source: SourceName, fn: (sec: number) => void): () => voi
 export function resetHttpState(): void {
   buckets.clear();
   pausedUntil.clear();
+  pauseAsked.clear();
 }
 
 /** Holds the request until the source's pause, if any, is over. */
@@ -51,11 +61,12 @@ async function gate(source: SourceName, sleep: (ms: number) => Promise<void>): P
   if (ms > 0) await sleep(ms);
 }
 
-function pause(source: SourceName, sec: number): void {
+function pause(source: SourceName, sec: number, asked: boolean): void {
   const until = Date.now() + sec * 1000;
   if (until <= (pausedUntil.get(source) ?? 0)) return;
   pausedUntil.set(source, until);
-  for (const fn of listeners.get(source) ?? []) fn(sec);
+  pauseAsked.set(source, asked);
+  for (const fn of listeners.get(source) ?? []) fn(sec, asked);
 }
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -92,13 +103,13 @@ async function takeToken(source: SourceName, sleep: (ms: number) => Promise<void
 /** The wait a 429 with no usable Retry-After gets: retrying at once only meets the same limit (quality review 14). */
 export const DEFAULT_RETRY_SEC = 5;
 
-/** Retry-After as seconds, or as an HTTP date (seconds until then); DEFAULT_RETRY_SEC when it is absent or unreadable. */
-function retryAfterSec(res: Response): number {
+/** Retry-After as seconds, or as an HTTP date (seconds until then); DEFAULT_RETRY_SEC, `asked: false`, when it is absent or unreadable. */
+function retryAfter(res: Response): { sec: number; asked: boolean } {
   const h = res.headers.get("Retry-After")?.trim();
-  if (!h) return DEFAULT_RETRY_SEC;
-  if (/^\d+$/.test(h)) return Number(h);
+  if (!h) return { sec: DEFAULT_RETRY_SEC, asked: false };
+  if (/^\d+$/.test(h)) return { sec: Number(h), asked: true };
   const at = Date.parse(h);
-  return Number.isFinite(at) ? Math.max(0, Math.ceil((at - Date.now()) / 1000)) : DEFAULT_RETRY_SEC;
+  return Number.isFinite(at) ? { sec: Math.max(0, Math.ceil((at - Date.now()) / 1000)), asked: true } : { sec: DEFAULT_RETRY_SEC, asked: false };
 }
 
 type Got = { res: Response; body?: { ok: true; value: unknown } | { ok: false } } | "timeout" | "network";
@@ -161,11 +172,11 @@ export async function getJson(
       continue;
     }
     if (res.status === 429) {
-      const wait = retryAfterSec(res);
+      const { sec: wait, asked } = retryAfter(res);
       if (limited++ >= MAX_429_RETRIES || wait > MAX_RETRY_WAIT_SEC) {
         return { status: "could_not_check", source, reason: "rate_limited", httpStatus: 429, retryAfterSec: wait };
       }
-      pause(source, wait);
+      pause(source, wait, asked);
       continue;
     }
     if (!res.ok) return { status: "could_not_check", source, reason: "bad_request", httpStatus: res.status };
