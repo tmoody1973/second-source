@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
 import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
 import { BOX_H, BOX_W, isRankedMap, mapScene, type Point } from "@/lib/map/layout";
+import { figureLine, figureLit } from "@/lib/map/figure-lit";
 import { boxAliases, lineSuffixes, namedLabel } from "@/lib/map/names";
+import { usePlain } from "@/lib/plain/wording-context";
 import { Legend } from "./Legend";
 import { useMapContext } from "./map-context";
 import { linkName, MapLinkEdge, type MapFlowEdge } from "./MapLinkEdge";
@@ -101,7 +103,8 @@ const SETTLE_MS = 700;
 const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
 export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCanvasProps) {
-  const { selectedNodeId, streaming = false, onShown, similar } = useMapContext();
+  const { selectedNodeId, streaming = false, onShown, similar, figure, onClearFigure } = useMapContext();
+  const plain = usePlain();
   // A similar-name line the person said is not the same is hidden (decision 039); both boxes stay.
   const links = useMemo(() => (similar ? drawn.filter((l) => similar.decided.get(similarKey(l)) !== "reject") : drawn), [drawn, similar]);
   // A box is named as its filing names it where a solid line carries the name: the model's label is only the fallback.
@@ -150,12 +153,16 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
   useEffect(() => () => onShown?.(null), [onShown]);
 
   const ids = useMemo(() => scene.boxes.map((b) => b.id), [scene]);
+  // A pressed panel figure (Task 30b, item 6) lights its own filings' lines and their boxes; while it is on, hover lights nothing.
+  const fig = useMemo(() => (figure ? figureLit(scene, figure.refs) : null), [figure, scene]);
+  const figOn = fig !== null && fig.boxes.size > 0;
   const lit = useMemo(() => {
+    if (figOn) return fig.boxes;
     if (!hover) return null;
     const on = new Set([hover]);
     for (const r of scene.routes) if (r.from === hover || r.to === hover) [r.from, r.to].forEach((id) => on.add(id));
     return on;
-  }, [hover, scene]);
+  }, [hover, scene, figOn, fig]);
 
   // Concern 6: where a name repeats (one company's client records), each box's and each line's accessible name is still its own.
   const aliases = useMemo(() => boxAliases(scene.boxes.map((b) => ({ id: b.id, label: b.node.label }))), [scene]);
@@ -206,14 +213,14 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
       // the line draws in from the box that was there first toward the one that just arrived
       const reverse = (arrival.get(r.start) ?? 0) > (arrival.get(other) ?? 0);
       const [from, to] = [byId.get(r.link.from) as NodeView, byId.get(r.link.to) as NodeView];
-      const touches = hover != null && (r.from === hover || r.to === hover);
+      const touches = figOn ? fig.lines.has(r.key) : hover != null && (r.from === hover || r.to === hover);
       const data = {
         link: r.link, fromLabel: label(r.link.from), toLabel: label(r.link.to), suffix: suffixes[i] || undefined, dropped: from.state === "dropped" || to.state === "dropped",
-        points: reverse ? [...r.points].reverse() : r.points, marker: r.marker, hit: r.hit, dim: hover != null && !touches, lit: touches,
+        points: reverse ? [...r.points].reverse() : r.points, marker: r.marker, hit: r.hit, dim: (figOn || hover != null) && !touches, lit: touches,
       };
       return { id: r.key, type: "maplink" as const, source: r.from, target: r.to, data };
     });
-  }, [nodes, scene, hover, aliases]);
+  }, [nodes, scene, hover, aliases, figOn, fig]);
 
   return (
     <ReactFlowProvider>
@@ -237,6 +244,14 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
       </div>
       <p aria-live="polite" data-similar-announce className="sr-only">{hiddenSaid}</p>
       {/* Outside the flow area, as in mockup 01, so neither can cover a box (finding 2). */}
+      <div className={`flex shrink-0 items-center gap-3 px-6 ${fig ? "pt-2" : ""}`}>
+        <p aria-live="polite" aria-atomic="true" data-figure-line className="m-0 min-w-0 flex-1 text-[13px] text-bone">{fig && figure ? figureLine(fig, figure.what, plain) : ""}</p>
+        {fig && onClearFigure ? (
+          <button type="button" onClick={onClearFigure} className="min-h-11 shrink-0 border-2 border-bone bg-panel px-3 font-mono text-xs uppercase tracking-wider text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+            Clear
+          </button>
+        ) : null}
+      </div>
       <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2">
         <div className="min-w-0 flex-1"><Legend /></div>
         <FitButton />

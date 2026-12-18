@@ -43,6 +43,9 @@ import { SavedExamples } from "./SavedExamples";
 import { congressOf } from "@/lib/sources/lda";
 import { useActPick } from "@/lib/workspace/use-act-pick";
 import { ActPicker } from "./ActPicker";
+import { FigureProvider } from "@/components/evidence/figure-context";
+import { easternDay } from "@/lib/eastern-day";
+import { useFigureFocus } from "@/lib/workspace/use-figure-focus";
 
 const recordFor = (ref: string): RecordLookup | null => {
   const url = recordUrl(ref);
@@ -179,10 +182,6 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
   // A bill question's rank order travels in its client boxes' own statements (decision 039), so the map reads it from them.
   const similar = useSimilarAnswers(saved ? null : inv.investigationId, liveTools);
-  const mapCtx = useMemo(
-    () => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, ...(similar ? { similar } : {}) }),
-    [inv.tap, inv.selectedNodeId, drawing, similar],
-  );
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const subject = nodeLabel(inv.map, inv.selectedNodeId) ?? "this question";
   const canGoDeeper = !saved && inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
@@ -205,6 +204,13 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const overrides = useMemo(() => (rows ? dialOverrides(rows.nodeId, rows.rows, rows.cut, rows.plain, dials) : null), [rows, dials]);
   const response = overrides ? `${inv.panel}\n${overrides}\n` : inv.panel;
   const held = useMemo(() => heldPieces(response, inv.pending.panel > 0), [response, inv.pending.panel]);
+  // Task 30b: a pressed figure's filings on the map; a citation's day is today's, or the saved copy's for a shared link.
+  const [today] = useState(() => easternDay());
+  const figures = useFigureFocus(inv.selectedNodeId, response, saved ? easternDay(saved.savedAt) : today);
+  const mapCtx = useMemo(
+    () => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, figure: figures.focus, onClearFigure: figures.clear, ...(similar ? { similar } : {}) }),
+    [inv.tap, inv.selectedNodeId, drawing, similar, figures.focus, figures.clear],
+  );
   const chrome = useMemo(() => ({ dials: rows ? <PanelDials data={rows} dials={dials} onChange={setDials} /> : null, outside: outsideInPanel ? outsideView : null }), [rows, dials, setDials, outsideInPanel, outsideView]);
   const { expanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand(inv.panel !== "");
   // Task 32b: once nothing is drawing or loading, the five screens can be built from what the map holds. Not after an answer
@@ -316,6 +322,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
               {inv.work ? <Working log={inv.work} /> : null}
               <WordingProvider value={panelWords}>
               <ToolProvider tools={tools}>
+              <FigureProvider value={figures}>
                 {inv.panel === "" ? (
                   <PanelEmpty phase={emptyPhase(inv, subject, shown)} />
                 ) : (
@@ -335,6 +342,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                   </>
                 )}
                 <PanelNotices notices={inv.notices} subject={subject} failed={failed} />
+              </FigureProvider>
               </ToolProvider>
               </WordingProvider>
             </div>

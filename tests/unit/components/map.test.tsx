@@ -591,3 +591,33 @@ describe("a box's name and kind line (Task 30b, d and g)", () => {
     expect(row.className).toContain("whitespace-nowrap");
   });
 });
+
+describe("a panel figure shown on the map (Task 30b, item 6)", () => {
+  const OTHER = "lda:dd1167c8-bdd9-4b20-970d-a5c0523e07fc";
+  const three: NodeView[] = [nodes[0]!, nodes[1]!, { id: "client:9", kind: "organization", label: "OTHER CO", tier: "tentative" }];
+  const lines: LinkView[] = [solid, { ...solid, to: "client:9", recordRef: OTHER }];
+  const show = (refs: string[], onClearFigure = vi.fn()) => {
+    render(
+      <MapProvider value={{ onSelectNode: () => {}, figure: { key: "k", refs: refs as `lda:${string}`[], what: "$740,000, Reported" }, onClearFigure }}>
+        <div style={{ width: 1000, height: 600 }}><MapCanvasView nodes={three} links={lines} /></div>
+      </MapProvider>,
+    );
+    return onClearFigure;
+  };
+
+  it("lights the boxes its filings' lines join, dims the rest, and says what is shown", () => {
+    const clear = show([FILING]);
+    expect(screen.getByRole("button", { name: /^OTHER CO/ }).className).toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^FANUC/ }).className).not.toContain("opacity-25");
+    expect(screen.getByRole("button", { name: /^DLA PIPER/ }).className).not.toContain("opacity-25");
+    expect(document.querySelector("[data-figure-line]")?.textContent).toBe("Shown on the map: All 1 filing behind $740,000, Reported, as 1 line joining 2 boxes. Esc clears.");
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(clear).toHaveBeenCalled();
+  });
+
+  it("a figure whose filings are not drawn dims nothing", () => {
+    show(["lda:00000000-0000-0000-0000-000000000000"]);
+    expect(screen.getByRole("button", { name: /^OTHER CO/ }).className).not.toContain("opacity-25");
+    expect(document.querySelector("[data-figure-line]")?.textContent).toBe("The 1 filing behind $740,000, Reported is not drawn on this map.");
+  });
+});
