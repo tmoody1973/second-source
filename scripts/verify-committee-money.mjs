@@ -1,16 +1,20 @@
 // Read-only live check of lib/money/committee-money.ts (decisions 053, 054): Senate Banking (SSBK) x Anthropic, since 2025-01-01.
 // Run: node --env-file=/path/to/.env.local scripts/verify-committee-money.mjs [--rows] [--out /path/result.json]
 // Reads OpenFEC and lda.gov only. Never prints a key. Stops (does not retry) on the first 429, and past a call budget of
-// 60 FEC and 120 lda.gov requests: from then on every request answers as a 429 that asks for a longer wait than the app
+// 85 FEC (60 + 25 for the joint committees filed under no candidate, decision 056) and 120 lda.gov requests: from then on every request answers as a 429 that asks for a longer wait than the app
 // holds for, so the source functions give up and say "could not check".
 import { writeFileSync } from "node:fs";
 import { tsImport } from "tsx/esm/api";
 
-const BUDGET = { fec: 60, lda: 120 };
+const BUDGET = { fec: 85, lda: 120 };
+const { companyBySlug } = await tsImport("../lib/money/companies.ts", import.meta.url);
+const anthropic = companyBySlug("anthropic");
+// Only the first spelling is asked: OpenFEC matches employers by words, so "ANTHROPIC" also returns "ANTHROPIC PBC" and "ANTHROPIC, PBC" rows
+// (the other two spellings only repeat those queries and would triple the FEC calls past the budget).
 // Developer tool: the PAC id is passed by hand (the app supplies one only after a person confirms it, decision 055).
 const QUERY = {
   committeeCode: "SSBK",
-  company: { clientName: "Anthropic", clientNames: ["Anthropic", "Anthropic, PBC"], employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" },
+  company: { clientName: anthropic.clientName, clientNames: anthropic.clientNames, employerSpellings: anthropic.employerSpellings.slice(0, 1), pacCommitteeId: "C00946111" },
   since: "2025-01-01",
 };
 // A third-party DRAFT, not authoritative and not audited: compared with, never forced to agree.
@@ -72,6 +76,9 @@ console.log(`  employees ${usd(total("employees"))}; viaJoint ${usd(total("viaJo
 for (const c of r.sharedJointCommittees) console.log(`  shared joint committee ${c.name} ${c.committee_id}: ${usd(c.total)} (${c.rows.length} rows), transfers to ${c.transfersTo.join(", ")}`);
 console.log(`  pac as the PAC filed it ${usd(total("pac"))} vs draft ${usd(REFERENCE.pacTotal)}; received side (cross-check) ${usd(total("pac", (c) => c.receivedSideTotal ?? 0))}`);
 console.log(`  lobbyists (FECA, on or after first named) ${usd(total("lobbyists"))} vs draft ${usd(REFERENCE.lobbyistsTotal)}; before_named ${usd(total("lobbyists", (c) => c.before_named.total))}; otherItems ${usd(total("lobbyists", (c) => add(c.otherItems.map((o) => o.total))))}; near ${usd(total("lobbyists", (c) => add(c.near.map((x) => x.amount))))}; unlinked rows ${total("lobbyists", (c) => c.unlinked.count)}`);
+const u = r.unattributed;
+console.log(`\nJoint committees FEC files under no candidate (apart, credited to no member): ${u.status === "checked" ? `${usd(u.total)} in ${u.rows.length} committee(s)${u.partial ? ", partial" : ""}` : `COULD NOT CHECK: ${u.reason}`}`);
+if (u.status === "checked") for (const c of u.rows) console.log(`  ${c.committeeName} ${c.committeeId} (${c.designation}): ${usd(c.amountUsd)} in ${c.rowCount} rows; unlinked rows ${c.unlinked.count}${c.rows.map((x) => `\n    ${usd(x.amount)} ${x.date} sub_id ${x.sub_id} ${x.pdf_url}`).join("")}`);
 console.log(`\nEmployers as filed: ${r.employersAsFiled.map((e) => `"${e.employer}" x${e.rows}`).join(", ")}`);
 console.log(`Lobbyists named on the company's LD-2 forms: ${r.lobbyistsNamed.length}; client names on those forms: ${[...new Set(r.lobbyistsNamed.flatMap((l) => l.clientNames))].join(" | ")}`);
 console.log(`Near clients (not counted): ${r.nearClients.map((c) => `${c.id} "${c.name}"`).join(", ") || "none"}`);
