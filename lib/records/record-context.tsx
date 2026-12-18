@@ -10,6 +10,8 @@ export type RecordContextValue = {
   onRetry: (source: string) => void;
   /** False on a shared link (shares wave): it replays saved records, so nothing can be fetched again. */
   canRetry?: boolean;
+  /** Reads a bill card again (its Try again when lda.gov was busy): null once drawn, else what to say. Absent on a shared link. */
+  onRefetchCard?: (nodeId: string) => Promise<string | null>;
 };
 
 const RecordContext = createContext<RecordContextValue>({ recordFor: () => null, onRetry: () => {} });

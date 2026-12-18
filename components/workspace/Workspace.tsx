@@ -180,7 +180,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const param = useQuestionParam();
   const question = live.question || param;
   const { failed, onError } = useRenderFailures();
-  const records = useMemo(() => ({ recordFor, onRetry: inv.retry, canRetry: !saved }), [inv.retry, saved]);
+  const records = useMemo(() => ({ recordFor, onRetry: inv.retry, canRetry: !saved, ...(saved ? {} : { onRefetchCard: live.refetchCard }) }), [inv.retry, saved, live.refetchCard]);
   const liveTools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
   const tools = useMemo(() => (savedWebTools ? { ...SAVED_TOOLS, ...savedWebTools.tools } : liveTools), [savedWebTools, liveTools]);
   const drawing = mapStreaming(inv);

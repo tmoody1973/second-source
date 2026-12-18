@@ -10,6 +10,7 @@ import type { RecordRef } from "@/lib/domain";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
 import type { FactRow } from "@/lib/panel/facts";
 import { WordingProvider } from "@/lib/plain/wording-context";
+import { RecordProvider } from "@/lib/records/record-context";
 import { getBill, type CongressBill } from "@/lib/sources/congress";
 import { expectNoAxeViolations } from "./helpers";
 
@@ -201,9 +202,34 @@ describe("BillTimeline", () => {
       expect(note).toMatch(/2 searches/);
       expect(note).toMatch(/5 /);
       expect(note).toMatch(/full count is not known/i);
-      expect(note).toMatch(/open this panel again/i);
+      expect(fig.textContent).toMatch(/Ask the question again to read the rest\./); // no Try again without a way to read again
       expect(fig.textContent).not.toMatch(/Counted from all/);
     }
+  });
+
+  it("lda.gov too busy: Try again reads the bill again (no model call) and says when that failed", async () => {
+    const onRefetchCard = vi.fn(async () => "Could not check. The server did not answer just now. Try again in a moment.");
+    const { container } = render(
+      <RecordProvider value={{ recordFor: () => null, onRetry: vi.fn(), onRefetchCard }}>
+        <WordingProvider value={{ plain: false, bill: true }}>
+          <BillTimeline {...billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy: { read: 300, of: 1770, searches: 1 } }, today: "2026-12-17" })} />
+        </WordingProvider>
+      </RecordProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRefetchCard).toHaveBeenCalledWith("bill:s1367-119");
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toMatch(/^Could not check/);
+    await expectNoAxeViolations(container);
+  });
+
+  it("a shared link has no Try again", () => {
+    render(
+      <RecordProvider value={{ recordFor: () => null, onRetry: vi.fn(), canRetry: false, onRefetchCard: vi.fn() }}>
+        <BillTimeline {...billCard({ nodeId: "bill:s1367-119", result: { status: "none" }, lobbying: { status: "ok", rows: ROWS, searched: SEARCHED, busy: { read: 300, of: 1770, searches: 1 } }, today: "2026-12-17" })} />
+      </RecordProvider>,
+    );
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
   it("lda.gov too busy and nothing read names the bill: never 'no records found'", () => {

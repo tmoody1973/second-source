@@ -4,7 +4,10 @@
 // be read there are no bars, only why: a page-capped list would draw a spike that is not there. When lda.gov was too busy to
 // answer every page, the bars count what was read and a notice says how much was not (decision 032). Dates and counts only:
 // nothing here says what came of the lobbying.
+import { useState } from "react";
 import { ordinal } from "@/lib/bill/words";
+import { useRecordContext } from "@/lib/records/record-context";
+import { billsIn } from "@/lib/sources/lda";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
 import { usePlain } from "@/lib/plain/wording-context";
 import { LABEL, NOTE } from "../style";
@@ -53,7 +56,35 @@ function busyNote(b: Busy, terms: string, plain: boolean): string {
     ...(b.unanswered ? [plain ? `${b.unanswered} searches got no answer` : `${b.unanswered} searches were not answered`] : []),
     ...(b.unchecked ? [plain ? `for ${num(b.unchecked)} groups of forms, later corrections were not checked` : `amendments were not looked up for ${num(b.unchecked)} report groups`] : []),
   ];
-  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}. The counts are of what was read; the full count is not known. Open this panel again to read the rest.`;
+  return `Found by searching lda.gov for ${terms}. ${parts.join("; ")}. The counts are of what was read; the full count is not known.`;
+}
+
+/** The busy card's Try again: reads the bill again (no model call) and the new card replaces this one. */
+function ReadAgain({ bill, congress }: { bill: string; congress: number }) {
+  const { onRefetchCard, canRetry } = useRecordContext();
+  const [state, setState] = useState<{ kind: "idle" } | { kind: "reading" } | { kind: "failed"; message: string }>({ kind: "idle" });
+  const b = billsIn(bill)[0];
+  if (!onRefetchCard || canRetry === false || !b) return <p className="text-[13px] text-bone">Ask the question again to read the rest.</p>;
+  const nodeId = `bill:${b.type}${b.number}-${congress}`;
+  const again = async () => {
+    setState({ kind: "reading" });
+    const failed = await onRefetchCard(nodeId);
+    setState(failed === null ? { kind: "idle" } : { kind: "failed", message: failed });
+  };
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <button
+        type="button"
+        disabled={state.kind === "reading"}
+        onClick={() => void again()}
+        className="min-h-11 rounded-none border-2 border-bone bg-panel px-4 text-sm font-semibold uppercase tracking-[0.06em] text-bone disabled:text-mute focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+      >
+        {state.kind === "reading" ? "Reading again" : "Try again"}
+      </button>
+      {state.kind === "reading" ? <p role="status" className="text-[13px]">Reading every lobbying form that names {bill} again. This can take up to a minute.</p> : null}
+      {state.kind === "failed" ? <p role="alert" className="text-[13px]">{state.message}</p> : null}
+    </div>
+  );
 }
 
 export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bill: string; congress: number }) {
@@ -119,7 +150,10 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
         <p className="text-[13px]">{lobbying.counted === 0 ? (plain ? `None of the forms read so far names ${bill}.` : `No filing read so far names ${bill}.`) : plain ? "None of these forms names a quarter." : "No filing here names a quarter."}</p>
       )}
       {lobbying.busy ? (
-        <p role="note" className="text-[13px] text-bone">{busyNote(lobbying.busy, terms, plain)}</p>
+        <>
+          <p role="note" className="text-[13px] text-bone">{busyNote(lobbying.busy, terms, plain)}</p>
+          <ReadAgain bill={bill} congress={congress} />
+        </>
       ) : (
         <p className={NOTE}>{coverage}</p>
       )}

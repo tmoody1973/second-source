@@ -219,6 +219,23 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     [ask, requestPanel, run],
   );
 
+  /** A bill card read again (its Try again, when lda.gov was too busy): the new card statement replaces the old under the same
+   * name, written in code by /api/bills/card; no model call. Resolves to null when drawn, else what to say. A panel opened
+   * meanwhile keeps its own card. */
+  const refetchCard = useCallback(async (nodeId: string): Promise<string | null> => {
+    const gen = panelGen.current;
+    try {
+      const res = await fetch("/api/bills/card", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodeId }) });
+      const data = (await res.json().catch(() => null)) as { statement?: string; error?: string } | null;
+      if (!res.ok || typeof data?.statement !== "string") return data?.error ?? "Could not check. The server did not answer just now. Try again in a moment.";
+      const text = data.statement;
+      if (gen === panelGen.current) setState((s) => applyEvent(s, { type: "statements", target: "panel", text, by: "app" }));
+      return null;
+    } catch {
+      return "Could not check. The connection failed. Try again in a moment.";
+    }
+  }, []);
+
   /** Draws a saved investigation again, live: taps and panels go on from it (a reload, shares wave). No request is sent. */
   const resume = useCallback((investigationId: string, question: string, segments: readonly Segment[]) => {
     epoch.current += 1;
@@ -254,5 +271,5 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     };
   }, [restore, resume]);
 
-  return { ...state, question, ask, tap, setPerson, retry };
+  return { ...state, question, ask, tap, setPerson, retry, refetchCard };
 }

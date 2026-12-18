@@ -63,7 +63,8 @@ const topicShape = z.object({ topic: z.string().trim().min(2).max(120) });
 const billShape = z.object({ bill: z.string().regex(/^[a-z]+\d+-\d+$/) });
 const NO_STORE = { "content-type": "application/json", "cache-control": "no-store" };
 
-async function paid(req: Request, deps: LearnDeps): Promise<{ cookie: HeadersInit } | Response> {
+/** One reply against the guest's and the network's daily caps (a free source call, no money), or the 429 that says the cap is reached. */
+export async function paid(req: Request, deps: LearnDeps): Promise<{ cookie: HeadersInit } | Response> {
   const g = guestId(deps.cookies);
   const cookie: HeadersInit = g.setCookie ? { "set-cookie": g.setCookie } : {};
   const r = await charge(deps.db, { kind: "guest", id: g.id, network: networkFor(deps.cookies, req.headers, easternDay()) }, "tool");
