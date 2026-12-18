@@ -5,6 +5,7 @@
 import { kindOfPrefix, parseNodeId } from "@/lib/domain";
 import { easternDay } from "@/lib/eastern-day";
 import { billTimelineProps, type BillTimelineProps } from "@/lib/openui/bill-schema";
+import { committeeBoardProps, type CommitteeBoardProps } from "@/lib/openui/committee-board-schema";
 import { literal } from "@/lib/openui/literal";
 import { memberProfile, type MemberProfileProps } from "@/lib/openui/member-schema";
 import { NODE_KIND_DEFAULTS } from "@/lib/openui/prompts";
@@ -170,6 +171,13 @@ export type PlainOptions = {
 const CARD_KEYS = Object.keys(billTimelineProps.shape) as (keyof BillTimelineProps)[];
 const MEMBER_KEYS = Object.keys(memberProfile.shape) as (keyof MemberProfileProps)[];
 const memberCalls = (ms: readonly unknown[]): Lang => new Lang(`[${ms.map((m) => `MemberProfile(${argsOf(MEMBER_KEYS.map((k) => (m as MemberProfileProps)[k]))})`).join(", ")}]`);
+
+const BOARD_KEYS = Object.keys(committeeBoardProps.shape) as (keyof CommitteeBoardProps)[];
+/** `committee_board = CommitteeBoard(...)`: the committee board, every prop in the schema's order, checked against the schema first. */
+export function committeeBoardStatement(props: CommitteeBoardProps): string {
+  const board = committeeBoardProps.parse(props);
+  return `${call("committee_board", "CommitteeBoard", BOARD_KEYS.map((k) => board[k]))}\n`;
+}
 
 /** `bill_card = BillTimeline(...)`, with a MemberProfile per sponsor and co-sponsor (the tap panel and a bill question's first answer). */
 export const billCardStatement = (card: BillTimelineProps): string =>

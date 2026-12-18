@@ -8,6 +8,7 @@ import { EntityPicker } from "@/components/controls/EntityPicker";
 import { Bars } from "@/components/evidence/Bars";
 import { BillTimeline } from "@/components/evidence/BillTimeline";
 import { CareerLine } from "@/components/evidence/CareerLine";
+import { CommitteeBoard } from "@/components/evidence/CommitteeBoard";
 import { CouldNotCheck } from "@/components/evidence/CouldNotCheck";
 import { FilingCard } from "@/components/evidence/FilingCard";
 import { Ledger } from "@/components/evidence/Ledger";
@@ -151,5 +152,7 @@ export const CoverageListSpec = evidence(d.coverageList, (p) => <CoverageList {.
 export const BillTimelineSpec = evidence(d.billTimeline, (p) => <BillTimeline {...p} />);
 /** A member card: drawn only inside the server's bill card (BillTimeline's members), or alone from a server statement. */
 export const MemberProfileSpec = evidence(d.memberProfile, (p) => <MemberProfile {...p} />);
+/** The committee board: drawn only from the server's own statement (lib/panel/statements.ts committeeBoardStatement). */
+export const CommitteeBoardSpec = evidence(d.committeeBoard, (p) => <CommitteeBoard {...p} />);
 
 export const testingUiLibrary = createLibrary({ components: testingComponents, root: "LeadCard" });

@@ -14,8 +14,8 @@ export { literal };
 const LEAD_COMPONENTS = new Set(["LeadCard", "CheckSteps"]);
 /** Figures the server computes (decision 021): the model never writes one of its own, in a panel or a first answer (security I3). */
 const FIGURE_COMPONENTS = new Set(["StatTile", "Bars", "PeerComparison"]);
-/** Components only the server writes (the bill card): one the model writes is dropped wherever it appears. */
-const SERVER_ONLY = new Set(["BillTimeline", "MemberProfile"]);
+/** Components only the server writes (the bill card, the committee board): one the model writes is dropped wherever it appears. */
+const SERVER_ONLY = new Set(["BillTimeline", "MemberProfile", "CommitteeBoard"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const stepLiteral = (s: LeadStep) => ({ id: s.id, question: s.question, state: s.state, settledBy: s.settledBy, resultText: s.resultText, evidenceRefs: s.evidenceRefs });

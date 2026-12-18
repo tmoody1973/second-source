@@ -5,6 +5,7 @@ import { z } from "zod";
 import * as ev from "./evidence-schema";
 import { billTimelineProps } from "./bill-schema";
 import { callSheetProps } from "./call-sheet-schema";
+import { committeeBoardProps } from "./committee-board-schema";
 import { memberProfile as memberProfileProps } from "./member-schema";
 import * as tt from "./testing-schema";
 
@@ -72,8 +73,17 @@ export const memberProfile = def(
   "A member of Congress on a bill: photo, chamber, party, state, committees, official website and accounts, and what they did on the bill.",
   memberProfileProps,
 );
+/**
+ * The committee board: one committee's seats against one company's money records, three columns never added. Written by the
+ * server from records already read (lib/money/board); never offered to the model, and one the model writes is dropped (lib/ask/leads.ts).
+ */
+export const committeeBoard = def(
+  "CommitteeBoard",
+  "A committee's seats against one company's money records: employee gifts, the PAC's gifts and lobbyists' gifts, never added, each figure opening its filings.",
+  committeeBoardProps,
+);
 /** Components only the server writes: the check library accepts them, the prompt library never lists them. */
-export const serverOnlyDefs: readonly Def[] = [billTimeline, memberProfile];
+export const serverOnlyDefs: readonly Def[] = [billTimeline, memberProfile, committeeBoard];
 
 export const testingDefs: readonly Def[] = [leadCard, checkSteps, verdictChip, tierChip, nearMatch, entityPicker];
 

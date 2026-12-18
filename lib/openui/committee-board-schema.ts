@@ -2,6 +2,8 @@
 // server from records already read (lib/money/board); the component is never offered to the model. Three columns, never added:
 // no field here sums one channel with another, and a channel that could not be read has no amount (rule 5). Records and dates
 // only (rule 4): the text says what a filing shows, never why.
+// Every nullable field carries `.default(null)`: OpenUI Lang 1.3.0 reads a null in a required key as an error unless the key's
+// schema has a default, and the renderer drops nulls before parsing; with the default, a null written by the server reads back null.
 import { z } from "zod";
 import { recordRef } from "./evidence-schema";
 
@@ -15,7 +17,7 @@ export const boardSourceRow = z.object({
   ref: recordRef,
   url: z.string().url(),
   amountUsd: usd,
-  date: z.string().nullable(),
+  date: z.string().nullable().default(null),
   /** What the row is, from the record: the receiving committee as filed, or the lobbyist and the payee on the form. */
   label: z.string(),
 });
@@ -58,10 +60,10 @@ export const pacCell = z.discriminatedUnion("kind", [
 export const boardRow = z.object({
   bioguideId,
   name: z.string(),
-  party: z.string().nullable(),
-  state: z.string().nullable(),
+  party: z.string().nullable().default(null),
+  state: z.string().nullable().default(null),
   /** The roster's title on this committee ("Chairman"), if any. */
-  title: z.string().nullable(),
+  title: z.string().nullable().default(null),
   employees: boardCell,
   /** The employee column's second line: gifts to joint committees that transferred only to this member, by their own name and id. */
   viaJoint: z.object({
@@ -82,7 +84,7 @@ export const apartLine = z.object({
   column: ROW_COLUMN,
   kind: z.enum(["memo", "before_named", "other_type"]),
   /** lda.gov's own name for an other item type. */
-  type: z.string().nullable(),
+  type: z.string().nullable().default(null),
   amountUsd: usd,
   rowCount: count,
   sourceRefs: z.array(boardSourceRow),
@@ -98,7 +100,7 @@ export const sharedCommittee = z.object({
   sourceRefs: z.array(boardSourceRow),
   unlinkedRows: count,
   partial,
-  memo: z.object({ amountUsd: usd, rowCount: count, sourceRefs: z.array(boardSourceRow) }).nullable(),
+  memo: z.object({ amountUsd: usd, rowCount: count, sourceRefs: z.array(boardSourceRow) }).nullable().default(null),
 });
 
 export const unattributedCommittee = z.object({
@@ -117,17 +119,17 @@ export const boardDetails = z.object({
   nearClients: z.array(z.object({ id: z.number().int(), name: z.string() })),
   /** Lobbyists' gifts whose form has only the member's last name: for the person to decide, never counted. */
   near: z.array(z.object({
-    bioguideId, name: z.string(), lobbyist: z.string(), why: z.string(), amountUsd: usd, date: z.string().nullable(), ref: recordRef, url: z.string().url().nullable(),
+    bioguideId, name: z.string(), lobbyist: z.string(), why: z.string(), amountUsd: usd, date: z.string().nullable().default(null), ref: recordRef, url: z.string().url().nullable().default(null),
   })),
   /** Rows with no filing link, by member and column (or by shared committee, `bioguideId` null). */
-  unlinked: z.array(z.object({ bioguideId: bioguideId.nullable(), name: z.string(), column: z.enum(["employees", "viaJoint", "pac", "lobbyists", "shared"]), count, refs: z.array(recordRef) })),
+  unlinked: z.array(z.object({ bioguideId: bioguideId.nullable().default(null), name: z.string(), column: z.enum(["employees", "viaJoint", "pac", "lobbyists", "shared"]), count, refs: z.array(recordRef) })),
   unreadLobbyists: z.array(z.object({ id: z.number().int(), name: z.string(), reason: z.string() })),
   /** LD-203 lines since the start date that name no member of this committee: counted, not listed. could_not_check when some
    *  member's lobbyists' gifts were not read or not matched (the count would be wrong); partial when a lobbyist's reports went unread. */
   giftsMatchingNoMember: z.discriminatedUnion("kind", [z.object({ kind: z.literal("checked"), count, partial }), couldNotCheck]),
   /** The PAC's gifts as the receiving committees filed them (their Schedule A): a cross-check only, never added. Null until a
    *  person confirms the PAC. `amountUsd` null: that side could not be read. */
-  pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), amountUsd: usd.nullable() })) }).nullable(),
+  pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), amountUsd: usd.nullable().default(null) })) }).nullable().default(null),
   /** Joint committees FEC links to no member (decision 056), in the closed section: the label and a count, never a sum. */
   unattributed: z.object({
     label: z.string(),
@@ -143,14 +145,14 @@ export const boardDetails = z.object({
 export const pacQuestion = z.object({
   committeeId: z.string(),
   name: z.string(),
-  affiliatedCommitteeName: z.string().nullable(),
+  affiliatedCommitteeName: z.string().nullable().default(null),
   grade: z.enum(["two_sources", "one_source", "name_only", "not_graded"]),
   gradeText: z.string(),
   sources: z.array(z.object({
     source: z.enum(["fec", "ld203"]),
     says: z.enum(["names_it", "does_not_name_it", "could_not_read"]),
     text: z.string(),
-    refs: z.array(z.object({ ref: recordRef, url: z.string().url().nullable() })),
+    refs: z.array(z.object({ ref: recordRef, url: z.string().url().nullable().default(null) })),
   })),
   question: z.string(),
   answer: z.enum(["waiting", "yes", "no"]),
@@ -176,13 +178,13 @@ export const boardLabels = z.object({
 });
 
 export const committeeBoardProps = z.object({
-  committee: z.object({ code: z.string(), name: z.string().nullable() }),
+  committee: z.object({ code: z.string(), name: z.string().nullable().default(null) }),
   company: z.object({ slug: z.string(), label: z.string() }),
   /** YYYY-MM-DD: the earliest gift date read. */
   since: z.string(),
   /** The "Everyone" wording: the same facts in plainer sentences. */
   plain: z.boolean(),
-  columns: z.array(z.object({ key: COLUMN, heading: z.string(), says: z.string(), tag: z.string().nullable() })).length(3),
+  columns: z.array(z.object({ key: COLUMN, heading: z.string(), says: z.string(), tag: z.string().nullable().default(null) })).length(3),
   labels: boardLabels,
   /** Alphabetical by last name; the screen never ranks by dollars on its own. */
   rows: z.array(boardRow),
