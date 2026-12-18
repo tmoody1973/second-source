@@ -1,0 +1,33 @@
+{
+ "results": [
+  {
+   "committee_id": "C00800623",
+   "name": "DAVE MCCORMICK FOR US SENATE",
+   "designation": "A",
+   "committee_type": "S",
+   "candidate_ids": [
+    "S2PA00661"
+   ],
+   "sponsor_candidate_ids": null,
+   "affiliated_committee_name": "TEAM MCCORMICK",
+   "first_file_date": "2022-01-12",
+   "last_file_date": "2026-10-15"
+  },
+  {
+   "committee_id": "C00851980",
+   "name": "FRIENDS OF DAVE MCCORMICK",
+   "designation": "P",
+   "committee_type": "S",
+   "candidate_ids": [
+    "S2PA00661"
+   ],
+   "sponsor_candidate_ids": null,
+   "affiliated_committee_name": "BATTLEGROUND PA",
+   "first_file_date": "2023-10-01",
+   "last_file_date": "2026-10-15"
+  }
+ ],
+ "pagination": {
+  "pages": 1
+ }
+}

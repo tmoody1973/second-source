@@ -354,14 +354,15 @@ export function getJointTransfers(
   );
 }
 
-/** The designations that make a committee the member's (task brief): P principal campaign, J joint fundraising, D leadership
- *  PAC. U (unauthorized) is filed as not the candidate's, so it is left out. */
-const MEMBER_DESIGNATIONS = new Set(["P", "J", "D"]);
+/** The designations that can make a committee the member's: P principal campaign, A authorized by the candidate, J joint
+ *  fundraising, D leadership PAC. U (unauthorized) is filed as not the candidate's, so it is left out. An A committee counts only
+ *  when FEC files it under one of the asked candidate ids (see `isMembers`); decision 055. */
+const MEMBER_DESIGNATIONS = new Set(["P", "A", "J", "D"]);
 
 export type FecCandidateCommittee = {
   committee_id: string;
   name: string;
-  /** P principal campaign, J joint fundraising, D leadership PAC: FEC's own codes (MEMBER_DESIGNATIONS). */
+  /** P principal campaign, A authorized, J joint fundraising, D leadership PAC: FEC's own codes (MEMBER_DESIGNATIONS). */
   designation: string | null;
   committee_type: string | null;
   /** candidate: the committee is filed as the candidate's (P, A, J). sponsor: the candidate is its sponsor (a leadership PAC). */
@@ -402,6 +403,8 @@ export async function getCandidateCommittees(
           if (!id || !MEMBER_DESIGNATIONS.has(str(c.designation) ?? "")) continue;
           const raw = (link === "candidate" ? c.candidate_ids : c.sponsor_candidate_ids) as unknown;
           const ids = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
+          // An A committee is the member's own only when its record names the member's candidate id; a sponsor link is not that.
+          if (c.designation === "A" && (link !== "candidate" || !ids.some((x) => batch.includes(x)))) continue;
           const seen = out.get(id);
           // Found by both lists: the first (the candidate link and its designation) stays; the ids are joined.
           out.set(id, seen

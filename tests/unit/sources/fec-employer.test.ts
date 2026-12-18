@@ -129,13 +129,39 @@ describe("getCandidateCommittees", () => {
     expect(by.C00412791).toMatchObject({ name: "FORWARD TOGETHER PAC", designation: "D", link: "sponsor", candidate_ids: ["S6VA00093"] });
   });
 
-  it("leaves out unauthorized (U) committees: only P, J and D are the member's (ALSOPAC is U, recorded 2026-12-18)", async () => {
+  it("leaves out unauthorized (U) committees: only P, A, J and D can be the member's (ALSOPAC is U, recorded 2026-12-18)", async () => {
     const r = await getCandidateCommittees(["S4MD00327"], 2026, {
       fetchImpl: (async (u: URL) =>
         json(new URL(String(u)).searchParams.has("sponsor_candidate_id") ? fx("committees-by-sponsor-S4MD00327-2026.json") : JSON.stringify({ results: [], pagination: { pages: 1 } }))) as typeof fetch,
     });
     if (r.status !== "ok") throw new Error("expected ok");
     expect(r.rows.map((c) => [c.committee_id, c.designation])).toEqual([["C00944017", "D"]]);
+  });
+
+  it("keeps an authorized (A) committee FEC files under the member's own candidate id (McCormick's C00800623, recorded 2026-12-18)", async () => {
+    const r = await getCandidateCommittees(["S2PA00661"], 2026, {
+      fetchImpl: (async (u: URL) =>
+        json(new URL(String(u)).searchParams.has("sponsor_candidate_id") ? JSON.stringify({ results: [], pagination: { pages: 1 } }) : fx("committees-by-candidate-S2PA00661-2026.json"))) as typeof fetch,
+    });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows.map((c) => [c.committee_id, c.designation, c.link, c.candidate_ids])).toEqual([
+      ["C00800623", "A", "candidate", ["S2PA00661"]],
+      ["C00851980", "P", "candidate", ["S2PA00661"]],
+    ]);
+  });
+
+  it("leaves out an A committee that is not the member's own: found only by sponsor, or its record names another candidate", async () => {
+    // Built in memory from the recorded McCormick A row; no such committee was found live (decision 055).
+    const a = (JSON.parse(fx("committees-by-candidate-S2PA00661-2026.json")) as { results: Record<string, unknown>[] }).results[0]!;
+    const empty = JSON.stringify({ results: [], pagination: { pages: 1 } });
+    const sponsored = JSON.stringify({ results: [{ ...a, committee_id: "C00000001", candidate_ids: [], sponsor_candidate_ids: ["S2PA00661"] }], pagination: { pages: 1 } });
+    const other = JSON.stringify({ results: [{ ...a, committee_id: "C00000002", candidate_ids: ["S0ZZ00000"] }], pagination: { pages: 1 } });
+    for (const [bySponsor, byCandidate] of [[sponsored, empty], [empty, other]] as const) {
+      const r = await getCandidateCommittees(["S2PA00661"], 2026, {
+        fetchImpl: (async (u: URL) => json(new URL(String(u)).searchParams.has("sponsor_candidate_id") ? bySponsor : byCandidate)) as typeof fetch,
+      });
+      expect(r.status).toBe("none");
+    }
   });
 
   it("a committee both lists return keeps its candidate link and designation, and gains the sponsor ids", async () => {

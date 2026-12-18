@@ -182,7 +182,7 @@ async function readPac({ q, d, periods }: Ctx, pacId: string) {
  *  own reports. A joint committee already among the members' committees was read with them and is not read again. */
 async function readJoint({ q, d, periods }: Ctx, comms: ReadonlyMap<string, FecCandidateCommittee>) {
   const jfcs: Jfcs = new Map(); // joint committee id -> its name as filed, the committee ids it transferred to
-  const principal = [...comms.values()].filter((c) => c.designation === "P").map((c) => c.committee_id);
+  const principal = [...comms.values()].filter((c) => c.designation === "P" || c.designation === "A").map((c) => c.committee_id);
   if (principal.length === 0) return { transfers: null, gifts: null, jfcs };
   const transfers = await d.getJointTransfers({ committeeIds: principal, twoYearPeriods: periods, minDate: q.since });
   for (const t of transfers.rows) {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { committeeMoney, recipientTier, twoYearPeriodsSince, type MoneyDeps } from "@/lib/money/committee-money";
-import { getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, type FecCandidateCommittee } from "@/lib/sources/fec";
+import { getCandidateCommittees, getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, type FecCandidateCommittee } from "@/lib/sources/fec";
 import { getContributionsByLobbyist, type ClientLobbyist, type LdaContributionItem } from "@/lib/sources/lda";
 import { resetHttpState } from "@/lib/sources/http";
 import type { Legislator } from "@/lib/sources/legislators";
@@ -147,6 +147,39 @@ describe("committeeMoney", () => {
     expect(w.employees.total).toBe(w.employees.rows.reduce((s, x) => s + x.amount, 0));
     expect(w.employees.rows.every((x) => x.pdf_url?.startsWith("https://docquery.fec.gov/"))).toBe(true);
     expect(r.employersAsFiled.map((e) => e.employer)).toEqual(["ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC, PBC"]);
+  });
+
+  it("an A committee FEC files under the member's candidate id is read in the employee channel; one that is not his own is never asked", async () => {
+    const MCCORMICK: Legislator = { bioguide: "M001243", fec: ["S2PA00661"], name: "David McCormick", first: "David", last: "McCormick", party: "Republican", state: "PA", chamber: "sen", appointed: false };
+    const empty = JSON.stringify({ results: [], pagination: { pages: 1 } });
+    const real = JSON.parse(fx("fec/committees-by-candidate-S2PA00661-2026.json")) as { results: Record<string, unknown>[] };
+    // In memory on a recorded row (marked): a second A committee that only names the member as its sponsor, so it is not his own.
+    const notOwn = { ...real.results[0]!, committee_id: "C00000001", candidate_ids: [], sponsor_candidate_ids: ["S2PA00661"] };
+    const asked: string[] = [];
+    // The recorded Warner rows, relabelled in memory to the A committee so the real function keeps them (marked).
+    const rows = (JSON.parse(fx("fec/schedule-a-employer-anthropic-C00438713.json")) as { results: Record<string, unknown>[] }).results
+      .map((x) => ({ ...x, committee_id: "C00800623", committee: { name: "DAVE MCCORMICK FOR US SENATE" } }));
+    const r = await committeeMoney(Q, deps({
+      members: () => [{ bioguide: "M001243", title: null }],
+      legislator: async () => MCCORMICK,
+      getCandidateCommittees: (ids, cycle) => getCandidateCommittees(ids, cycle, {
+        fetchImpl: (async (u: URL) => json(new URL(String(u)).searchParams.has("sponsor_candidate_id")
+          ? JSON.stringify({ results: [notOwn], pagination: { pages: 1 } }) : JSON.stringify({ ...real, results: real.results }))) as typeof fetch,
+      }),
+      getEmployerGifts: (q) => getEmployerGifts(q, {
+        fetchImpl: once((async (u: URL) => {
+          const ids = new URL(String(u)).searchParams.getAll("committee_id");
+          asked.push(...ids);
+          return json(ids.includes("C00800623") ? JSON.stringify({ results: rows, pagination: { last_indexes: null } }) : empty);
+        }) as unknown as typeof fetch),
+      }),
+    }));
+    const m = r.members[0]!;
+    expect(m.committees.map((c) => [c.committee_id, c.designation])).toEqual([["C00800623", "A"], ["C00851980", "P"]]);
+    if (m.employees.status !== "checked") throw new Error("expected checked");
+    expect(m.employees.rows.length).toBeGreaterThan(0);
+    expect(m.employees.rows.every((x) => x.committee_id === "C00800623")).toBe(true);
+    expect(asked).not.toContain("C00000001");
   });
 
   it("zero only when the source answered: an unread committee makes that senator's channel could-not-check", async () => {
