@@ -68,6 +68,9 @@ export type FecReceipt = {
   entity_type: string | null;
   /** "X" marks a memo line: it explains another line (a joint fundraising committee's transfer), it is not a gift of its own. */
   memo_code: string | null;
+  /** When the giver is a committee: its FEC designation as FEC files it ("J" joint fundraising), read from the row's own
+   *  contributor record. Absent on rows read before this field existed. */
+  contributor_designation?: string | null;
   amount: number;
   date: string | null;
   filing_form: string | null;
@@ -76,7 +79,7 @@ export type FecReceipt = {
   pdf_url: string | null;
 };
 
-type RawReceipt = Record<string, unknown> & { committee?: { name?: string } | null };
+type RawReceipt = Record<string, unknown> & { committee?: { name?: string } | null; contributor?: { designation?: unknown } | null };
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /** Null for a row that cannot be cited or summed (no ids, or no numeric amount): it is dropped, never guessed. */
@@ -97,6 +100,7 @@ function toReceipt(r: RawReceipt): FecReceipt | null {
     contributor_occupation: str(r.contributor_occupation),
     entity_type: str(r.entity_type),
     memo_code: str(r.memo_code),
+    contributor_designation: str(r.contributor?.designation),
     amount,
     date: str(r.contribution_receipt_date),
     filing_form: form,
@@ -162,6 +166,10 @@ type SchedA = {
   /** OpenFEC matches this as words, not as the exact string: "ANTHROPIC" also returns "ANTHROPIC PBC" (checked live 2026-12-18). */
   contributorEmployer?: string;
   individualsOnly?: boolean;
+  /** is_individual=false: rows from committees only. */
+  committeesOnly?: boolean;
+  /** FEC's line code, "F3-12" for transfers in from authorized and joint committees. */
+  lineNumber?: string;
   twoYearPeriod: number;
   minAmount?: number;
   /** Earliest contribution date, YYYY-MM-DD. */
@@ -174,6 +182,8 @@ function scheduleA(q: SchedA, opts: { maxPages?: number } & HttpOpts): Promise<S
   if (q.contributorId) params.push(["contributor_id", q.contributorId]);
   if (q.contributorEmployer) params.push(["contributor_employer", q.contributorEmployer]);
   if (q.individualsOnly) params.push(["is_individual", "true"]);
+  if (q.committeesOnly) params.push(["is_individual", "false"]);
+  if (q.lineNumber) params.push(["line_number", q.lineNumber]);
   if (q.minDate) params.push(["min_date", q.minDate]);
   params.push(["two_year_transaction_period", String(q.twoYearPeriod)]);
   if (q.minAmount !== undefined) params.push(["min_amount", String(q.minAmount)]);
@@ -251,12 +261,10 @@ export async function getContributionsFrom(
 /** `xs` in runs of at most `n`. */
 const chunks = <T>(xs: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
-export type EmployerGifts = {
-  /** Individuals' gifts on the asked committees' own reports, once each (by sub_id). Memo lines included, marked by memo_code. */
+/** What a read over many committees found, committee by committee. */
+export type BatchedRead = {
+  /** Rows on the asked committees' own reports, once each (by sub_id). */
   rows: readonly FecReceipt[];
-  /** Every employer string the rows carry, as filed, with how many rows carry it: OpenFEC's employer match is by words, so a
-   *  look-alike employer can come back too, and the person sees each spelling rather than one merged name. */
-  employersAsFiled: readonly { employer: string; rows: number }[];
   /** Committees whose every query answered in full. */
   checked: readonly string[];
   /** Committees whose rows stopped at the page cap with more left: a partial list. */
@@ -266,49 +274,84 @@ export type EmployerGifts = {
   fetchedAt: string;
 };
 
-/**
- * Individuals' gifts to these committees where the giver's filed employer matches one of `employers` (Schedule A, OpenFEC).
- * Asked per employer spelling, per two-year period, per run of at most 10 committee ids. A row is kept only when it sits on
- * one of the asked committees' reports and is an individual's: a conduit's own copy (ActBlue, WinRed) is never counted twice.
- */
-export async function getEmployerGifts(
-  q: { committeeIds: readonly string[]; employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string },
-  opts: { maxPages?: number } & HttpOpts = {},
-): Promise<EmployerGifts> {
-  const asked = new Set(q.committeeIds);
+/** Runs `queries` for each run of at most 10 of `committeeIds`, keeping the rows `keep` accepts that sit on an asked committee. */
+async function batchedA(
+  committeeIds: readonly string[],
+  queries: (batch: readonly string[]) => SchedA[],
+  keep: (r: FecReceipt) => boolean,
+  opts: { maxPages?: number } & HttpOpts,
+): Promise<BatchedRead> {
+  const asked = new Set(committeeIds);
   const seen = new Map<string, FecReceipt>();
   const truncated = new Set<string>();
   const unchecked: { committeeIds: readonly string[]; reason: CouldNotCheck }[] = [];
   const failed = new Set<string>();
   let fetchedAt = "";
   for (const batch of chunks([...asked], MAX_COMMITTEES)) {
-    for (const employer of q.employers) {
-      for (const twoYearPeriod of q.twoYearPeriods) {
-        // ponytail: one query at a time; OpenFEC's per-minute limit is the ceiling, not our concurrency.
-        const r = await scheduleA({ committeeIds: batch, contributorEmployer: employer, individualsOnly: true, twoYearPeriod, minDate: q.minDate }, opts);
-        if (r.status === "could_not_check") {
-          if (!batch.some((id) => failed.has(id))) unchecked.push({ committeeIds: batch, reason: r });
-          batch.forEach((id) => failed.add(id));
-          continue;
-        }
-        fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
-        if (r.status === "none") continue;
-        if (r.truncated) batch.forEach((id) => truncated.add(id));
-        for (const row of r.rows) if (asked.has(row.committee_id) && row.entity_type === "IND") seen.set(row.sub_id, row);
+    for (const q of queries(batch)) {
+      // ponytail: one query at a time; OpenFEC's per-minute limit is the ceiling, not our concurrency.
+      const r = await scheduleA(q, opts);
+      if (r.status === "could_not_check") {
+        if (!batch.some((id) => failed.has(id))) unchecked.push({ committeeIds: batch, reason: r });
+        batch.forEach((id) => failed.add(id));
+        continue;
       }
+      fetchedAt = r.fetchedAt > fetchedAt ? r.fetchedAt : fetchedAt;
+      if (r.status === "none") continue;
+      if (r.truncated) batch.forEach((id) => truncated.add(id));
+      for (const row of r.rows) if (asked.has(row.committee_id) && keep(row)) seen.set(row.sub_id, row);
     }
   }
-  const rows = [...seen.values()];
-  const spellings = new Map<string, number>();
-  for (const r of rows) if (r.contributor_employer) spellings.set(r.contributor_employer, (spellings.get(r.contributor_employer) ?? 0) + 1);
   return {
-    rows,
-    employersAsFiled: [...spellings].map(([employer, n]) => ({ employer, rows: n })).sort((a, b) => a.employer.localeCompare(b.employer)),
+    rows: [...seen.values()],
     checked: [...asked].filter((id) => !failed.has(id) && !truncated.has(id)),
     truncated: [...truncated].filter((id) => !failed.has(id)),
     unchecked,
     fetchedAt: fetchedAt || new Date().toISOString(),
   };
+}
+
+export type EmployerGifts = BatchedRead & {
+  /** Every employer string the rows carry, as filed, with how many rows carry it: OpenFEC's employer match is by words, so a
+   *  look-alike employer can come back too, and the person sees each spelling rather than one merged name. */
+  employersAsFiled: readonly { employer: string; rows: number }[];
+};
+
+/**
+ * Individuals' gifts to these committees where the giver's filed employer matches one of `employers` (Schedule A, OpenFEC).
+ * Asked per employer spelling, per two-year period, per run of at most 10 committee ids. A row is kept only when it sits on
+ * one of the asked committees' reports and is an individual's: a conduit's own copy (ActBlue, WinRed) is never counted twice.
+ * Memo lines are included, marked by memo_code.
+ */
+export async function getEmployerGifts(
+  q: { committeeIds: readonly string[]; employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string },
+  opts: { maxPages?: number } & HttpOpts = {},
+): Promise<EmployerGifts> {
+  const read = await batchedA(
+    q.committeeIds,
+    (batch) => q.employers.flatMap((employer) => q.twoYearPeriods.map((twoYearPeriod) => ({ committeeIds: batch, contributorEmployer: employer, individualsOnly: true, twoYearPeriod, minDate: q.minDate }))),
+    (row) => row.entity_type === "IND",
+    opts,
+  );
+  const spellings = new Map<string, number>();
+  for (const r of read.rows) if (r.contributor_employer) spellings.set(r.contributor_employer, (spellings.get(r.contributor_employer) ?? 0) + 1);
+  return { ...read, employersAsFiled: [...spellings].map(([employer, rows]) => ({ employer, rows })).sort((a, b) => a.employer.localeCompare(b.employer)) };
+}
+
+/**
+ * Transfers in from joint fundraising committees on these committees' own reports (Schedule A line 12, givers that are
+ * committees). A row is kept only when the giver's own FEC record is designated J, by FEC's id, and it is not a memo line.
+ */
+export function getJointTransfers(
+  q: { committeeIds: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string },
+  opts: { maxPages?: number } & HttpOpts = {},
+): Promise<BatchedRead> {
+  return batchedA(
+    q.committeeIds,
+    (batch) => q.twoYearPeriods.map((twoYearPeriod) => ({ committeeIds: batch, committeesOnly: true, lineNumber: "F3-12", twoYearPeriod, minDate: q.minDate })),
+    (row) => row.memo_code !== "X" && row.contributor_id !== null && row.contributor_designation === "J",
+    opts,
+  );
 }
 
 /** The designations that make a committee the member's (task brief): P principal campaign, J joint fundraising, D leadership
