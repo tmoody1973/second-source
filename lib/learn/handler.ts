@@ -51,8 +51,8 @@ export type TopicBill = {
   latest: string | null;
   sponsor: string | null;
   url: string;
-  /** Where the topic's words were found; "near": a title spelled close to the topic, not the same; "meaning": titles close to
-   * the topic in meaning that do not hold its words. */
+  /** Where the topic's words were found; "near": a title spelled close to the topic, not the same; "meaning": found by the
+   * meaning of its titles, not by a word match. */
   matched: "title" | "text" | "near" | "meaning";
   congress: number;
   /** "Public Law 117-167" when the bill became law (known for loaded titles only). */

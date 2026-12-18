@@ -121,6 +121,38 @@ describe("both wordings", () => {
     expect(screen.getByText(/^Another word form in a title \(“CHIP” for “chips”\): Health Extenders/)).toBeTruthy();
   });
 
+  // Decision 052: a bill found by meaning says so, and never claims what its titles hold; a meaning search that did not answer is
+  // said, and never turned into "no bill is close in meaning".
+  it("a bill found by meaning says so, in both wordings; the intro says meaning was searched", async () => {
+    const { ActPicker } = await import("@/components/workspace/ActPicker");
+    const tiktok: BillSearch = {
+      status: "ok", phrase: "TikTok ban", words: ["tiktok", "ban"], meaning: "checked",
+      bills: [{ id: "hr7521-118", congress: 118, type: "hr", number: 7521, label: "H.R. 7521", title: "Protecting Americans from Foreign Adversary Controlled Applications Act", matchedTitle: null, match: "meaning", law: null, latest: null, sponsor: null, url: "https://www.congress.gov/bill/118th-congress/house-bill/7521", related: [] }],
+    };
+    const props = { current: 119, onPick: vi.fn(), onAsIs: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn() };
+    const { rerender } = render(<ActPicker {...props} plain pick={{ kind: "found", question: "q", phrase: "TikTok ban", result: tiktok }} />);
+    expect(screen.getByText(/^Found by meaning: its titles are close to what you typed, not matched word for word/)).toBeTruthy();
+    expect(screen.getByText(/or are close to it in meaning/)).toBeTruthy();
+    rerender(<ActPicker {...props} plain={false} pick={{ kind: "found", question: "q", phrase: "TikTok ban", result: tiktok }} />);
+    expect(screen.getByText(/^Meaning match \(title embedding\), not a title word match/)).toBeTruthy();
+  });
+
+  it("when the meaning search did not answer, says only the title words were checked, found or not", async () => {
+    const { ActPicker } = await import("@/components/workspace/ActPicker");
+    const props = { current: 119, onPick: vi.fn(), onAsIs: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn(), plain: true };
+    const found: BillSearch = CHIPS.status === "ok" ? { ...CHIPS, meaning: "unavailable" } : CHIPS;
+    const { rerender } = render(<ActPicker {...props} pick={{ kind: "found", question: "q", phrase: "chips", result: found }} />);
+    expect(screen.getByText(/The search by meaning did not answer just now, so only the words in bill titles were checked/)).toBeTruthy();
+    const none: BillSearch = { status: "none", phrase: "zzqx act", words: ["zzqx"], missing: ["zzqx"], meaning: "unavailable" };
+    rerender(<ActPicker {...props} pick={{ kind: "found", question: "q", phrase: "zzqx act", result: none }} />);
+    expect(screen.getByText(/The search by meaning did not answer just now/)).toBeTruthy();
+    expect(screen.queryByText(/close to it in meaning/)).toBeNull();
+    const checked: BillSearch = { ...none, meaning: "checked" };
+    rerender(<ActPicker {...props} pick={{ kind: "found", question: "q", phrase: "zzqx act", result: checked }} />);
+    expect(screen.getByText(/no bill’s titles are close to it in meaning/)).toBeTruthy();
+    expect(screen.queryByText(/did not answer/)).toBeNull();
+  });
+
   it("Escape cancels", async () => {
     const { ActPicker } = await import("@/components/workspace/ActPicker");
     const onCancel = vi.fn();

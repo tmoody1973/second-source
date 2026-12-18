@@ -65,7 +65,7 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
         {answer.bills.map((b) => (
           <li key={b.id} className="flex flex-col gap-2 border-2 border-bone bg-panel p-4">
             <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em]">
-              {b.label} · {ordinal(b.congress)} Congress · {b.matched === "near" ? "near match: a title spelled close to this, not the same" : b.matched === "meaning" ? "close in meaning: its titles do not hold these words" : `found in its ${b.matched}`}
+              {b.label} · {ordinal(b.congress)} Congress · {b.matched === "near" ? "near match: a title spelled close to this, not the same" : b.matched === "meaning" ? "found by meaning: its titles are close to these, not matched word for word" : `found in its ${b.matched}`}
             </p>
             {b.law ? <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-coral">Became law: {b.law}</p> : null}
             <h3 className="m-0 text-[15px] font-semibold leading-snug">{b.title}</h3>

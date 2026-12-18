@@ -26,7 +26,7 @@ const MATCH: Record<Exclude<BillMatch, "word_forms">, { plain: string; official:
   spread: { plain: "Every word you typed is in its titles, though not all in one", official: "All words, across its titles" },
   some_words: { plain: "Some of the words you typed are in its titles", official: "Some words in its titles" },
   near: { plain: "Near match: a title is spelled close to what you typed, not the same", official: "Near match (similar spelling), not a title match" },
-  meaning: { plain: "Close in meaning to what you typed: its titles do not hold those words", official: "Meaning match (title embedding), not a title word match" },
+  meaning: { plain: "Found by meaning: its titles are close to what you typed, not matched word for word", official: "Meaning match (title embedding), not a title word match" },
 };
 
 /** The match, said plainly: a word held only in another form names the form ("CHIP", another form of "chips"; Job C). */

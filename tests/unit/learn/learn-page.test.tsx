@@ -89,6 +89,25 @@ describe("Type any topic", () => {
     await waitFor(() => expect(h2().textContent).toBe("S. 1367: the NO FAKES Act of 2025")); // no bills listed: the story is back
   });
 
+  // Decision 052: the topic search also searches bill titles by meaning; what it found by meaning, and a meaning search that did
+  // not answer, are both said plainly.
+  it("a bill found by meaning is labelled so; a meaning search that did not answer is said, never read as none", async () => {
+    const byMeaning: TopicAnswer = {
+      status: "ok", words: ["tiktok", "ban"], congress: null, unread: 0, meaning: "checked",
+      bills: [{ id: "hr7521-118", label: "H.R. 7521", title: "Protecting Americans from Foreign Adversary Controlled Applications Act", latest: null, sponsor: null, url: "https://www.congress.gov/bill/118th-congress/house-bill/7521", matched: "meaning", congress: 118, law: null }],
+    };
+    const answers = [reply(byMeaning), reply({ status: "none", words: ["zzqx"], congress: 119, titlesFrom: 117, meaning: "unavailable" }), reply({ status: "none", words: ["zzqx"], congress: 119, titlesFrom: 117, meaning: "checked" })];
+    vi.stubGlobal("fetch", vi.fn(async () => answers.shift()!));
+    render(<LearnPage initial={story} initialLabel="S. 1367" />);
+    typeTopic("TikTok ban");
+    expect(await screen.findByText(/found by meaning: its titles are close to these, not matched word for word/)).toBeTruthy();
+    typeTopic("zzqx");
+    expect(await screen.findByText(/The search by meaning did not answer just now, so only the words in bill titles were checked/)).toBeTruthy();
+    expect(screen.queryByText(/close to them in meaning/)).toBeNull();
+    typeTopic("zzqx");
+    expect(await screen.findByText(/no bill's titles are close to them in meaning/)).toBeTruthy();
+  });
+
   it("Back to the walkthrough puts the story on screen back, as it was (Task 30b, h)", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => reply(OK)));
     render(<LearnPage initial={story} initialLabel="S. 1367" />);
