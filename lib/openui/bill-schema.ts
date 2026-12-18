@@ -70,7 +70,8 @@ export const billTimelineProps = z.object({
   track: billTrackProps.optional(),
   /**
    * Every lobbying form on record that names the bill in its Congress, counted by the quarter each covers; or, when the whole
-   * set could not be read, why there are no bars. A cut or partial list is never charted.
+   * set could not be read, why there are no bars. A page-capped list is never charted; one lda.gov was too busy to finish is
+   * charted from what was read, with `busy` saying how much was not.
    */
   lobbying: z
     .union([
@@ -84,6 +85,15 @@ export const billTimelineProps = z.object({
         searched: z.array(z.string()),
         /** Of those, the forms the app already held from other searches, which the bill search did not return. */
         alsoHeld: z.number().int().min(1).optional(),
+        /** lda.gov was too busy to answer every page: the bars count what was read, and say how much was not. */
+        busy: z
+          .object({
+            read: z.number().int().min(0).optional(),
+            of: z.number().int().min(0).optional(),
+            unanswered: z.number().int().min(1).optional(),
+            unchecked: z.number().int().min(1).optional(),
+          })
+          .optional(),
       }),
       z.object({
         /** lda.gov did not answer, asked us to wait, had more than one search reads, the count ran past the card's wait, or it is running now (a first answer streams the card before the count lands). */

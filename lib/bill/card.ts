@@ -15,9 +15,14 @@ export type BillResult =
   | { readonly status: "none" }
   | { readonly status: "could_not_check" };
 
-/** Every filing on record that names the bill in its Congress, as rows; or why they were not counted. Never a cut list. */
+/** What lda.gov did not answer when it was busy: search results read of those listed, searches with no answer, and report
+ * groups whose later amendments could not be looked up. Present only when some were not read. */
+export type BusyRead = { readonly read?: number; readonly of?: number; readonly unanswered?: number; readonly unchecked?: number };
+
+/** Every filing on record that names the bill in its Congress, as rows; or why they were not counted. Never a page-capped list.
+ * `busy`: lda.gov was too busy to answer every page, so the rows are what was read, and the card says so. */
 export type BillLobbying =
-  | { readonly status: "ok"; readonly rows: readonly FactRow[]; /** The phrases lda.gov was searched for. */ readonly searched: readonly string[]; /** Filings the app already held that name the bill, which that search did not return. */ readonly alsoHeld?: number }
+  | { readonly status: "ok"; readonly rows: readonly FactRow[]; /** The phrases lda.gov was searched for. */ readonly searched: readonly string[]; /** Filings the app already held that name the bill, which that search did not return. */ readonly alsoHeld?: number; readonly busy?: BusyRead }
   | { readonly status: "not_counted"; readonly reason: "could_not_check" | "rate_limited" | "partial" | "late" | "counting"; readonly retryAfterSec?: number };
 
 const MAX_EXCERPT = 320;
@@ -102,7 +107,7 @@ function quarters(l: BillLobbying): NonNullable<BillTimelineProps["lobbying"]> {
     by.set(r.periodKey, { label: r.period, count: (by.get(r.periodKey)?.count ?? 0) + 1 });
   }
   const counted = [...by.entries()].sort(([a], [b]) => a - b).map(([, q]) => q);
-  return { quarters: counted, noQuarter: l.rows.filter((r) => r.periodKey === null || r.period === null).length, counted: l.rows.length, searched: [...l.searched], ...(l.alsoHeld ? { alsoHeld: l.alsoHeld } : {}) };
+  return { quarters: counted, noQuarter: l.rows.filter((r) => r.periodKey === null || r.period === null).length, counted: l.rows.length, searched: [...l.searched], ...(l.alsoHeld ? { alsoHeld: l.alsoHeld } : {}), ...(l.busy ? { busy: { ...l.busy } } : {}) };
 }
 
 export type BillCardInput = {

@@ -31,7 +31,7 @@ beforeAll(async () => {
 const fx = JSON.parse(readFileSync("tests/fixtures/congress/s2455-119.json", "utf8")) as { bill: { bill: Record<string, unknown> } };
 const TRAIN: CongressBill = {
   congress: 119, type: "S", number: "2455", title: "TRAIN Act", introducedDate: "2025-07-24", originChamber: "Senate",
-  legislationUrl: String(fx.bill.bill.legislationUrl), sponsors: [], cosponsors: [], committees: [], actions: [], latestAction: null, summaries: [], laws: [],
+  legislationUrl: String(fx.bill.bill.legislationUrl), sponsors: [], cosponsors: [], committees: [], actions: [], latestAction: null, summaries: [], laws: [], titles: ["TRAIN Act"],
 };
 const sources = (getBill: ToolSources["getBill"], searchFilings: ToolSources["searchFilings"] = async () => ({ status: "none", fetchedAt: "x" })): ToolSources => ({
   searchFilings, getFiling: async () => ({ status: "none", fetchedAt: "x" }), getBill, getReceipts: async () => ({ status: "none", fetchedAt: "x" }),
@@ -93,6 +93,28 @@ describe("billLoader", () => {
     const cut = async () => ({ status: "ok" as const, rows: [filing(1, 2026, 3)], fetchedAt: "x", truncated: { fetched: 500, reason: "page_cap" as const } });
     const r = await billLoader({ db, sources: sources(bill("1368"), cut) })("bill:s1368-119");
     expect(r?.lobbying).toEqual({ status: "not_counted", reason: "partial" });
+  });
+
+  // The CHIPS run (2026-12-17): lda.gov was too busy to answer every page. What was read is counted, and the card says how much
+  // was not; it never reads as the whole count.
+  it("lda.gov too busy to finish: counted from what was read, with how much was not", async () => {
+    const part = async () => ({ status: "ok" as const, rows: [filing(1, 2026, 3, 1377), filing(2, 2026, 4, 1377)], fetchedAt: "x", truncated: { fetched: 2, reason: "source_busy" as const, read: 50, of: 508 } });
+    const r = await billLoader({ db, sources: sources(bill("1377"), part) })("bill:s1377-119");
+    expect(r?.lobbying).toMatchObject({ status: "ok", busy: { read: 400, of: 4064 } }); // 8 searches, each read 50 of 508
+    if (r?.lobbying.status !== "ok") return;
+    expect(r.lobbying.rows).toHaveLength(2);
+  });
+
+  it("the title read again when a cached record predates titles, so the count checks the number against every title", async () => {
+    let calls = 0;
+    const old = { ...TRAIN, number: "1378" };
+    delete (old as { titles?: unknown }).titles;
+    const first = billLoader({ db, sources: sources(async () => (calls++, { status: "ok", rows: [old], fetchedAt: "2026-12-17T10:00:00.000Z" })) });
+    await first("bill:s1378-119");
+    const before = calls;
+    const again = billLoader({ db, sources: sources(async () => (calls++, { status: "ok", rows: [{ ...old, titles: ["TRAIN Act"] }], fetchedAt: "2026-12-17T11:00:00.000Z" })) });
+    expect((await again("bill:s1378-119"))?.bill).toMatchObject({ status: "ok", bill: { titles: ["TRAIN Act"] } });
+    expect(calls).toBe(before + 1);
   });
 
   it("lda.gov asked us to wait, or did not answer: not counted, with the wait when it gave one", async () => {

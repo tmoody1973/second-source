@@ -1,7 +1,8 @@
 "use client";
 // Every lobbying form on record that names the bill in its Congress, counted in code by the quarter each covers
 // (lib/bill/card.ts, lib/bill/load.ts). Each count is written out; the column is only its picture. When the whole set could not
-// be read there are no bars, only why: a cut or partial list would draw a spike that is not there. Dates and counts only:
+// be read there are no bars, only why: a page-capped list would draw a spike that is not there. When lda.gov was too busy to
+// answer every page, the bars count what was read and a notice says how much was not (decision 032). Dates and counts only:
 // nothing here says what came of the lobbying.
 import { ordinal } from "@/lib/bill/words";
 import type { BillTimelineProps } from "@/lib/openui/bill-schema";
@@ -35,6 +36,18 @@ function whyNot(l: NotCounted, bill: string, plain: boolean): string {
   }
 }
 
+type Busy = NonNullable<Extract<Lobbying, { counted: number }>["busy"]>;
+const num = (n: number): string => n.toLocaleString("en-US");
+
+/** lda.gov was too busy to answer every page (the CHIPS run, 2026-12-17): what was read, what was not, and that the full count
+ * is not known. Never worded as the whole record. */
+function busyNote(b: Busy, bill: string, terms: string, plain: boolean): string {
+  const read = b.read !== undefined && b.of !== undefined ? (plain ? `The app read ${num(b.read)} of ${num(b.of)} search results` : `Read ${num(b.read)} of ${num(b.of)} search results`) : plain ? "The app read part of the search results" : "Read part of the search results";
+  const searches = b.unanswered ? (plain ? `; ${b.unanswered} searches got no answer` : `; ${b.unanswered} searches were not answered`) : "";
+  const amended = b.unchecked ? (plain ? `; for ${b.unchecked} groups of forms, later corrections were not checked` : `; amendments were not looked up for ${b.unchecked} report groups`) : "";
+  return `${read} for ${terms} before lda.gov was busy${searches}${amended}. The counts are of what was read; the full count is not known. Open this panel again to read the rest.`;
+}
+
 export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bill: string; congress: number }) {
   const plain = usePlain();
   const caption = plain ? `Lobbying forms that name ${bill}, by three months covered` : `Lobbying filings listing ${bill}, per quarter`;
@@ -56,7 +69,7 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
       </figure>
     );
   }
-  if (lobbying.counted === 0) {
+  if (lobbying.counted === 0 && !lobbying.busy) {
     return (
       <figure className="flex flex-col gap-2">
         <figcaption className={LABEL}>{caption}</figcaption>
@@ -67,7 +80,9 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
   const max = Math.max(1, ...lobbying.quarters.map((q) => q.count));
   const held = lobbying.alsoHeld ? (plain ? `, and ${forms(lobbying.alsoHeld)} the app already had from other searches` : `, plus ${lobbying.alsoHeld} already held from other searches`) : "";
   const terms = `${lobbying.searched.join(", ")}${held}`;
-  const coverage = plain
+  const coverage = lobbying.busy
+    ? null
+    : plain
     ? `Counted from all ${forms(lobbying.counted)} on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}), found by searching lda.gov for ${terms}.`
     : `Counted from all ${lobbying.counted} filings on record that name ${bill} in the ${ordinal(congress)} Congress (${yearsOf(congress)}), found by searching lda.gov for ${terms}; an amendment replaces the report it corrects.`;
   return (
@@ -93,9 +108,13 @@ export function Quarters({ lobbying, bill, congress }: { lobbying: Lobbying; bil
           })}
         </ul>
       ) : (
-        <p className="text-[13px]">{plain ? "None of these forms names a quarter." : "No filing here names a quarter."}</p>
+        <p className="text-[13px]">{lobbying.counted === 0 ? (plain ? `None of the forms read so far names ${bill}.` : `No filing read so far names ${bill}.`) : plain ? "None of these forms names a quarter." : "No filing here names a quarter."}</p>
       )}
-      <p className={NOTE}>{coverage}</p>
+      {lobbying.busy ? (
+        <p role="note" className="text-[13px] text-bone">{busyNote(lobbying.busy, bill, terms, plain)}</p>
+      ) : (
+        <p className={NOTE}>{coverage}</p>
+      )}
       {lobbying.noQuarter > 0 ? (
         <p className={NOTE}>{`${forms(lobbying.noQuarter)} ${lobbying.noQuarter === 1 ? "names no quarter and is" : "name no quarter and are"} not in the bars.`}</p>
       ) : null}

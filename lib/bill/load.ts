@@ -12,7 +12,8 @@ import type { CongressBill } from "@/lib/sources/congress";
 import { applyAmendments, parseBillId, type BillRef, type LdaFiling } from "@/lib/sources/lda";
 import { cachedFor } from "@/lib/map/tap-context";
 import type { FactRow } from "@/lib/panel/facts";
-import type { BillLobbying, BillResult } from "./card";
+import type { Truncated } from "@/lib/sources/result";
+import type { BillLobbying, BillResult, BusyRead } from "./card";
 
 const MAX_AGE_HOURS = 24;
 const TIMEOUT_MS = 8_000;
@@ -46,7 +47,9 @@ async function within<T>(work: Promise<T>, ms: number, late: T, failed: T, label
 export async function readBill(d: ToolDeps, b: { congress: number; type: string; number: number }): Promise<BillResult> {
   const read = (age: number) => cached<CongressBill>(d.db, billCacheKey(b), () => d.sources.getBill(b), billRecord(d), age);
   let r = await read(MAX_AGE_HOURS);
-  if (r.status === "ok" && r.rows[0]?.summaries === undefined) r = await read(0);
+  // A record cached before summaries or titles were kept is read again: the card shows the summary, and the count checks each
+  // filing against every title (the CHIPS run, 2026-12-17).
+  if (r.status === "ok" && (r.rows[0]?.summaries === undefined || r.rows[0]?.titles === undefined)) r = await read(0);
   if (r.status === "none") return { status: "none" };
   if (r.status !== "ok" || !r.rows[0]) return { status: "could_not_check" };
   return { status: "ok", bill: r.rows[0], fetchedAt: r.fetchedAt };
@@ -78,10 +81,19 @@ async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>)
       ? { status: "not_counted", reason: "rate_limited", ...(r.retryAfterSec !== undefined ? { retryAfterSec: r.retryAfterSec } : {}) }
       : { status: "not_counted", reason: "could_not_check" };
   }
-  if (r.truncated) return { status: "not_counted", reason: "partial" };
+  // A list cut at the page cap is not charted (decision 027). One cut short because lda.gov was busy is counted from what was
+  // read, and the card says how much was not (the CHIPS run, 2026-12-17).
+  if (r.truncated && r.truncated.reason !== "source_busy") return { status: "not_counted", reason: "partial" };
   const { rows, alsoHeld } = await withHeld(d, nodeId, r.rows);
-  return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}) };
+  const busy = r.truncated ? busyOf(r.truncated) : null;
+  return { status: "ok", rows, searched, ...(alsoHeld > 0 ? { alsoHeld } : {}), ...(busy ? { busy } : {}) };
 }
+
+const busyOf = (t: Truncated): BusyRead => ({
+  ...(t.read !== undefined && t.of !== undefined ? { read: t.read, of: t.of } : {}),
+  ...(t.unanswered ? { unanswered: t.unanswered } : {}),
+  ...(t.unchecked ? { unchecked: t.unchecked } : {}),
+});
 
 /** The two reads for a bill node, each with its own wait timed from the same start; null for a node that is not a bill. */
 export function billStages(d: ToolDeps, o: { timeoutMs?: number; countMs?: number } = {}): BillStages {
