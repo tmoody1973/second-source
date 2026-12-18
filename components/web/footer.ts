@@ -1,11 +1,17 @@
 // The footer words for a web call: which tool ran, whether Monid served it, the time, and only a cost the service returned.
+import { savedOn } from "@/lib/share/saved-on";
 import type { Ran } from "@/lib/web/search";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** When a saved search or reading ran, with its day: a saved reply is never shown with a bare time, which reads as today. */
+const CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", hourCycle: "h12" });
+/**
+ * When a saved search or reading ran, with its day, in Eastern time like a shared link's "Saved" label: a saved reply is never
+ * shown with a bare time, which reads as today. Built from parts, so it is the same text on the server and in every browser.
+ */
 export function capturedAt(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(iso);
-  return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]} at ${m[4]} UTC` : iso;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const part = (t: string) => CLOCK.formatToParts(d).find((p) => p.type === t)?.value ?? "";
+  return `${savedOn(iso)} at ${part("hour")}:${part("minute")} ${part("dayPeriod").toUpperCase() === "AM" ? "a.m." : "p.m."} Eastern`;
 }
 
 /** The small label under each web result: its date, that it is a web result, and "via Monid" when Monid served it. */

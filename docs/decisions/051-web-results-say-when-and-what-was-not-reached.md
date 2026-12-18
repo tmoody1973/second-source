@@ -15,7 +15,7 @@
 - **Recency.** A post counts only when its own date is on or after the day the bill was introduced. An undated post is left out. Before this, the search asked X for nothing older, but a post X returned anyway was not checked.
 - **The window, said plainly.** The card says which days were read. When X stopped short of the bill's introduction, it says "X returned nothing older than <day>, so posts from <introduced> until <day> were not read."
 - **None and could-not-check never mixed.** None found reads "No recent posts found about this bill." first, then the count. A search that did not answer says "Nothing is known yet: this is not the same as no posts" (or pages, or news).
-- **Capture dates.** A saved search and a saved article reading show the day as well as the time. On a shared link, the article check also says "This is that saved reading, not a new one."
+- **Capture dates.** A saved search and a saved article reading show the day as well as the time, in Eastern time, so they agree with a shared link's "Saved" day. In UTC, a search saved in the evening reads as the next day. On a shared link, the article check also says "This is that saved reading, not a new one."
 - **Broadcast.** The news search, Check against the filings and the member search draw nothing inside the large panel. That panel is read on air and has no buttons.
 - **via Monid on each result,** beside "Web result", not only in the group's footer.
 

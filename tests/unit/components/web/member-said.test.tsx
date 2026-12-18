@@ -111,7 +111,7 @@ describe("MemberSaid", () => {
     const { tools } = stubTools({ member_said: () => reply({ savedAt: "2026-12-17T21:04:00.000Z" }) });
     renderTesting(<MemberSaid m={M} />, tools);
     press();
-    expect(await screen.findByText("Searched Dec 17, 2026 at 21:04 UTC. This is that saved search, not a new one.")).toBeTruthy();
+    expect(await screen.findByText("Searched Dec 17, 2026 at 4:04 p.m. Eastern. This is that saved search, not a new one.")).toBeTruthy();
   });
 
   it("a post is shown as written, with its date and a link to it", async () => {

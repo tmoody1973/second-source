@@ -71,7 +71,7 @@ describe("a shared link shows the web results that were saved with it (Task 27)"
     fireEvent.click(screen.getByRole("tab", { name: /Outside the filings/ }));
     fireEvent.click(screen.getByRole("button", { name: "Has this been reported?" }));
     await waitFor(() => expect(screen.getByRole("link", { name: /Fanuc hires a lobbying firm/ })).toBeTruthy());
-    expect(screen.getByText(/searched Dec 17, 2026 at 20:05 UTC, a saved search, no new call/)).toBeTruthy(); // the day too (Task 28)
+    expect(screen.getByText(/searched Dec 17, 2026 at 3:05 p.m. Eastern, a saved search, no new call/)).toBeTruthy(); // the day too (Task 28)
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
