@@ -8,7 +8,7 @@ export const PLAIN_NAMES: Readonly<Record<PatternId, string>> = {
   boilerplate: "Copy-and-paste filings",
   slip: "The filing that breaks the pattern",
   revolving_door: "Former official now lobbying",
-  foreign_principal: "Foreign interest behind a client",
+  foreign_principal: "Foreign entity listed on a client's filing", // rules review minor 6: the filing lists it; "behind" implies control
 };
 
 type Row = Readonly<Record<string, string>>;

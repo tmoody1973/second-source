@@ -17,7 +17,8 @@ export const EXAMPLES: readonly Example[] = [
     question: "Who lobbies for Anthropic?",
     shareId: "w_mBJMROWYKI49Ht_E-bOw",
     savedAt: "2026-12-18T02:40:42.386Z",
-    shows: "Five firms on the October to December 2025 forms. Tap Continental Strategy: $740,000 over six reports, and a news story's $740,000 checked against them.",
+    // Rules review minor 5: no counts or dollars here. This file cannot compute them from the share rows, so the saved copy says them.
+    shows: "The firms on Anthropic's newest lobbying forms. Tap a firm to see its reports, and a news story's figure checked against them.",
   },
   {
     question: "Who lobbies for Ravelry?",

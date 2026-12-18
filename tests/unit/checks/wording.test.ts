@@ -39,7 +39,7 @@ describe("wording (rule 4): records and dates only", () => {
       boilerplate: "Copy-and-paste filings",
       slip: "The filing that breaks the pattern",
       revolving_door: "Former official now lobbying",
-      foreign_principal: "Foreign interest behind a client",
+      foreign_principal: "Foreign entity listed on a client's filing",
     });
   });
   it("the ban list catches each banned word and not 'Former' or 'information'", () => {

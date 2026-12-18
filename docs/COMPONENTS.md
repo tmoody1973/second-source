@@ -136,7 +136,7 @@ The checks are the toolkit's own kill checks, from its pattern library (`docs/In
 | Copy-and-paste filings | Many filings share identical wording | The phrase is the form's own suggested wording |
 | The filing that breaks the pattern | A high-volume filer wrote one unusually specific report | The filer changed counsel or software; the named office is boilerplate elsewhere |
 | Former official now lobbying | A lobbyist's listed past post touches the office being lobbied | The cooling-off bar did not apply; the contact is documented as permitted |
-| Foreign interest behind a client | A foreign entity holds a stake in or funds the client | The registrant is exempt from FARA because it registered under the LDA (confirmed before it is stated); the foreign holding is below the line |
+| Foreign entity listed on a client's filing | The client's filing lists a foreign entity with a stake in or funding of the client | The registrant is exempt from FARA because it registered under the LDA (confirmed before it is stated); the foreign holding is below the line |
 
 ## Control components
 
