@@ -32,6 +32,6 @@ describe("previewMap", () => {
   it("a saved map with nothing on it draws nothing and says so", () => {
     const m = previewMap([{ kind: "first", nodeId: null, person: "reporter", events: [] }]);
     expect(m).toEqual({ boxes: [], lines: [], width: 0, height: 0, solid: 0, dashed: 0 });
-    expect(previewCounts(m)).toBe("No records found: nothing was drawn on this map.");
+    expect(previewCounts(m)).toBe("No boxes were drawn on this saved map.");
   });
 });

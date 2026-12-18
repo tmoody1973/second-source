@@ -1,6 +1,7 @@
 // A shared link's preview picture (Task 30b, item 8): the saved map as it is drawn on screen, read from the saved events only.
 // The same replay, the same box placement (lib/map/layout.ts) and the same lines; nothing is invented, and a map with nothing
-// on it is said to be empty rather than drawn as something. Pure, so the picture's content has one tested home.
+// on it is said to be empty rather than drawn as something; it is not called "no records found", since an answer that was cut
+// short also saves an empty map. Pure, so the picture's content has one tested home.
 import { readMap } from "@/lib/learn/from-map";
 import { isSolid, withFiledNames } from "@/lib/map/display";
 import { BOX_H, BOX_W, NOTE_H, mapScene } from "@/lib/map/layout";
@@ -35,7 +36,7 @@ export function previewMap(segments: readonly Segment[]): PreviewMap {
 
 /** The picture's count line, records and counts only: what a solid and a dashed line are, as the map's key says. */
 export function previewCounts(m: Pick<PreviewMap, "boxes" | "solid" | "dashed">): string {
-  if (m.boxes.length === 0) return "No records found: nothing was drawn on this map.";
+  if (m.boxes.length === 0) return "No boxes were drawn on this saved map.";
   const n = (k: number, one: string, many: string) => `${k.toLocaleString("en-US")} ${k === 1 ? one : many}`;
   const parts = [n(m.boxes.length, "box", "boxes"), `${n(m.solid, "solid line", "solid lines")}, each one filed record`];
   if (m.dashed > 0) parts.push(`${n(m.dashed, "dashed line", "dashed lines")}, not yet checked`);

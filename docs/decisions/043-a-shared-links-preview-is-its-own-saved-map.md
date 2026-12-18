@@ -1,6 +1,6 @@
 # 043. A shared link's preview picture is drawn from its own saved map, at request time
 
-**Decision.** When a link to a saved investigation (`/s/<id>`) is pasted into a chat or a post, the preview picture (the Open Graph image, and the same picture for the X card) is drawn for that link: its question, the bill and its title when the answer has one, the day it was saved, and the saved map itself, with each box under its own name and each line solid or dashed as it is on screen. Under the map, one line counts what is drawn: "10 boxes · 6 solid lines, each one filed record". A map with nothing on it says "No records found".
+**Decision.** When a link to a saved investigation (`/s/<id>`) is pasted into a chat or a post, the preview picture (the Open Graph image, and the same picture for the X card) is drawn for that link: its question, the bill and its title when the answer has one, the day it was saved, and the saved map itself, with each box under its own name and each line solid or dashed as it is on screen. Under the map, one line counts what is drawn: "10 boxes · 6 solid lines, each one filed record". A map with nothing on it says "No boxes were drawn on this saved map", not "No records found": an answer that was cut short also saves an empty map (the saved H.R. 4346 link in the dev database is one).
 
 It is drawn by `app/s/[id]/preview.png/route.tsx` from the saved events alone, through the same replay and box placement the screen uses (`lib/share/preview.ts`). Nothing is saved twice and no database change is needed. It is kept for 5 minutes, so a deleted link stops showing its map soon after. Before this, every link showed the same generic card (`public/og-share.png`).
 
@@ -21,7 +21,7 @@ The fonts are Archivo Black and Space Mono, the app's own, kept as files in `ass
 - *A year of caching.* Previews are kept 5 minutes, so a busy link draws its picture again more often.
 
 **How we'll know if this was right.**
-- `tests/unit/share/preview.test.ts`: every saved box with its own name, each line solid or dashed, and a map with nothing on it says "No records found".
+- `tests/unit/share/preview.test.ts`: every saved box with its own name, each line solid or dashed, and a map with nothing on it says no boxes were drawn.
 - On a production build, `/s/<id>` carries og:image and twitter:image pointing at `/s/<id>/preview.png`, 1200 by 630, with alt text naming the question, and the picture shows that link's map.
 - A pasted link in a chat shows the investigation's own question and map.
 

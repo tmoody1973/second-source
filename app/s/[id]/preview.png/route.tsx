@@ -1,6 +1,6 @@
 // A shared link's preview picture (Task 30b, item 8), for Open Graph and the X card: the investigation's question, its bill,
 // the day it was saved and the saved map itself, drawn from the saved events (lib/share/preview.ts). Real records only: no
-// sample data, and a map with nothing on it says "No records found". Fonts: Archivo Black and Space Mono, SIL OFL 1.1
+// sample data, and a map with nothing on it says no boxes were drawn. Fonts: Archivo Black and Space Mono, SIL OFL 1.1
 // (assets/fonts, with their licences).
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -44,7 +44,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         {bill ? <div style={{ display: "flex", marginTop: 12, fontSize: 18, color: C.mute }}>{cut(`${bill.label}: ${bill.title}`, 100)}</div> : null}
         <div style={{ position: "absolute", left: FRAME.x, top: FRAME.y, width: FRAME.w, height: FRAME.h, display: "flex", overflow: "hidden", borderTop: `2px solid ${C.bone}` }}>
           {m.boxes.length === 0 ? (
-            <div style={{ display: "flex", margin: "auto", fontSize: 22 }}>No records found</div>
+            <div style={{ display: "flex", margin: "auto", fontSize: 22 }}>Nothing drawn on this map</div>
           ) : (
             <div style={{ position: "relative", display: "flex", width: m.width * scale, height: m.height * scale, marginTop: 20 }}>
               <svg width={m.width * scale} height={m.height * scale} viewBox={`0 0 ${m.width} ${m.height}`} style={{ position: "absolute", left: 0, top: 0 }}>
