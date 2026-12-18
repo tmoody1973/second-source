@@ -2,6 +2,7 @@
 // The committee board as the server writes it: `committee_board = CommitteeBoard(...)`, read back through the same parser and
 // drawn by the same Renderer as everything else. A CommitteeBoard the model writes is dropped (lib/ask/leads.ts). Props are the
 // real builder's on the real recordings (tests/unit/money/recorded.ts).
+import { readFileSync, writeFileSync } from "node:fs";
 import { createParser } from "@openuidev/lang-core";
 import { Renderer } from "@openuidev/react-lang";
 import { cleanup, render } from "@testing-library/react";
@@ -85,5 +86,24 @@ describe("a CommitteeBoard the model writes", () => {
     expect(await vetPanelStatement(db, `x = Section("S", "", [${mine.slice("committee_board = ".length)}])`, new Set())).toMatchObject({ type: "statement_dropped", component: "CommitteeBoard" });
     const server = committeeBoardStatement(board(true));
     expect(await vetPanelStatement(db, server.trimEnd(), new Set(), new Map([["committee_board", server]]))).toEqual({ type: "statements", target: "panel", text: server });
+  });
+});
+
+/** The stream the e2e check serves (tests/e2e/committee-board.spec.ts): the server's panel statements, as a first answer's are sent.
+ *  No map statement: the server-drawn map is Task 7's. */
+const FIXTURE = "tests/fixtures/streams/committee-board-ssbk.ndjson";
+const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
+const streamOf = (p: CommitteeBoardProps): string =>
+  [
+    { type: "statements", target: "panel", text: committeeBoardStatement(p), by: "app" },
+    { type: "statements", target: "panel", text: `panel = Panel(${JSON.stringify(QUESTION)}, [committee_board], "Committee")\n`, by: "app" },
+    { type: "done", timings: { firstStatementsMs: 0, totalMs: 0 } },
+  ].map((e) => JSON.stringify(e)).join("\n") + "\n";
+
+describe("the e2e stream fixture", () => {
+  it("is the server's statement built from the recordings (WRITE_FIXTURES=1 rewrites it)", () => {
+    const want = streamOf(board(true));
+    if (process.env.WRITE_FIXTURES === "1") writeFileSync(FIXTURE, want);
+    expect(readFileSync(FIXTURE, "utf8")).toBe(want);
   });
 });
