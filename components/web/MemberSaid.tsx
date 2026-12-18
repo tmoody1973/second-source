@@ -74,22 +74,36 @@ function Post({ post }: { post: SaidPost }) {
 const Hits = ({ hits }: { hits: readonly WebHit[] }) => <ul className="m-0 flex list-none flex-col gap-2 p-0">{hits.map((h) => <Hit key={h.url} hit={h} />)}</ul>;
 const Line = ({ children }: { children: ReactNode }) => <p className="m-0 text-[13px] text-bone">{children}</p>;
 
-function Posts({ p, bill }: { p: SaidReply["posts"]; bill: string }) {
+/** Said when a search did not answer: never worded as "none found" (rule 5). */
+const unknown = (what: string) => `Nothing is known yet: this is not the same as no ${what}.`;
+
+/** What X let the search read, and the part of the asked-for window it did not reach. */
+function window(read: NonNullable<SaidReply["posts"]["read"]>, since: string | null, day: (d: string | null) => string): string | null {
+  if (since !== null && read.from !== null && read.from > since) return `X returned nothing older than ${day(read.from)}, so posts from ${day(since)} until ${day(read.from)} were not read. X shows a visitor only an account's newest few hundred posts.`;
+  return read.partial ? "X shows a visitor only an account's newest few hundred posts, so older posts were not read." : null;
+}
+
+function Posts({ p, bill, since }: { p: SaidReply["posts"]; bill: string; since: string | null }) {
   const plain = usePlain();
   const day = useDay();
   const title = p.handle ? `Their posts on X (@${p.handle})` : "Their posts on X";
   const read = p.read;
-  const window = read && read.from && read.to ? (plain ? `, from ${day(read.from)} to ${day(read.to)}` : `, ${read.from} to ${read.to}`) : "";
+  const span = read && read.from && read.to ? (plain ? `, from ${day(read.from)} to ${day(read.to)}` : `, ${read.from} to ${read.to}`) : "";
+  const reached = read ? window(read, since, day) : null;
   return (
     <Group title={title} ran={p.ran}>
+      {p.handle ? <p className={NOTE}>{`Only posts from @${p.handle}, the account congress-legislators lists for this member. Matched by handle: the search returns no X account number.`}</p> : null}
       {p.status === "no_account" ? <Line>No X account is on record in congress-legislators, so posts were not searched.</Line> : null}
-      {p.status === "could_not_check" ? <Line>Could not check: the X search did not answer.</Line> : null}
-      {p.status === "none" && read ? (
-        <Line>{plain ? `None of the ${read.count} posts read${window}, name ${bill} or its short title.` : `No posts naming ${bill} or its short title among the ${read.count} posts read${window}.`}</Line>
+      {p.status === "could_not_check" ? <Line>{`Could not check: the X search did not answer. ${unknown("posts")}`}</Line> : null}
+      {p.status === "none" ? <Line>No recent posts found about this bill.</Line> : null}
+      {p.status === "none" && read && read.count === 0 ? <p className={NOTE}>{`The X search returned no posts from @${p.handle}${since ? ` since ${day(since)}` : ""}.`}</p> : null}
+      {p.status === "none" && read && read.count > 0 ? (
+        <p className={NOTE}>{plain ? `None of the ${read.count} posts read${span}, name ${bill} or its short title.` : `No posts naming ${bill} or its short title among the ${read.count} posts read${span}.`}</p>
       ) : null}
       {p.status === "ok" ? <ul className="m-0 flex list-none flex-col gap-2 p-0">{p.items.map((x) => <Post key={x.url} post={x} />)}</ul> : null}
-      {p.status === "ok" && read ? <p className={NOTE}>{`${p.items.length} of the ${read.count} posts read${window} name ${bill} or its short title. Reposts and other accounts are left out.`}</p> : null}
-      {read?.partial ? <p className={NOTE}>X shows a visitor only an account&apos;s newest few hundred posts, so older posts were not read.</p> : null}
+      {p.status === "ok" && read ? <p className={NOTE}>{`${p.items.length} of the ${read.count} posts read${span} name ${bill} or its short title. Reposts and other accounts are left out.`}</p> : null}
+      {(p.status === "ok" || p.status === "none") && since ? <p className={NOTE}>{`Only posts dated on or after ${day(since)}, the day ${bill} was introduced, are used.`}</p> : null}
+      {reached && read && read.count > 0 ? <p className={NOTE}>{reached}</p> : null}
     </Group>
   );
 }
@@ -98,7 +112,7 @@ function Site({ s, since, bill }: { s: SaidReply["site"]; since: string; bill: s
   if (s.status === "no_site") return <Group title="Their official website" ran={null}><Line>No official website is on record in congress-legislators.</Line></Group>;
   return (
     <Group title={`Their official website (${s.domain})`} ran={s.ran}>
-      {s.status === "could_not_check" ? <Line>Could not check: the website search did not answer.</Line> : null}
+      {s.status === "could_not_check" ? <Line>{`Could not check: the website search did not answer. ${unknown("pages")}`}</Line> : null}
       {s.status === "none" ? <Line>{`No pages on ${s.domain} with ${bill} or its short title in the title found${since}.`}</Line> : null}
       {s.status === "ok" ? <Hits hits={s.hits} /> : null}
       {s.status === "ok" ? <p className={NOTE}>{`Only pages whose title names ${bill} or its short title are shown.`}</p> : null}
@@ -110,7 +124,7 @@ function News({ n, since }: { n: SaidReply["news"]; since: string }) {
   return (
     <Group title="News" ran={n.ran}>
       <p className={NOTE}>News whose headline names the member, found for the bill. An article may not quote the member.</p>
-      {n.status === "could_not_check" ? <Line>Could not check: the news search did not answer.</Line> : null}
+      {n.status === "could_not_check" ? <Line>{`Could not check: the news search did not answer. ${unknown("news")}`}</Line> : null}
       {n.status === "none" ? <Line>{`No news results found${since}.`}</Line> : null}
       {n.status === "ok" ? <Hits hits={n.hits} /> : null}
     </Group>
@@ -124,7 +138,7 @@ function Done({ reply, retry }: { reply: SaidReply; retry: () => void }) {
   return (
     <section aria-label={`Web results: what ${reply.member} is saying`} className="flex flex-col gap-4 border-2 border-dashed border-bone p-3">
       <p className={`m-0 ${LABEL} font-bold`}>Web results · not filings</p>
-      <Posts p={reply.posts} bill={reply.bill} />
+      <Posts p={reply.posts} bill={reply.bill} since={reply.since} />
       <Site s={reply.site} since={since} bill={reply.bill} />
       <News n={reply.news} since={since} />
       {reply.savedAt ? <p className={NOTE}>{`Saved search from ${reply.savedAt.slice(11, 16)} UTC, no new call.`}</p> : null}
@@ -161,6 +175,7 @@ export function MemberSaid({ m }: { m: MemberProfileProps }) {
         <div className="flex flex-col gap-1.5">
           <p className="m-0 text-[13px] font-semibold text-bone">Could not check</p>
           <p className={NOTE}>{state.message}</p>
+          <p className={NOTE}>Nothing is known yet: this is not the same as finding nothing.</p>
           <button type="button" className={`${BTN} self-start`} onClick={ask}>Try again</button>
         </div>
       ) : (

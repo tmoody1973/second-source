@@ -81,6 +81,7 @@ describe("CoverageList", () => {
     open();
     expect(await screen.findByText("Could not check")).toBeTruthy();
     expect(screen.queryByText("No news results found")).toBeNull();
+    expect(screen.getByText("Nothing is known yet: this is not the same as no news.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
@@ -90,6 +91,7 @@ describe("CoverageList", () => {
     open();
     expect(await screen.findByText("Could not check")).toBeTruthy();
     expect(screen.getByText("You've used today's free answers.")).toBeTruthy();
+    expect(screen.getByText("Nothing is known yet: this is not the same as no news.")).toBeTruthy();
   });
 
   it("each result can be checked against the filings only when the server can read articles", async () => {

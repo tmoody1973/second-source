@@ -63,6 +63,7 @@ function Failed({ message, retry, footer }: { message: string; retry: () => void
     <div className="flex flex-col gap-1.5">
       <p className="m-0 text-[13px] font-semibold text-bone">Could not check</p>
       <p className={NOTE}>{message}</p>
+      <p className={NOTE}>Nothing is known yet: this is not the same as no news.</p>
       <button type="button" className={`${BTN} self-start`} onClick={retry}>Try again</button>
       {footer}
     </div>

@@ -64,6 +64,42 @@ describe("MemberSaid", () => {
     await expectNoAxeViolations(container);
   });
 
+  it("none found: says so plainly first, then what was read, the window, and that older posts were not reached (Task 28)", async () => {
+    const { tools } = stubTools({ member_said: () => reply() });
+    renderTesting(<MemberSaid m={M} />, tools);
+    press();
+    const x = await screen.findByRole("region", { name: "Their posts on X (@ChrisCoons)" });
+    expect(x.textContent).toContain("No recent posts found about this bill.");
+    expect(x.textContent).toContain("Only posts dated on or after 2025-04-09, the day S. 1367 was introduced, are used.");
+    expect(x.textContent).toContain("X returned nothing older than 2026-12-02, so posts from 2025-04-09 until 2026-12-02 were not read.");
+    expect(x.textContent).toContain("Only posts from @ChrisCoons, the account congress-legislators lists for this member. Matched by handle: the search returns no X account number.");
+  });
+
+  it("X returned no posts at all: says that, not a count of zero", async () => {
+    const posts = { ...reply().posts, read: { count: 0, from: null, to: null, partial: false } };
+    const { tools } = stubTools({ member_said: () => reply({ posts }) });
+    renderTesting(<MemberSaid m={M} />, tools);
+    press();
+    const x = await screen.findByRole("region", { name: "Their posts on X (@ChrisCoons)" });
+    expect(x.textContent).toContain("No recent posts found about this bill.");
+    expect(x.textContent).toContain("The X search returned no posts from @ChrisCoons since 2025-04-09.");
+    expect(x.textContent).not.toContain("0 posts read");
+  });
+
+  it("could not check is never worded as none found, in every group", async () => {
+    const down = { hits: [], ran: null };
+    const { tools } = stubTools({
+      member_said: () => reply({ posts: { status: "could_not_check", handle: "ChrisCoons", items: [], read: null, ran: null }, site: { status: "could_not_check", domain: "coons.senate.gov", ...down }, news: { status: "could_not_check", ...down } }),
+    });
+    renderTesting(<MemberSaid m={M} />, tools);
+    press();
+    const box = await screen.findByRole("region", { name: /^Web results/ });
+    expect(box.textContent).not.toMatch(/No recent posts|No pages|No news results/);
+    expect(within(box).getByRole("region", { name: "Their posts on X (@ChrisCoons)" }).textContent).toContain("Could not check: the X search did not answer. Nothing is known yet: this is not the same as no posts.");
+    expect(within(box).getByRole("region", { name: "Their official website (coons.senate.gov)" }).textContent).toContain("Nothing is known yet: this is not the same as no pages.");
+    expect(within(box).getByRole("region", { name: "News" }).textContent).toContain("Nothing is known yet: this is not the same as no news.");
+  });
+
   it("a post is shown as written, with its date and a link to it", async () => {
     const items = [{ text: "Recorded-shape test post naming the NO FAKES Act.", url: "https://x.com/ChrisCoons/status/1", date: "2025-05-01" }];
     const { tools } = stubTools({ member_said: () => reply({ posts: { ...reply().posts, status: "ok", items } }) });
@@ -103,6 +139,7 @@ describe("MemberSaid", () => {
     renderTesting(<MemberSaid m={M} />, tools);
     press();
     expect((await screen.findByText(/today's free answers/)).textContent).toBeTruthy();
+    expect(screen.getByText("Nothing is known yet: this is not the same as finding nothing.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 });
