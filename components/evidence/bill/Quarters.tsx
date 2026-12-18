@@ -34,6 +34,8 @@ function whyNot(l: NotCounted, bill: string, plain: boolean): string {
       return `lda.gov asked the app to wait${l.retryAfterSec !== undefined ? ` ${l.retryAfterSec} seconds` : ""} before reading more, so the filings were not counted. Open this panel again after that. ${none}`;
     case "late":
       return `The filings that name ${bill} are still being counted. Open this panel again in a minute. ${none}`;
+    case "no_bill": // rules I2: Congress.gov answered, with no such bill; a result, not a failure
+      return `No bill with this number on Congress.gov, so no filings were counted.`;
     case "bill_record": // fix 4b: without the bill's record no filing's dates can be checked against it
       return `Congress.gov did not answer, so the bill's dates could not be read and the filings that name ${bill} were not counted. ${none}`;
     default:

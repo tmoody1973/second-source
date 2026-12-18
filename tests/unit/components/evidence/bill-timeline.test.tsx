@@ -179,6 +179,10 @@ describe("BillTimeline", () => {
     const noRecord = at({ status: "not_counted", reason: "bill_record" }, false);
     expect(noRecord).toMatch(/Congress\.gov did not answer/);
     expect(noRecord).not.toMatch(/lda\.gov did not answer/);
+    // Rules review I2: no such bill on Congress.gov is "no records found", never "did not answer".
+    const noBill = at({ status: "not_counted", reason: "no_bill" }, false);
+    expect(noBill).toMatch(/no bill with this number on Congress\.gov/i);
+    expect(noBill).not.toMatch(/did not answer/i);
   });
 
   it("while a first answer counts the forms: a placeholder the bars replace, the height they will take kept (streaming wave)", () => {

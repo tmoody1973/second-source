@@ -28,6 +28,8 @@ export function keptBecause(l: BillLobbying): string | null {
       return `lda.gov asked the app to wait${l.retryAfterSec !== undefined ? ` ${l.retryAfterSec} seconds` : ""} before reading more, ${STAY}`;
     case "bill_record":
       return `Congress.gov did not answer, ${STAY}`;
+    case "no_bill":
+      return `Congress.gov has no bill with this number, ${STAY}`;
     case "partial":
       return `More filings name the bill than one search reads, ${STAY}`;
     default:

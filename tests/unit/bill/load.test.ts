@@ -188,6 +188,13 @@ describe("billLoader", () => {
     expect(r?.lobbying).toEqual({ status: "not_counted", reason: "bill_record" });
   });
 
+  // Rules review I2: Congress.gov answered that there is no such bill. That is a result, not a failure, and is never worded as
+  // "Congress.gov did not answer".
+  it("Congress.gov has no bill with this number: not counted as no_bill, kept apart from a read that failed", async () => {
+    const r = await billLoader({ db, sources: sources(async () => ({ status: "none", fetchedAt: "2026-12-18T00:00:00.000Z" }), ok([filing(81, 2026, 2, 9999)])) })("bill:s9999-119");
+    expect(r?.lobbying).toEqual({ status: "not_counted", reason: "no_bill" });
+  });
+
   // Fix 4a (2026-12-18): the live card gave a read window of "October 2021 to January 2022" beside bars drawn from other forms.
   // The window is now the posted days of the very rows the card counts, held filings included.
   it("a busy list's read window is the posted days of the rows the card counts", async () => {

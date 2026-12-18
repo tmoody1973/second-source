@@ -79,7 +79,9 @@ async function withHeld(d: ToolDeps, nodeId: string, found: readonly LdaFiling[]
 async function countLobbying(d: ToolDeps, b: BillRef, bill: Promise<BillResult>): Promise<BillLobbying> {
   const got = await bill;
   // Without the bill's own record its introduction date is unknown, so no filing can be checked against it (review C1).
-  if (got.status !== "ok") return { status: "not_counted", reason: "bill_record" }; // Congress.gov's failure, named as such (fix 4b)
+  // Congress.gov answered "no such bill" (a result, rule 5) or did not answer (a failure, fix 4b): never worded as each other (rules I2).
+  if (got.status === "none") return { status: "not_counted", reason: "no_bill" };
+  if (got.status !== "ok") return { status: "not_counted", reason: "bill_record" };
   const nodeId = `bill:${b.type}${b.number}-${b.congress}`;
   const { searched, result: r } = await billFilings([b], d, [got.bill]);
   if (r.status === "none") {
