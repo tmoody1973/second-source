@@ -4,7 +4,7 @@
 // model-written Query or Mutation runs nothing (I2: each /api/tools call spends a guest reply). The panel's own components
 // (CheckSteps, NearMatch) reach the tools through the ToolProvider context instead.
 import { Renderer, type OpenUIError } from "@openuidev/react-lang";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Legend } from "@/components/map/Legend";
 import { MapProvider } from "@/components/map/map-context";
 import { ToolProvider } from "@/components/testing/tool-context";
@@ -23,6 +23,7 @@ import { useReplay } from "@/lib/share/use-replay";
 import type { Segment } from "@/lib/share/replay";
 import type { ToolMap } from "@/components/testing/tool-context";
 import { ShareControl } from "./ShareControl";
+import { WalkDialog } from "@/components/learn/WalkDialog";
 import { savedOn } from "@/lib/share/saved-on";
 import { outsideInPanel as outsideInPanelFor } from "@/lib/workspace/panel-root";
 import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
@@ -182,11 +183,22 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const held = useMemo(() => heldPieces(response, inv.pending.panel > 0), [response, inv.pending.panel]);
   const chrome = useMemo(() => ({ dials: rows ? <PanelDials data={rows} dials={dials} onChange={setDials} /> : null, outside: outsideInPanel ? outsideView : null }), [rows, dials, setDials, outsideInPanel, outsideView]);
   const { expanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand(inv.panel !== "");
+  // Task 32b: once nothing is drawing or loading, the five screens can be built from what the map holds. Not after an answer
+  // that failed with nothing drawn: there is nothing honest to walk through, and the error already says so.
+  const [walking, setWalking] = useState(false);
+  const walkRef = useRef<HTMLButtonElement>(null);
+  const failedEmpty = inv.map === "" && (inv.work?.phase === "failed" || inv.work?.phase === "refused");
+  const canWalk = !drawing && !busy && inv.work?.phase !== "running" && (inv.map !== "" || inv.work !== null || saved !== undefined) && !failedEmpty;
+  const closeWalk = useCallback(() => {
+    setWalking(false);
+    requestAnimationFrame(() => walkRef.current?.focus());
+  }, []);
+  const away = expanded || walking;
 
   return (
     <RecordProvider value={records}>
       <div className="flex h-dvh min-h-0 flex-col bg-panel text-bone">
-        <div inert={expanded} className="contents">
+        <div inert={away} className="contents">
           <TopBar
             initialQuestion={question}
             onAsk={inv.ask}
@@ -201,7 +213,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
         </div>
         <main className="flex min-h-0 flex-1">
           <WordingProvider value={mapWords}>
-          <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={expanded} className="flex min-w-0 flex-1 flex-col bg-ground">
+          <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={away} className="flex min-w-0 flex-1 flex-col bg-ground">
             {/* Above the canvas, not over it (T30a): the first box can never sit under the "N of M nodes shown" line. */}
             {inv.map !== "" || inv.work !== null ? (
               <div className="flex shrink-0 flex-col gap-1 px-6 pt-4 pb-1">
@@ -212,7 +224,14 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                     {now}
                   </p>
                 ) : null}
-                <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} />
+                  {canWalk ? (
+                    <button ref={walkRef} type="button" aria-haspopup="dialog" onClick={() => setWalking(true)} className={`${TOGGLE} ml-auto`}>
+                      Walk me through this
+                    </button>
+                  ) : null}
+                </div>
               </div>
             ) : null}
             <div className="relative min-h-0 flex-1">
@@ -232,7 +251,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
           </WordingProvider>
           {/* The 480px column stays in the row while the panel is expanded over the page, so the map does not move. */}
           {/* 400px below 1280 wide, so a 1024 screen still gives the map most of the width (T30a); 480px from xl up (mockup 01). */}
-          <div className="flex w-[400px] shrink-0 xl:w-[480px]">
+          <div inert={walking} className="flex w-[400px] shrink-0 xl:w-[480px]">
           {expanded ? <div data-testid="panel-backdrop" aria-hidden="true" className="fixed inset-0 z-30 bg-ground/85" /> : null}
           <aside
             ref={dialogRef}
@@ -304,6 +323,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
           </aside>
           </div>
         </main>
+        {walking ? <WalkDialog inv={inv} question={saved?.question ?? (live.question || null)} onClose={closeWalk} /> : null}
       </div>
     </RecordProvider>
   );

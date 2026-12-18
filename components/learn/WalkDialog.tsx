@@ -1,0 +1,36 @@
+"use client";
+// Task 32b: "Walk me through this" over a finished map. The five screens, built in the browser from the investigation's own
+// checked records (lib/learn/from-map.ts, lib/learn/walk.ts): no model call and no fetch, so it works the same on a shared copy.
+import { useEffect, useMemo, useRef } from "react";
+import { investigationInput } from "@/lib/learn/from-map";
+import { walkStory } from "@/lib/learn/walk";
+import type { InvestigationState } from "@/lib/workspace/investigation";
+import { Walkthrough } from "./Walkthrough";
+
+/** YYYY-MM-DD on the person's own clock: which Congress is in session, and the day the records were read. */
+const localToday = (): string => new Date().toLocaleDateString("en-CA");
+
+export function WalkDialog({ inv, question, onClose }: { inv: InvestigationState; question: string | null; onClose: () => void }) {
+  const story = useMemo(() => walkStory(investigationInput(inv, { today: localToday(), question })), [inv, question]);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>("h2")?.focus(); // the first screen is announced from its heading
+  }, []);
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Walk me through this"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+      className="fixed inset-0 z-50 overflow-y-auto bg-ground"
+    >
+      <Walkthrough story={story} onClose={onClose} title="How lobbying works, on this map's forms" />
+    </div>
+  );
+}
