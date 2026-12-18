@@ -79,6 +79,8 @@ async function wordHits(db: Db, phrase: string, counts: readonly { word: string;
   const score = sql<number>`(${sql.join(qs.map((q, i) => sql`bool_or(${VEC} @@ ${q})::int * ${weight(counts[i]!.n)}::float8`), sql` + `)})`;
   const exact = sql<boolean>`bool_or(${exactKeySql(billTitles.title)} = ${exactKey(phrase)})`;
   const rank = sql<number>`max(ts_rank(${VEC}, ${any}))`;
+  // How many of the bill's titles hold a word: a bill named for the topic carries it in every version's title.
+  const titlesHolding = sql<number>`count(*)`;
   const best = sql<string>`(array_agg(${billTitles.title} order by (${exactKeySql(billTitles.title)} = ${exactKey(phrase)}) desc, ts_rank(${VEC}, ${any}) desc))[1]`;
   const enacted = sql<boolean>`(${bills.lawNumber} is not null)`;
   const rows = await db
@@ -87,7 +89,7 @@ async function wordHits(db: Db, phrase: string, counts: readonly { word: string;
     .innerJoin(bills, billKey)
     .where(sql`${VEC} @@ (${any})`)
     .groupBy(billTitles.congress, billTitles.type, billTitles.number, bills.lawNumber)
-    .orderBy(desc(exact), desc(sql`(${held} = ${counts.length})`), desc(score), desc(enacted), desc(rank), desc(billTitles.congress), billTitles.type, billTitles.number)
+    .orderBy(desc(exact), desc(sql`(${held} = ${counts.length})`), desc(score), desc(enacted), desc(titlesHolding), desc(rank), desc(billTitles.congress), billTitles.type, billTitles.number)
     .limit(MAX_CANDIDATES);
   return rows.map((r) => ({ congress: r.congress, type: r.type, number: r.number, matchedTitle: r.best, match: r.exact ? "exact" : Number(r.held) === counts.length ? "all_words" : "some_words" }));
 }
