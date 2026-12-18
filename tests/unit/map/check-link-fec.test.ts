@@ -34,11 +34,21 @@ const fec = (memberFecIds: string[], list: readonly FecCandidateCommittee[] = co
 describe("checkLink for an FEC Schedule B row", () => {
   it("is solid for a row to the member's own committee", () => {
     const d = disb(WARNER.committee);
-    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec([WARNER.candidate]))).toEqual({ verdict: "solid" });
+    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec([WARNER.candidate]))).toEqual({ verdict: "solid", via: "candidate" });
+  });
+  it("is solid, via sponsor, for a gift to a leadership PAC the member sponsors (real recorded sponsor-linked committee; the row's recipient id is IN-MEMORY)", () => {
+    const c = fx("committees-by-sponsor-2026.json").results.find((r) => r.committee_id === "C00832469")!;
+    const lead: FecCandidateCommittee = {
+      committee_id: String(c.committee_id), name: String(c.name), designation: String(c.designation), committee_type: String(c.committee_type),
+      link: "sponsor", candidate_ids: c.sponsor_candidate_ids as string[],
+    };
+    const d = { ...disb(WARNER.committee), recipient_committee_id: lead.committee_id, recipient_name: lead.name };
+    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec(["S4IN00196"], [...committees, lead]))).toEqual({ verdict: "solid", via: "sponsor" });
+    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec([WARNER.candidate], [...committees, lead]))).toMatchObject({ verdict: "dropped" });
   });
   it("is solid when the roster lists several FEC ids and one of them is the committee's", () => {
     const d = disb(WARNER.committee);
-    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec(["S0XX00000", WARNER.candidate]))).toEqual({ verdict: "solid" });
+    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec(["S0XX00000", WARNER.candidate]))).toEqual({ verdict: "solid", via: "candidate" });
   });
   it("is dropped for a row to another member's committee", () => {
     const d = disb(RICKETTS.committee);

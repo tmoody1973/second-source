@@ -7,7 +7,9 @@ import { billMatch, parseBillId, type BillFacts, type BillRef, type LdaFiling } 
 
 export type LinkToCheck = { from: NodeId; to: NodeId; recordRef: string; relationship: Relationship };
 export type LinkVerdict =
-  | { verdict: "solid" }
+  // `via` is set on FEC lines only: "candidate" when FEC files the recipient committee under the member's candidate id (campaign,
+  // authorized, joint), "sponsor" when the member sponsors it (a leadership PAC). The board labels the two differently.
+  | { verdict: "solid"; via?: "candidate" | "sponsor" }
   // Dashed: the filing names the bill's number, but the bill's own record is not on file to check it against, or the text ties
   // the number to another Act, a law or a Congress (review C1).
   | { verdict: "dashed"; why: string }
@@ -78,8 +80,8 @@ function fecVerdict(link: LinkToCheck, payload: unknown, fec: FecCheck | undefin
   if (row === null || typeof row !== "object" || row.committee_id !== fec.pacCommitteeId || !nonEmpty(row.recipient_committee_id)) return notShown;
   if (typeof row.amount !== "number" || !Number.isFinite(row.amount) || !nonEmpty(row.date)) return notShown;
   const mine = new Set(fec.memberFecIds);
-  const owns = fec.committees.some((c) => c.committee_id === row.recipient_committee_id && c.candidate_ids.some((id) => mine.has(id)));
-  return owns ? { verdict: "solid" } : notShown;
+  const hit = fec.committees.find((c) => c.committee_id === row.recipient_committee_id && c.candidate_ids.some((id) => mine.has(id)));
+  return hit ? { verdict: "solid", via: hit.link } : notShown;
 }
 
 /** `bill`: the Congress.gov record of the link's bill end, when it has one. Without it a bill line is never solid. */
