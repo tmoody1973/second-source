@@ -106,6 +106,21 @@ describe("both wordings", () => {
     expect(screen.getByText(/^Near match: a title is spelled close to what you typed, not the same/)).toBeTruthy();
   });
 
+  // Job C (2026-12-17): "CHIPS Act" listed the Consolidated Appropriations Act, 2023 because a title of it says "CHIP".
+  it("a word held only in another form says what matched, in one plain line, in both wordings", async () => {
+    const { ActPicker } = await import("@/components/workspace/ActPicker");
+    const forms: BillSearch = {
+      status: "ok", phrase: "CHIPS Act", words: ["chips"],
+      bills: [{ id: "hr2617-117", congress: 117, type: "hr", number: 2617, label: "H.R. 2617", title: "Consolidated Appropriations Act, 2023", matchedTitle: "Health Extenders, Improving Access to Medicare, Medicaid, and CHIP, and Strengthening Public Health Act of 2022", match: "word_forms", forms: [{ typed: "chips", found: "CHIP" }], law: "Public Law 117-328", latest: null, sponsor: null, url: "https://www.congress.gov/bill/117th-congress/house-bill/2617", related: [] }],
+    };
+    const props = { current: 119, onPick: vi.fn(), onAsIs: vi.fn(), onCancel: vi.fn(), onRetry: vi.fn() };
+    const { rerender } = render(<ActPicker {...props} plain pick={{ kind: "found", question: "q", phrase: "CHIPS Act", result: forms }} />);
+    expect(screen.getByText(/^Matched “CHIP”, another form of “chips”, in one of its titles: Health Extenders/)).toBeTruthy();
+    expect(screen.queryByText(/Every word you typed/)).toBeNull();
+    rerender(<ActPicker {...props} plain={false} pick={{ kind: "found", question: "q", phrase: "CHIPS Act", result: forms }} />);
+    expect(screen.getByText(/^Another word form in a title \(“CHIP” for “chips”\): Health Extenders/)).toBeTruthy();
+  });
+
   it("Escape cancels", async () => {
     const { ActPicker } = await import("@/components/workspace/ActPicker");
     const onCancel = vi.fn();

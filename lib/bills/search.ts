@@ -1,8 +1,9 @@
 // Named-act search: real bills of every loaded Congress (117th to 119th, scripts/bills/load-bulk.mjs) whose titles hold a typed
 // phrase. Every title a bill has carried counts (popular, short titles of any version or portion, official), because a name
 // like "CHIPS and Science Act" is a popular title, not the display title. Postgres only: no model, no embeddings.
-// Order: an exact title match first, then bills whose titles hold every word, then those holding some, rare words counting
-// for more than common ones; then near spellings (pg_trgm). Ties go to enacted laws, then to bills more of whose titles hold
+// Order: an exact title match first, then a bill with one title holding every word as typed, then one whose titles hold every
+// word as typed between them, then one that holds a word only in another form (Postgres reads "chips" and "CHIP" as one word:
+// Job C), then those holding some, rare words counting for more than common ones; then near spellings (pg_trgm). Ties go to enacted laws, then to bills more of whose titles hold
 // the words (a bill named for the topic carries it in every version's title), then the closer text match, then the later Congress.
 // Bills are never merged by name (rule 3): each candidate is one (congress, type, number), and a bill Congress.gov lists as
 // related to another candidate says so, side by side. Nothing found is "none", with the words no title holds (rule 5).
@@ -15,7 +16,9 @@ import { billLabel, type BillRef } from "@/lib/sources/lda";
 export const MAX_CANDIDATES = 10;
 export { LOADED_FROM } from "./detect";
 
-export type BillMatch = "exact" | "all_words" | "some_words" | "near";
+/** exact: a title is the name. all_words: one title holds every word as typed. spread: every word as typed, across titles.
+ * word_forms: a word is held only in another form (`forms` says which). some_words: some of them. near: a close spelling. */
+export type BillMatch = "exact" | "all_words" | "spread" | "word_forms" | "some_words" | "near";
 export type BillCandidate = {
   /** "hr4346-117": the bill box id without "bill:". */
   id: string;
@@ -29,6 +32,8 @@ export type BillCandidate = {
   /** The title the phrase matched, when it is not the display title ("CHIPS Act of 2022"). */
   matchedTitle: string | null;
   match: BillMatch;
+  /** Words its titles hold only in another form, and the form a title holds: [{ typed: "chips", found: "CHIP" }]. */
+  forms?: { typed: string; found: string }[];
   /** "Public Law 117-167" when the bill became law. */
   law: string | null;
   latest: { date: string | null; text: string } | null;
@@ -59,7 +64,10 @@ const VEC = sql`to_tsvector('english', ${billTitles.title})`; // the bill_titles
 const tsq = (w: string): SQL => sql`plainto_tsquery('english', ${w})`;
 const billKey = and(eq(bills.congress, billTitles.congress), eq(bills.type, billTitles.type), eq(bills.number, billTitles.number));
 
-type Hit = { congress: number; type: string; number: number; matchedTitle: string; match: BillMatch };
+type Hit = { congress: number; type: string; number: number; matchedTitle: string; match: BillMatch; forms?: { typed: string; found: string }[] };
+
+/** A title holds the word as typed: a whole word, any case (the word is letters and digits only, so it is no pattern). */
+const asTyped = (w: string): SQL => sql`${billTitles.title} ~* ${`\\m${w}\\M`}`;
 
 /** How many titles hold each word (capped: only "none", "few" and "many" matter). Words Postgres drops as stop words go. */
 async function titleCounts(db: Db, words: readonly string[]): Promise<{ word: string; n: number }[]> {
@@ -83,17 +91,44 @@ async function wordHits(db: Db, phrase: string, counts: readonly { word: string;
   const rank = sql<number>`max(ts_rank(${VEC}, ${any}))`;
   // How many of the bill's titles hold a word: a bill named for the topic carries it in every version's title.
   const titlesHolding = sql<number>`count(*)`;
-  const best = sql<string>`(array_agg(${billTitles.title} order by (${exactKeySql(billTitles.title)} = ${exactKey(phrase)}) desc, ts_rank(${VEC}, ${any}) desc))[1]`;
+  // Which words a title holds as typed, each anywhere among its titles and all in one title.
+  const typedEach = sql<string>`concat(${sql.join(counts.map((c) => sql`bool_or(${asTyped(c.word)})::int`), sql`, `)})`;
+  const allInOne = sql.join(counts.map((c) => asTyped(c.word)), sql` and `);
+  const typedOne = sql<boolean>`bool_or(${allInOne})`;
+  const tier = sql<number>`case when ${exact} then 0 when ${typedOne} then 1 when ${held} = ${counts.length} and ${typedEach} = ${"1".repeat(counts.length)} then 2 when ${held} = ${counts.length} then 3 else 4 end`;
+  const best = sql<string>`(array_agg(${billTitles.title} order by (${exactKeySql(billTitles.title)} = ${exactKey(phrase)}) desc, (${allInOne}) desc, ts_rank(${VEC}, ${any}) desc))[1]`;
   const enacted = sql<boolean>`(${bills.lawNumber} is not null)`;
   const rows = await db
-    .select({ congress: billTitles.congress, type: billTitles.type, number: billTitles.number, held, exact, best })
+    .select({ congress: billTitles.congress, type: billTitles.type, number: billTitles.number, held, tier, typedEach, best })
     .from(billTitles)
     .innerJoin(bills, billKey)
     .where(sql`${VEC} @@ (${any})`)
     .groupBy(billTitles.congress, billTitles.type, billTitles.number, bills.lawNumber)
-    .orderBy(desc(exact), desc(sql`(${held} = ${counts.length})`), desc(score), desc(enacted), desc(titlesHolding), desc(rank), desc(billTitles.congress), billTitles.type, billTitles.number)
+    .orderBy(tier, desc(score), desc(enacted), desc(titlesHolding), desc(rank), desc(billTitles.congress), billTitles.type, billTitles.number)
     .limit(MAX_CANDIDATES);
-  return rows.map((r) => ({ congress: r.congress, type: r.type, number: r.number, matchedTitle: r.best, match: r.exact ? "exact" : Number(r.held) === counts.length ? "all_words" : "some_words" }));
+  const TIERS: readonly BillMatch[] = ["exact", "all_words", "spread", "word_forms", "some_words"];
+  return Promise.all(
+    rows.map(async (r) => {
+      const match = TIERS[Number(r.tier)] ?? "some_words";
+      const hit: Hit = { congress: r.congress, type: r.type, number: r.number, matchedTitle: r.best, match };
+      if (match === "exact") return hit;
+      const other = counts.filter((c, i) => String(r.typedEach)[i] !== "1").map((c) => c.word);
+      const forms = (await Promise.all(other.map((w) => formFound(db, hit, w)))).filter((f): f is { typed: string; found: string } => f !== null);
+      return forms.length > 0 ? { ...hit, forms } : hit;
+    }),
+  );
+}
+
+/** The form of `word` a title of the bill holds when none holds it as typed ("CHIP" for "chips"), as Postgres marks it. */
+async function formFound(db: Db, b: { congress: number; type: string; number: number }, word: string): Promise<{ typed: string; found: string } | null> {
+  const q = tsq(word);
+  const [r] = await db
+    .select({ h: sql<string>`ts_headline('english', ${billTitles.title}, ${q}, 'StartSel=<<, StopSel=>>, HighlightAll=true')` })
+    .from(billTitles)
+    .where(and(eq(billTitles.congress, b.congress), eq(billTitles.type, b.type), eq(billTitles.number, b.number), sql`${VEC} @@ ${q}`))
+    .limit(1);
+  const found = r ? /<<([^<>]+)>>/.exec(r.h)?.[1] : undefined;
+  return found ? { typed: word, found } : null;
 }
 
 /** Near spellings: a title with a stretch close to the phrase (pg_trgm word similarity, its default 0.6 threshold). */
@@ -137,6 +172,7 @@ async function candidates(db: Db, hits: readonly Hit[]): Promise<BillCandidate[]
       id, congress: b.congress, type, number: b.number, label: billLabel(ref), title: b.title,
       matchedTitle: h.matchedTitle.toLowerCase() === b.title.toLowerCase() ? null : h.matchedTitle,
       match: h.match,
+      ...(h.forms ? { forms: h.forms } : {}),
       law: b.lawNumber ? `${b.lawType ?? "Public Law"} ${b.lawNumber}` : null,
       latest: b.latestActionText ? { date: b.latestActionDate, text: b.latestActionText } : null,
       sponsor: b.sponsor,

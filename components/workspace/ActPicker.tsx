@@ -19,12 +19,22 @@ const PRIMARY = `min-h-11 rounded-none border-2 border-bone bg-bone px-4 text-sm
 const SECONDARY = `min-h-11 rounded-none border-2 border-bone bg-panel px-4 text-sm font-semibold uppercase tracking-[0.06em] text-bone ${OUTLINE}`;
 
 /** How the title matched, in each wording. "near" never reads as a match (rule 3). */
-const MATCH: Record<BillMatch, { plain: string; official: string }> = {
+const MATCH: Record<Exclude<BillMatch, "word_forms">, { plain: string; official: string }> = {
   exact: { plain: "Has a title with this name", official: "Exact title match" },
   all_words: { plain: "Every word you typed is in one of its titles", official: "All words in a title" },
-  some_words: { plain: "Some of the words you typed are in its titles", official: "Some words in a title" },
+  spread: { plain: "Every word you typed is in its titles, though not all in one", official: "All words, across its titles" },
+  some_words: { plain: "Some of the words you typed are in its titles", official: "Some words in its titles" },
   near: { plain: "Near match: a title is spelled close to what you typed, not the same", official: "Near match (similar spelling), not a title match" },
 };
+
+/** The match, said plainly: a word held only in another form names the form ("CHIP", another form of "chips"; Job C). */
+function matchWords(c: BillCandidate, plain: boolean): string {
+  const forms = c.forms ?? [];
+  const named = forms.map((f) => (plain ? `“${f.found}”, another form of “${f.typed}”,` : `“${f.found}” for “${f.typed}”`)).join(plain ? " and " : ", ");
+  if (c.match === "word_forms") return plain ? `Matched ${named} in one of its titles` : `Another word form in a title (${named})`;
+  const head = plain ? MATCH[c.match].plain : MATCH[c.match].official;
+  return forms.length > 0 ? `${head}; ${plain ? `matched ${named.replace(/,$/, "")}` : `other forms: ${named}`}` : head;
+}
 
 const congressWords = (c: number) => `${ordinal(c)} Congress (${yearsOf(c).join(" to ")})`;
 
@@ -37,7 +47,7 @@ function Candidate({ c, plain, labels, onPick }: { c: BillCandidate; plain: bool
       </p>
       {c.law ? <p className="m-0 font-mono text-xs font-bold uppercase tracking-[0.08em] text-coral">{plain ? `Became law: ${c.law}` : c.law}</p> : null}
       <h3 className="m-0 text-[15px] font-semibold leading-snug">{c.title}</h3>
-      <p className={SMALL}>{plain ? MATCH[c.match].plain : MATCH[c.match].official}{c.matchedTitle ? `: ${c.matchedTitle}` : "."}</p>
+      <p className={SMALL}>{matchWords(c, plain)}{c.matchedTitle ? `: ${c.matchedTitle}` : "."}</p>
       {c.latest ? <p className={SMALL}>Latest action, {c.latest.date ? `${dateWords(c.latest.date)}: ` : ""}{c.latest.text}</p> : null}
       {c.sponsor ? <p className={SMALL}>Sponsor: {c.sponsor}</p> : null}
       {related.length > 0 ? <p className={SMALL}>Congress.gov lists it as related to {listWords(related)}. They are separate bills.</p> : null}
