@@ -177,3 +177,52 @@ describe("cached", () => {
     expect(runs[0]).toMatchObject({ query: "q1", rows: 1 });
   });
 });
+
+// Ruling 3 (2026-12-18): the bill card and the agent asked lda.gov for the same H.R. 4346 list at the same time, and the model
+// waited about two minutes for its own read. A read in progress is now marked in sync_runs (status "running", the column's own
+// default: no migration), and a second caller for the same key waits for it and serves its result instead of reading again.
+describe("one read, shared: a second caller waits for the read in progress", () => {
+  const slow = (r: SourceResult<typeof filing>, ms = 60) => async () => (await new Promise((d) => setTimeout(d, ms)), r);
+
+  it("two callers at once make one fetch; both get its rows, and one finished run is left", async () => {
+    let calls = 0;
+    const f = async () => (calls++, slow(ok([filing]))());
+    const [a, b] = await Promise.all([cached(db, key, f, toRecord, 24, BUSY_KEEP_MS, 10), cached(db, key, f, toRecord, 24, BUSY_KEEP_MS, 10)]);
+    expect(calls).toBe(1);
+    expect(a.status === "ok" && a.rows.length).toBe(1);
+    expect(b.status === "ok" && b.rows.length).toBe(1);
+    const runs = await db.select().from(syncRuns);
+    expect(runs.map((r) => r.status)).toEqual(["ok"]);
+  });
+
+  it("a busy list from the read it waited for is served, though a later caller with no keeping would read again", async () => {
+    let calls = 0;
+    const busy = ok([filing], { truncated: { fetched: 1, reason: "source_busy" } });
+    const f = async () => (calls++, slow(busy)());
+    const [, b] = await Promise.all([cached(db, key, f, toRecord, 24, BUSY_KEEP_MS, 10), cached(db, key, f, toRecord, 24, 0, 10)]);
+    expect(calls).toBe(1);
+    expect(b.status === "ok" && b.truncated?.reason).toBe("source_busy");
+  });
+
+  it("the read it waited for failed: the waiter reads for itself (a failed lookup is not a result)", async () => {
+    let calls = 0;
+    const f = async () => (calls++ === 0 ? slow({ status: "could_not_check", source: "lda", reason: "rate_limited" } as SourceResult<typeof filing>)() : ok([filing]));
+    const [a, b] = await Promise.all([cached(db, key, f, toRecord, 24, BUSY_KEEP_MS, 10), cached(db, key, f, toRecord, 24, BUSY_KEEP_MS, 10)]);
+    expect(calls).toBe(2);
+    expect([a.status, b.status].sort()).toEqual(["could_not_check", "ok"]); // whichever marked first read first and failed
+  });
+
+  it("a marker left by a read that died (older than the wait) is ignored", async () => {
+    await db.insert(syncRuns).values({ source: key.source, query: key.query, status: "running", startedAt: new Date(Date.now() - 10 * 60_000) });
+    let calls = 0;
+    const r = await cached(db, key, async () => (calls++, ok([filing])), toRecord, 24, BUSY_KEEP_MS, 10);
+    expect(calls).toBe(1);
+    expect(r.status).toBe("ok");
+  });
+
+  it("a fetcher that throws leaves no running marker behind", async () => {
+    await expect(cached(db, key, async () => { throw new Error("boom"); }, toRecord, 24)).rejects.toThrow("boom");
+    const runs = await db.select().from(syncRuns);
+    expect(runs.some((r) => r.status === "running")).toBe(false);
+  });
+});

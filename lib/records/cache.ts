@@ -74,8 +74,13 @@ async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, 
     .where(and(eq(syncRuns.source, key.source), eq(syncRuns.query, key.query), inArray(syncRuns.status, ["ok", "none"]), gte(syncRuns.startedAt, cutoff)))
     .orderBy(desc(syncRuns.startedAt))
     .limit(1);
-  const m = run?.refs as Manifest | null | undefined;
-  if (!run || !m) return null;
+  return run ? served<T>(db, run, busyKeepMs) : null;
+}
+
+type Run = typeof syncRuns.$inferSelect;
+async function served<T>(db: Db, run: Run, busyKeepMs: number): Promise<SourceResult<T> | null> {
+  const m = run.refs as Manifest | null | undefined;
+  if (!m) return null;
   // A list cut short because the source was busy is served only while it is kept; after that, or on Try again, it is read again.
   const busy = m.truncated?.reason === "source_busy";
   if (busy && !(run.startedAt.getTime() > Date.now() - busyKeepMs)) return null;
@@ -92,6 +97,39 @@ async function fromCache<T>(db: Db, key: { source: SourceName; query: string }, 
   };
 }
 
+/**
+ * One read, shared (ruling 3, 2026-12-18). The bill card and the agent run in two processes over one database and asked lda.gov for
+ * the same list at the same moment; the model then waited about two minutes for a read the card had already made. A read in
+ * progress is marked by its sync_runs row with status "running" (the column's default, so no migration), and a caller that finds
+ * one for its key waits for it. A marker older than this was left by a read that died, and is ignored.
+ */
+export const RUNNING_MS = 5 * 60_000;
+
+const keyIs = (key: { source: SourceName; query: string }) => and(eq(syncRuns.source, key.source), eq(syncRuns.query, key.query));
+
+/** The oldest live marker for `key`, if any. */
+async function inFlight(db: Db, key: { source: SourceName; query: string }): Promise<Run | null> {
+  const [run] = await db
+    .select()
+    .from(syncRuns)
+    .where(and(keyIs(key), eq(syncRuns.status, "running"), gte(syncRuns.startedAt, new Date(Date.now() - RUNNING_MS))))
+    .orderBy(syncRuns.startedAt, syncRuns.id)
+    .limit(1);
+  return run ?? null;
+}
+
+/** Waits for the marked read to finish and serves what it saved; null when it failed, died or is gone (the caller reads itself). */
+async function waitFor<T>(db: Db, id: string, pollMs: number): Promise<SourceResult<T> | null> {
+  for (;;) {
+    const [run] = await db.select().from(syncRuns).where(eq(syncRuns.id, id)).limit(1);
+    if (!run || run.startedAt.getTime() < Date.now() - RUNNING_MS) return null;
+    // A busy list from the read just waited for is fresh, whatever keeping this caller asked for.
+    if (run.status === "ok" || run.status === "none") return served<T>(db, run, Number.POSITIVE_INFINITY);
+    if (run.status !== "running") return null;
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
+}
+
 export async function cached<T>(
   db: Db,
   key: { source: SourceName; query: string },
@@ -99,19 +137,39 @@ export async function cached<T>(
   toRecord: (row: T) => SourceRecord,
   maxAgeHours: number,
   busyKeepMs: number = BUSY_KEEP_MS,
+  pollMs = 1_000,
 ): Promise<SourceResult<T>> {
   // Age 0 means "read it again": never from the cache, since a run saved in the same millisecond is not older than Date.now().
   const hit = maxAgeHours > 0 ? await fromCache<T>(db, key, maxAgeHours, busyKeepMs) : null;
   if (hit) return hit;
 
-  const result = await fetcher();
+  // Mark this read, then defer to an older marked read of the same key if there is one (two callers that missed together).
+  const [mine] = await db.insert(syncRuns).values({ source: key.source, query: key.query, status: "running" }).returning({ id: syncRuns.id });
+  const id = mine!.id;
+  const first = maxAgeHours > 0 ? await inFlight(db, key) : null;
+  if (first && first.id !== id) {
+    await db.delete(syncRuns).where(eq(syncRuns.id, id));
+    const theirs = await waitFor<T>(db, first.id, pollMs);
+    if (theirs) return theirs;
+    return cached(db, key, fetcher, toRecord, 0, busyKeepMs, pollMs); // theirs failed: read for ourselves, now
+  }
+  // A finished run is dated when it finished, as before the marker: a busy list is kept five minutes from then.
+  const finish = (v: Partial<Run>) => db.update(syncRuns).set({ ...v, startedAt: new Date() }).where(eq(syncRuns.id, id));
+
+  let result: SourceResult<T>;
+  try {
+    result = await fetcher();
+  } catch (e) {
+    await finish({ status: "could_not_check" });
+    throw e;
+  }
   if (result.status === "could_not_check") {
-    await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: 0, status: "could_not_check" });
+    await finish({ rows: 0, status: "could_not_check" });
     return result;
   }
   if (result.status === "none") {
     const m: Manifest = { refs: [], fetchedAt: result.fetchedAt };
-    await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: 0, status: "none", refs: m });
+    await finish({ rows: 0, status: "none", refs: m });
     return result;
   }
   const records = result.rows.map(toRecord);
@@ -121,6 +179,6 @@ export async function cached<T>(
     refs: records.map((r) => r.ref),
     ...(result.truncated ? { truncated: result.truncated } : {}),
   };
-  await db.insert(syncRuns).values({ source: key.source, query: key.query, rows: records.length, status: "ok", refs: m });
+  await finish({ rows: records.length, status: "ok", refs: m });
   return result;
 }
