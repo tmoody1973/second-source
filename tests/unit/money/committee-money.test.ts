@@ -83,6 +83,7 @@ describe("recipientTier", () => {
   it("honoree: the honoree is the senator's name as the members list writes it, after a title such as 'U.S. Senator'", () => {
     expect(recipientTier(item("WARNER VICTORY FUND", "U.S. Senator Mark Warner"), warnerNames)).toEqual({ tier: "name_on_form", by: "honoree_name" });
     expect(recipientTier(item("X", "The Honorable Mark R. Warner"), warnerNames)).toEqual({ tier: "name_on_form", by: "honoree_name" });
+    expect(recipientTier(item("X", "Sen. Mark Warner (D-VA)"), warnerNames)).toEqual({ tier: "name_on_form", by: "honoree_name" });
     expect(recipientTier(item("X", "Senator Mike Rounds"), { committeeNames: ["ROUNDS FOR SENATE"], legislator: ROUNDS })).toEqual({ tier: "name_on_form", by: "honoree_name" });
   });
 
@@ -107,12 +108,13 @@ describe("committeeMoney", () => {
     expect(r.members.map((m) => m.bioguide)).toEqual(["W000805", "R000605"]);
   });
 
-  it("employee gifts: rows on the senator's own committees, memo lines listed apart and never in the total", async () => {
+  it("employee gifts: rows on the senator's own committees; memo lines (a joint committee's share) listed apart with their own sum, never in the total", async () => {
     const r = await committeeMoney(Q, deps());
     const w = r.members.find((m) => m.bioguide === "W000805")!;
     if (w.employees.status !== "checked") throw new Error("expected checked");
     expect(w.employees.rows.every((x) => x.memo_code !== "X")).toBe(true);
-    expect(w.employees.memo.map((x) => x.memo_code)).toEqual(["X", "X"]);
+    expect(w.employees.memo.rows.map((x) => x.memo_code)).toEqual(["X", "X"]);
+    expect(w.employees.memo.total).toBe(7000);
     expect(w.employees.total).toBe(w.employees.rows.reduce((s, x) => s + x.amount, 0));
     expect(w.employees.rows.every((x) => x.pdf_url?.startsWith("https://docquery.fec.gov/"))).toBe(true);
     expect(r.employersAsFiled.map((e) => e.employer)).toEqual(["ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC, PBC"]);
@@ -128,7 +130,7 @@ describe("committeeMoney", () => {
     const [w, ro] = r.members;
     expect(w!.employees.status).toBe("could_not_check");
     expect(w!.employees).not.toHaveProperty("total");
-    expect(ro!.employees).toEqual({ status: "checked", total: 0, rows: [], memo: [] });
+    expect(ro!.employees).toEqual({ status: "checked", total: 0, rows: [], memo: { total: 0, rows: [] } });
   });
 
   it("a committee list that could not be read leaves every money channel could-not-check", async () => {
@@ -192,6 +194,7 @@ describe("committeeMoney", () => {
     };
     walk(r, "r");
     expect(totalsAt.length).toBeGreaterThan(0);
-    expect(totalsAt.every((p) => /\.members\[\d+\]\.(employees|pac|lobbyists)$/.test(p))).toBe(true);
+    // A channel's total, or the memo lines' own sum inside it: each a sum of the rows beside it.
+    expect(totalsAt.every((p) => /\.members\[\d+\]\.(employees|pac|lobbyists)(\.memo)?$/.test(p))).toBe(true);
   });
 });

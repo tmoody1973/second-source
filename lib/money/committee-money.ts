@@ -53,7 +53,10 @@ export type Checked<R> = { status: "checked"; total: number; rows: readonly R[];
 /** The source could not be read (rule 5): no figure, only the rows that were read before it stopped. */
 export type Unchecked<R> = { status: "could_not_check"; reason: string; rowsRead: readonly R[] };
 
-export type FecChannel = (Checked<FecReceipt> & { memo: readonly FecReceipt[] }) | Unchecked<FecReceipt>;
+/** `memo`: memo lines (memo code X) on the member's committees, mostly the share of a joint fundraising committee's transfer
+ *  that the receiving committee itemizes to each giver. A different kind of record from a gift: its own sum, never added to
+ *  `total`. When the joint committee is itself one of the member's committees, the gift to it is already in `rows`. */
+export type FecChannel = (Checked<FecReceipt> & { memo: { total: number; rows: readonly FecReceipt[] } }) | Unchecked<FecReceipt>;
 
 /** How a gift line is tied to a member. name_on_form: a name written on the form equals the member's committee name or the
  *  member's own name (a name match across two sources, so the map draws it dashed: rule 3). near: only the last name is there. */
@@ -125,6 +128,8 @@ const withoutTitles = (s: string): string => {
   while (w.length > 1 && TITLE_WORDS.has(w[0]!)) w.shift();
   return w.join(" ");
 };
+/** A party-and-state tag at the end of a name, "(R-IN)", is not part of the name. */
+const PARTY_TAG = /\s*\([A-Z]{1,3}\s*-\s*[A-Z]{2}\)\s*$/i;
 const hasWords = (text: string, words: string): boolean => words !== "" && ` ${text} `.includes(` ${words} `);
 
 /** The names the members list gives this person: the official name, first and last, nickname and last. */
@@ -133,7 +138,7 @@ const ownNames = (l: Legislator): string[] =>
 
 export function recipientTier(item: Pick<LdaContributionItem, "payee_name" | "honoree_name">, who: { committeeNames: readonly string[]; legislator: Legislator }): RecipientTier {
   const payee = plain(item.payee_name);
-  const honoree = withoutTitles(plain(item.honoree_name));
+  const honoree = withoutTitles(plain((item.honoree_name ?? "").replace(PARTY_TAG, "")));
   if (payee !== "" && who.committeeNames.some((n) => plain(n) === payee)) return { tier: "name_on_form", by: "exact_committee_name" };
   if (honoree !== "" && ownNames(who.legislator).includes(honoree)) return { tier: "name_on_form", by: "honoree_name" };
   const last = plain(who.legislator.last ?? who.legislator.name.split(" ").at(-1));
@@ -150,7 +155,8 @@ const dated = (since: string) => (r: { date: string | null }) => r.date === null
 /** A member's FEC rows as a channel: the gifts counted, memo lines (a joint committee's transfer explained) listed apart. */
 function fecChannel(rows: readonly FecReceipt[], partial: boolean): FecChannel {
   const counted = rows.filter((r) => r.memo_code !== "X");
-  return { status: "checked", total: sum(counted), rows: counted, memo: rows.filter((r) => r.memo_code === "X"), ...(partial ? { partial: true as const } : {}) };
+  const memo = rows.filter((r) => r.memo_code === "X");
+  return { status: "checked", total: sum(counted), rows: counted, memo: { total: sum(memo), rows: memo }, ...(partial ? { partial: true as const } : {}) };
 }
 
 const unchecked = <R>(reason: string, rowsRead: readonly R[] = []): Unchecked<R> => ({ status: "could_not_check", reason, rowsRead });
