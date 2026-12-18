@@ -13,6 +13,8 @@ export const ROW_GAP = 32;
 /** The space between two columns, where the lines turn. */
 export const GAP_X = 104; // three columns fit the 960px map at zoom 1 (1440 wide, less the 480 panel)
 export const TOP_ORGS = 6;
+/** A family note's two 14px lines under its box (MapNodeView): no line crosses it (Task 30b). */
+export const NOTE_H = 30;
 
 export type { Point };
 
@@ -285,5 +287,5 @@ export function mapScene(nodes: readonly NodeView[], links: readonly LinkView[],
   const drawn = drawnAll.filter((l) => vis.shown.has(l.from) && vis.shown.has(l.to));
   const orgBottom = Math.max(-ROW_GAP, ...boxes.filter((b) => b.column === 1).map((b) => b.y + BOX_H));
   const more = vis.orgCount > TOP_ORGS && !ranked ? { hidden: vis.hiddenOrgs, expanded: o.allOrgs === true, x: columnX(1), y: orgBottom + ROW_GAP } : null;
-  return { boxes, routes: routeLinks(boxes, drawn, { w: BOX_W, h: BOX_H, gap: GAP_X }, columnX), more };
+  return { boxes, routes: routeLinks(boxes.map((b) => (b.node.notDrawn ? { ...b, below: NOTE_H } : b)), drawn, { w: BOX_W, h: BOX_H, gap: GAP_X }, columnX), more };
 }

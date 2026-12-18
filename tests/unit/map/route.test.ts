@@ -142,3 +142,25 @@ describe("the target around each square (DESIGN.md: 44px touch targets)", () => 
     }
   });
 });
+
+describe("a family note under a box (Task 30b, b)", () => {
+  it("no line crosses the note: a line that skips the organization column takes another row", () => {
+    const bill = node("bill:hr4346-117", "bill");
+    const orgs = [1, 2, 3].map((i): NodeView => ({ ...node(`client:${i}`, "organization"), rank: i, ...(i === 1 ? { notDrawn: 3 } : {}) }));
+    const firm = node("registrant:1", "lobbying_firm");
+    // The firm's own filing names the bill: its line crosses the organization column between two boxes.
+    const links = [...orgs.map((o) => link(o.id, bill.id, "lobbied_on")), link("registrant:1", "client:3", "hired"), link("registrant:1", bill.id, "lobbied_on")];
+    const scene = mapScene([bill, ...orgs, firm], links);
+    const noted = scene.boxes.find((b) => b.id === "client:1")!;
+    const note = { x1: noted.x, x2: noted.x + BOX_W, y1: noted.y + BOX_H, y2: noted.y + BOX_H + 30 };
+    for (const r of scene.routes) {
+      for (const s of segments(r.points)) {
+        const [lo, hi] = span(s);
+        const crosses = horizontal(s)
+          ? s.a.y >= note.y1 && s.a.y <= note.y2 && lo < note.x2 && hi > note.x1
+          : s.a.x > note.x1 && s.a.x < note.x2 && lo < note.y2 && hi > note.y1;
+        expect(crosses, `${r.link.from} to ${r.link.to}`).toBe(false);
+      }
+    }
+  });
+});

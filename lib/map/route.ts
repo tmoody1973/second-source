@@ -4,7 +4,8 @@
 import type { LinkView } from "./display";
 
 export type Point = { x: number; y: number };
-export type Rect = { id: string; column: number; x: number; y: number };
+/** `below`: room under the box that a line must not cross, a family note's (Task 30b); 0 when absent. */
+export type Rect = { id: string; column: number; x: number; y: number; below?: number };
 export type Dims = { w: number; h: number; gap: number };
 export type DrawnLink = { key: string; link: LinkView; from: string; to: string };
 /** `points`: the right-angle path, from the box further left. `marker`: where the line's control sits, near its quieter end. */
@@ -51,7 +52,7 @@ function lanes(jobs: Job[], rects: readonly Rect[], d: Dims): void {
     const between = rects.filter((r) => r.column > j.a.column && r.column < j.b.column);
     const portYs = jobs.filter((x) => x.a.column >= j.a.column && x.a.column < j.b.column).flatMap((x) => [x.sy, x.ty]);
     const free = (y: number) =>
-      between.every((r) => y < r.y - 8 || y > r.y + d.h + 8) && [...used, ...portYs].every((u) => Math.abs(u - y) >= CLEAR + 2);
+      between.every((r) => y < r.y - 8 || y > r.y + d.h + (r.below ?? 0) + 8) && [...used, ...portYs].every((u) => Math.abs(u - y) >= CLEAR + 2);
     const mid = Math.round((j.sy + j.ty) / 2);
     let lane = mid;
     for (let k = 1; !free(lane) && k < 4000; k++) lane = mid + (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * 2;
