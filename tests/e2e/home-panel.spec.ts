@@ -40,6 +40,7 @@ for (const [width, height] of [[1280, 700], [1280, 800], [390, 844]] as const) {
 test("1440 by 1400: when the box fits it is centred in the map area, with about as much space above as below", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1400 });
   await page.goto("/");
+  await expect(heading(page)).toBeVisible();
   const [area, b] = await Promise.all([box(page).locator("xpath=..").boundingBox(), box(page).boundingBox()]);
   const above = b!.y - area!.y;
   const below = area!.y + area!.height - (b!.y + b!.height);
