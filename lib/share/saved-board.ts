@@ -71,11 +71,16 @@ export function savedBoardOf(share: SavedShare): SavedBoard | null {
 /** The saved example board on the home page (lib/examples.ts: the example whose question is a committee board's), from its
  *  shared link in this database; null when there is none here (production before its share row is copied, decision 065). */
 export async function savedExampleBoard(db: Db): Promise<SavedBoard | null> {
-  // ponytail: one share read per refused request; memoise per process if refusals become frequent.
+  const kept = savedExamples.get(db);
+  if (kept) return kept;
   const example = EXAMPLES.find((e) => committeeScope(e.question)?.status === "ok");
   const share = example ? await readShare(db, example.shareId) : null;
-  return share ? savedBoardOf(share) : null;
+  const board = share ? savedBoardOf(share) : null;
+  if (board) savedExamples.set(db, board); // a missing row or a read that throws is asked again next time
+  return board;
 }
+/** The saved example, read once per process and database: the share never changes and is ~344 KB (final review Minor). */
+const savedExamples = new WeakMap<Db, SavedBoard>();
 
 const asked = (a: AskedBoard): string => `${committeeName(a.committeeCode) ?? a.committeeCode} and ${a.companyLabel ?? companyBySlug(a.companySlug)?.label ?? a.companySlug}`;
 

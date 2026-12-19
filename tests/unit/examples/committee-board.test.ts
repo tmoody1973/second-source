@@ -121,6 +121,18 @@ describe("the handler's fallback when a live board is refused (decision 065)", {
     expect(board).toMatchObject({ question: QUESTION, savedAt: FIXTURE.savedAt, readLine: READ_LINE });
   });
 
+  // Final review Minor: each refusal read the ~344 KB share row; it never changes, so it is read once per process (per database).
+  it("is read once: a second refusal reads no share row; a database without the row is asked again next time", async () => {
+    const board = await savedExampleBoard(db);
+    await db.delete(shares).where(eq(shares.id, SHARE_ID));
+    expect(await savedExampleBoard(db)).toBe(board);
+    const empty = await createTestDb();
+    expect(await savedExampleBoard(empty)).toBeNull();
+    const investigationId = await createInvestigation(empty, EXAMPLE_OWNER, { title: QUESTION, startQuestion: QUESTION, personSetting: "everyone" });
+    await empty.insert(shares).values({ id: SHARE_ID, investigationId, snapshot: FIXTURE.snapshot, bytes: 1, createdAt: new Date(FIXTURE.savedAt) });
+    expect(await savedExampleBoard(empty)).toMatchObject({ question: QUESTION, readLine: READ_LINE }); // a null was not kept
+  });
+
   it("the same committee and company: the saved board, as saved, with its read time, then the limit line; no fetch, no model", async () => {
     await fillHour();
     const res = await ask(QUESTION);
