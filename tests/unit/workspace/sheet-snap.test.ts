@@ -1,5 +1,7 @@
 // Phone plan Task 2: the bottom sheet's snap rules, as pure maths (lib/workspace/sheet-snap.ts).
 import { describe, expect, it } from "vitest";
+import { BOX_H } from "@/lib/map/layout";
+import { FIT_PAD } from "@/lib/map/fit";
 import { FLICK_PX_PER_MS, MAP_KEEP_PX, lowerSnap, nextSnap, settle, snapHeights, type Snap } from "@/lib/workspace/sheet-snap";
 
 // A 390 by 844 phone: about 700 px under the top bar, a 90 px peek (56 px handle plus a 34 px home bar).
@@ -42,7 +44,7 @@ describe("snapHeights", () => {
 });
 
 it("the strip kept for the map holds one box and its fit padding", () => {
-  expect(MAP_KEEP_PX).toBe(104 + 2 * 24); // lib/map/layout.ts BOX_H, lib/map/fit.ts FIT_PAD
+  expect(MAP_KEEP_PX).toBe(BOX_H + FIT_PAD.top + FIT_PAD.bottom);
 });
 
 describe("settle (releasing a drag)", () => {

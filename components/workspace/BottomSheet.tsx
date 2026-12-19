@@ -60,19 +60,22 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
     return () => ro.disconnect();
   }, [keepClear]);
   useEffect(() => onHeights?.(heights), [heights, onHeights]);
+  // However the sheet reaches peek (Escape, a drag, a new answer started from a button in the panel), its body goes inert: focus
+  // inside it moves to the handle, never dropped to the page. Focus elsewhere is left alone.
+  useLayoutEffect(() => {
+    if (snap === "peek" && document.getElementById(bodyId)?.contains(document.activeElement)) handleRef.current?.focus();
+  }, [snap, bodyId]);
 
   const visible = dy === null ? heights[snap] : clamp(heights[snap] - dy, heights.peek, heights.full);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Escape" || e.defaultPrevented || snap === "peek") return;
-    e.preventDefault();
-    const to = lowerSnap(snap, landscape);
-    const body = document.getElementById(bodyId);
-    if (to === "peek" && body?.contains(document.activeElement)) handleRef.current?.focus(); // the body is about to go inert
-    onSnap(to);
+    e.preventDefault(); // one Escape, one effect: listeners further out (a highlighted figure) leave it
+    onSnap(lowerSnap(snap, landscape));
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary) return; // a second finger never takes over the drag
     dragged.current = false;
     if (e.button !== 0) return;
     gesture.current = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0, moved: false };
@@ -95,6 +98,8 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
     gesture.current = { ...g, y: e.clientY, t: e.timeStamp, v, moved: true };
     setDy(travel);
   };
+  // Pointer cancel, or the row losing its capture (only the row's own: the event bubbles, and a touch begins captured to the button,
+  // which hands it to the row as a drag starts), ends a drag where it began.
   const end = (e: PointerEvent<HTMLDivElement>, release: boolean) => {
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
@@ -126,7 +131,7 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
       style={{ transform: `translateY(${heights.full - visible}px)`, paddingBottom: dy === null ? heights.full - heights[snap] : 0, transitionDuration: `${SNAP_MS}ms`, transitionTimingFunction: SNAP_EASE }}
     >
       <div ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 w-0" style={{ height: SHEET_PEEK_CSS }} />
-      <div className="flex shrink-0 touch-none select-none" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)}>
+      <div className="flex shrink-0 touch-none select-none" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)} onLostPointerCapture={(e) => e.target === e.currentTarget && end(e, false)}>
         <button
           ref={handleRef}
           type="button"

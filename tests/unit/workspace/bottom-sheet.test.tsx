@@ -3,9 +3,11 @@
 // (lib/workspace/use-phone-sheet.ts) and the breakpoint hook (lib/workspace/use-media-query.ts).
 // Drag gestures, Enter and Space on the real button, and the snap motion are checked in a browser (tests/e2e/phone-map.spec.ts).
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BottomSheet } from "@/components/workspace/BottomSheet";
 import type { Snap } from "@/lib/workspace/sheet-snap";
+import { useFigureFocus } from "@/lib/workspace/use-figure-focus";
 import { useMediaQuery } from "@/lib/workspace/use-media-query";
 import { usePhoneSheet } from "@/lib/workspace/use-phone-sheet";
 
@@ -22,6 +24,26 @@ function sheet(snap: Snap, props: { landscape?: boolean; peekLabel?: string } = 
   const body = document.getElementById(handle.getAttribute("aria-controls") ?? "")!;
   return { onSnap, handle, body, view };
 }
+
+/** A sheet whose parent keeps its snap, as the workspace does: `setSnap` stands for a move the sheet did not make (a new answer). */
+function live(start: Snap, inside: React.ReactNode = <button type="button">Inside the panel</button>) {
+  let setSnap: (s: Snap) => void = () => {};
+  function Live() {
+    const [snap, set] = useState<Snap>(start);
+    setSnap = set;
+    return (
+      <>
+        <button type="button">Outside the sheet</button>
+        <BottomSheet snap={snap} onSnap={set} peekLabel="Side panel">{inside}</BottomSheet>
+      </>
+    );
+  }
+  const view = render(<Live />);
+  const handle = screen.getByRole("button", { name: /^Side panel/ });
+  const root = view.container.querySelector<HTMLElement>('[data-testid="bottom-sheet"]')!;
+  return { handle, root, row: handle.parentElement!, set: (s: Snap) => act(() => setSnap(s)) };
+}
+const press = (row: HTMLElement, id: number, y: number, primary = true) => fireEvent.pointerDown(row, { pointerId: id, button: 0, clientY: y, isPrimary: primary });
 
 describe("BottomSheet", () => {
   it("has a real button handle that says whether the sheet is open and which body it controls", () => {
@@ -66,20 +88,20 @@ describe("BottomSheet", () => {
   it("a drag is not also a press, but the keyboard still works after one (a touch drag is followed by no click)", () => {
     const s = sheet("peek");
     const row = s.handle.parentElement!;
-    fireEvent.pointerDown(row, { pointerId: 1, button: 0, clientY: 800 });
+    fireEvent.pointerDown(row, { pointerId: 1, button: 0, clientY: 800, isPrimary: true });
     fireEvent.pointerMove(row, { pointerId: 1, clientY: 700 });
     fireEvent.pointerUp(row, { pointerId: 1, clientY: 700 });
     expect(s.onSnap).toHaveBeenCalledTimes(1); // the release settled it
     fireEvent.click(s.handle, { detail: 1 }); // a mouse's click after its drag
     expect(s.onSnap).toHaveBeenCalledTimes(1);
-    fireEvent.pointerDown(row, { pointerId: 2, button: 0, clientY: 800 });
+    fireEvent.pointerDown(row, { pointerId: 2, button: 0, clientY: 800, isPrimary: true });
     fireEvent.pointerUp(row, { pointerId: 2, clientY: 800 });
     fireEvent.pointerMove(row, { pointerId: 3, clientY: 700 }); // a stray move with no press: nothing
     expect(s.onSnap).toHaveBeenCalledTimes(1);
     cleanup();
     const t = sheet("peek");
     const trow = t.handle.parentElement!;
-    fireEvent.pointerDown(trow, { pointerId: 4, button: 0, clientY: 800 });
+    fireEvent.pointerDown(trow, { pointerId: 4, button: 0, clientY: 800, isPrimary: true });
     fireEvent.pointerMove(trow, { pointerId: 4, clientY: 700 });
     fireEvent.pointerUp(trow, { pointerId: 4, clientY: 700 });
     fireEvent.click(t.handle, { detail: 0 }); // Enter or Space: a click with detail 0
@@ -115,11 +137,87 @@ describe("BottomSheet", () => {
   });
 
   it("moves focus to the handle when Escape lowers it to peek from inside the body", () => {
-    const s = sheet("half");
+    const s = live("half");
     const inner = screen.getByText("Inside the panel");
     inner.focus();
     fireEvent.keyDown(inner, { key: "Escape" });
+    expect(s.root.dataset.snap).toBe("peek");
     expect(document.activeElement).toBe(s.handle);
+  });
+
+  it("moves focus to the handle when a drag lowers it to peek from inside the body", () => {
+    const s = live("half");
+    screen.getByText("Inside the panel").focus();
+    press(s.row, 1, 400);
+    fireEvent.pointerMove(s.row, { pointerId: 1, clientY: 700 });
+    fireEvent.pointerUp(s.row, { pointerId: 1, clientY: 700 }); // jsdom measures 0 px everywhere: every release lands on peek
+    expect(s.root.dataset.snap).toBe("peek");
+    expect(document.activeElement).toBe(s.handle);
+  });
+
+  it("moves focus to the handle when the sheet returns to peek by itself (a new answer started from a button in the panel)", () => {
+    const s = live("full");
+    screen.getByText("Inside the panel").focus();
+    s.set("peek");
+    expect(document.activeElement).toBe(s.handle);
+  });
+
+  it("never takes focus from outside the sheet", () => {
+    const s = live("full");
+    const outside = screen.getByText("Outside the sheet");
+    outside.focus();
+    s.set("peek");
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("a second finger cannot take over a drag", () => {
+    const s = live("half");
+    press(s.row, 1, 400);
+    press(s.row, 2, 100, false); // the second touch: not the primary pointer
+    fireEvent.pointerMove(s.row, { pointerId: 1, clientY: 700 });
+    expect(s.root.className).not.toContain("transition-transform"); // still dragging with the first finger
+    fireEvent.pointerUp(s.row, { pointerId: 1, clientY: 700 });
+    expect(s.root.dataset.snap).toBe("peek");
+  });
+
+  it("losing pointer capture ends the drag where it began, as a cancel does", () => {
+    const s = live("half");
+    press(s.row, 1, 400);
+    fireEvent.pointerMove(s.row, { pointerId: 1, clientY: 700 });
+    expect(s.root.className).not.toContain("transition-transform");
+    fireEvent.lostPointerCapture(s.row, { pointerId: 1 });
+    expect(s.root.className).toContain("transition-transform"); // at rest again
+    fireEvent.pointerUp(s.row, { pointerId: 1, clientY: 700 });
+    expect(s.root.dataset.snap).toBe("half"); // nothing settled
+  });
+
+  it("the button losing its touch capture to the row (as a drag starts) does not end the drag", () => {
+    const s = live("half");
+    press(s.row, 1, 400);
+    fireEvent.pointerMove(s.row, { pointerId: 1, clientY: 700 });
+    fireEvent.lostPointerCapture(s.handle, { pointerId: 1 }); // bubbles up from the button: the row has the capture now
+    expect(s.root.className).not.toContain("transition-transform");
+    fireEvent.pointerUp(s.row, { pointerId: 1, clientY: 700 });
+    expect(s.root.dataset.snap).toBe("peek");
+  });
+
+  it("one Escape in a full sheet lowers it and leaves a highlighted figure on the map; with no sheet, Escape clears the figure", () => {
+    const F = { key: "tile|Reported|lda:a", refs: ["lda:a" as const], what: "$1, Reported" };
+    let fig: ReturnType<typeof useFigureFocus> | null = null;
+    function Figure() {
+      fig = useFigureFocus("client:1", "panel", null);
+      return <button type="button">Figure</button>;
+    }
+    const s = live("full", <Figure />);
+    act(() => fig!.toggle!(F));
+    fireEvent.keyDown(screen.getByText("Figure"), { key: "Escape" });
+    expect(s.root.dataset.snap).toBe("half");
+    expect(fig!.focus).toEqual(F);
+    cleanup();
+    render(<Figure />);
+    act(() => fig!.toggle!(F));
+    fireEvent.keyDown(screen.getByText("Figure"), { key: "Escape" });
+    expect(fig!.focus).toBeNull();
   });
 
   it("at peek the clipped body is inert, so Tab never lands on a control off the screen; open, it is not", () => {

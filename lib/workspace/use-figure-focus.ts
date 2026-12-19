@@ -17,7 +17,7 @@ export function useFigureFocus(nodeId: string | null, panel: string, accessed: s
   useEffect(() => {
     if (!focus) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setHeld(null);
+      if (e.key === "Escape" && !e.defaultPrevented) setHeld(null); // an Escape something nearer used (the phone sheet) is not this one
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

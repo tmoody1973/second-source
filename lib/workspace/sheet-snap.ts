@@ -1,5 +1,7 @@
 // The phone bottom sheet's snap rules (phone plan Task 2), pure so they are tested without a browser.
 // Heights are the sheet's visible height in px, measured up from the bottom of the area under the top bar.
+import { FIT_PAD } from "@/lib/map/fit";
+import { BOX_H } from "@/lib/map/layout";
 
 export type Snap = "peek" | "half" | "full";
 export type SnapHeights = Record<Snap, number>;
@@ -13,8 +15,8 @@ export const HANDLE_PX = 56;
 export const SHEET_PEEK_CSS = `calc(${HANDLE_PX}px + env(safe-area-inset-bottom))`;
 /** Half: half the area under the top bar, unless that would cover the map's last useful strip (MAP_KEEP_PX). */
 export const HALF_FRACTION = 0.5;
-/** What half always leaves of the map: one box (BOX_H 104, lib/map/layout.ts) and its 24 px fit padding above and below. */
-export const MAP_KEEP_PX = 104 + 2 * 24;
+/** What half always leaves of the map: one box and the fit padding above and below it. */
+export const MAP_KEEP_PX = BOX_H + FIT_PAD.top + FIT_PAD.bottom;
 /** A release faster than this (px per ms, about 500 px a second) is a flick: one step further in its direction. */
 export const FLICK_PX_PER_MS = 0.5;
 /** A finger has to move this far (px) before the handle starts a drag; less is a tap, which cycles the snaps. */
