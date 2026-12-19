@@ -98,17 +98,19 @@ const PANEL_ROOT = /^\s*([A-Za-z_]\w*)\s*=\s*Panel\(/;
  */
 export async function missingDroppedLeads(db: Db, panel: readonly string[], supplied: ReadonlySet<string>, investigationId?: string): Promise<string[]> {
   const shown = new Set(panel.flatMap((t) => [...t.matchAll(SHOWN_LEAD)].map((m) => (m[1] as string).toLowerCase())));
-  const cards: { name: string; text: string }[] = [];
-  for (const id of supplied) {
-    if (shown.has(id.toLowerCase())) continue;
-    const found = await leadWithSteps(db, id, investigationId);
-    if (found?.lead.status !== "dropped") continue;
-    const name = `dropped_lead_${id.replace(/-/g, "").slice(0, 12)}`;
-    cards.push({ name, text: serverStatement(name, "LeadCard", found) });
-  }
   const rootText = [...panel].reverse().find((t) => PANEL_ROOT.test(t));
   const root = rootText ? shapeOf(rootText) : null;
-  if (cards.length === 0 || !root || root.root.k !== "Comp") return [];
+  if (!root || root.root.k !== "Comp") return [];
+  // Side by side (Task 12): one after another, a search's 79 leads held the answer's end 14 s on a live run.
+  // ponytail: one read per lead on the pool's connections; one batched query if a search ever raises hundreds.
+  const ids = [...supplied].filter((id) => !shown.has(id.toLowerCase()));
+  const found = await Promise.all(ids.map((id) => leadWithSteps(db, id, investigationId)));
+  const cards = found.flatMap((l, i) => {
+    if (l?.lead.status !== "dropped") return [];
+    const name = `dropped_lead_${(ids[i] as string).replace(/-/g, "").slice(0, 12)}`;
+    return [{ name, text: serverStatement(name, "LeadCard", l) }];
+  });
+  if (cards.length === 0) return [];
   const [title, list, ...rest] = root.root.args;
   const children = list?.k === "Arr" ? list.els : [];
   const args = [title ? langOf(title) : '""', all([...children]), ...rest.map(langOf)];
