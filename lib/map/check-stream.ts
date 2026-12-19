@@ -7,7 +7,7 @@ import type { SourceRecord } from "@/lib/records/cache";
 import type { LdaFiling } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
 import { MODEL_LINK_ARGS, MODEL_NODE_ARGS, MODEL_NODE_KINDS } from "./schema";
-import { billRef, checkLink, isRecordRef } from "./check-link";
+import { billRef, checkLink, isRecordRef, type FecCheck } from "./check-link";
 import { billRecordRef } from "./bill-node";
 import type { CongressBill } from "@/lib/sources/congress";
 import { hasDollars, withoutDollars } from "./display";
@@ -31,6 +31,9 @@ export type CheckDeps = {
   /** The name a record on file gives this id, or null when no record backs it (rules review I8, lib/map/backing.ts). When given,
    *  a new box with no record is dropped with its lines, and every kept box is drawn under its record's name. */
   backing?: (id: string) => Promise<string | null>;
+  /** What an FEC line to this member box is checked against (lib/map/check-link.ts, FecCheck): the app's own committee map only
+   *  (lib/money/map.ts). Without it every FEC line fails closed, so a model's FEC line is never solid. */
+  fec?: (memberNodeId: string) => FecCheck | undefined;
 };
 export type NodeFacts = { readonly rank: number; readonly familyForms: number; readonly familyRecords: number; readonly notDrawn: number };
 
@@ -80,7 +83,7 @@ export async function* checkStream(source: AsyncIterable<string>, deps: CheckDep
     const record = found.get(ref) ?? null;
     const billRecord = billKey ? found.get(billKey) : undefined;
     const facts = billRecord?.source === "congress" ? (billRecord.payload as CongressBill) : null;
-    const v = checkLink({ from: from as NodeId, to: to as NodeId, recordRef, relationship: relationship as Relationship }, record, facts);
+    const v = checkLink({ from: from as NodeId, to: to as NodeId, recordRef, relationship: relationship as Relationship }, record, facts, deps.fec?.(to));
     if (v.verdict === "dropped") {
       yield { type: "link_dropped", from, to, recordRef, reason: v.reason };
       return;
