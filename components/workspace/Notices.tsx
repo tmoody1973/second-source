@@ -73,10 +73,11 @@ export function FamilyLine({ map, nodeId }: { map: string; nodeId: string | null
 /**
  * The status line's parts, in order: the count first, then each note. Desktop shows them in a row. `keep`: a phone never folds it: the
  * count, and any part that says the count is not complete (something not drawn, a part not shown, a count lda.gov answered only in part), (rule 5).
+ * `split`: a folded part whose last clause is a gap; a phone keeps that clause in view and folds the rest (the desktop shows `node`).
  * Each part keeps the JSX it always had (the count is four text pieces, not one string): Chrome shapes a run of pieces a hair
  * differently from one string, and the desktop line must not move a pixel.
  */
-type Part = { node: ReactNode; keep: boolean };
+type Part = { node: ReactNode; keep: boolean; split?: { fold: string; keep: string } };
 function statusParts(map: string, notices: readonly Notice[], shown: number | null, plain: boolean): Part[] {
   const { nodes, leads } = mapCounts(map);
   const t = tally(notices);
@@ -88,8 +89,7 @@ function statusParts(map: string, notices: readonly Notice[], shown: number | nu
     t.parts.size > 0 ? { node: <>{plural(t.parts.size, "part", "parts")} of the reply not shown</>, keep: true } : null,
     t.records ? { node: "Drawn from the records alone, without the model", keep: false } : null,
     t.records && !t.ranked && t.records.notDrawn > 0 ? { node: <>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</>, keep: true } : null,
-    // The ranking sentence is method, folded; a partial count (lda.gov was busy) is a gap, and the sentence is the one that says so.
-    t.ranked ? { node: rankedLine(t.ranked, plain), keep: t.ranked.partial === true } : null,
+    t.ranked ? rankedPart(t.ranked, plain) : null,
     t.heldBack > 0 ? { node: heldBackLine(t.heldBack, plain), keep: true } : null,
   ];
   return parts.filter((x) => x !== null);
@@ -121,11 +121,11 @@ export function MapStatus({ map, notices, shown = null, fold = false, action = n
 function FoldedStatus({ parts, action }: { parts: readonly Part[]; action: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const shown = parts.filter((p) => p.keep);
-  const method = parts.filter((p) => !p.keep);
+  const shown = parts.flatMap((p) => (p.keep ? [p.node] : p.split ? [p.split.keep] : []));
+  const method = parts.flatMap((p) => (p.keep ? [] : [p.split ? p.split.fold : p.node]));
   return (
     <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
-      <p role="status" className={`${STATUS} [@media(min-height:501px)]:basis-full`}>{shown.map((part, i) => <span key={i}>{part.node}</span>)}</p>
+      <p role="status" className={`${STATUS} [@media(min-height:501px)]:basis-full`}>{shown.map((node, i) => <span key={i}>{node}</span>)}</p>
       {method.length > 0 ? (
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
           Details
@@ -134,7 +134,7 @@ function FoldedStatus({ parts, action }: { parts: readonly Part[]; action: React
       {action}
       {method.length > 0 ? (
         <p id={id} role="status" hidden={!open} className={`${STATUS} basis-full`}>
-          {method.map((part, i) => <span key={i}>{part.node}</span>)}
+          {method.map((node, i) => <span key={i}>{node}</span>)}
         </p>
       ) : null}
     </div>
@@ -153,6 +153,24 @@ export const heldBackLine = (n: number, plain: boolean): string =>
  * form naming it. Each box is one client record; nothing here says which matters more, or why.
  */
 export function rankedLine(r: RankedNotice, plain: boolean): string {
+  const { method, gap, longer } = rankedPieces(r, plain);
+  return `${gap ? `${method}; ${gap}` : method}${longer}`;
+}
+
+/**
+ * Fix round 3 (rule 5), the ranking sentence on a folded phone line. Only part of the ranked set drawn ("4 of the 14"), or a count
+ * lda.gov answered only in part: the whole sentence is the gap, in view. Otherwise the method words fold and only "K others not
+ * drawn", rankedLine's own last clause, stays in view.
+ */
+function rankedPart(r: RankedNotice, plain: boolean): Part {
+  const line = rankedLine(r, plain);
+  if (r.partial === true || r.shown < r.of) return { node: line, keep: true };
+  const { method, gap } = rankedPieces(r, plain);
+  return { node: line, keep: false, split: gap === null ? undefined : { fold: method, keep: gap } };
+}
+
+/** rankedLine's three pieces: what is ranked and by what; the "not drawn" clause (null when none); the "lda.gov was busy" tail. */
+function rankedPieces(r: RankedNotice, plain: boolean): { method: string; gap: string | null; longer: string } {
   // The model may draw only part of the ranked set (live CHIPS run: 4 of 12): then the line says which part, never "the top 4".
   // Everyone's words (concern 9, decision 039): a client record is one company's entry on the forms, and one company can have
   // several, so the plain line never calls them organizations.
@@ -170,7 +188,7 @@ export function rankedLine(r: RankedNotice, plain: boolean): string {
   const by = `${family} ${forms} that name ${bill} and one of its titles${title} in the same activity, then by ${plain ? "every form" : "all filings"} naming ${bill === "this bill" ? "it" : bill}`;
   const rest = r.others === 1 ? (plain ? "other" : "other client record") : plain ? "others" : "other client records";
   const longer = r.partial ? (plain ? "; lda.gov was busy, so the list may be longer" : "; lda.gov was busy, so there may be more filings than these") : "";
-  return `${r.others > 0 ? `${head}, ${by}; ${r.others} ${rest} not drawn` : `${head}, ${by}`}${longer}`;
+  return { method: `${head}, ${by}`, gap: r.others > 0 ? `${r.others} ${rest} not drawn` : null, longer };
 }
 
 const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"], string> = {

@@ -15,7 +15,9 @@ afterEach(cleanup);
 const notice = (event: StreamEvent): Notice => ({ channel: channelOf(event), event });
 const MAP = 'root = MapCanvas([n1], [])\nn1 = MapNode("client:1", "organization", "A CLIENT", null, "tentative")';
 const RECORDS: StreamEvent = { type: "records_map", drawn: 1, notDrawn: 0 };
-const RANKED: StreamEvent = { type: "ranked", shown: 14, of: 14, others: 45, bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } };
+// No gap in the ranking: every ranked record drawn, nothing else left out. Fix round 3 adds the cases that are gaps.
+const RANKED: StreamEvent = { type: "ranked", shown: 14, of: 14, others: 0, bill: { label: "S. 1367", title: "NO FAKES Act of 2025" } };
+const ranked = (more: object) => ({ ...RANKED, ...more }) as StreamEvent;
 
 /** The desktop line's parts, as spans, for the same notices: the words the phone must show unchanged. */
 function desktopParts(events: StreamEvent[], plain: boolean): string[] {
@@ -92,6 +94,72 @@ describe("MapStatus folded (phones)", () => {
       cleanup();
     }
   });
+
+  // Fix round 3 (rule 5): the ranking sentence also says when part of the ranked set is drawn ("4 of the 14 ...") and when other
+  // client records are not drawn ("; 45 other client records not drawn"). Both are gaps; only the method words stay folded.
+  const rankedPart = (events: StreamEvent[], plain: boolean) => desktopParts(events, plain).find((p) => p.startsWith("The ") || /^\d+ of the /.test(p))!;
+  const hiddenSpans = (rest: HTMLElement | null) => [...rest!.querySelectorAll("span")].map((s) => s.textContent ?? "");
+
+  it("the ranking sentence with nothing left out stays folded, whole, behind Details", () => {
+    for (const plain of [false, true]) {
+      const events = [RECORDS, RANKED];
+      const line = rankedPart(events, plain);
+      expect(line).not.toMatch(/not drawn/);
+      const { visible, rest } = folded(events, plain);
+      expect(visible()).toEqual(["Map · 1 node · 0 leads"]);
+      expect(hiddenSpans(rest)).toEqual(["Drawn from the records alone, without the model", line]);
+      cleanup();
+    }
+  });
+
+  it("other client records not drawn: only that clause, in the desktop's own words, stays in view; the method words stay folded", () => {
+    for (const [plain, clause] of [[false, "45 other client records not drawn"], [true, "45 others not drawn"]] as const) {
+      const events = [RECORDS, ranked({ others: 45 })];
+      const line = rankedPart(events, plain);
+      expect(line.endsWith(`; ${clause}`)).toBe(true);
+      const { visible, rest } = folded(events, plain);
+      expect(visible()).toEqual(["Map · 1 node · 0 leads", clause]);
+      expect(rest!.hidden).toBe(true);
+      const [method, sentence] = hiddenSpans(rest);
+      expect(method).toBe("Drawn from the records alone, without the model");
+      // Nothing reworded: the folded words, then the clause in view, are the desktop sentence.
+      expect(`${sentence}; ${clause}`).toBe(line);
+      cleanup();
+    }
+  });
+
+  it("one other client record not drawn: the singular clause stays in view", () => {
+    const { visible } = folded([RECORDS, ranked({ others: 1 })]);
+    expect(visible()).toEqual(["Map · 1 node · 0 leads", "1 other client record not drawn"]);
+  });
+
+  it("part of the ranked set drawn (4 of the 14): the whole ranking sentence stays in view, in either voice", () => {
+    for (const plain of [false, true]) {
+      const events = [RECORDS, ranked({ shown: 4 })];
+      const line = rankedPart(events, plain);
+      expect(line).toMatch(/^4 of the 14 /);
+      const { visible, rest } = folded(events, plain);
+      expect(visible()).toEqual(["Map · 1 node · 0 leads", line]);
+      expect(hiddenSpans(rest)).toEqual(["Drawn from the records alone, without the model"]);
+      cleanup();
+    }
+  });
+
+  const COMBOS: [string, object][] = [
+    ["4 of the 14 drawn and others not drawn", { shown: 4, others: 45 }],
+    ["a partial count and others not drawn", { partial: true, others: 45 }],
+    ["a partial count, 4 of the 14 drawn and others not drawn", { partial: true, shown: 4, others: 45 }],
+  ];
+  for (const [kind, more] of COMBOS) {
+    it(`${kind}: the whole ranking sentence stays in view once, with nothing split off`, () => {
+      const events = [RECORDS, ranked(more), { type: "committee_map", heldBack: 2 } as StreamEvent];
+      const line = rankedPart(events, false);
+      expect(line).toMatch(/45 other client records not drawn/);
+      const { visible, rest } = folded(events);
+      expect(visible()).toEqual(["Map · 1 node · 0 leads", line, "2 members not drawn: a channel of their records could not be read, or was read only in part"]);
+      expect(hiddenSpans(rest)).toEqual(["Drawn from the records alone, without the model"]);
+    });
+  }
 
   it("takes the map's own button (Walk me through this) right after Details, before the folded method text", () => {
     render(<MapStatus map={MAP} notices={[RECORDS, RANKED].map(notice)} fold action={<button type="button">Walk me through this</button>} />);

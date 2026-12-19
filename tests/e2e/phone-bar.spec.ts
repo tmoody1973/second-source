@@ -15,6 +15,12 @@ const DONE = '{"type":"done","timings":{"firstStatementsMs":null,"totalMs":1}}\n
 // Test-only edits of the recorded stream, to put a rule-5 gap notice on the status line (fix round 1). No app data changes.
 const LINE_GAP = STREAM.replace('{"type":"done"', '{"type":"link_dropped","from":"client:155665","to":"bill:s1367-119","recordRef":"r1","reason":"record_not_on_file"}\n{"type":"done"');
 const PARTIAL = STREAM.replace('{"type":"ranked",', '{"type":"ranked","partial":true,');
+// Fix round 3: the saved S. 1367 stream leaves 45 other client records not drawn, a gap. These two variants are the map with no
+// gap at all, and the map drawing only 4 of the 14 ranked records.
+const NO_GAP = STREAM.replace('"others":45', '"others":0');
+const PART_DRAWN = STREAM.replace('"shown":14,"of":14', '"shown":4,"of":14');
+// Everyone's words, the default voice: the expert voice says "45 other client records not drawn".
+const OTHERS_TEXT = "45 others not drawn";
 const GAP_TEXT = "1 line not drawn: no matching filing";
 
 async function billMap(page: Page, stream = STREAM) {
@@ -111,7 +117,7 @@ test.describe("390 by 844, touch", () => {
   });
 
   test("after a bill map: the status folds to one line and Details; the map is at least 300 px tall at peek", async ({ page }) => {
-    await billMap(page);
+    await billMap(page, NO_GAP);
     await expect(page.getByTestId("bottom-sheet")).toHaveAttribute("data-snap", "peek");
     expect((await box(page, "header")).height).toBeLessThanOrEqual(120);
     await expect(page.getByText("Map · 22 nodes · 0 leads")).toBeVisible();
@@ -234,6 +240,26 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
       expect(await sideways(page)).toBe(false);
       await page.screenshot({ path: `${SHOTS}/task3-fix-${name}-partial.png` });
     });
+
+    test("other client records not drawn: that clause stays in view beside the count, the method words fold", async ({ page }) => {
+      await billMap(page);
+      await expect(page.getByText(OTHERS_TEXT, { exact: true })).toBeVisible();
+      await expect(page.getByText(/ranked in groups of similar names/)).toBeHidden();
+      test.info().annotations.push({ type: `map height at ${w} by ${h}, others not drawn`, description: `${Math.round(await mapHeight(page))} px` });
+      await oneRow(page);
+      expect(await sideways(page)).toBe(false);
+      await page.screenshot({ path: `${SHOTS}/task3-fix3-${name}-others.png` });
+    });
+
+    test("only 4 of the 14 ranked records drawn: the whole ranking sentence stays in view", async ({ page }) => {
+      await billMap(page, PART_DRAWN);
+      await expect(page.getByText(/^4 of the 14 companies and groups on the forms/)).toBeVisible();
+      await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
+      test.info().annotations.push({ type: `map height at ${w} by ${h}, 4 of the 14 drawn`, description: `${Math.round(await mapHeight(page))} px` });
+      await oneRow(page);
+      expect(await sideways(page)).toBe(false);
+      await page.screenshot({ path: `${SHOTS}/task3-fix3-${name}-part-drawn.png` });
+    });
   });
 }
 
@@ -241,7 +267,7 @@ test.describe("844 by 390, touch (a phone held sideways)", () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 
   test("the compact bar is one row and the map is at least 160 px tall at peek", async ({ page }) => {
-    await billMap(page);
+    await billMap(page, NO_GAP);
     await expect(menuButton(page)).toBeVisible();
     await expect(page.getByRole("button", { name: "Show the code" })).toBeHidden();
     const header = await box(page, "header");
