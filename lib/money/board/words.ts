@@ -102,6 +102,11 @@ export const NO_MEMBER_WAITING: Two = [
   "Counts only the lobbyists already counted: the lobbyists on the client records waiting for an answer are not counted yet.",
   "Counts only the lobbyists already counted; the clients waiting for an answer are not included yet.",
 ];
+/** The same, for a company set up (no client question): the near client records sit outside its confirmed client names. */
+export const NO_MEMBER_UNCONFIRMED: Two = [
+  "Counts only the lobbyists already counted: the lobbyists on client records with a name like the company's that are not its confirmed client names are not counted.",
+  "Counts only the lobbyists already counted; clients with a name close to the company's that are not counted as it are not included.",
+];
 
 /** The blocks under the table that are worked out from the members' cells: what each says when it could not be checked. Every
  *  state has both wordings, or this does not compile. */

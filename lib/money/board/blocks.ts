@@ -7,7 +7,7 @@ import type {
   ApartLine, BoardDetails, LobbyistsCell, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
 } from "@/lib/openui/committee-board-schema";
 import { checkedCell, disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
-import { APART_NOTE, BLOCK_UNCHECKED, NO_MEMBER_WAITING, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
+import { APART_NOTE, BLOCK_UNCHECKED, NO_MEMBER_WAITING, NO_MEMBER_UNCONFIRMED, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
 
 type Column = ApartLine["column"];
 const figureOf = (a: Apart<{ amount: number }>, rows: BoardSourceRow[]) => ({ amountUsd: a.total, rowCount: rows.length, sourceRefs: rows });
@@ -37,10 +37,10 @@ export function sharedBlock(money: CommitteeMoney, rows: readonly BoardRow[], pl
 
 /** The count of lobbyists' gifts that matched no member is right only when every member's gifts were read and matched: unknown
  *  otherwise (it would count an unmatched member's gifts, or none at all); partial when a lobbyist's reports went unread. */
-function noMemberCount(money: CommitteeMoney, rows: readonly BoardRow[], plain: boolean): GiftsMatchingNoMember {
+function noMemberCount(money: CommitteeMoney, rows: readonly BoardRow[], plain: boolean, asked: boolean): GiftsMatchingNoMember {
   const cells = rows.map((r) => r.lobbyists);
   if (cells.length === 0 || cells.some(isUnread)) return { kind: "could_not_check", reason: reasonOf(cells), note: pick(BLOCK_UNCHECKED.noMember, plain) };
-  const waiting = cells.some((c) => c.kind === "not_counted") ? { waiting: pick(NO_MEMBER_WAITING, plain) } : {};
+  const waiting = cells.some((c) => c.kind === "not_counted") ? { waiting: pick(asked ? NO_MEMBER_WAITING : NO_MEMBER_UNCONFIRMED, plain) } : {};
   return { kind: "checked", count: money.lobbyistGiftsElsewhere, ...partialMark(cells.some(isPartial)), ...waiting };
 }
 
@@ -115,7 +115,8 @@ function unattributed(money: CommitteeMoney, plain: boolean): BoardDetails["unat
   return { label: UNATTRIBUTED_LABEL, note: UNATTRIBUTED_NOTE, result };
 }
 
-export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], rows: readonly BoardRow[], answer: PacAnswer, plain: boolean): BoardDetails {
+/** `asked`: the board carries a client question (a resolved company); false for a company set up, which has none. */
+export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], rows: readonly BoardRow[], answer: PacAnswer, plain: boolean, asked = false): BoardDetails {
   const sharedUnlinked = money.sharedJointCommittees.filter((c) => c.unlinked.count > 0)
     .map((c): Unlinked => ({ bioguideId: null, name: c.name, column: "shared", count: c.unlinked.count, refs: c.unlinked.rows.map((x) => `fec:${x.sub_id}` as const) }));
   return {
@@ -124,7 +125,7 @@ export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], 
     near: ms.flatMap(nearOf),
     unlinked: [...ms.flatMap((m) => unlinkedOf(m, answer)), ...sharedUnlinked],
     unreadLobbyists: unreadLobbyists(ms),
-    giftsMatchingNoMember: noMemberCount(money, rows, plain),
+    giftsMatchingNoMember: noMemberCount(money, rows, plain, asked),
     pacCrossCheck: pacCrossCheck(ms, answer, plain),
     unattributed: unattributed(money, plain),
     howCounted: howCounted(plain),

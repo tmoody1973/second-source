@@ -62,12 +62,14 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
   const answer = pac === null ? false : pac.confirmed;
   const members = alphabetical(money.members);
   const asked = clients === null ? null : clientQuestion(money, company.label, clients.answer, plain);
-  const rows = withNotCounted(members.map((m) => boardRow(m, answer, plain)).map((r) => (pac === null ? { ...r, pac: { kind: "no_pac" as const } } : r)), asked);
+  // A company set up has no client question: a near client lda.gov listed is outside its confirmed names, never read (rule 5).
+  const unconfirmedNear = clients === null && money.nearClients.length > 0;
+  const rows = withNotCounted(members.map((m) => boardRow(m, answer, plain)).map((r) => (pac === null ? { ...r, pac: { kind: "no_pac" as const } } : r)), asked, unconfirmedNear);
   const body: Body = {
     rows,
     shared: sharedBlock(money, rows, plain),
     apart: apartBlock(members, answer, plain),
-    details: detailsBlock(money, members, rows, answer, plain),
+    details: detailsBlock(money, members, rows, answer, plain, clients !== null),
     pacQuestion: pac === null ? null : pacQuestion(pac.evidence, company.label, answer, plain),
   };
   const ctx: Ctx = { company: company.label, seats: money.seats.count, rosterAsOf: money.rosterAsOf, nearClients: money.nearClients.length };
@@ -77,7 +79,7 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
     since: money.since,
     plain,
     columns: columns(company.label, plain),
-    labels: { ...labels(plain), notCounted: notCountedLabel(company.label, asked?.near.length ?? null, plain) },
+    labels: { ...labels(plain), notCounted: unconfirmedNear ? notCountedLabel(company.label, money.nearClients.length, plain, false) : notCountedLabel(company.label, asked?.near.length ?? null, plain) },
     ...body,
     caveats: caveatKeys(body).map((key) => ({ key, text: caveatText(key, ctx, plain) })),
     footer: { seats: money.seats.count, rosterAsOf: money.rosterAsOf, lines: footerLines(ctx, plain) },

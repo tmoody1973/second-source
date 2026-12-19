@@ -37,14 +37,18 @@ export function clientQuestion(money: CommitteeMoney, co: string, answer: Client
   };
 }
 
-/** The not_counted cell's words, naming how many client records wait for an answer; a board with no client question never draws
- *  that cell, so its label stays the schema's own words. */
-export const notCountedLabel = (co: string, n: number | null, plain: boolean): string =>
-  n === null ? "Not counted: client records named like this company are not confirmed" : pick([`Not counted: lda.gov lists ${n} client record${s(n)} with a name like ${co}, and none is ${co} as typed`, `Not counted: lobbying records list ${n} client${s(n)} with a name close to ${co}, not ${co} itself`], plain);
+/** The not_counted cell's words, naming how many client records are not counted. `n` null: a board with no near client never
+ *  draws that cell, so its label stays the schema's own words. `asked` false: a company set up, whose client names a person
+ *  supplied (decision 055), so there is no question to answer and no "as typed" (final review Important 4). */
+export const notCountedLabel = (co: string, n: number | null, plain: boolean, asked = true): string =>
+  n === null ? "Not counted: client records named like this company are not confirmed"
+  : !asked ? pick([`Not counted: lda.gov lists ${n} client record${s(n)} with a name like ${co} that ${n === 1 ? "is" : "are"} not one of its confirmed client names`, `Not counted: lobbying records list ${n} client${s(n)} with a name close to ${co} that ${n === 1 ? "is" : "are"} not counted as ${co}`], plain)
+  : pick([`Not counted: lda.gov lists ${n} client record${s(n)} with a name like ${co}, and none is ${co} as typed`, `Not counted: lobbying records list ${n} client${s(n)} with a name close to ${co}, not ${co} itself`], plain);
 
-/** Unanswered with near clients: a lobbyists cell that would say "no records found" says not counted instead (rule 5). */
-export function withNotCounted(rows: BoardRow[], q: ClientQuestionProps | null): BoardRow[] {
-  if (q === null || q.answer !== null) return rows;
+/** A lobbyists cell that would say "no records found" says not counted instead (rule 5): near clients wait for an answer
+ *  (decision 067), or, for a company set up, sit outside its confirmed client names with their lobbyists never read. */
+export function withNotCounted(rows: BoardRow[], q: ClientQuestionProps | null, unconfirmedNear = false): BoardRow[] {
+  if (!unconfirmedNear && (q === null || q.answer !== null)) return rows;
   return rows.map((r) => (r.lobbyists.kind === "none" && !r.lobbyists.partial ? { ...r, lobbyists: { kind: "not_counted" as const } } : r));
 }
 

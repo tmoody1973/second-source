@@ -70,10 +70,14 @@ describe("lobbying client names for a resolved company (decision 067)", () => {
     expect(p.company.slug).toBe(resolvedCompany("Anthropic", ["ANTHROPIC"], [PBC.id]).slug);
   });
 
-  it("a company set up has no client question, and its cells are unchanged", () => {
+  // Final review Important 4: no client question, but the near clients' lobbyists were still never read, so an empty cell is not
+  // counted (rule 5), in words that point to no question.
+  it("a company set up has no client question; an empty lobbyists cell beside a near client is not counted, never none", () => {
     const p = committeeBoard({ money, company: resolvedCompany("Anthropic", ["ANTHROPIC"]), pac: null, plain: false });
     expect(p.clientQuestion).toBeNull();
-    expect(p.rows.some((r) => r.lobbyists.kind === "not_counted")).toBe(false);
+    expect(p.rows.some((r) => r.lobbyists.kind === "not_counted")).toBe(true);
+    expect(p.rows.some((r) => r.lobbyists.kind === "none")).toBe(false);
+    expect(p.labels.notCounted).toMatch(/2 client records .* not one of its confirmed client names/);
   });
 
   it("a saved copy: the unanswered question in third-person words, and a footer line naming the ticked spellings; applying twice changes nothing", () => {

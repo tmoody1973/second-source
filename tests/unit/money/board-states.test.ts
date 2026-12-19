@@ -230,7 +230,7 @@ describe("wording (Review Focus 2, rule 4)", () => {
 });
 
 describe("the plain-words version (\"Everyone\")", () => {
-  const TEXT = new Set(["note", "text", "says", "heading", "gradeText", "answerText", "question", "lines", "howCounted", "labels", "label", "plain", "caveats", "tag", "saved"]); // saved: the PAC answer's words for a saved copy
+  const TEXT = new Set(["note", "text", "says", "heading", "gradeText", "answerText", "question", "lines", "howCounted", "labels", "label", "plain", "caveats", "tag", "saved", "waiting"]); // saved: the PAC answer's words for a saved copy; waiting: the not-counted note
   const facts = (v: unknown): unknown =>
     Array.isArray(v) ? v.map(facts) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !TEXT.has(k)).map(([k, x]) => [k, facts(x)])) : v;
 

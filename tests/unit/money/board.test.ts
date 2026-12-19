@@ -6,6 +6,7 @@ import type { PacEvidence } from "@/lib/money/pac-evidence";
 import { UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE } from "@/lib/money/channels";
 import { committeeBoardProps, type BoardCell, type CommitteeBoardProps, type PacCell } from "@/lib/openui/committee-board-schema";
 import { resetHttpState } from "@/lib/sources/http";
+import { NO_MEMBER_UNCONFIRMED } from "@/lib/money/board/words";
 import { deps, FOUR, Q, recordedEvidence } from "./recorded";
 
 // Every case here runs on the real recordings (tests/fixtures/fec, tests/fixtures/lda, 2026-12-18) read through the real source
@@ -161,12 +162,38 @@ describe("committeeBoard: blocks under the table", () => {
     const p = board(true);
     expect(p.details.employersAsFiled).toEqual(money.employersAsFiled);
     expect(p.details.nearClients).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
-    expect(p.details.giftsMatchingNoMember).toEqual({ kind: "checked", count: money.lobbyistGiftsElsewhere });
+    // Near client 54583 sits outside Anthropic's confirmed client names, so the count says the not-counted lobbyists are left out.
+    expect(p.details.giftsMatchingNoMember).toEqual({ kind: "checked", count: money.lobbyistGiftsElsewhere, waiting: NO_MEMBER_UNCONFIRMED[0] });
     expect(p.details.pacCrossCheck?.rows.find((r) => r.bioguideId === "R000605")).toEqual({ bioguideId: "R000605", name: "Mike Rounds", result: { kind: "figure", amountUsd: 1500 } });
     expect(p.details.pacCrossCheck?.rows.find((r) => r.bioguideId === "S001184")?.result).toEqual({ kind: "none" }); // nothing on his side: none, from the builder
     expect(p.details.howCounted.length).toBeGreaterThan(0);
     // Visitors read this: no data-layer code names (minor fix a).
     for (const plain of [false, true]) expect(board(true, plain).details.howCounted.join(" ")).not.toMatch(/before_named|otherItems|unlinked|type feca/);
+  });
+
+  // Final review Important 4: Anthropic as set up has no client question, yet lda.gov listed near client 54583, whose lobbyists were
+  // never read. A lobbyists cell that would say "no records found" says not counted instead (rule 5), in words for a confirmed company.
+  it("a company set up with a near client: no lobbyists cell reads none; it is not counted, with words that point to no question", () => {
+    expect(money.nearClients.map((c) => c.id)).toEqual([54583]);
+    const without = { ...money, nearClients: [] };
+    for (const plain of [false, true]) {
+      for (const confirmed of [null, true, false] as const) {
+        const p = board(confirmed, plain);
+        const before = board(confirmed, plain, without);
+        expect(before.rows.some((r) => r.lobbyists.kind === "none")).toBe(true); // the recordings do have such cells
+        expect(p.rows.some((r) => r.lobbyists.kind === "none")).toBe(false);
+        p.rows.forEach((r, i) => {
+          const was = before.rows[i]!;
+          expect(r.lobbyists).toEqual(was.lobbyists.kind === "none" && !was.lobbyists.partial ? { kind: "not_counted" } : was.lobbyists);
+          expect({ ...r, lobbyists: null }).toEqual({ ...was, lobbyists: null }); // the other columns are unchanged
+        });
+        expect(p.clientQuestion).toBeNull();
+        const words = [p.labels.notCounted, p.details.giftsMatchingNoMember.kind === "checked" ? (p.details.giftsMatchingNoMember.waiting ?? "") : ""].join(" ");
+        expect(p.labels.notCounted).toMatch(/1 client/);
+        expect(words).not.toMatch(/as typed|answer|tick|question/i);
+        expect(committeeBoardProps.safeParse(p).success).toBe(true);
+      }
+    }
   });
 
   it("footer: the seats and the roster's own date, where it comes from, and that the three are never added", () => {
