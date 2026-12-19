@@ -143,7 +143,7 @@ describe("POST /api/learn/bill", () => {
     expect(story.count.forms).toBe(BILL_ROWS.length);
     expect(story.count.shown).toBeNull();
     expect(story.bill?.summary).toMatch(/^This bill creates a federal intellectual property right/);
-    expect(story.search).toEqual({ href: `/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`, label: "Search the records yourself" });
+    expect(story.search).toEqual({ href: `/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`, label: "Search the records yourself", bill: "s1367-119" });
   });
 
   it("a bill no form names is no records found; a count that did not finish is could not check; too many is said", async () => {

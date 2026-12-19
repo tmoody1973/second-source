@@ -8,6 +8,9 @@ export const TYPED_NODE_ID = /^(client|registrant|lobbyist|bill|committee|member
 /** The boxes a tap expands with the model (/api/tap): filed lobbying entities. A committee box opens its board and a member box its
  *  panel; neither draws a branch. */
 export const BRANCH_NODE_ID = /^(client|registrant|lobbyist|bill):\S+$/;
+/** A bill id's shape ("hr2698-119"), here and in the browser's /?bill= arrival. */
+export const BILL_ID = /^[a-z]+\d+-\d+$/;
+export const MAX_BILL_ID_CHARS = 40;
 
 const shape = z.object({
   kind: z.enum(["first_answer", "panel"]),
@@ -25,7 +28,7 @@ const shape = z.object({
   clients: z.array(z.number().int().nonnegative()).max(200).optional(),
   /** A bill box's identifier ("hr2698-119") to draw from its lobbying filings with no model call: only with a first answer. The shape
    *  is checked here; billMapRef checks the type and the Congress range. */
-  bill: z.string().max(40).regex(/^[a-z]+\d+-\d+$/).optional(),
+  bill: z.string().max(MAX_BILL_ID_CHARS).regex(BILL_ID).optional(),
 });
 export type AskBody = z.infer<typeof shape>;
 

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it } from "vitest";
 import { Walkthrough } from "@/components/learn/Walkthrough";
 import { noFakesStory } from "@/lib/learn/story";
+import type { LearnStory } from "@/lib/learn/types";
 import { expectNoAxeViolations } from "../components/evidence/helpers";
 
 afterEach(cleanup);
@@ -77,8 +78,27 @@ describe("5 WHAT WE DON'T KNOW", () => {
     const go = screen.getByRole("link", { name: "Search the records yourself" });
     // Names the bill unambiguously (the owner's S. 1367 bug): its short title and its number, which the server reads as the current Congress.
     expect(go.getAttribute("href")).toBe(`/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`);
+    // "Show on the map" (spec 2026-12-19): beside it, the bill's map drawn from its filings
+    const show = screen.getByRole("link", { name: "Show S. 1367 on the map" });
+    expect(show.querySelector(".sr-only")?.textContent).toBe("S. 1367"); // seen: "Show on the map"; heard: the bill too
+    expect(show.textContent).toBe("Show S. 1367 on the map");
+    expect(show.getAttribute("href")).toBe("/?bill=s1367-119");
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
     expect(heading().textContent).toBe("S. 1367: the NO FAKES Act of 2025");
+  });
+
+  it("offers Show on the map only when the story names one bill by its id", () => {
+    const last = (s: LearnStory) => {
+      render(<Walkthrough story={s} />);
+      fireEvent.click(screen.getAllByRole("button", { name: /^About / })[0]!);
+      for (let i = 2; i < 5; i++) next();
+    };
+    last({ ...story, search: { href: story.search!.href, label: story.search!.label } }); // a story with no bill id
+    expect(screen.getByRole("link", { name: "Search the records yourself" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /on the map$/ })).toBeNull();
+    cleanup();
+    last({ ...story, search: null }); // a story built from a map's own forms
+    expect(screen.queryByRole("link", { name: /on the map$/ })).toBeNull();
   });
 });
 

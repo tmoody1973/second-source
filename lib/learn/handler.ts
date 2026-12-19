@@ -24,7 +24,7 @@ import type { SourceName, SourceResult } from "@/lib/sources/result";
 import { walkBillOf } from "./from-map";
 import type { LearnStory } from "./types";
 import { currentCongress, walkStory, type WalkInput } from "./walk";
-import { dateWords } from "./words";
+import { dateWords, searchQuestion } from "./words";
 
 export type LearnDeps = {
   db: Db;
@@ -152,12 +152,6 @@ export async function handleTopic(req: Request, deps: TopicDeps): Promise<Respon
   return send({ status: "ok", words, congress, bills, unread });
 }
 
-/** "Who lobbied on the NO FAKES Act (S. 1367)?" for a short title, else "Who lobbied on H.R. 334?"; another Congress's bill names it. */
-const searchQuestion = (label: string, title: string | null, congress: number, now: number): string => {
-  const which = congress === now ? "" : ` in the ${ordinal(congress)} Congress`;
-  return title && /\bAct( of \d{4})?$/.test(title) && title.length <= 80 ? `Who lobbied on the ${title.replace(/ of \d{4}$/, "").replace(/^the /i, "")} (${label})${which}?` : `Who lobbied on ${label}${which}?`;
-};
-
 export async function handleLearnBill(req: Request, deps: LearnBillDeps): Promise<Response> {
   const parsed = billShape.safeParse(await body(req));
   const ref = parsed.success ? parseBillId(parsed.data.bill) : null;
@@ -189,7 +183,7 @@ export async function handleLearnBill(req: Request, deps: LearnBillDeps): Promis
     otherBills: [],
     none: bill.status !== "ok" || lobbying.status !== "ok" || lobbying.busy ? (lobbying.status === "not_counted" && lobbying.reason === "partial" ? "too_many" : "could_not_check") : "no_records",
     today,
-    search: { href: `/?q=${encodeURIComponent(searchQuestion(label, walkBill.title, ref.congress, now))}`, label: "Search the records yourself" },
+    search: { href: `/?q=${encodeURIComponent(searchQuestion(label, walkBill.title, ref.congress, now))}`, label: "Search the records yourself", bill: `${ref.type}${ref.number}-${ref.congress}` },
   };
   const story: LearnStory = walkStory(input);
   return new Response(JSON.stringify({ story }), { status: 200, headers: { ...NO_STORE, ...ok.cookie } });

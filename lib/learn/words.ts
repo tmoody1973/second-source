@@ -1,4 +1,19 @@
 // Small word helpers the learn screens share, browser-safe (no saved records).
+import { billLabel, ordinal, parseBillId } from "@/lib/sources/lda";
+
+/** "Who lobbied on the NO FAKES Act (S. 1367)?" for a short title, else "Who lobbied on H.R. 334?"; another Congress's bill names it. */
+export const searchQuestion = (label: string, title: string | null, congress: number, now: number): string => {
+  const which = congress === now ? "" : ` in the ${ordinal(congress)} Congress`;
+  return title && /\bAct( of \d{4})?$/.test(title) && title.length <= 80 ? `Who lobbied on the ${title.replace(/ of \d{4}$/, "").replace(/^the /i, "")} (${label})${which}?` : `Who lobbied on ${label}${which}?`;
+};
+
+/** The question a "Show on the map" run is saved under, from the bill id alone ("hr2698-119"); `now`: the current Congress.
+ *  An id the server will refuse gets a question that names no bill, never what was sent. */
+export function billQuestion(id: string, now: number): string {
+  const ref = parseBillId(id);
+  return ref && Number.isSafeInteger(ref.number) ? searchQuestion(billLabel(ref), null, ref.congress, now) : "Who lobbied on this bill?";
+}
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** "2025-04-09" -> "April 9, 2025" */

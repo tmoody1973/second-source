@@ -26,6 +26,13 @@ const showInAddress = (investigationId: string | null) => {
   if (investigationId === null) url.searchParams.delete("i");
   else url.searchParams.set("i", investigationId);
   url.searchParams.delete("q");
+  url.searchParams.delete("bill");
+  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+};
+/** A /?bill= arrival is spent the moment its run is sent: a reload or a second mount never sends it again, even if refused. */
+const dropBillFromAddress = () => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("bill");
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
 };
 
@@ -152,8 +159,9 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     [run],
   );
 
+  /** `bill` ("hr2698-119", "Show on the map"): the server draws that bill's map from its filings, with no model call. */
   const ask = useCallback(
-    (question: string) => {
+    (question: string, bill?: string) => {
       epoch.current += 1;
       panelGen.current += 1;
       controllers.current.forEach((c) => c.abort());
@@ -164,7 +172,8 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       live.current = { investigationId: null, person, selectedNodeId: null, question };
       setQuestion(question);
       setState({ ...initialState(person), work: startWork(question, performance.now()) });
-      void run({ kind: "first", url: "/api/ask", body: { kind: "first_answer", person, question } });
+      if (bill !== undefined) dropBillFromAddress();
+      void run({ kind: "first", url: "/api/ask", body: { kind: "first_answer", person, question, ...(bill !== undefined ? { bill } : {}) } });
     },
     [run],
   );

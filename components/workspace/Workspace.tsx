@@ -4,7 +4,7 @@
 // model-written Query or Mutation runs nothing (I2: each /api/tools call spends a guest reply). The panel's own components
 // (CheckSteps, NearMatch) reach the tools through the ToolProvider context instead.
 import { Renderer, type OpenUIError } from "@openuidev/react-lang";
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Legend } from "@/components/map/Legend";
 import { MapProvider } from "@/components/map/map-context";
 import { useSimilarAnswers } from "./use-similar-answers";
@@ -15,7 +15,9 @@ import { plainFor } from "@/lib/openui/persons-core";
 import { WordingProvider } from "@/lib/plain/wording-context";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
-import { BRANCH_NODE_ID } from "@/lib/ask/body";
+import { BILL_ID, BRANCH_NODE_ID, MAX_BILL_ID_CHARS } from "@/lib/ask/body";
+import { billQuestion } from "@/lib/learn/words";
+import { currentCongress } from "@/lib/learn/walk";
 import { mapCounts, mapStreaming, nodeLabel, type InvestigationState, type PanelWait } from "@/lib/workspace/investigation";
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
@@ -141,6 +143,26 @@ const noSubscribe = () => () => {};
 const useQuestionParam = (): string =>
   useSyncExternalStore(noSubscribe, () => new URLSearchParams(window.location.search).get("q")?.slice(0, ASK_LIMIT) ?? "", () => "");
 
+/** `/?bill=<id>` ("Show on the map", spec 2026-12-19): the bill to draw on arrival, or "". A saved investigation (`?i=`) wins;
+ *  a bill of the wrong shape is ignored. The person already pressed a button, so this one does run (no model, one reply). */
+const billParam = (search: string): string => {
+  const p = new URLSearchParams(search);
+  const bill = p.get("bill") ?? "";
+  return p.has("i") || bill.length > MAX_BILL_ID_CHARS || !BILL_ID.test(bill) ? "" : bill;
+};
+const useBillParam = (): string => useSyncExternalStore(noSubscribe, () => billParam(window.location.search), () => "");
+
+/** Starts the arrival's one run. Twice-run effects (StrictMode) and re-renders meet the ref; a second mount finds `bill` gone
+ *  from the address, which `ask` drops as it sends. */
+function useBillArrival(bill: string, ask: (question: string, bill: string) => void, off: boolean) {
+  const started = useRef<string | null>(null);
+  useEffect(() => {
+    if (off || bill === "" || started.current === bill) return;
+    started.current = bill;
+    ask(billQuestion(bill, currentCongress(easternDay())), bill);
+  }, [bill, ask, off]);
+}
+
 /** The way in for someone new (Task 32a), on the empty map before anything is asked. */
 function NewToThis() {
   return (
@@ -183,6 +205,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const savedWebTools = useMemo(() => (saved ? savedWeb(saved.segments) : null), [saved]);
   const web = savedWebTools ? savedWebTools.caps : webCaps;
   const param = useQuestionParam();
+  useBillArrival(useBillParam(), live.ask, saved !== undefined);
   const question = live.question || param;
   const { failed, onError } = useRenderFailures();
   const records = useMemo(() => ({ recordFor, onRetry: inv.retry, canRetry: !saved, ...(saved ? {} : { onRefetchCard: live.refetchCard }) }), [inv.retry, saved, live.refetchCard]);

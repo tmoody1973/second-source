@@ -112,7 +112,7 @@ export function noFakesStory(): LearnStory {
       url: ldaPrintUrl(t.uuid),
     },
     unknowns: { contacted: listWords(t.contacted.map(bodyWords)) },
-    search: { href: `/?q=${encodeURIComponent(question)}`, label: "Search the records yourself" },
+    search: { href: `/?q=${encodeURIComponent(question)}`, label: "Search the records yourself", bill: `${b.type.toLowerCase()}${b.number}-${b.congress}` },
   };
 }
 

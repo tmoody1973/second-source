@@ -83,5 +83,10 @@ export type LearnStory = {
     readonly contacted: string | null;
   };
   /** The last screen's way on: the normal search with a question typed in. Null where the walkthrough was opened from a map. */
-  readonly search: { readonly href: string; readonly label: string } | null;
+  readonly search: {
+    readonly href: string;
+    readonly label: string;
+    /** "s1367-119": the one bill the story follows, for "Show on the map" (/?bill=…); absent when no bill id is known. */
+    readonly bill?: string;
+  } | null;
 };

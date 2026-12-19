@@ -45,6 +45,11 @@ describe("Type any topic", () => {
     expect(item.textContent).toContain("Latest action, December 1, 2026: Referred to the House Committee on Energy and Commerce.");
     expect(within(item).getByRole("link", { name: "Read H.R. 10227 (119th) on Congress.gov" }).getAttribute("href")).toBe("https://www.congress.gov/bill/119th-congress/house-bill/10227");
     expect(screen.getByText(/Congress\.gov did not answer for 1 more/)).toBeTruthy();
+    // "Show on the map" (spec 2026-12-19): one per card, a real link that opens the workspace and draws the bill's map
+    const show = within(item).getAllByRole("link", { name: /on the map$/ });
+    expect(show).toHaveLength(1);
+    expect(show[0]!.querySelector(".sr-only")?.textContent).toBe("H.R. 10227"); // seen: "Show on the map"; heard: the bill too
+    expect(within(item).getByRole("link", { name: "Show H.R. 10227 on the map" }).getAttribute("href")).toBe("/?bill=hr10227-119");
     // Task 30b (h): while bills are listed the old story's steps are not drawn under them; nothing is taught until a pick
     expect(screen.queryByRole("main")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Steps" })).toBeNull();
@@ -74,6 +79,7 @@ describe("Type any topic", () => {
     const subtitle = screen.getByText(/^Bills from the 117th Congress onward whose titles hold these words: chips\./);
     expect(subtitle.textContent).toContain("Bills from the 117th Congress onward whose titles hold these words: chips.");
     expect(subtitle.textContent).not.toContain("Congress on whose");
+    expect(within(item).getByRole("link", { name: "Show H.R. 4346, 117th Congress, on the map" }).getAttribute("href")).toBe("/?bill=hr4346-117");
     fireEvent.click(within(item).getByRole("button", { name: "Walk through H.R. 4346, 117th Congress" }));
     await waitFor(() => expect(calls).toContainEqual({ url: "/api/learn/bill", body: { bill: "hr4346-117" } }));
   });

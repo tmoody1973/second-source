@@ -167,12 +167,19 @@ export function HowMuchScreen({ story }: { story: LearnStory }) {
   );
 }
 
-/** The way on from the last screen: back to the map it was opened from, or the normal search with a question typed in. */
+/** The way on from the last screen: back to the map it was opened from, or the normal search with a question typed in; for a
+ *  story about one bill, "Show on the map" opens the workspace and draws that bill's map from its filings (/?bill=…, no model). */
 export function WayOn({ story, onClose }: { story: LearnStory; onClose?: () => void }) {
+  const bill = story.search?.bill;
   return (
     <>
       {onClose ? <button type="button" onClick={onClose} className={SOLID_BUTTON}>Back to the map</button> : null}
       {!onClose && story.search ? <a href={story.search.href} className={SOLID_BUTTON}>{story.search.label}</a> : null}
+      {bill ? (
+        <a href={`/?bill=${bill}`} className={`${PLAIN_BUTTON} flex items-center`}>
+          Show <span className="sr-only">{story.bill?.label ?? "this bill"}</span> on the map
+        </a>
+      ) : null}
     </>
   );
 }
