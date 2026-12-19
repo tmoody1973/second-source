@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { investigationLog, spendDaily } from "@/lib/db/schema";
 import { handleInvestigation, handleShareCreate, handleShareDelete } from "@/lib/share/handler";
-import { billOf, readShare, MAX_SHARE_BYTES } from "@/lib/share/store";
+import { billOf, createShare, readShare, MAX_SHARE_BYTES } from "@/lib/share/store";
+import { createInvestigation } from "@/lib/ask/persist";
+import { EXAMPLE_OWNER } from "@/lib/examples";
+import { guestId } from "@/lib/limits/guest";
 import { appendLog } from "@/lib/share/log";
 import { easternDay } from "@/lib/limits/spend";
 import { GUEST_DAILY_REPLIES } from "@/lib/limits/config";
@@ -144,6 +147,22 @@ describe("DELETE /api/share/<id>", () => {
     expect((await handleShareDelete(shareId, { db, cookies: jar(g) })).status).toBe(204);
     expect(await readShare(db, shareId)).toBeNull();
     expect(await readShare(db, "../../etc")).toBeNull();
+  });
+
+  it("a saved example's link is owned by EXAMPLE_OWNER, which no guest cookie can become: a forged cookie cannot delete it (decision 065)", async () => {
+    // Every owner the app writes is `guest:<uuid>` (a cookie) or `user:<id>` (an account); the example's owner is neither.
+    expect(EXAMPLE_OWNER.startsWith("guest:") || EXAMPLE_OWNER.startsWith("user:")).toBe(false);
+    for (const forged of [EXAMPLE_OWNER, EXAMPLE_OWNER.slice(EXAMPLE_OWNER.indexOf(":") + 1), `guest:${EXAMPLE_OWNER}`, guest(), "00000000-0000-4000-8000-000000000000"]) {
+      expect(`guest:${guestId(jar(forged)).id}`).not.toBe(EXAMPLE_OWNER);
+    }
+    const investigationId = await createInvestigation(db, EXAMPLE_OWNER, { title: "Saved example", startQuestion: "Saved example", personSetting: "everyone" });
+    await appendLog(db, { investigationId, kind: "first", nodeId: null, person: "everyone", events: [{ type: "statements", target: "panel", text: 't = TextBlock("Saved.")\n', by: "app" }], startedAt: new Date() });
+    const made = await createShare(db, EXAMPLE_OWNER, investigationId);
+    if (made.status !== "ok") throw new Error(made.status);
+    for (const forged of [EXAMPLE_OWNER, guest(), "00000000-0000-4000-8000-000000000000", undefined]) {
+      expect((await handleShareDelete(made.id, { db, cookies: jar(forged) })).status).toBe(404);
+    }
+    expect(await readShare(db, made.id)).not.toBeNull();
   });
 });
 

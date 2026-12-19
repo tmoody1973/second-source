@@ -9,7 +9,7 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import { shares } from "@/lib/db/schema";
 import { createInvestigation } from "@/lib/ask/persist";
 import { handleAsk } from "@/lib/ask/handler";
-import { EXAMPLES } from "@/lib/examples";
+import { EXAMPLE_OWNER, EXAMPLES } from "@/lib/examples";
 import { LIVE_BOARDS_PER_HOUR, takeLiveBoard } from "@/lib/limits/live-boards";
 import { committeeBoardProps } from "@/lib/openui/committee-board-schema";
 import { readCommitteeBoard, savedBoardOf, savedExampleBoard } from "@/lib/share/saved-board";
@@ -33,7 +33,7 @@ let db: Db;
 beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("no fetch may be made opening a saved example"); }));
   db = await createTestDb();
-  const investigationId = await createInvestigation(db, "guest:00000000-0000-4000-8000-000000000000", { title: QUESTION, startQuestion: QUESTION, personSetting: "everyone" });
+  const investigationId = await createInvestigation(db, EXAMPLE_OWNER, { title: QUESTION, startQuestion: QUESTION, personSetting: "everyone" });
   await db.insert(shares).values({ id: SHARE_ID, investigationId, snapshot: FIXTURE.snapshot, bytes: Buffer.byteLength(JSON.stringify(FIXTURE.snapshot)), createdAt: new Date(FIXTURE.savedAt) });
 }, 60_000);
 afterEach(() => vi.unstubAllGlobals());

@@ -6,6 +6,13 @@
 // answered yes; its share row is on the dev branch only until Tarik approves the production copy (decision 065). It is also the
 // saved board a refused live committee board shows (lib/share/saved-board.ts).
 
+/**
+ * The owner of a saved example's investigation row, in every database the example is copied to (decision 065). The app only ever
+ * writes `guest:<uuid>` (lib/limits/guest.ts accepts a UUID cookie and nothing else) or `user:<id>`, and every owner check is an
+ * exact match, so no cookie or account can own, reopen or delete an example's link.
+ */
+export const EXAMPLE_OWNER = "example:saved-examples";
+
 export type Example = {
   readonly question: string;
   readonly shareId: string;
