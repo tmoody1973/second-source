@@ -6,7 +6,7 @@ import { useRecordContext } from "@/lib/records/record-context";
 import { NoRecords } from "@/components/evidence/NoRecords";
 import type { StreamEvent } from "@/lib/stream/events";
 import { mapCounts, type Notice } from "@/lib/workspace/investigation";
-import { useId } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { SavedExamples } from "./SavedExamples";
 import { usePlain } from "@/lib/plain/wording-context";
 import { readMap } from "@/lib/learn/from-map";
@@ -70,23 +70,61 @@ export function FamilyLine({ map, nodeId }: { map: string; nodeId: string | null
   return <p data-testid="family-line" className="m-0 border-b border-rule px-6 py-3 text-[13px] leading-relaxed text-bone">{text}</p>;
 }
 
-/** `shown`: how many nodes the canvas draws (it folds some away); the line then says "N of M shown", never more than the screen. */
-export function MapStatus({ map, notices, shown = null }: { map: string; notices: readonly Notice[]; shown?: number | null }) {
-  const plain = usePlain();
+/**
+ * The status line's parts, in order: the count first, then each note. Desktop shows them in a row; a phone folds all but the count.
+ * Each part keeps the JSX it always had (the count is four text pieces, not one string): Chrome shapes a run of pieces a hair
+ * differently from one string, and the desktop line must not move a pixel.
+ */
+function statusParts(map: string, notices: readonly Notice[], shown: number | null, plain: boolean): ReactNode[] {
   const { nodes, leads } = mapCounts(map);
   const t = tally(notices);
   const count = shown !== null && shown < nodes ? `${shown} of ${nodes} nodes shown` : plural(nodes, "node", "nodes");
+  return [
+    <>Map · {count} · {plural(leads, "lead", "leads")}</>,
+    t.lines > 0 ? <>{plural(t.lines, "line", "lines")} not drawn: no matching filing</> : null,
+    t.boxes > 0 ? <>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</> : null,
+    t.parts.size > 0 ? <>{plural(t.parts.size, "part", "parts")} of the reply not shown</> : null,
+    t.records ? "Drawn from the records alone, without the model" : null,
+    t.records && !t.ranked && t.records.notDrawn > 0 ? <>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</> : null,
+    t.ranked ? rankedLine(t.ranked, plain) : null,
+    t.heldBack > 0 ? heldBackLine(t.heldBack, plain) : null,
+  ].filter((x) => x !== null);
+}
+
+const STATUS = "m-0 flex flex-wrap gap-x-3 text-[13px] text-mute";
+
+/**
+ * `shown`: how many nodes the canvas draws (it folds some away); the line then says "N of M shown", never more than the screen.
+ * `fold` (phones, phone plan Task 3): the count stays in view and a Details button opens the rest in place, word for word, so the
+ * map keeps its room. Every word is one press away; none is dropped or reworded.
+ */
+export function MapStatus({ map, notices, shown = null, fold = false }: { map: string; notices: readonly Notice[]; shown?: number | null; fold?: boolean }) {
+  const parts = statusParts(map, notices, shown, usePlain());
+  if (fold) return <FoldedStatus parts={parts} />;
   return (
-    <p role="status" className="m-0 flex flex-wrap gap-x-3 text-[13px] text-mute">
-      <span>Map · {count} · {plural(leads, "lead", "leads")}</span>
-      {t.lines > 0 ? <span>{plural(t.lines, "line", "lines")} not drawn: no matching filing</span> : null}
-      {t.boxes > 0 ? <span>{plural(t.boxes, "box", "boxes")} not drawn: over the limit for one answer</span> : null}
-      {t.parts.size > 0 ? <span>{plural(t.parts.size, "part", "parts")} of the reply not shown</span> : null}
-      {t.records ? <span>Drawn from the records alone, without the model</span> : null}
-      {t.records && !t.ranked && t.records.notDrawn > 0 ? <span>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</span> : null}
-      {t.ranked ? <span>{rankedLine(t.ranked, plain)}</span> : null}
-      {t.heldBack > 0 ? <span>{heldBackLine(t.heldBack, plain)}</span> : null}
+    <p role="status" className={STATUS}>
+      {parts.map((part, i) => <span key={i}>{part}</span>)}
     </p>
+  );
+}
+
+function FoldedStatus({ parts: [count, ...rest] }: { parts: readonly ReactNode[] }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p role="status" className={STATUS}><span>{count}</span></p>
+      {rest.length > 0 ? (
+        <>
+          <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+            Details
+          </button>
+          <p id={id} role="status" hidden={!open} className={`${STATUS} basis-full`}>
+            {rest.map((part, i) => <span key={i}>{part}</span>)}
+          </p>
+        </>
+      ) : null}
+    </div>
   );
 }
 

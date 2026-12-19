@@ -278,7 +278,7 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
         ) : null}
       </div>
       {/* On a phone the row sits above the sheet's peek strip and the home bar (phone plan Task 2). */}
-      <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2" style={sheet ? { paddingBottom: `calc(1.25rem + ${SHEET_PEEK_CSS})` } : undefined}>
+      <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2" style={sheet ? { paddingBottom: `calc(0.5rem + ${SHEET_PEEK_CSS})` } : undefined}>
         <div className="min-w-0 flex-1"><Legend /></div>
         <FitButton />
       </div>

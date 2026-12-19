@@ -197,6 +197,35 @@ test.describe("390 by 844, touch", () => {
     expect(await viewport(page)).toBe(map);
   });
 
+  // Carried from the Task 2 review: a drag to peek with focus inside the sheet's body leaves focus on the handle, not on the page.
+  test("dragging the handle down to peek with focus in the sheet's body moves focus to the handle", async ({ page }) => {
+    await billMap(page);
+    await handle(page).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Space");
+    await expect(sheet(page)).toHaveAttribute("data-snap", "full");
+    await settled(page);
+    const inBody = () => page.evaluate(() => document.getElementById(document.querySelector('[data-testid="bottom-sheet"] button[aria-controls]')!.getAttribute("aria-controls")!)!.contains(document.activeElement));
+    await page.getByRole("button", { name: "Show official wording" }).focus();
+    expect(await inBody()).toBe(true);
+    const h = (await handle(page).boundingBox())!;
+    // A touch on the handle could focus it by itself, which would make this pass without the sheet's own rule: say which it was.
+    const cdp = await page.context().newCDPSession(page);
+    const x = Math.round(h.x + h.width / 2);
+    const y0 = Math.round(h.y + h.height / 2);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0 }] });
+    for (let i = 1; i <= 12; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y0 + Math.round((700 * i) / 12) }] });
+      await page.waitForTimeout(16);
+    }
+    test.info().annotations.push({ type: "focus still in the body mid-drag", description: String(await inBody()) });
+    await page.waitForTimeout(150);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.detach();
+    await expect(sheet(page)).toHaveAttribute("data-snap", "peek");
+    await expect(handle(page)).toBeFocused();
+  });
+
   test("reduced motion: the sheet snaps without a transition", async ({ page }) => {
     await billMap(page);
     expect(await sheet(page).evaluate((el) => getComputedStyle(el).transitionProperty)).toMatch(/^transform/); // Tailwind adds translate, scale, rotate

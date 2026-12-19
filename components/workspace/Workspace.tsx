@@ -294,7 +294,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={away} className="flex min-w-0 flex-1 flex-col bg-ground">
             {/* Above the canvas, not over it (T30a): the first box can never sit under the "N of M nodes shown" line. */}
             {inv.map !== "" || inv.work !== null ? (
-              <div className="flex shrink-0 flex-col gap-1 px-6 pt-4 pb-1">
+              // A phone keeps the padding tight so the map has its room (phone plan Task 3); desktop as before.
+              <div className={phone.phone ? "flex shrink-0 flex-col gap-1 px-6 pt-2" : "flex shrink-0 flex-col gap-1 px-6 pt-4 pb-1"}>
                 {now !== null ? (
                   // Streaming wave, item 3: what is happening now, from the working list's own steps (lib/workspace/live-status.ts)
                   <p data-testid="live-status" role="status" className="m-0 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-bone">
@@ -303,7 +304,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} />
+                  <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} fold={phone.phone} />
                   {canWalk ? (
                     <button ref={walkRef} type="button" aria-haspopup="dialog" onClick={() => setWalking(true)} className={`${TOGGLE} ml-auto`}>
                       Walk me through this

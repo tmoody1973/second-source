@@ -1,0 +1,201 @@
+// Phone plan Task 3 end to end: the compact phone top bar and its Menu, the share sheet, and the folded map status line that gives
+// the map its room. The S. 1367 bill map is the recorded stream tests/fixtures/streams/bill-map-s1367.ndjson (as phone-map.spec);
+// /api/share is answered here. No network, no model, no database (except the saved-link test, which skips without its row).
+// Emulation: Chromium with isMobile and hasTouch; no WebKit is installed here. navigator.share is stubbed to record its calls: that
+// shows the button calls it with the link, not that an iPhone's share sheet opens.
+import { mkdirSync, readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { EXAMPLES } from "@/lib/examples";
+
+const SHOTS = ".superpowers/sdd/2026-12-19-phone-experience/shots";
+const STREAM = readFileSync("tests/fixtures/streams/bill-map-s1367.ndjson", "utf8");
+const ID = "d86209bc-1932-4f94-84a1-5f3e3d9d708e";
+const NDJSON = "application/x-ndjson; charset=utf-8";
+const DONE = '{"type":"done","timings":{"firstStatementsMs":null,"totalMs":1}}\n';
+
+async function billMap(page: Page) {
+  await page.route("**/api/ask", (r) => {
+    const first = (r.request().postDataJSON() as { kind?: string }).kind === "first_answer";
+    return r.fulfill({ status: 200, contentType: NDJSON, headers: first ? { "x-investigation-id": ID } : {}, body: first ? STREAM : DONE });
+  });
+  await page.route("**/api/tap", (r) => r.fulfill({ status: 200, contentType: NDJSON, body: DONE }));
+  await page.route(`**/api/investigations/${ID}`, (r) => r.fulfill({ json: { question: "Who lobbied on S. 1367?", segments: [] } }));
+  await page.goto("/?bill=s1367-119");
+  await expect(page.locator(".react-flow__node")).toHaveCount(22, { timeout: 30_000 });
+  await settled(page);
+}
+const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+const menuButton = (page: Page) => page.getByRole("banner").getByRole("button", { name: "Menu" });
+/** The menu's panel, by the id its button names. */
+const panelId = async (page: Page) => (await menuButton(page).getAttribute("aria-controls"))!;
+const inPanel = (page: Page, id: string) => page.evaluate((i) => document.getElementById(i)?.contains(document.activeElement) ?? false, id);
+const box = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height, width: r.width }; });
+/** The map's own canvas: what is left for boxes and lines once the bar, the status line and the key take their share. */
+const mapHeight = async (page: Page) => (await box(page, ".react-flow")).height;
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || document.body.scrollWidth > window.innerWidth);
+const focusName = (page: Page) => page.evaluate(() => { const a = document.activeElement as HTMLElement | null; return a ? (a.getAttribute("aria-label") ?? (a.tagName === "SELECT" ? `select:${(a as HTMLSelectElement).labels?.[0]?.textContent}` : a.textContent?.trim())) : null; });
+
+test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
+
+test.describe("390 by 844, touch", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("home: wordmark and Menu, then the ask box; the bar is at most 120 px; the menu is keyboard-reachable and lets go", async ({ page }) => {
+    await page.goto("/");
+    await expect(menuButton(page)).toBeVisible();
+    const header = await box(page, "header");
+    expect(header.height).toBeLessThanOrEqual(120);
+    const ask = page.getByRole("textbox", { name: /Ask a question/ });
+    expect(await ask.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+    expect((await ask.boundingBox())!.width).toBeGreaterThanOrEqual(200);
+    expect(await sideways(page)).toBe(false);
+    const m = (await menuButton(page).boundingBox())!;
+    expect(m.width).toBeGreaterThanOrEqual(44);
+    expect(m.height).toBeGreaterThanOrEqual(44);
+    expect(m.y + m.height).toBeLessThanOrEqual((await ask.boundingBox())!.y); // row one, above the ask box
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    for (const c of [page.getByRole("button", { name: "Show the code" }), page.getByRole("combobox", { name: "Viewing as" }), page.getByRole("link", { name: "About" })]) await expect(c).toBeHidden();
+    await page.screenshot({ path: `${SHOTS}/task3-390-home.png` });
+
+    // Keyboard: Enter opens and focus moves in; Tab walks the items in order and then leaves the menu (no trap); Escape closes.
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
+    expect(await focusName(page)).toBe("Show the code");
+    await page.keyboard.press("Tab");
+    expect(await focusName(page)).toBe("select:Viewing as");
+    await page.keyboard.press("Tab");
+    expect(await focusName(page)).toBe("About");
+    const id = await panelId(page);
+    const panel = await page.evaluate((i) => { const r = document.getElementById(i)!.getBoundingClientRect(); return { left: r.left, right: r.right, bottom: r.bottom }; }, id);
+    expect(panel.left).toBeGreaterThanOrEqual(16);
+    expect(panel.right).toBeLessThanOrEqual(390 - 16);
+    expect(panel.bottom).toBeLessThanOrEqual(844);
+    await page.screenshot({ path: `${SHOTS}/task3-390-menu-open.png` });
+    await page.keyboard.press("Tab");
+    expect(await inPanel(page, id)).toBe(false); // Tab carried on past the menu
+    await page.keyboard.press("Shift+Tab");
+    expect(await focusName(page)).toBe("About");
+    await page.keyboard.press("Escape");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(menuButton(page)).toBeFocused();
+
+    // A tap outside, on plain text, closes it and focus goes back to the Menu button.
+    await menuButton(page).tap();
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
+    // A point below the open menu on plain text (not a control): the menu covers the top of the New to this box.
+    const spot = await page.evaluate((i) => {
+      const below = document.getElementById(i)!.getBoundingClientRect().bottom + 8;
+      for (let y = below; y < window.innerHeight - 8; y += 8)
+        for (let x = 40; x < window.innerWidth - 40; x += 20) {
+          const el = document.elementFromPoint(x, y);
+          if (el && el.tagName === "P" && !el.closest("a, button, input, select, label, form")) return { x, y };
+        }
+      return null;
+    }, await panelId(page));
+    expect(spot).not.toBeNull();
+    await page.touchscreen.tap(spot!.x, spot!.y);
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(menuButton(page)).toBeFocused();
+  });
+
+  test("after a bill map: the status folds to one line and Details; the map is at least 300 px tall at peek", async ({ page }) => {
+    await billMap(page);
+    await expect(page.getByTestId("bottom-sheet")).toHaveAttribute("data-snap", "peek");
+    expect((await box(page, "header")).height).toBeLessThanOrEqual(120);
+    await expect(page.getByText("Map · 22 nodes · 0 leads")).toBeVisible();
+    const details = page.getByRole("button", { name: "Details" });
+    await expect(details).toHaveAttribute("aria-expanded", "false");
+    expect((await details.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Walk me through this" })).toBeVisible();
+    const height = await mapHeight(page);
+    test.info().annotations.push({ type: "map height at 390 by 844, peek", description: `${Math.round(height)} px` });
+    expect(height).toBeGreaterThanOrEqual(300);
+    expect(await sideways(page)).toBe(false);
+    await page.screenshot({ path: `${SHOTS}/task3-390-peek.png` });
+
+    await details.tap();
+    await expect(details).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByText("Drawn from the records alone, without the model")).toBeVisible();
+    await expect(page.getByText(/ranked in groups of similar names/)).toBeVisible();
+    await settled(page);
+    await page.screenshot({ path: `${SHOTS}/task3-390-status-open.png` });
+    await details.tap();
+    await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
+  });
+
+  test("Share in the menu: the box fits the screen less 32 px, and Share… hands the link to the share sheet", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __shared: unknown[] };
+      w.__shared = [];
+      Object.defineProperty(navigator, "share", { configurable: true, value: async (data: unknown) => void w.__shared.push(data) });
+    });
+    await page.route("**/api/share", (r) => r.fulfill({ json: { id: "abc", path: "/s/abc" } }));
+    await billMap(page);
+    await menuButton(page).tap();
+    await page.getByRole("button", { name: "Share", exact: true }).tap();
+    const region = page.getByRole("region", { name: "Share this investigation" });
+    await expect(region.getByRole("textbox")).toBeVisible();
+    const r = await region.boundingBox();
+    expect(r!.x).toBeGreaterThanOrEqual(16);
+    expect(r!.x + r!.width).toBeLessThanOrEqual(390 - 16);
+    expect(r!.width).toBeLessThanOrEqual(390 - 32);
+    await expect(region.getByRole("button", { name: "Copy link" })).toHaveCount(0);
+    await page.screenshot({ path: `${SHOTS}/task3-390-share.png` });
+    await region.getByRole("button", { name: "Share…" }).tap();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared)).toEqual([{ url: new URL("/s/abc", page.url()).toString() }]);
+    // The menu sits over the sheet, and the sheet still answers once it closes.
+    await page.keyboard.press("Escape");
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+    await page.getByRole("button", { name: /^Side panel/ }).tap();
+    await expect(page.getByTestId("bottom-sheet")).toHaveAttribute("data-snap", "half");
+  });
+
+  test("a saved link keeps its question and SAVED badge in the bar, and Ask your own question in the menu", async ({ page }) => {
+    const res = await page.goto(`/s/${EXAMPLES[2]!.shareId}`);
+    test.skip(res?.status() === 404, "the example's share row is not in this database");
+    const header = page.getByRole("banner");
+    await expect(menuButton(page)).toBeVisible(); // the phone bar replaces the server's wide one on the render after hydration
+    const badge = header.getByText(/^Saved /);
+    await expect(badge).toBeVisible();
+    const b = (await badge.boundingBox())!;
+    expect(b.x + b.width).toBeLessThanOrEqual(390);
+    expect((await box(page, "header")).height).toBeLessThanOrEqual(120);
+    expect(await sideways(page)).toBe(false);
+    await settled(page);
+    await page.screenshot({ path: `${SHOTS}/task3-390-saved.png` });
+    await menuButton(page).tap();
+    await expect(header.getByRole("link", { name: "Ask your own question" })).toBeVisible();
+    await expect(header.getByRole("combobox", { name: "Viewing as" })).toHaveCount(0);
+  });
+});
+
+test.describe("844 by 390, touch (a phone held sideways)", () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
+  test("the compact bar is one row and the map is at least 160 px tall at peek", async ({ page }) => {
+    await billMap(page);
+    await expect(menuButton(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Show the code" })).toBeHidden();
+    const header = await box(page, "header");
+    expect(header.height).toBeLessThanOrEqual(64);
+    const height = await mapHeight(page);
+    test.info().annotations.push({ type: "map height at 844 by 390, peek", description: `${Math.round(height)} px` });
+    expect(height).toBeGreaterThanOrEqual(160);
+    expect(await sideways(page)).toBe(false);
+    await page.screenshot({ path: `${SHOTS}/task3-844x390-peek.png` });
+  });
+});
+
+test.describe("1280 by 800, mouse", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("no Menu: Share, Show the code, Viewing as and About sit in the bar, and the status line is whole", async ({ page }) => {
+    await billMap(page);
+    await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
+    for (const c of [page.getByRole("button", { name: "Share", exact: true }), page.getByRole("button", { name: "Show the code" }), page.getByRole("combobox", { name: "Viewing as" }), page.getByRole("link", { name: "About" })]) await expect(c).toBeVisible();
+    await expect(page.getByRole("button", { name: "Details" })).toHaveCount(0);
+    await expect(page.getByText("Drawn from the records alone, without the model")).toBeVisible();
+  });
+});
