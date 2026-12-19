@@ -1,0 +1,144 @@
+"use client";
+// The phone's side panel (phone plan Task 2): a sheet over the bottom of the map with three snaps, as Apple Maps does it.
+// Only the handle row drags (pointer events, captured once the finger has moved), so a drag on the map pans the map and a drag in
+// the panel scrolls the panel. The handle is a real button: a press, Enter or Space cycles the snaps; Escape steps down. Nothing
+// traps focus. At peek the body is clipped off the screen and inert, so Tab never lands on a control nobody can see.
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import {
+  DRAG_SLOP_PX, FLICK_STALE_MS, lowerSnap, MAP_KEEP_PX, nextSnap, settle, SHEET_PEEK_CSS, SNAP_EASE, SNAP_MS, snapHeights,
+  type Snap, type SnapHeights,
+} from "@/lib/workspace/sheet-snap";
+
+type Props = {
+  snap: Snap;
+  onSnap: (snap: Snap) => void;
+  /** The one line shown at peek: the selected box's name, or "Side panel". */
+  peekLabel: string;
+  /** A phone held sideways: peek and full only. */
+  landscape?: boolean;
+  /** Hears the snap heights in px whenever the area changes size (the map keeps the chosen box above the sheet with them). */
+  onHeights?: (heights: SnapHeights) => void;
+  /** The map's canvas area: half stops short of its top edge plus one box (MAP_KEEP_PX), however tall the chrome above it grows. */
+  keepClear?: RefObject<HTMLElement | null>;
+  children: ReactNode;
+};
+
+const NAME = "Side panel";
+const NONE: SnapHeights = { peek: 0, half: 0, full: 0 };
+type Gesture = { id: number; y0: number; y: number; t: number; v: number; moved: boolean };
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+
+export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeights, keepClear, children }: Props) {
+  const bodyId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const probeRef = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const dragged = useRef(false); // a drag just ended: the click that may follow it is not a press
+  const [heights, setHeights] = useState<SnapHeights>(NONE);
+  const [dy, setDy] = useState<number | null>(null); // the finger's travel while dragging, down positive
+
+  // The area's height, the peek strip (its CSS holds the safe area) and where the map's canvas starts, measured before paint and
+  // again whenever either resizes (the map's status lines above the canvas grow as an answer streams in).
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const probe = probeRef.current;
+    if (!root || !probe) return;
+    const clear = keepClear?.current ?? null;
+    const measure = () => {
+      const top = root.offsetParent?.getBoundingClientRect().top ?? 0;
+      const keep = clear ? clear.getBoundingClientRect().top - top + MAP_KEEP_PX : 0;
+      const next = snapHeights(root.offsetHeight, probe.offsetHeight, keep);
+      setHeights((h) => (h.peek === next.peek && h.half === next.half && h.full === next.full ? h : next));
+    };
+    measure();
+    if (typeof ResizeObserver !== "function") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    if (clear) ro.observe(clear);
+    return () => ro.disconnect();
+  }, [keepClear]);
+  useEffect(() => onHeights?.(heights), [heights, onHeights]);
+
+  const visible = dy === null ? heights[snap] : clamp(heights[snap] - dy, heights.peek, heights.full);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || e.defaultPrevented || snap === "peek") return;
+    e.preventDefault();
+    const to = lowerSnap(snap, landscape);
+    const body = document.getElementById(bodyId);
+    if (to === "peek" && body?.contains(document.activeElement)) handleRef.current?.focus(); // the body is about to go inert
+    onSnap(to);
+  };
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    dragged.current = false;
+    if (e.button !== 0) return;
+    gesture.current = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0, moved: false };
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const travel = e.clientY - g.y0;
+    if (!g.moved && Math.abs(travel) < DRAG_SLOP_PX) return; // still a tap
+    // Captured only once it is a drag: a tap keeps its click on the button.
+    if (!g.moved && typeof e.currentTarget.setPointerCapture === "function") e.currentTarget.setPointerCapture(e.pointerId);
+    const dt = e.timeStamp - g.t;
+    const v = dt > 0 ? 0.8 * ((e.clientY - g.y) / dt) + 0.2 * g.v : g.v;
+    gesture.current = { ...g, y: e.clientY, t: e.timeStamp, v, moved: true };
+    setDy(travel);
+  };
+  const end = (e: PointerEvent<HTMLDivElement>, release: boolean) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    setDy(null);
+    if (!g.moved) return;
+    dragged.current = true;
+    if (!release) return;
+    const v = e.timeStamp - g.t > FLICK_STALE_MS ? 0 : g.v; // a pause before letting go is not a flick
+    onSnap(settle(e.clientY - g.y0, v, snap, heights, landscape));
+  };
+
+  const onPress = () => {
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
+    onSnap(nextSnap(snap, landscape));
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      data-testid="bottom-sheet"
+      data-snap={snap}
+      onKeyDown={onKeyDown}
+      className={`absolute inset-0 z-30 flex flex-col overflow-hidden border-t-2 border-bone bg-panel ${dy === null ? "transition-transform motion-reduce:transition-none" : ""}`}
+      // While a finger drags, the body keeps its full size (no reflow per frame); at rest it ends where the screen does.
+      style={{ transform: `translateY(${heights.full - visible}px)`, paddingBottom: dy === null ? heights.full - heights[snap] : 0, transitionDuration: `${SNAP_MS}ms`, transitionTimingFunction: SNAP_EASE }}
+    >
+      <div ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 w-0" style={{ height: SHEET_PEEK_CSS }} />
+      <div className="flex shrink-0 touch-none select-none" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)}>
+        <button
+          ref={handleRef}
+          type="button"
+          aria-expanded={snap !== "peek"}
+          aria-controls={bodyId}
+          onClick={onPress}
+          className="flex h-14 w-full min-w-0 flex-col items-center justify-center gap-2 px-6 text-bone focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-coral"
+        >
+          <span aria-hidden="true" className="block h-1 w-10 shrink-0 bg-bone" />
+          <span className="block max-w-full truncate text-sm font-semibold">
+            {peekLabel === NAME ? null : <span className="sr-only">{NAME}: </span>}
+            <span>{peekLabel}</span>
+          </span>
+        </button>
+      </div>
+      <div id={bodyId} inert={snap === "peek" && dy === null} className="overscroll-contain flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-rule pb-[env(safe-area-inset-bottom)]">
+        {children}
+      </div>
+    </div>
+  );
+}
