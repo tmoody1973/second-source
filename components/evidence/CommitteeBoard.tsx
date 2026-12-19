@@ -74,7 +74,7 @@ export function CommitteeBoard({ onPacAnswer, ...props }: CommitteeBoardViewProp
         <header className="flex flex-col gap-1.5">
           <p className={`${LABEL} m-0`}>{`Committee board · ${p.committee.code}`}</p>
           <h3 className="m-0 text-[22px] leading-[1.1]">{title}</h3>
-          <p className="m-0 text-[14px] text-mute">{`${p.company.label} · records dated ${p.since} on`}</p>
+          <p className="m-0 text-[14px] text-mute">{`${p.company.label} · records dated ${p.since} or later`}</p>
         </header>
         <PacQuestion p={p} onAnswer={onAnswer} />
         <ClientQuestion p={p} onAnswer={session.saved ? undefined : session.onClientAnswer} />

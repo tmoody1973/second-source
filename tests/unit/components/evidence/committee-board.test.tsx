@@ -54,6 +54,13 @@ describe("the table", () => {
     expect(within(rowFor(container, "W000805")).getByRole("rowheader").textContent).toContain("Mark R. Warner");
   });
 
+  it("the subtitle says the records' date range in full: dated <since> or later, never a sentence left hanging on \"on\"", () => {
+    const p = props();
+    const text = draw(p).container.textContent ?? "";
+    expect(text).toContain(`records dated ${p.since} or later`);
+    expect(text).not.toMatch(/records dated \S+ on\b/);
+  });
+
   it("the table is named for screen readers, and a filings count opens on a 44 px target (final review a11y)", () => {
     const { getByRole, container } = draw(props());
     expect(getByRole("table").getAttribute("aria-label")).toMatch(/\S/);
