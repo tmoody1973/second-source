@@ -1,6 +1,5 @@
 // Phone setup (phone-experience Task 1): viewport, install manifest, icons, and 16 px inputs below 48rem or on a phone held sideways.
-import { readFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 // layout.tsx loads Google fonts at import time; the fonts are not under test here.
@@ -11,6 +10,11 @@ vi.mock("next/font/google", () => {
 
 const GROUND = "#0E0E0B";
 const src = (p: string) => readFileSync(p, "utf8");
+/** Files under `dir` (any depth) whose text contains one of `needles`; `only` limits to one file name. Plain Node, so no ripgrep is needed on a CI runner. */
+const filesWith = (dirs: string[], needles: string[], only?: string) =>
+  dirs.flatMap((d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${e.parentPath}/${e.name}`))
+    .filter((f) => (only === undefined || f.endsWith(`/${only}`)) && !f.includes("node_modules"))
+    .filter((f) => { const t = src(f); return needles.some((n) => t.includes(n)); });
 
 describe("viewport", () => {
   it("covers the notch, takes the ground colour, is dark, and never blocks pinch zoom", async () => {
@@ -77,12 +81,12 @@ describe("form controls are 16 px or larger below 48rem or on a phone held sidew
     expect(html).not.toMatch(/maximum-scale|user-scalable/);
   });
   it("any route handler that returns raw HTML with an input also carries a viewport meta", () => {
-    const out = execSync(`rg -l "<input" app --glob "**/route.ts"`, { encoding: "utf8" });
-    for (const f of out.split("\n").filter(Boolean)) expect(src(f), f).toContain('<meta name="viewport"');
+    const files = filesWith(["app"], ["<input"], "route.ts");
+    expect(files, "the presenter route is found").toContain("app/presenter/route.ts");
+    for (const f of files) expect(src(f), f).toContain('<meta name="viewport"');
   });
   it("every file with a text control is on the list (checkbox, radio and range excluded)", () => {
-    const out = execSync(`rg -l -e "<input" -e "<select" -e "<textarea" components app`, { encoding: "utf8" });
-    const withText = out.split("\n").filter(Boolean).filter((f) => {
+    const withText = filesWith(["components", "app"], ["<input", "<select", "<textarea"]).filter((f) => {
       const text = src(f);
       const tags = text.match(/<(input|select|textarea)\b[\s\S]*?(\/>|<\/select>|>\s*\n?\s*<button)/g) ?? [];
       return tags.length > 0 && tags.some((t) => !/type="(checkbox|radio|range)"/.test(t));
