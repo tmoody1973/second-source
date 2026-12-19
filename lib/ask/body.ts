@@ -23,6 +23,9 @@ const shape = z.object({
   /** The lda.gov client ids a person ticked on a board's client question (decision 067): only with a committee box's panel. Loose
    *  bounds here; the server answers an oversized set with a plain line and checks every id against the board it sent. */
   clients: z.array(z.number().int().nonnegative()).max(200).optional(),
+  /** A bill box's identifier ("hr2698-119") to draw from its lobbying filings with no model call: only with a first answer. The shape
+   *  is checked here; billMapRef checks the type and the Congress range. */
+  bill: z.string().regex(/^[a-z]+\d+-\d+$/).optional(),
 });
 export type AskBody = z.infer<typeof shape>;
 
@@ -33,6 +36,7 @@ export const askBody = shape.superRefine((b, ctx) => {
   if (b.pacAnswer !== undefined && !(b.kind === "panel" && b.nodeId?.startsWith("committee:"))) ctx.addIssue({ code: "custom", path: ["pacAnswer"], message: "only with a committee box's panel" });
   if (b.clients !== undefined && !(b.kind === "panel" && b.nodeId?.startsWith("committee:"))) ctx.addIssue({ code: "custom", path: ["clients"], message: "only with a committee box's panel" });
   if (b.employers !== undefined && b.kind !== "first_answer") ctx.addIssue({ code: "custom", path: ["employers"], message: "only with a first answer" });
+  if (b.bill !== undefined && b.kind !== "first_answer") ctx.addIssue({ code: "custom", path: ["bill"], message: "only with a first answer" });
 });
 
 export type ParsedBody = { ok: true; body: AskBody } | { ok: false; message: string };
