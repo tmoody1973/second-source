@@ -1,0 +1,167 @@
+{
+  "url": "https://lda.gov/api/v1/filings/c6c316ee-48ac-4a7b-ac1a-756e8c53845f/",
+  "filing_uuid": "c6c316ee-48ac-4a7b-ac1a-756e8c53845f",
+  "filing_type": "Q2",
+  "filing_type_display": "2nd Quarter - Report",
+  "filing_year": 2023,
+  "filing_period": "second_quarter",
+  "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/c6c316ee-48ac-4a7b-ac1a-756e8c53845f/print/",
+  "filing_document_content_type": "text/html",
+  "income": "20000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Madison Whalen",
+  "dt_posted": "2023-07-20T11:52:16-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "88 E. Broad Street, Suite 1120",
+  "registrant_address_2": null,
+  "registrant_different_address": false,
+  "registrant_city": "Columbus",
+  "registrant_state": "OH",
+  "registrant_zip": "43215",
+  "registrant": {
+    "id": 401105960,
+    "url": "https://lda.gov/api/v1/registrants/401105960/",
+    "house_registrant_id": 45056,
+    "name": "CHW ADVISORS",
+    "description": "Government and Political Affairs",
+    "address_1": "88 E. Broad Street, Suite 1120",
+    "address_2": null,
+    "address_3": null,
+    "address_4": null,
+    "city": "Columbus",
+    "state": "OH",
+    "state_display": "Ohio",
+    "zip": "43215",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "MADISON WHALEN",
+    "contact_telephone": "+1 330-559-3878",
+    "dt_updated": "2026-08-28T11:30:15.018339-04:00"
+  },
+  "client": {
+    "id": 54128,
+    "url": "https://lda.gov/api/v1/clients/54128/",
+    "client_id": 54128,
+    "name": "MOMENTIVE PERFORMANCE MATERIALS QUARTZ, INC.",
+    "general_description": "Manufacturing",
+    "client_government_entity": null,
+    "client_self_select": false,
+    "state": "OH",
+    "state_display": "Ohio",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "OH",
+    "ppb_state_display": "Ohio",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2023-01-20"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "MAN",
+      "general_issue_code_display": "Manufacturing",
+      "description": "H.R. 4346, CHIPS and Science Act of 2022",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 138483,
+            "prefix": "ms",
+            "prefix_display": "MS.",
+            "first_name": "MADISON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WHALEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141441,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MICHALA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STEWART",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "SCI",
+      "general_issue_code_display": "Science/Technology",
+      "description": "H.R. 4346, the CHIPS and Science Act of 2022",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 138483,
+            "prefix": "ms",
+            "prefix_display": "MS.",
+            "first_name": "MADISON",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "WHALEN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141441,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MICHALA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STEWART",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

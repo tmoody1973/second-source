@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<billStatus>
+  <version>3.0.0</version>
+  <bill>
+    <number>4346</number>
+    <updateDate>2023-09-05T17:28:33Z</updateDate>
+    <updateDateIncludingText>2023-09-05T17:28:33Z</updateDateIncludingText>
+    <originChamber>House</originChamber>
+    <type>HR</type>
+    <introducedDate>2021-07-01</introducedDate>
+    <congress>117</congress>
+    <relatedBills>
+      <item>
+        <title>Providing for consideration of the bill (H.R. 4346) making appropriations for Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes; providing for consideration of the bill (H.R. 4373) making appropriations for the Department of State, foreign operations, and related programs for the fiscal year ending September 30, 2022, and for other purposes; and providing for consideration of the bill (H.R. 4505) making appropriations for the Departments of Commerce and Justice, Science, and Related Agencies for the fiscal year ending September 30, 2022, and for other purposes.</title>
+        <congress>117</congress>
+        <number>567</number>
+        <type>HRES</type>
+        <latestAction>
+          <actionDate>2021-07-28</actionDate>
+          <text>On motion to table the motion to reconsider Agreed to by the Yeas and Nays: 201 - 192 (Roll no. 234).</text>
+          <actionTime>13:31:18</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+          <item>
+            <type>Procedurally-related</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Providing for consideration of the Senate amendment to the House amendment to the Senate amendment to the bill (H.R. 4346) making appropriations for the Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes, and providing for proceedings during the period from August 1, 2022, through September 12, 2022.</title>
+        <congress>117</congress>
+        <number>1289</number>
+        <type>HRES</type>
+        <latestAction>
+          <actionDate>2022-07-28</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>12:57:26</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Capitol Police Retirement Reform Act of 2021</title>
+        <congress>117</congress>
+        <number>4222</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2021-06-29</actionDate>
+          <text>Referred to the Committee on House Administration, and in addition to the Committee on Oversight and Reform, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Consolidated Appropriations Act, 2022</title>
+        <congress>117</congress>
+        <number>2471</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-03-15</actionDate>
+          <text>Became Public Law No: 117-103.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To establish a blockchain and cryptocurrency position within the Office of Science and Technology Policy, and for other purposes.</title>
+        <congress>117</congress>
+        <number>8545</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-07-27</actionDate>
+          <text>Referred to the House Committee on Science, Space, and Technology.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>ISS Extension Act of 2022</title>
+        <congress>117</congress>
+        <number>4779</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-08-04</actionDate>
+          <text>Read twice and referred to the Committee on Commerce, Science, and Transportation.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>National Nuclear University Research Infrastructure Reinvestment Act of 2021</title>
+        <congress>117</congress>
+        <number>4819</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-09-14</actionDate>
+          <text>Placed on the Union Calendar, Calendar No. 362.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>National MEP Supply Chain Database Act of 2022</title>
+        <congress>117</congress>
+        <number>3290</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-12-07</actionDate>
+          <text>Placed on Senate Legislative Calendar under General Orders. Calendar No. 598.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+    </relatedBills>
+    <sponsors>
+      <item>
+        <bioguideId>R000577</bioguideId>
+        <fullName>Rep. Ryan, Tim [D-OH-13]</fullName>
+        <firstName>TIM</firstName>
+        <lastName>RYAN</lastName>
+        <party>D</party>
+        <state>OH</state>
+        <district>13</district>
+        <isByRequest>N</isByRequest>
+      </item>
+    </sponsors>
+    <laws>
+      <item>
+        <type>Public Law</type>
+        <number>117-167</number>
+      </item>
+    </laws>
+    <policyArea>
+      <name>Science, Technology, Communications</name>
+    </policyArea>
+    <subjects>
+      <legislativeSubjects>
+        <item>
+          <name>Appropriations</name>
+        </item>
+        <item>
+          <name>Architect of the Capitol</name>
+        </item>
+        <item>
+          <name>Arkansas</name>
+        </item>
+        <item>
+          <name>Art, artists, authorship</name>
+        </item>
+        <item>
+          <name>Civil disturbances</name>
+        </item>
+        <item>
+          <name>Computer security and identity theft</name>
+        </item>
+        <item>
+          <name>Congress</name>
+        </item>
+        <item>
+          <name>Congressional Budget Office (CBO)</name>
+        </item>
+        <item>
+          <name>Congressional Research Service (CRS)</name>
+        </item>
+        <item>
+          <name>Congressional agencies</name>
+        </item>
+        <item>
+          <name>Congressional committees</name>
+        </item>
+        <item>
+          <name>Congressional leadership</name>
+        </item>
+        <item>
+          <name>Congressional officers and employees</name>
+        </item>
+        <item>
+          <name>Congressional operations and organization</name>
+        </item>
+        <item>
+          <name>Congressional oversight</name>
+        </item>
+        <item>
+          <name>Congressional tributes</name>
+        </item>
+        <item>
+          <name>District of Columbia</name>
+        </item>
+        <item>
+          <name>Employee hiring</name>
+        </item>
+        <item>
+          <name>Employment discrimination and employee rights</name>
+        </item>
+        <item>
+          <name>Europe</name>
+        </item>
+        <item>
+          <name>Government Accountability Office (GAO)</name>
+        </item>
+        <item>
+          <name>Government Publishing Office (GPO)</name>
+        </item>
+        <item>
+          <name>Government buildings, facilities, and property</name>
+        </item>
+        <item>
+          <name>Government employee pay, benefits, personnel management</name>
+        </item>
+        <item>
+          <name>Government trust funds</name>
+        </item>
+        <item>
+          <name>House of Representatives</name>
+        </item>
+        <item>
+          <name>Immigration status and procedures</name>
+        </item>
+        <item>
+          <name>Joint Committee on Taxation</name>
+        </item>
+        <item>
+          <name>Joint Economic Committee</name>
+        </item>
+        <item>
+          <name>Judges</name>
+        </item>
+        <item>
+          <name>Law enforcement administration and funding</name>
+        </item>
+        <item>
+          <name>Law enforcement officers</name>
+        </item>
+        <item>
+          <name>Library of Congress</name>
+        </item>
+        <item>
+          <name>Members of Congress</name>
+        </item>
+        <item>
+          <name>Monuments and memorials</name>
+        </item>
+        <item>
+          <name>North Carolina</name>
+        </item>
+        <item>
+          <name>Policy sciences</name>
+        </item>
+        <item>
+          <name>Protection of officials</name>
+        </item>
+        <item>
+          <name>Protest and dissent</name>
+        </item>
+        <item>
+          <name>Public contracts and procurement</name>
+        </item>
+        <item>
+          <name>Racial and ethnic relations</name>
+        </item>
+        <item>
+          <name>Russia</name>
+        </item>
+        <item>
+          <name>Solid waste and recycling</name>
+        </item>
+        <item>
+          <name>South Carolina</name>
+        </item>
+        <item>
+          <name>Subversive activities</name>
+        </item>
+        <item>
+          <name>Supreme Court</name>
+        </item>
+        <item>
+          <name>Taxation</name>
+        </item>
+        <item>
+          <name>Terrorism</name>
+        </item>
+        <item>
+          <name>U.S. Capitol</name>
+        </item>
+        <item>
+          <name>U.S. history</name>
+        </item>
+        <item>
+          <name>Violent crime</name>
+        </item>
+      </legislativeSubjects>
+      <policyArea>
+        <name>Science, Technology, Communications</name>
+      </policyArea>
+    </subjects>
+    <title>Chips and Science Act</title>
+    <titles>
+      <item>
+        <titleType>Override Display Title</titleType>
+        <title>Chips and Science Act</title>
+      </item>
+      <item>
+        <titleType>Display Title</titleType>
+        <title>Chips and Science Act</title>
+      </item>
+      <item>
+        <titleType>Popular Titles</titleType>
+        <title>Chips and Science Act</title>
+        <sourceSystem>
+          <code>9</code>
+          <name>Library of Congress</name>
+        </sourceSystem>
+      </item>
+      <item>
+        <titleType>Official Title as Enacted</titleType>
+        <title>Making appropriations for Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes.</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Passed House</titleType>
+        <title>Legislative Branch Appropriations Act, 2022</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Engrossed in House</billTextVersionName>
+        <billTextVersionCode>EH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Other Short Titles for portions of a bill</titleType>
+        <title>National Nuclear University Research Infrastructure Reinvestment Act of 2021</title>
+      </item>
+      <item>
+        <titleType>Other Short Titles for portions of a bill</titleType>
+        <title>Coastal and Ocean Acidification Research and Innovation Act of 2021</title>
+      </item>
+      <item>
+        <titleType>Other Short Titles for portions of a bill</titleType>
+        <title>National Aeronautics and Space Administration Authorization Act of 2022</title>
+      </item>
+      <item>
+        <titleType>Other Short Titles for portions of a bill</titleType>
+        <title>CHIPS Act of 2022</title>
+      </item>
+      <item>
+        <titleType>Other Short Titles for portions of a bill</titleType>
+        <title>Research and Development, Competition, and Innovation Act</title>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate</titleType>
+        <title>Supreme Court Security Funding Act of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed House</titleType>
+        <title>Legislative Branch Appropriations Act, 2022</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+      </item>
+      <item>
+        <titleType>Official Title as Introduced</titleType>
+        <title>Making appropriations for Legislative Branch for the fiscal year ending September 30, 2022, and for other purposes.</title>
+        <billTextVersionName>Reported in House</billTextVersionName>
+        <billTextVersionCode>RH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Reported to House</titleType>
+        <title>Legislative Branch Appropriations Act, 2022</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Reported in House</billTextVersionName>
+        <billTextVersionCode>RH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Introduced</titleType>
+        <title>Legislative Branch Appropriations Act, 2022</title>
+      </item>
+    </titles>
+    <latestAction>
+      <actionDate>2022-08-09</actionDate>
+      <text>Became Public Law No: 117-167.</text>
+    </latestAction>
+  </bill>
+  <dublinCore xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:format>text/xml</dc:format>
+    <dc:language>EN</dc:language>
+    <dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+    <dc:contributor>Congressional Research Service, Library of Congress</dc:contributor>
+    <dc:description>This file contains bill summaries and statuses for federal legislation. A bill summary describes the most significant provisions of a piece of legislation and details the effects the legislative text may have on current law and federal programs. Bill summaries are authored by the Congressional Research Service (CRS) of the Library of Congress. As stated in Public Law 91-510 (2 USC 166 (d)(6)), one of the duties of CRS is "to prepare summaries and digests of bills and resolutions of a public general nature introduced in the Senate or House of Representatives". For more information, refer to the User Guide that accompanies this file.</dc:description>
+  </dublinCore>
+</billStatus>

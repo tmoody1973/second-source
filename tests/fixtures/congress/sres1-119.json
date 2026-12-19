@@ -1,0 +1,90 @@
+{
+  "bill": {
+    "bill": {
+      "actions": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/119/sres/1/actions?format=json"
+      },
+      "congress": 119,
+      "introducedDate": "2025-01-03",
+      "latestAction": {
+        "actionDate": "2025-01-03",
+        "text": "Submitted in the Senate, considered, and agreed to without amendment by Unanimous Consent. (consideration: CR S5-6; text: CR S6)"
+      },
+      "legislationUrl": "https://www.congress.gov/bill/119th-congress/senate-resolution/1",
+      "number": "1",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "policyArea": {
+        "name": "Congress"
+      },
+      "sponsors": [
+        {
+          "bioguideId": "T000250",
+          "firstName": "John",
+          "fullName": "Sen. Thune, John [R-SD]",
+          "isByRequest": "N",
+          "lastName": "Thune",
+          "party": "R",
+          "state": "SD",
+          "url": "https://api.congress.gov/v3/member/T000250?format=json"
+        }
+      ],
+      "subjects": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/119/sres/1/subjects?format=json"
+      },
+      "summaries": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/119/sres/1/summaries?format=json"
+      },
+      "textVersions": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/119/sres/1/text?format=json"
+      },
+      "title": "A resolution establishing a Committee to Inform the President of the United States that a quorum of each House is assembled.",
+      "titles": {
+        "count": 2,
+        "url": "https://api.congress.gov/v3/bill/119/sres/1/titles?format=json"
+      },
+      "type": "SRES",
+      "updateDate": "2025-04-22T13:38:06Z",
+      "updateDateIncludingText": "2025-04-22T13:38:06Z"
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "actionDate": "2025-01-03",
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Submitted in the Senate, considered, and agreed to without amendment by Unanimous Consent. (consideration: CR S5-6; text: CR S6)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "17000",
+        "actionDate": "2025-01-03",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Passed/agreed to in Senate: Submitted in the Senate, considered, and agreed to without amendment by Unanimous Consent.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "10000",
+        "actionDate": "2025-01-03",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in Senate",
+        "type": "IntroReferral"
+      }
+    ],
+    "pagination": {
+      "count": 3
+    }
+  }
+}

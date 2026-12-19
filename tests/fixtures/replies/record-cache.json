@@ -1,0 +1,2712 @@
+[
+  {
+    "url": "https://lda.gov/api/v1/filings/0200656a-c22b-464c-a506-6fe1932e4dde/",
+    "filing_uuid": "0200656a-c22b-464c-a506-6fe1932e4dde",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/0200656a-c22b-464c-a506-6fe1932e4dde/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "William Minor, Partner",
+    "dt_posted": "2026-01-15T09:13:11-05:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "500 8th Street, NW",
+    "registrant_address_2": null,
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 76855,
+      "url": "https://lda.gov/api/v1/registrants/76855/",
+      "house_registrant_id": 32113,
+      "name": "DLA PIPER LLP (US)",
+      "description": "Law firm.",
+      "address_1": "500 8th Street, NW",
+      "address_2": null,
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "WILLIAM MINOR",
+      "contact_telephone": "+1 202-799-4312",
+      "dt_updated": "2026-07-30T08:35:35.415773-04:00"
+    },
+    "client": {
+      "id": 70592,
+      "url": "https://lda.gov/api/v1/clients/70592/",
+      "client_id": 70592,
+      "name": "FANUC AMERICA CORPORATION",
+      "general_description": "Provider of innovative factory automation solutions to enhance productivity.",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "MI",
+      "state_display": "Michigan",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "MI",
+      "ppb_state_display": "Michigan",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-01-07"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "MAN",
+        "general_issue_code_display": "Manufacturing",
+        "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TRD",
+        "general_issue_code_display": "Trade (domestic/foreign)",
+        "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [
+      {
+        "name": "FANUC CORPORATION",
+        "contribution": "0.00",
+        "ownership_percentage": "100.00",
+        "address": "3580 Shibokusa",
+        "city": "Oshino",
+        "state": null,
+        "state_display": null,
+        "country": "JP",
+        "country_display": "Japan",
+        "ppb_city": "Oshino",
+        "ppb_state": null,
+        "ppb_state_display": null,
+        "ppb_country": "JP",
+        "ppb_country_display": "Japan"
+      }
+    ],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/a2bb55cd-3eec-4750-865f-9b263ebcb727/",
+    "filing_uuid": "a2bb55cd-3eec-4750-865f-9b263ebcb727",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "second_quarter",
+    "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/a2bb55cd-3eec-4750-865f-9b263ebcb727/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "William Minor, Partner",
+    "dt_posted": "2026-06-11T11:58:40-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "500 8th Street, NW",
+    "registrant_address_2": null,
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 76855,
+      "url": "https://lda.gov/api/v1/registrants/76855/",
+      "house_registrant_id": 32113,
+      "name": "DLA PIPER LLP (US)",
+      "description": "Law firm.",
+      "address_1": "500 8th Street, NW",
+      "address_2": null,
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "WILLIAM MINOR",
+      "contact_telephone": "+1 202-799-4312",
+      "dt_updated": "2026-07-30T08:35:35.415773-04:00"
+    },
+    "client": {
+      "id": 73516,
+      "url": "https://lda.gov/api/v1/clients/73516/",
+      "client_id": 73516,
+      "name": "FIVETRAN, INC.",
+      "general_description": "Software company",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CO",
+      "state_display": "Colorado",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "CO",
+      "ppb_state_display": "Colorado",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-04-10"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "GOV",
+        "general_issue_code_display": "Government Issues",
+        "description": "Government strategy and advocacy on artificial intelligence and data management issues.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/dd1167c8-bdd9-4b20-970d-a5c0523e07fc/",
+    "filing_uuid": "dd1167c8-bdd9-4b20-970d-a5c0523e07fc",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "second_quarter",
+    "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/dd1167c8-bdd9-4b20-970d-a5c0523e07fc/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "William Minor, Partner",
+    "dt_posted": "2026-07-30T13:59:42-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "500 8th Street, NW",
+    "registrant_address_2": null,
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 76855,
+      "url": "https://lda.gov/api/v1/registrants/76855/",
+      "house_registrant_id": 32113,
+      "name": "DLA PIPER LLP (US)",
+      "description": "Law firm.",
+      "address_1": "500 8th Street, NW",
+      "address_2": null,
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "WILLIAM MINOR",
+      "contact_telephone": "+1 202-799-4312",
+      "dt_updated": "2026-07-30T08:35:35.415773-04:00"
+    },
+    "client": {
+      "id": 74403,
+      "url": "https://lda.gov/api/v1/clients/74403/",
+      "client_id": 74403,
+      "name": "PATH ROBOTICS",
+      "general_description": "Robotics and artificial intelligence company.",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "OH",
+      "state_display": "Ohio",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "OH",
+      "ppb_state_display": "Ohio",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-06-15"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "MAN",
+        "general_issue_code_display": "Manufacturing",
+        "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 149501,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "VINCENT",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SARUBBI",
+              "suffix": "jr",
+              "suffix_display": "JR"
+            },
+            "covered_position": "Deputy Chief of Staff and Legislative Director, Rep. Josh Gottheimer; Legislative Assistant, Sen. Sherrod Brown; Senior Legislative Assistant, Rep. Donald Norcross; Legislative Assistant, Rep. Rob Andrews",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TRD",
+        "general_issue_code_display": "Trade (domestic/foreign)",
+        "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 149501,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "VINCENT",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SARUBBI",
+              "suffix": "jr",
+              "suffix_display": "JR"
+            },
+            "covered_position": "Deputy Chief of Staff and Legislative Director, Rep. Josh Gottheimer; Legislative Assistant, Sen. Sherrod Brown; Senior Legislative Assistant, Rep. Donald Norcross; Legislative Assistant, Rep. Rob Andrews",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/e196497f-8d18-42a9-ae4a-186d8f0733ec/",
+    "filing_uuid": "e196497f-8d18-42a9-ae4a-186d8f0733ec",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "third_quarter",
+    "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/e196497f-8d18-42a9-ae4a-186d8f0733ec/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "William H. Minor",
+    "dt_posted": "2026-08-19T10:38:41-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "500 8th Street, NW",
+    "registrant_address_2": null,
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 76855,
+      "url": "https://lda.gov/api/v1/registrants/76855/",
+      "house_registrant_id": 32113,
+      "name": "DLA PIPER LLP (US)",
+      "description": "Law firm.",
+      "address_1": "500 8th Street, NW",
+      "address_2": null,
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "WILLIAM MINOR",
+      "contact_telephone": "+1 202-799-4312",
+      "dt_updated": "2026-07-30T08:35:35.415773-04:00"
+    },
+    "client": {
+      "id": 74639,
+      "url": "https://lda.gov/api/v1/clients/74639/",
+      "client_id": 74639,
+      "name": "SICK PRODUCT & COMPETENCE CENTER AMERICAS, LLC",
+      "general_description": "Leading manufacturer of factory, logistics and process automation technology.",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "MN",
+      "state_display": "Minnesota",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "MN",
+      "ppb_state_display": "Minnesota",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-07-14"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "MAN",
+        "general_issue_code_display": "Manufacturing",
+        "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 149501,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "VINCENT",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SARUBBI",
+              "suffix": "jr",
+              "suffix_display": "JR"
+            },
+            "covered_position": "Deputy Chief of Staff and Legislative Director, Rep. Josh Gottheimer; Legislative Assistant, Sen. Sherrod Brown; Senior Legislative Assistant, Rep. Donald Norcross; Legislative Assistant, Rep. Rob Andrews",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TRD",
+        "general_issue_code_display": "Trade (domestic/foreign)",
+        "description": "Federal policy and legislation related to supporting the robotics industry and the intersection of robotics with artificial intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 149501,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "VINCENT",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SARUBBI",
+              "suffix": "jr",
+              "suffix_display": "JR"
+            },
+            "covered_position": "Deputy Chief of Staff and Legislative Director, Rep. Josh Gottheimer; Legislative Assistant, Sen. Sherrod Brown; Senior Legislative Assistant, Rep. Donald Norcross; Legislative Assistant, Rep. Rob Andrews",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 147807,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MICHAEL",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FLEISCHMAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Director and Senior Legislative Assistant, Rep. Grace Meng",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 71527,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TONY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "SAMP",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, Sen. Heinrich; Senior Legislative Assistant, Rep. Heinrich; Senior Legislative Assistant, Rep. Lampson",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [
+      {
+        "name": "SICK AG",
+        "contribution": "0.00",
+        "ownership_percentage": "100.00",
+        "address": "Erwin-Sick-Strae 1",
+        "city": "Waldkirch",
+        "state": null,
+        "state_display": null,
+        "country": "DE",
+        "country_display": "Germany",
+        "ppb_city": "Waldkirch",
+        "ppb_state": null,
+        "ppb_state_display": null,
+        "ppb_country": "DE",
+        "ppb_country_display": "Germany"
+      }
+    ],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/2280fc65-a4cc-4736-9acb-dc61c127742a/",
+    "filing_uuid": "2280fc65-a4cc-4736-9acb-dc61c127742a",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/2280fc65-a4cc-4736-9acb-dc61c127742a/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Laura Joshua",
+    "dt_posted": "2026-03-13T11:34:31-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "740 15th ST NW",
+    "registrant_address_2": "5th Floor",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 314237,
+      "url": "https://lda.gov/api/v1/registrants/314237/",
+      "house_registrant_id": 39145,
+      "name": "INVARIANT LLC",
+      "description": "Government relations firm",
+      "address_1": "740 15th ST NW",
+      "address_2": "5th Floor",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "LAURA JOSHUA",
+      "contact_telephone": "+1 202-628-8952",
+      "dt_updated": "2026-08-28T11:00:14.324018-04:00"
+    },
+    "client": {
+      "id": 71744,
+      "url": "https://lda.gov/api/v1/clients/71744/",
+      "client_id": 71744,
+      "name": "LIGHTSPEED MANAGEMENT COMPANY, LLC.",
+      "general_description": "Venture capital firm.",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "CA",
+      "ppb_state_display": "California",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-01-28"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "FIN",
+        "general_issue_code_display": "Financial Institutions/Investments/Securities",
+        "description": "Issues related to artificial intelligence, defense innovation, emerging technologies, and the venture capital sector.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 139073,
+              "prefix": "ms",
+              "prefix_display": "MS.",
+              "first_name": "ASHLEY",
+              "nickname": null,
+              "middle_name": "ROSE",
+              "last_name": "O'SULLIVAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": null,
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 143330,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "PAUL",
+              "nickname": null,
+              "middle_name": "CHARLES",
+              "last_name": "NEMETZ",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Scheduler, Rep. Josh Gottheimer (2019-2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Issues related to artificial intelligence, defense innovation, emerging technologies, and the venture capital sector.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 139073,
+              "prefix": "ms",
+              "prefix_display": "MS.",
+              "first_name": "ASHLEY",
+              "nickname": null,
+              "middle_name": "ROSE",
+              "last_name": "O'SULLIVAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": null,
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 143330,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "PAUL",
+              "nickname": null,
+              "middle_name": "CHARLES",
+              "last_name": "NEMETZ",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Scheduler, Rep. Josh Gottheimer (2019-2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "CPI",
+        "general_issue_code_display": "Computer Industry",
+        "description": "Issues related to artificial intelligence, defense innovation, emerging technologies, and the venture capital sector.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 139073,
+              "prefix": "ms",
+              "prefix_display": "MS.",
+              "first_name": "ASHLEY",
+              "nickname": null,
+              "middle_name": "ROSE",
+              "last_name": "O'SULLIVAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": null,
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 143330,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "PAUL",
+              "nickname": null,
+              "middle_name": "CHARLES",
+              "last_name": "NEMETZ",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Scheduler, Rep. Josh Gottheimer (2019-2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/f0a54cd9-4daf-468d-89f1-494c1936ee2a/",
+    "filing_uuid": "f0a54cd9-4daf-468d-89f1-494c1936ee2a",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/f0a54cd9-4daf-468d-89f1-494c1936ee2a/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Laura Joshua",
+    "dt_posted": "2026-03-26T20:29:57-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "740 15th ST NW",
+    "registrant_address_2": "5th Floor",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 314237,
+      "url": "https://lda.gov/api/v1/registrants/314237/",
+      "house_registrant_id": 39145,
+      "name": "INVARIANT LLC",
+      "description": "Government relations firm",
+      "address_1": "740 15th ST NW",
+      "address_2": "5th Floor",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "LAURA JOSHUA",
+      "contact_telephone": "+1 202-628-8952",
+      "dt_updated": "2026-08-28T11:00:14.324018-04:00"
+    },
+    "client": {
+      "id": 72010,
+      "url": "https://lda.gov/api/v1/clients/72010/",
+      "client_id": 72010,
+      "name": "C.H. ROBINSON WORLDWIDE, INC.",
+      "general_description": "Freight Forwarding and Logistics.",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "MN",
+      "state_display": "Minnesota",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "MN",
+      "ppb_state_display": "Minnesota",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-02-09"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "LAW",
+        "general_issue_code_display": "Law Enforcement/Crime/Criminal Justice",
+        "description": "Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 143369,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JOSEPH",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "BUSHONG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Sr. Policy Advr, Sen. Dick Durbin (2016-2023); Dep. CoS, Rep. Mike Quigley (2016); Leg. Dir., Rep. Mike Quigley (2013-2016); Leg. Counsel, Rep. Mike Quigley (2012-2013); Leg. Fellow, Rep. Ted Deutch (2011-2012)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 148334,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JENNIFER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "HAYNES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Dir, Sen Ernst(23-24); Prof. Staff Member, House Judiciary(23); Leg. Dir, Rep Issa(21-23); Rep Lesko: Leg. Dir(19-21); Sr. Leg. Asst(18-19); Leg. Correspondent, Sen Kennedy(17-18); Sen Cassidy: Leg. Correspondent(16-17); Dep. Scheduler(15-17)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 86510,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAIA",
+              "nickname": null,
+              "middle_name": "HUNT",
+              "last_name": "ESTES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Anthony Brown (2017-2020)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 153206,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "KRISTOPHER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "DENZEL",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Brad Knott (2025-2026); Leg Director, Rep. George Holding (2014-2017); Sr Leg Assistant, Rep. George Holding (2013-2014); Leg Assistant, Rep. Bob Dold (2011-2013); Leg Correspondent, Rep. Bob Dold (2011)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141529,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "EVAN",
+              "nickname": null,
+              "middle_name": "CHRISTOPHER",
+              "last_name": "SMITH",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Intern, Rep. Elaine Luria (2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 143369,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JOSEPH",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "BUSHONG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Sr. Policy Advr, Sen. Dick Durbin (2016-2023); Dep. CoS, Rep. Mike Quigley (2016); Leg. Dir., Rep. Mike Quigley (2013-2016); Leg. Counsel, Rep. Mike Quigley (2012-2013); Leg. Fellow, Rep. Ted Deutch (2011-2012)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 148334,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JENNIFER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "HAYNES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Dir, Sen Ernst(23-24); Prof. Staff Member, House Judiciary(23); Leg. Dir, Rep Issa(21-23); Rep Lesko: Leg. Dir(19-21); Sr. Leg. Asst(18-19); Leg. Correspondent, Sen Kennedy(17-18); Sen Cassidy: Leg. Correspondent(16-17); Dep. Scheduler(15-17)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 86510,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAIA",
+              "nickname": null,
+              "middle_name": "HUNT",
+              "last_name": "ESTES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Anthony Brown (2017-2020)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 153206,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "KRISTOPHER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "DENZEL",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Brad Knott (2025-2026); Leg Director, Rep. George Holding (2014-2017); Sr Leg Assistant, Rep. George Holding (2013-2014); Leg Assistant, Rep. Bob Dold (2011-2013); Leg Correspondent, Rep. Bob Dold (2011)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141529,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "EVAN",
+              "nickname": null,
+              "middle_name": "CHRISTOPHER",
+              "last_name": "SMITH",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Intern, Rep. Elaine Luria (2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TAX",
+        "general_issue_code_display": "Taxation/Internal Revenue Code",
+        "description": "Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 143369,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JOSEPH",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "BUSHONG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Sr. Policy Advr, Sen. Dick Durbin (2016-2023); Dep. CoS, Rep. Mike Quigley (2016); Leg. Dir., Rep. Mike Quigley (2013-2016); Leg. Counsel, Rep. Mike Quigley (2012-2013); Leg. Fellow, Rep. Ted Deutch (2011-2012)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 148334,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JENNIFER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "HAYNES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Dir, Sen Ernst(23-24); Prof. Staff Member, House Judiciary(23); Leg. Dir, Rep Issa(21-23); Rep Lesko: Leg. Dir(19-21); Sr. Leg. Asst(18-19); Leg. Correspondent, Sen Kennedy(17-18); Sen Cassidy: Leg. Correspondent(16-17); Dep. Scheduler(15-17)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 86510,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAIA",
+              "nickname": null,
+              "middle_name": "HUNT",
+              "last_name": "ESTES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Anthony Brown (2017-2020)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 153206,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "KRISTOPHER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "DENZEL",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Brad Knott (2025-2026); Leg Director, Rep. George Holding (2014-2017); Sr Leg Assistant, Rep. George Holding (2013-2014); Leg Assistant, Rep. Bob Dold (2011-2013); Leg Correspondent, Rep. Bob Dold (2011)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141529,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "EVAN",
+              "nickname": null,
+              "middle_name": "CHRISTOPHER",
+              "last_name": "SMITH",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Intern, Rep. Elaine Luria (2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TRD",
+        "general_issue_code_display": "Trade (domestic/foreign)",
+        "description": "Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 143369,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JOSEPH",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "BUSHONG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Sr. Policy Advr, Sen. Dick Durbin (2016-2023); Dep. CoS, Rep. Mike Quigley (2016); Leg. Dir., Rep. Mike Quigley (2013-2016); Leg. Counsel, Rep. Mike Quigley (2012-2013); Leg. Fellow, Rep. Ted Deutch (2011-2012)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 148334,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JENNIFER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "HAYNES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Dir, Sen Ernst(23-24); Prof. Staff Member, House Judiciary(23); Leg. Dir, Rep Issa(21-23); Rep Lesko: Leg. Dir(19-21); Sr. Leg. Asst(18-19); Leg. Correspondent, Sen Kennedy(17-18); Sen Cassidy: Leg. Correspondent(16-17); Dep. Scheduler(15-17)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 86510,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAIA",
+              "nickname": null,
+              "middle_name": "HUNT",
+              "last_name": "ESTES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Anthony Brown (2017-2020)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 153206,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "KRISTOPHER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "DENZEL",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Brad Knott (2025-2026); Leg Director, Rep. George Holding (2014-2017); Sr Leg Assistant, Rep. George Holding (2013-2014); Leg Assistant, Rep. Bob Dold (2011-2013); Leg Correspondent, Rep. Bob Dold (2011)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141529,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "EVAN",
+              "nickname": null,
+              "middle_name": "CHRISTOPHER",
+              "last_name": "SMITH",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Intern, Rep. Elaine Luria (2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TRA",
+        "general_issue_code_display": "Transportation",
+        "description": "Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 143369,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JOSEPH",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "BUSHONG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Sr. Policy Advr, Sen. Dick Durbin (2016-2023); Dep. CoS, Rep. Mike Quigley (2016); Leg. Dir., Rep. Mike Quigley (2013-2016); Leg. Counsel, Rep. Mike Quigley (2012-2013); Leg. Fellow, Rep. Ted Deutch (2011-2012)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 148334,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JENNIFER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "HAYNES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Dir, Sen Ernst(23-24); Prof. Staff Member, House Judiciary(23); Leg. Dir, Rep Issa(21-23); Rep Lesko: Leg. Dir(19-21); Sr. Leg. Asst(18-19); Leg. Correspondent, Sen Kennedy(17-18); Sen Cassidy: Leg. Correspondent(16-17); Dep. Scheduler(15-17)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 86510,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAIA",
+              "nickname": null,
+              "middle_name": "HUNT",
+              "last_name": "ESTES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Anthony Brown (2017-2020)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 153206,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "KRISTOPHER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "DENZEL",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Brad Knott (2025-2026); Leg Director, Rep. George Holding (2014-2017); Sr Leg Assistant, Rep. George Holding (2013-2014); Leg Assistant, Rep. Bob Dold (2011-2013); Leg Correspondent, Rep. Bob Dold (2011)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141529,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "EVAN",
+              "nickname": null,
+              "middle_name": "CHRISTOPHER",
+              "last_name": "SMITH",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Intern, Rep. Elaine Luria (2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "TRU",
+        "general_issue_code_display": "Trucking/Shipping",
+        "description": "Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 143369,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JOSEPH",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "BUSHONG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Sr. Policy Advr, Sen. Dick Durbin (2016-2023); Dep. CoS, Rep. Mike Quigley (2016); Leg. Dir., Rep. Mike Quigley (2013-2016); Leg. Counsel, Rep. Mike Quigley (2012-2013); Leg. Fellow, Rep. Ted Deutch (2011-2012)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 148334,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JENNIFER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "HAYNES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Dir, Sen Ernst(23-24); Prof. Staff Member, House Judiciary(23); Leg. Dir, Rep Issa(21-23); Rep Lesko: Leg. Dir(19-21); Sr. Leg. Asst(18-19); Leg. Correspondent, Sen Kennedy(17-18); Sen Cassidy: Leg. Correspondent(16-17); Dep. Scheduler(15-17)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 86510,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAIA",
+              "nickname": null,
+              "middle_name": "HUNT",
+              "last_name": "ESTES",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Anthony Brown (2017-2020)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 153206,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "KRISTOPHER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "DENZEL",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Brad Knott (2025-2026); Leg Director, Rep. George Holding (2014-2017); Sr Leg Assistant, Rep. George Holding (2013-2014); Leg Assistant, Rep. Bob Dold (2011-2013); Leg Correspondent, Rep. Bob Dold (2011)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141529,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "EVAN",
+              "nickname": null,
+              "middle_name": "CHRISTOPHER",
+              "last_name": "SMITH",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Intern, Rep. Elaine Luria (2021)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/f044035a-7b05-4273-8858-84f372a3ca40/",
+    "filing_uuid": "f044035a-7b05-4273-8858-84f372a3ca40",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/f044035a-7b05-4273-8858-84f372a3ca40/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Laura Joshua",
+    "dt_posted": "2026-04-08T12:18:50-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "740 15th ST NW",
+    "registrant_address_2": "5th Floor",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 314237,
+      "url": "https://lda.gov/api/v1/registrants/314237/",
+      "house_registrant_id": 39145,
+      "name": "INVARIANT LLC",
+      "description": "Government relations firm",
+      "address_1": "740 15th ST NW",
+      "address_2": "5th Floor",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "LAURA JOSHUA",
+      "contact_telephone": "+1 202-628-8952",
+      "dt_updated": "2026-08-28T11:00:14.324018-04:00"
+    },
+    "client": {
+      "id": 72284,
+      "url": "https://lda.gov/api/v1/clients/72284/",
+      "client_id": 72284,
+      "name": "SAGE",
+      "general_description": "Digital health company focused on senior care.",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "NY",
+      "state_display": "New York",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "NY",
+      "ppb_state_display": "New York",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-03-23"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "HCR",
+        "general_issue_code_display": "Health Issues",
+        "description": "Innovation in the senior living and long-term care sector and the use of artificial intelligence in healthcare.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 146497,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MATTHEW",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "FERY",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Brian Higgins (2017-2024); Health Insurance Specialist, CMS (2016-2017); Legislative Counsel, Rep. Brian Higgins (2006-2013)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 139073,
+              "prefix": "ms",
+              "prefix_display": "MS.",
+              "first_name": "ASHLEY",
+              "nickname": null,
+              "middle_name": "ROSE",
+              "last_name": "O'SULLIVAN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": null,
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 140141,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "DREW",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GRIFFIN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Chief of Staff, Rep. Robert Latta (2019-2022); Comms Dir, Rep. Robert Latta (2016-2019); Press Sec, Rep. Erik Paulsen (2014-2016); Press Sec, Rep. Jaime Herrera Beutler (2013-2014); Staff Asst, Rep. Jaime Herrera Beutler (2011-2013)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 152480,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JEFFREY",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "LUNGREN",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Special Asst to the President, White House (2008-2009); Dep Asst to the Vice President (2007-2008); Comms Dir, House Judiciary Cmte (2001-2007); Comms Dir, House Science Cmte (1999-2001); Press Sec, Rep. Porter Goss (1997-1998)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/4da58b8c-df89-42ce-b69e-20fcfc1544d0/",
+    "filing_uuid": "4da58b8c-df89-42ce-b69e-20fcfc1544d0",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "third_quarter",
+    "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/4da58b8c-df89-42ce-b69e-20fcfc1544d0/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Laura Joshua",
+    "dt_posted": "2026-10-19T16:03:31-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "740 15th ST NW",
+    "registrant_address_2": "5th Floor",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 314237,
+      "url": "https://lda.gov/api/v1/registrants/314237/",
+      "house_registrant_id": 39145,
+      "name": "INVARIANT LLC",
+      "description": "Government relations firm",
+      "address_1": "740 15th ST NW",
+      "address_2": "5th Floor",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "LAURA JOSHUA",
+      "contact_telephone": "+1 202-628-8952",
+      "dt_updated": "2026-08-28T11:00:14.324018-04:00"
+    },
+    "client": {
+      "id": 75602,
+      "url": "https://lda.gov/api/v1/clients/75602/",
+      "client_id": 75602,
+      "name": "SECURE AI PROJECT",
+      "general_description": "Nonprofit advocacy organization focused on AI safety, governance, and risk reduction",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "CA",
+      "ppb_state_display": "California",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-09-23"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "CPI",
+        "general_issue_code_display": "Computer Industry",
+        "description": "Artificial intelligence policy",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 139666,
+              "prefix": "mr",
+              "prefix_display": "MR.",
+              "first_name": "JOEL",
+              "nickname": null,
+              "middle_name": "SCOTT",
+              "last_name": "RICHARD",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Counsel, Rep. Ted Deutch (2017 - 2021); LegislativeAssistant/Counsel, Rep. Ted Deutch (2013 - 2017); Legislative Fellow,Rep. Ted Deutch (2012 - 2013)",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 141267,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JONATHAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "MONTANO",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": null,
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 154255,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "HALIE",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "CRAIG",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Plcy Dir, Sen Commerce Cmte(23-24); Sr Adv, Sen Pat Toomey/SenBanking Cmte(22-23); Plcy Adv, Sen Banking Cmte(21-22); Sen PatToomey: Leg Asst(18-19), Leg Aide(18), Leg Corr(17-18); Staff Asst, SenRules Cmte(16-17); Intern, Sen Tim Johnson(12)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/710f425d-f3b8-4656-b7dd-bda284a1c395/",
+    "filing_uuid": "710f425d-f3b8-4656-b7dd-bda284a1c395",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/710f425d-f3b8-4656-b7dd-bda284a1c395/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Chelsea Minchef",
+    "dt_posted": "2026-02-17T09:36:22-05:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "601 13th Street, NW",
+    "registrant_address_2": "11th Floor South",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 5357,
+      "url": "https://lda.gov/api/v1/registrants/5357/",
+      "house_registrant_id": 31564,
+      "name": "BGR GOVERNMENT AFFAIRS",
+      "description": "Lobbying firm",
+      "address_1": "601 13th Street, NW",
+      "address_2": "11th Floor South",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "CHELSEA MINCHEFF",
+      "contact_telephone": "+1 202-661-6385",
+      "dt_updated": "2026-07-30T12:12:37.308899-04:00"
+    },
+    "client": {
+      "id": 71272,
+      "url": "https://lda.gov/api/v1/clients/71272/",
+      "client_id": 71272,
+      "name": "ARENA PHYSICA (FKA ARENA TECHNOLOGIES, INC.)",
+      "general_description": "Product and applied research company",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "NY",
+      "state_display": "New York",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "NY",
+      "ppb_state_display": "New York",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-02-06"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "DEF",
+        "general_issue_code_display": "Defense",
+        "description": "Provide strategic counsel and advocate on issues related to defense and Artificial Intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 139665,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "DAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GREENWOOD",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Deputy Asst. to the President for Leg Affairs; Sr. Dir. for Leg. Affairs National Security Council; Dir. USMC Cong. Liaison (House); USMC Officer",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149053,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "ALEX",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GALLO",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Prof. Staff Member, House Armed Services Committee; Intern, Rep. Marge Roukema",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149429,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TRISTAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WHITAKER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "N/A",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 65759,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "PETE",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "LANDRUM",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Defense Policy Advisor Sen. Sessions",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/c6dea5e2-c2fe-421d-a8fe-b010d0c3e55a/",
+    "filing_uuid": "c6dea5e2-c2fe-421d-a8fe-b010d0c3e55a",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "third_quarter",
+    "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/c6dea5e2-c2fe-421d-a8fe-b010d0c3e55a/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Chelsea Mincheff",
+    "dt_posted": "2026-08-19T16:34:12-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "601 13th Street, NW",
+    "registrant_address_2": "11th Floor South",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 5357,
+      "url": "https://lda.gov/api/v1/registrants/5357/",
+      "house_registrant_id": 31564,
+      "name": "BGR GOVERNMENT AFFAIRS",
+      "description": "Lobbying firm",
+      "address_1": "601 13th Street, NW",
+      "address_2": "11th Floor South",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "CHELSEA MINCHEFF",
+      "contact_telephone": "+1 202-661-6385",
+      "dt_updated": "2026-07-30T12:12:37.308899-04:00"
+    },
+    "client": {
+      "id": 74659,
+      "url": "https://lda.gov/api/v1/clients/74659/",
+      "client_id": 74659,
+      "name": "TWILIO INC.",
+      "general_description": "Cloud communications platform",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "CA",
+      "ppb_state_display": "California",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-08-01"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "TEC",
+        "general_issue_code_display": "Telecommunications",
+        "description": "Provide strategic counsel and advocate on issues related to telecommunications, data privacy, and Artificial Intelligence.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 69256,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "JUSTIN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "RZEPKA",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg. Aide Sen. Ensign",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 144776,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "SYD",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "TERRY",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "COS, Rep. Jan Schakowsky; Policy Coordinator for Energy & Commerce; LD, Rep. Jan Schakowsky; Sr. LA, Rep. Mark Pocan; LA for Rep Pocan, Intern Senator Salazar, Intern Senator Levin",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149054,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "PETER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "LEWIS",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Leg Asst Sen. Murkowski; Correspondence Dir Sen. Murkowski; LC Sen. Murkowski; Staff Asst Sen. Murkowski; Intern Sen. Specter",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/33c922c4-8537-4237-9f2c-e4459ea3294c/",
+    "filing_uuid": "33c922c4-8537-4237-9f2c-e4459ea3294c",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "third_quarter",
+    "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/33c922c4-8537-4237-9f2c-e4459ea3294c/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Chelsea Mincheff",
+    "dt_posted": "2026-10-08T15:08:48-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "601 13th Street, NW",
+    "registrant_address_2": "11th Floor South",
+    "registrant_different_address": null,
+    "registrant_city": "Washington",
+    "registrant_state": "DC",
+    "registrant_zip": "20005",
+    "registrant": {
+      "id": 5357,
+      "url": "https://lda.gov/api/v1/registrants/5357/",
+      "house_registrant_id": 31564,
+      "name": "BGR GOVERNMENT AFFAIRS",
+      "description": "Lobbying firm",
+      "address_1": "601 13th Street, NW",
+      "address_2": "11th Floor South",
+      "address_3": null,
+      "address_4": null,
+      "city": "Washington",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20005",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "CHELSEA MINCHEFF",
+      "contact_telephone": "+1 202-661-6385",
+      "dt_updated": "2026-07-30T12:12:37.308899-04:00"
+    },
+    "client": {
+      "id": 75353,
+      "url": "https://lda.gov/api/v1/clients/75353/",
+      "client_id": 75353,
+      "name": "AIR SPACE INTELLIGENCE, INC.",
+      "general_description": "Software for aerospace and defense",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "DC",
+      "ppb_state_display": "District of Columbia",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-09-01"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "DEF",
+        "general_issue_code_display": "Defense",
+        "description": "Provide strategic counsel and advocate on issues related to artificial intelligence defense software.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 153958,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAX",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "RICHARDS",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "LD, U.S. Senator Eric Schmitt; Military LA, U.S. Senator Eric Schmitt; LA, Rep. Frank Lucas; LC, U.S. Senator Mitch McConnell; Staff Asst, Senate Republican Whip (Sen John Cornyn); Intern, Senator John Cornyn",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 139665,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "DAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GREENWOOD",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Deputy Asst. to the President for Leg Affairs; Sr. Dir. for Leg. Affairs National Security Council; Dir. USMC Cong. Liaison (House); USMC Officer",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149429,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TRISTAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WHITAKER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "N/A",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149053,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "ALEX",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GALLO",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Prof. Staff Member, House Armed Services Committee; Intern, Rep. Marge Roukema",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 65759,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "PETE",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "LANDRUM",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Defense Policy Advisor Sen. Sessions",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      },
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Provide strategic counsel and advocate on issues related to artificial intelligence defense software.",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 153958,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "MAX",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "RICHARDS",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "LD, U.S. Senator Eric Schmitt; Military LA, U.S. Senator Eric Schmitt; LA, Rep. Frank Lucas; LC, U.S. Senator Mitch McConnell; Staff Asst, Senate Republican Whip (Sen John Cornyn); Intern, Senator John Cornyn",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 139665,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "DAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GREENWOOD",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Deputy Asst. to the President for Leg Affairs; Sr. Dir. for Leg. Affairs National Security Council; Dir. USMC Cong. Liaison (House); USMC Officer",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149429,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TRISTAN",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WHITAKER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "N/A",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 149053,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "ALEX",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "GALLO",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Prof. Staff Member, House Armed Services Committee; Intern, Rep. Marge Roukema",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 65759,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "PETE",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "LANDRUM",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Defense Policy Advisor Sen. Sessions",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/4e5fc942-3c09-4f9d-b580-aa5f57591a00/",
+    "filing_uuid": "4e5fc942-3c09-4f9d-b580-aa5f57591a00",
+    "filing_type": "RR",
+    "filing_type_display": "Registration",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/4e5fc942-3c09-4f9d-b580-aa5f57591a00/print/",
+    "filing_document_content_type": "text/html",
+    "income": null,
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Cybil Roehrenbeck, Partner",
+    "dt_posted": "2026-02-13T11:56:57-05:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": "United States of America",
+    "registrant_address_1": "COLUMBIA SQUARE",
+    "registrant_address_2": "555 THIRTEENTH STREET NW",
+    "registrant_different_address": null,
+    "registrant_city": "WASHINGTON",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 18422,
+      "url": "https://lda.gov/api/v1/registrants/18422/",
+      "house_registrant_id": 30470,
+      "name": "HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)",
+      "description": "Law Firm",
+      "address_1": "COLUMBIA SQUARE",
+      "address_2": "555 THIRTEENTH STREET NW",
+      "address_3": null,
+      "address_4": null,
+      "city": "WASHINGTON",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "AARON CUTLER",
+      "contact_telephone": "+1 202-637-5648",
+      "dt_updated": "2026-10-20T09:40:44.355830-04:00"
+    },
+    "client": {
+      "id": 71207,
+      "url": "https://lda.gov/api/v1/clients/71207/",
+      "client_id": 71207,
+      "name": "CHARACTER.AI",
+      "general_description": "Artificial intelligence and technology issues",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "DC",
+      "ppb_state_display": "District of Columbia",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-01-01"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Issues concerning regulation of artificial intelligence technology",
+        "foreign_entity_issues": null,
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 61584,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "AARON",
+              "nickname": null,
+              "middle_name": "S.",
+              "last_name": "CUTLER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, House Com. Nat. Resources, 2014; Snr. Advsr. for Policy and Outreach, Off. of House Maj. Leader Eric Cantor, 2013-2014; Dep. Pol. Director, Hse. Committee on Energy and Commerce, 2009-2013",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 107396,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "CYBIL",
+              "nickname": null,
+              "middle_name": "G.",
+              "last_name": "ROEHRENBECK",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Counsel to Office of Representative Walter B. Jones (2006 - 2010); Office of Representative J.C. Watts (2002",
+            "new": true
+          },
+          {
+            "lobbyist": {
+              "id": 152390,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TUCKER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WILLIAMSON",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Staff Assistant to Office of Representative Andrew Clyde (2022); Staff Assistant to Office of Representative Neal Dunn (2022); Legislative Correspondent to Office of Representative Neal Dunn (2023); Legislative Aide to Office of Representative Neal Dunn (2023-2024); Legislative Assistant to Office of Representative Neal Dunn (2024-2025)",
+            "new": true
+          }
+        ],
+        "government_entities": []
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/5e482f9b-018d-4823-a4c8-9ca11c77bf4e/",
+    "filing_uuid": "5e482f9b-018d-4823-a4c8-9ca11c77bf4e",
+    "filing_type": "Q1",
+    "filing_type_display": "1st Quarter - Report",
+    "filing_year": 2026,
+    "filing_period": "first_quarter",
+    "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/5e482f9b-018d-4823-a4c8-9ca11c77bf4e/print/",
+    "filing_document_content_type": "text/html",
+    "income": "40000.00",
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Cybil Roehrenbeck, Partner",
+    "dt_posted": "2026-04-13T13:54:56-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "COLUMBIA SQUARE",
+    "registrant_address_2": "555 THIRTEENTH STREET NW",
+    "registrant_different_address": false,
+    "registrant_city": "WASHINGTON",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 18422,
+      "url": "https://lda.gov/api/v1/registrants/18422/",
+      "house_registrant_id": 30470,
+      "name": "HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)",
+      "description": "Law Firm",
+      "address_1": "COLUMBIA SQUARE",
+      "address_2": "555 THIRTEENTH STREET NW",
+      "address_3": null,
+      "address_4": null,
+      "city": "WASHINGTON",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "AARON CUTLER",
+      "contact_telephone": "+1 202-637-5648",
+      "dt_updated": "2026-10-20T09:40:44.355830-04:00"
+    },
+    "client": {
+      "id": 71207,
+      "url": "https://lda.gov/api/v1/clients/71207/",
+      "client_id": 71207,
+      "name": "CHARACTER.AI",
+      "general_description": "Artificial intelligence and technology issues",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "DC",
+      "ppb_state_display": "District of Columbia",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-01-01"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Issues concerning regulation of artificial intelligence technology",
+        "foreign_entity_issues": "",
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 107396,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "CYBIL",
+              "nickname": null,
+              "middle_name": "G.",
+              "last_name": "ROEHRENBECK",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Counsel to Office of Representative Walter B. Jones (2006 - 2010); Office of Representative J.C. Watts (2002)",
+            "new": false
+          },
+          {
+            "lobbyist": {
+              "id": 61584,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "AARON",
+              "nickname": null,
+              "middle_name": "S.",
+              "last_name": "CUTLER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, House Com. Nat Resources (2014); Senior Advisor for Policy and Outreach, Office of House Majority Leader Eric Cantor (2013-2014); Deputy Policy Director, House Committee on Energy and Commerce (2009-2013)",
+            "new": false
+          },
+          {
+            "lobbyist": {
+              "id": 152390,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TUCKER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WILLIAMSON",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Staff Assistant to Office of Representative Andrew Clyde (2022); Staff Assistant to Office of Representative Neal Dunn (2022); Legislative Correspondent to Office of Representative Neal Dunn (2023); Legislative Aide to Office of Representative Neal Dunn (2023-2024); Legislative Assistant to Office of Representative Neal Dunn (2024-2025)",
+            "new": false
+          }
+        ],
+        "government_entities": [
+          {
+            "id": 2,
+            "name": "HOUSE OF REPRESENTATIVES"
+          },
+          {
+            "id": 1,
+            "name": "SENATE"
+          }
+        ]
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/facdf023-37e2-417c-9ed2-ebf5ea84d72b/",
+    "filing_uuid": "facdf023-37e2-417c-9ed2-ebf5ea84d72b",
+    "filing_type": "Q2",
+    "filing_type_display": "2nd Quarter - Report",
+    "filing_year": 2026,
+    "filing_period": "second_quarter",
+    "filing_period_display": "2nd Quarter (Apr 1 - June 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/facdf023-37e2-417c-9ed2-ebf5ea84d72b/print/",
+    "filing_document_content_type": "text/html",
+    "income": "40000.00",
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Cybil Roehrenbeck, Partner",
+    "dt_posted": "2026-07-15T12:19:17-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "COLUMBIA SQUARE",
+    "registrant_address_2": "555 THIRTEENTH STREET NW",
+    "registrant_different_address": false,
+    "registrant_city": "WASHINGTON",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 18422,
+      "url": "https://lda.gov/api/v1/registrants/18422/",
+      "house_registrant_id": 30470,
+      "name": "HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)",
+      "description": "Law Firm",
+      "address_1": "COLUMBIA SQUARE",
+      "address_2": "555 THIRTEENTH STREET NW",
+      "address_3": null,
+      "address_4": null,
+      "city": "WASHINGTON",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "AARON CUTLER",
+      "contact_telephone": "+1 202-637-5648",
+      "dt_updated": "2026-10-20T09:40:44.355830-04:00"
+    },
+    "client": {
+      "id": 71207,
+      "url": "https://lda.gov/api/v1/clients/71207/",
+      "client_id": 71207,
+      "name": "CHARACTER.AI",
+      "general_description": "Artificial intelligence and technology issues",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "DC",
+      "ppb_state_display": "District of Columbia",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-01-01"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Issues concerning regulation of artificial intelligence technology",
+        "foreign_entity_issues": "",
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 107396,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "CYBIL",
+              "nickname": null,
+              "middle_name": "G.",
+              "last_name": "ROEHRENBECK",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Counsel to Office of Representative Walter B. Jones (2006 - 2010); Office of Representative J.C. Watts (2002)",
+            "new": false
+          },
+          {
+            "lobbyist": {
+              "id": 61584,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "AARON",
+              "nickname": null,
+              "middle_name": "S.",
+              "last_name": "CUTLER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, House Com. Nat Resources (2014); Senior Advisor for Policy and Outreach, Office of House Majority Leader Eric Cantor (2013-2014); Deputy Policy Director, House Committee on Energy and Commerce (2009-2013)",
+            "new": false
+          },
+          {
+            "lobbyist": {
+              "id": 152390,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TUCKER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WILLIAMSON",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Staff Assistant to Office of Representative Andrew Clyde (2022); Staff Assistant to Office of Representative Neal Dunn (2022); Legislative Correspondent to Office of Representative Neal Dunn (2023); Legislative Aide to Office of Representative Neal Dunn (2023-2024); Legislative Assistant to Office of Representative Neal Dunn (2024-2025)",
+            "new": false
+          }
+        ],
+        "government_entities": [
+          {
+            "id": 2,
+            "name": "HOUSE OF REPRESENTATIVES"
+          },
+          {
+            "id": 1,
+            "name": "SENATE"
+          }
+        ]
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  },
+  {
+    "url": "https://lda.gov/api/v1/filings/96b4ae16-b5d2-4309-b781-ee12d0378425/",
+    "filing_uuid": "96b4ae16-b5d2-4309-b781-ee12d0378425",
+    "filing_type": "Q3",
+    "filing_type_display": "3rd Quarter - Report",
+    "filing_year": 2026,
+    "filing_period": "third_quarter",
+    "filing_period_display": "3rd Quarter (July 1 - Sep 30)",
+    "filing_document_url": "https://lda.gov/filings/public/filing/96b4ae16-b5d2-4309-b781-ee12d0378425/print/",
+    "filing_document_content_type": "text/html",
+    "income": "20000.00",
+    "expenses": null,
+    "expenses_method": null,
+    "expenses_method_display": null,
+    "posted_by_name": "Cybil Roehrenbeck, Partner",
+    "dt_posted": "2026-10-12T17:15:50-04:00",
+    "termination_date": null,
+    "registrant_country": "United States of America",
+    "registrant_ppb_country": null,
+    "registrant_address_1": "COLUMBIA SQUARE",
+    "registrant_address_2": "555 THIRTEENTH STREET NW",
+    "registrant_different_address": false,
+    "registrant_city": "WASHINGTON",
+    "registrant_state": "DC",
+    "registrant_zip": "20004",
+    "registrant": {
+      "id": 18422,
+      "url": "https://lda.gov/api/v1/registrants/18422/",
+      "house_registrant_id": 30470,
+      "name": "HOGAN LOVELLS CADWALADER US LLP (FKA HOGAN LOVELLS US LLP)",
+      "description": "Law Firm",
+      "address_1": "COLUMBIA SQUARE",
+      "address_2": "555 THIRTEENTH STREET NW",
+      "address_3": null,
+      "address_4": null,
+      "city": "WASHINGTON",
+      "state": "DC",
+      "state_display": "District of Columbia",
+      "zip": "20004",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "contact_name": "AARON CUTLER",
+      "contact_telephone": "+1 202-637-5648",
+      "dt_updated": "2026-10-20T09:40:44.355830-04:00"
+    },
+    "client": {
+      "id": 71207,
+      "url": "https://lda.gov/api/v1/clients/71207/",
+      "client_id": 71207,
+      "name": "CHARACTER.AI",
+      "general_description": "Artificial intelligence and technology issues",
+      "client_government_entity": null,
+      "client_self_select": false,
+      "state": "CA",
+      "state_display": "California",
+      "country": "US",
+      "country_display": "United States of America",
+      "ppb_state": "DC",
+      "ppb_state_display": "District of Columbia",
+      "ppb_country": "US",
+      "ppb_country_display": "United States of America",
+      "effective_date": "2026-01-01"
+    },
+    "lobbying_activities": [
+      {
+        "general_issue_code": "SCI",
+        "general_issue_code_display": "Science/Technology",
+        "description": "Issues concerning regulation of artificial intelligence technology",
+        "foreign_entity_issues": "",
+        "lobbyists": [
+          {
+            "lobbyist": {
+              "id": 107396,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "CYBIL",
+              "nickname": null,
+              "middle_name": "G.",
+              "last_name": "ROEHRENBECK",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Legislative Counsel to Office of Representative Walter B. Jones (2006 - 2010); Office of Representative J.C. Watts (2002)",
+            "new": false
+          },
+          {
+            "lobbyist": {
+              "id": 61584,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "AARON",
+              "nickname": null,
+              "middle_name": "S.",
+              "last_name": "CUTLER",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Senior Policy Advisor, House Com. Nat Resources (2014); Senior Advisor for Policy and Outreach, Office of House Majority Leader Eric Cantor (2013-2014); Deputy Policy Director, House Committee on Energy and Commerce (2009-2013)",
+            "new": false
+          },
+          {
+            "lobbyist": {
+              "id": 152390,
+              "prefix": null,
+              "prefix_display": null,
+              "first_name": "TUCKER",
+              "nickname": null,
+              "middle_name": null,
+              "last_name": "WILLIAMSON",
+              "suffix": null,
+              "suffix_display": null
+            },
+            "covered_position": "Staff Assistant to Office of Representative Andrew Clyde (2022); Staff Assistant to Office of Representative Neal Dunn (2022); Legislative Correspondent to Office of Representative Neal Dunn (2023); Legislative Aide to Office of Representative Neal Dunn (2023-2024); Legislative Assistant to Office of Representative Neal Dunn (2024-2025)",
+            "new": false
+          }
+        ],
+        "government_entities": [
+          {
+            "id": 2,
+            "name": "HOUSE OF REPRESENTATIVES"
+          },
+          {
+            "id": 1,
+            "name": "SENATE"
+          }
+        ]
+      }
+    ],
+    "conviction_disclosures": [],
+    "foreign_entities": [],
+    "affiliated_organizations": []
+  }
+]

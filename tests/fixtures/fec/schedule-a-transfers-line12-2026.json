@@ -1,0 +1,183 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 636,
+    "is_count_exact": true,
+    "last_indexes": {
+      "last_contribution_receipt_date": "2026-06-26",
+      "last_index": "4080420261541065176"
+    },
+    "pages": 7,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "sub_id": "4111820261703132874",
+      "committee_id": "C00832436",
+      "committee_name": null,
+      "contributor_id": "C00832949",
+      "contributor_name": "PETE RICKETTS VICTORY FUND",
+      "contributor_employer": null,
+      "contributor_occupation": null,
+      "entity_type": "COM",
+      "memo_code": null,
+      "receipt_type": "18G",
+      "line_number": "12",
+      "contribution_receipt_amount": 244999.26,
+      "contribution_receipt_date": "2026-09-30",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159915554607",
+      "two_year_transaction_period": 2026,
+      "committee": {
+        "name": "PETE RICKETTS FOR SENATE"
+      },
+      "contributor": {
+        "committee_id": "C00832949",
+        "name": "PETE RICKETTS VICTORY FUND",
+        "designation": "J",
+        "committee_type": "N",
+        "candidate_ids": []
+      }
+    },
+    {
+      "sub_id": "4111820261703132853",
+      "committee_id": "C00832436",
+      "committee_name": null,
+      "contributor_id": "C00832949",
+      "contributor_name": "PETE RICKETTS VICTORY FUND",
+      "contributor_employer": null,
+      "contributor_occupation": null,
+      "entity_type": "COM",
+      "memo_code": null,
+      "receipt_type": "18G",
+      "line_number": "12",
+      "contribution_receipt_amount": 43377.44,
+      "contribution_receipt_date": "2026-07-31",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159915554600",
+      "two_year_transaction_period": 2026,
+      "committee": {
+        "name": "PETE RICKETTS FOR SENATE"
+      },
+      "contributor": {
+        "committee_id": "C00832949",
+        "name": "PETE RICKETTS VICTORY FUND",
+        "designation": "J",
+        "committee_type": "N",
+        "candidate_ids": []
+      }
+    },
+    {
+      "sub_id": "4111820261703132822",
+      "committee_id": "C00832436",
+      "committee_name": null,
+      "contributor_id": "C00837518",
+      "contributor_name": "NRSC VICTORY",
+      "contributor_employer": null,
+      "contributor_occupation": null,
+      "entity_type": "COM",
+      "memo_code": null,
+      "receipt_type": "18G",
+      "line_number": "12",
+      "contribution_receipt_amount": 58861.53,
+      "contribution_receipt_date": "2026-09-30",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159915554590",
+      "two_year_transaction_period": 2026,
+      "committee": {
+        "name": "PETE RICKETTS FOR SENATE"
+      },
+      "contributor": {
+        "committee_id": "C00837518",
+        "name": "NRSC VICTORY",
+        "designation": "J",
+        "committee_type": "N",
+        "candidate_ids": []
+      }
+    },
+    {
+      "sub_id": "4111820261702845165",
+      "committee_id": "C00540302",
+      "committee_name": null,
+      "contributor_id": "C00837518",
+      "contributor_name": "NRSC VICTORY",
+      "contributor_employer": null,
+      "contributor_occupation": null,
+      "entity_type": "COM",
+      "memo_code": null,
+      "receipt_type": "18G",
+      "line_number": "12",
+      "contribution_receipt_amount": 32492.06,
+      "contribution_receipt_date": "2026-09-30",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159914582154",
+      "two_year_transaction_period": 2026,
+      "committee": {
+        "name": "TIM SCOTT FOR AMERICA"
+      },
+      "contributor": {
+        "committee_id": "C00837518",
+        "name": "NRSC VICTORY",
+        "designation": "J",
+        "committee_type": "N",
+        "candidate_ids": []
+      }
+    },
+    {
+      "sub_id": "4112320261731442363",
+      "committee_id": "C00532465",
+      "committee_name": null,
+      "contributor_id": "C00897918",
+      "contributor_name": "ONE TEAM SENATE MAJORITY",
+      "contributor_employer": null,
+      "contributor_occupation": null,
+      "entity_type": "COM",
+      "memo_code": null,
+      "receipt_type": "18G",
+      "line_number": "12",
+      "contribution_receipt_amount": 2497.76,
+      "contribution_receipt_date": "2026-09-02",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159914962230",
+      "two_year_transaction_period": 2026,
+      "committee": {
+        "name": "ROUNDS FOR SENATE"
+      },
+      "contributor": {
+        "committee_id": "C00897918",
+        "name": "ONE TEAM SENATE MAJORITY",
+        "designation": "J",
+        "committee_type": "N",
+        "candidate_ids": []
+      }
+    },
+    {
+      "sub_id": "4111820261703132821",
+      "committee_id": "C00832436",
+      "committee_name": null,
+      "contributor_id": "C00480228",
+      "contributor_name": "CONTINUING AMERICA'S STRENGTH AND SECURITY PAC",
+      "contributor_employer": null,
+      "contributor_occupation": null,
+      "entity_type": "PAC",
+      "memo_code": "X",
+      "receipt_type": "18J",
+      "line_number": "12",
+      "contribution_receipt_amount": 5000,
+      "contribution_receipt_date": "2026-09-30",
+      "filing_form": "F3",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202610159915554590",
+      "two_year_transaction_period": 2026,
+      "committee": {
+        "name": "PETE RICKETTS FOR SENATE"
+      },
+      "contributor": {
+        "committee_id": "C00480228",
+        "name": "CONTINUING AMERICA'S STRENGTH AND SECURITY PAC",
+        "designation": "D",
+        "committee_type": "Q",
+        "candidate_ids": []
+      }
+    }
+  ]
+}

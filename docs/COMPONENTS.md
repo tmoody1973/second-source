@@ -4,7 +4,7 @@ Dec 12, 2026 · @Tarik Moody
 
 ## How the kit works
 
-Second Source defines 41 components in five groups; the model composes every screen from them and cannot use anything else.
+The plan names 41 components in five groups, plus a layout group; the model composes every screen from them and cannot use anything else. Phase 1 builds and registers 29 (`lib/openui/library.tsx`, `lib/openui/panel-library.tsx`, `lib/openui/definitions.ts`). Each table below says which: **Built** is registered and drawn today; **Planned (not built in Phase 1)** is design only, and a model that writes one has its line dropped. Counts are at the end.
 
 **The pipeline**
 
@@ -23,7 +23,7 @@ Second Source defines 41 components in five groups; the model composes every scr
 
 **One library per person**
 
-The person setting picks which library the prompt is generated from. Everyone gets the map, evidence and testing groups; controls and outputs differ.
+The person setting picks which library the prompt is generated from. Everyone gets the map, evidence and testing groups; controls and outputs differ. Phase 1 builds three people: Everyone (the default: the reporter's screen in plain words), Reporter and Broadcast. Student, Advocacy and Company are planned; the switch hides them and they fall back to the reporter library (`lib/openui/persons-core.ts`).
 
 | Person | Added or emphasized | Left out |
 | --- | --- | --- |
@@ -42,15 +42,15 @@ The person setting picks which library the prompt is generated from. Everyone ge
 
 ## Map components
 
-Five components draw the map. The canvas is built on React Flow and registered as an OpenUI component, so the model adds nodes and links by emitting lines and the map grows as they arrive.
+Five components draw the map; three are built. The canvas is built on React Flow and registered as an OpenUI component, so the model adds nodes and links by emitting lines and the map grows as they arrive.
 
-| Component | What it shows | Key properties | What the person can do |
-| --- | --- | --- | --- |
-| `MapCanvas` | The whole map, with pan and zoom | nodes, links, focusNodeId, layout (free or path) | Drag, zoom, tap empty space to clear selection |
-| `MapNode` | One organization, member, lobbyist, firm, committee, bill or lead | id, kind, label, sublabel, tier, state (normal, selected, dropped) | Tap to select and go deeper; long-press to pin |
-| `MapLink` | One connection | from, to, relationship, amountUsd, date, tier, sourceRef | Tap a solid link to open its filing; tap a dashed link to open its check |
-| `BranchCluster` | A collapsed group of nodes, with a count | parentId, count, kinds | Tap to expand |
-| `PathView` | The shortest chain between two nodes, laid out left to right | fromId, toId, steps | Step forward and back one link at a time |
+| Component | Status | What it shows | Key properties | What the person can do |
+| --- | --- | --- | --- | --- |
+| `MapCanvas` | Built | The whole map, with pan and zoom | nodes, links | Drag, zoom, tap empty space to clear selection |
+| `MapNode` | Built | One organization, member, lobbyist, firm, committee or bill | id, kind, label, sublabel, tier. The server writes the rest; the model cannot set a box's state, and a box needs a record behind its id | Tap to select and open its panel |
+| `MapLink` | Built | One connection | from, to, relationship, sourceRef, tier | Tap a solid link to open its filing; tap a dashed link to see that it needs a check |
+| `BranchCluster` | Planned (not built in Phase 1) | A collapsed group of nodes, with a count | parentId, count, kinds | Tap to expand |
+| `PathView` | Planned (not built in Phase 1) | The shortest chain between two nodes, laid out left to right | fromId, toId, steps | Step forward and back one link at a time |
 
 **Node kinds and how each is drawn**
 
@@ -74,22 +74,29 @@ Every node is the same square box with a 2px bone border, as in mockup 07; the k
 
 ## Evidence components
 
-Eleven components show records in the side panel. The model picks among them by what the selected node is and what was asked.
+Nineteen components show records in the side panel: eleven are built for the model to use, three are written only by the server, and five are planned. The model picks among the built ones by what the selected node is and what was asked.
 
-| Component | What it shows | Key properties | Used for | Records |
-| --- | --- | --- | --- | --- |
-| `Ledger` | Rows of donations or payments with a running total | rows (date, from, to, amountUsd, sourceRef), groupBy, total | Organization, member | FEC, lobbying |
-| `Timeline` | Dated events on one line, with markers for votes | events (date, label, kind, sourceRef), highlightRange | Bill, timing leads | Congress, FEC, lobbying |
-| `PeerComparison` | One subject against its peers on one measure | subject, peers, measure, unit | Organization, firm | Lobbying, FEC |
-| `CareerLine` | A person's posts in order, government and private | posts (title, employer, from, to, sourceRef) | Lobbyist, member | Lobbying |
-| `MoneyFlow` | Bands from sources to recipients, width by dollars | flows (from, to, amountUsd), topN | Committee, industry questions | FEC |
-| `StatementVsMoney` | A public statement beside the related money | statement (text, date, url), ledgerRef | Member | Press releases, FEC |
-| `FilingDiff` | A filer's usual wording with the one filing that differs | usualText, thisText, filingRef | Firm, "slip" leads | Lobbying |
-| `FilingCard` | One filing broken into labelled parts | filingRef, parts (label, value, explain) | Any link; student mode | All |
-| `StatTile` | One figure with its unit and source | value, unit, label, sourceRef | Any screen | All |
-| `Explainer` | A plain-language note on a term or step | term, text, example | Student mode; practice case | Written content |
-| `TargetBoard` | Members ranked on a chosen measure, with committee role | members (name, role, measureValue), measure | Advocacy | Congress, FEC |
-| MemberCard | A member of Congress: portrait, party, state, time in office, committees, bills on the map and money received | member (name, portraitUrl, party, state, chamber, since), committees, bills, received | All | Congress, FEC; congress-legislators for committees if needed |
+| Component | Status | What it shows | Key properties | Used for | Records |
+| --- | --- | --- | --- | --- | --- |
+| `Ledger` | Built | Rows of donations or payments with a running total | rows (date, from, to, amountUsd, sourceRef), groupBy, total | Organization, member | FEC, lobbying |
+| `Timeline` | Built | Dated events on one line, with markers for votes | events (date, label, kind, sourceRef), highlightRange | Bill, timing leads | Congress, FEC, lobbying |
+| `PeerComparison` | Built | One subject against its peers on one measure | subject, peers, measure, unit | Organization, firm | Lobbying, FEC |
+| `CareerLine` | Built | A person's posts in order, government and private | posts (title, employer, from, to, sourceRef) | Lobbyist, member | Lobbying |
+| `MoneyFlow` | Planned (not built in Phase 1) | Bands from sources to recipients, width by dollars | flows (from, to, amountUsd), topN | Committee, industry questions | FEC |
+| `StatementVsMoney` | Planned (not built in Phase 1) | A public statement beside the related money | statement (text, date, url), ledgerRef | Member | Press releases, FEC |
+| `FilingDiff` | Planned (not built in Phase 1) | A filer's usual wording with the one filing that differs | usualText, thisText, filingRef | Firm, "slip" leads | Lobbying |
+| `FilingCard` | Built | One filing broken into labelled parts | filingRef, parts (label, value, explain) | Any link; student mode | All |
+| `StatTile` | Built | One figure with its unit and source | value, unit, label, sourceRef | Any screen | All |
+| `Explainer` | Planned (not built in Phase 1) | A plain-language note on a term or step | term, text, example | Student mode; practice case | Written content |
+| `TargetBoard` | Planned (not built in Phase 1) | Members ranked on a chosen measure, with committee role | members (name, role, measureValue), measure | Advocacy | Congress, FEC |
+| `MemberCard` | Built | A member of Congress: portrait, party, state, time in office, committees, bills on the map and money received | member (name, portraitUrl, party, state, chamber, since), committees, bills, received | All | Congress, FEC; congress-legislators for committees if needed |
+| `Bars` | Built | Amounts or counts per name, as bars with each figure written out and the records behind it | rows (name, value, sourceRefs) | Organization, firm, bill | Lobbying |
+| `SourceChip` | Built | Built | The filing behind a figure (listed with the testing group below as well) | sourceRef, label, date | Any screen | All |
+| `NoRecords` | Built | The source answered and had no records; draws nothing on the map (rule 5) | source, query | Any screen | All |
+| `CouldNotCheck` | Built | The source did not answer, with the cause and a Retry; never used for no records | source, cause | Any screen | All |
+| `BillTimeline` | Built, server only | The bill card: number, title, Congress's summary, sponsor and co-sponsors, where it is in the process, and the lobbying forms that name it per quarter. Written by the server from the bill's Congress.gov record; never offered to the model | written by the server (`lib/bill/card.ts`) | Bill | Congress, lobbying |
+| `MemberProfile` | Built, server only | A sponsor or co-sponsor inside the bill card: photo, chamber, party, state, committees, official website and accounts | written by the server (`lib/member/card.ts`) | Bill | Congress, congress-legislators |
+| `CommitteeBoard` | Built, server only | One committee's seats against one company's money records: a table with employee gifts, the PAC's gifts and lobbyists' gifts in three columns never added, each figure opening its filings; a sort button per column (alphabetical stays the default); the PAC question with yes and no; for a company resolved by its spellings, the lobbying client question (decision 067: lda.gov's near client records by id, unticked, with their form counts, "Count the ticked records" and "None of these"; lobbyists cells say "Not counted" until it is answered); shared joint committees, rows set apart, and "how this was counted" | written by the server (`lib/money/board`, `committeeBoardStatement`) | Committee | FEC, lobbying, congress-legislators |
 
 **Default screen by node kind**
 
@@ -106,17 +113,18 @@ These are defaults in the agent's instructions, not fixed templates. The questio
 
 ## Testing components
 
-Seven components carry the method: a lead, the checks that could kill it, and how sure each claim is.
+Eight components carry the method: a lead, the checks that could kill it, and how sure each claim is. Seven are built (`SourceChip` is registered with the evidence group); `ReconcileTable` is planned.
 
-| Component | What it shows | Key properties | What the person can do |
-| --- | --- | --- | --- |
-| `LeadCard` | One lead in plain words, with its evidence and status | leadId, headline, patternName, evidenceRefs, status (open, holds, dropped) | Open it, pin it, dismiss it |
-| `CheckSteps` | The ordinary explanations to rule out, as a list of steps | leadId, steps (id, question, state, resultText, evidenceRefs) | Tap a step to run it; see the result and its evidence |
-| `VerdictChip` | Holds, dropped or still open | status, reason | Tap for the reason |
-| `TierChip` | How strong the evidence for a claim is | tier | Tap for what the tier means |
+| Component | Status | What it shows | Key properties | What the person can do |
+| --- | --- | --- | --- | --- |
+| `LeadCard` | Built | One lead in plain words, with its evidence and status | leadId, headline, patternName, evidenceRefs, status (open, holds, dropped) | Open it, pin it, dismiss it |
+| `CheckSteps` | Built | The ordinary explanations to rule out, as a list of steps | leadId, steps (id, question, state, resultText, evidenceRefs) | Tap a step to run it; see the result and its evidence |
+| `VerdictChip` | Built | Holds, dropped or still open. Its status is the server's, never the model's | status, reason | Tap for the reason |
+| `TierChip` | Built | How strong the evidence for a claim is. Its tier is the server's, never the model's | tier | Tap for what the tier means |
 | `SourceChip` | The filing behind a figure | sourceRef, label, date | Tap to open the filing |
-| `ReconcileTable` | Two lists side by side with matched and unmatched rows | leftRows, rightRows, matches, leftLabel, rightLabel | Mark an unmatched row as explained, with a note |
-| `NearMatch` | Two records that might be the same person or company | a, b, sharedFields, differingFields | Confirm, reject or leave open |
+| `ReconcileTable` | Planned (not built in Phase 1) | Two lists side by side with matched and unmatched rows | leftRows, rightRows, matches, leftLabel, rightLabel | Mark an unmatched row as explained, with a note |
+| `NearMatch` | Built | Two records that might be the same person or company | a, b, sharedFields, differingFields | Confirm, reject or leave open |
+| `EntityPicker` | Built (listed with testing above) | Built | Several records answer to one name; the person picks one and nothing merges (rule 3). Sets `$selectedEntity` | name, candidates | Pick one |
 
 **How a check runs**
 
@@ -136,41 +144,42 @@ The checks are the toolkit's own kill checks, from its pattern library (`docs/In
 | Copy-and-paste filings | Many filings share identical wording | The phrase is the form's own suggested wording |
 | The filing that breaks the pattern | A high-volume filer wrote one unusually specific report | The filer changed counsel or software; the named office is boilerplate elsewhere |
 | Former official now lobbying | A lobbyist's listed past post touches the office being lobbied | The cooling-off bar did not apply; the contact is documented as permitted |
-| Foreign interest behind a client | A foreign entity holds a stake in or funds the client | The registrant is exempt from FARA because it registered under the LDA (confirmed before it is stated); the foreign holding is below the line |
+| Foreign entity listed on a client's filing | The client's filing lists a foreign entity with a stake in or funding of the client | The registrant is exempt from FARA because it registered under the LDA (confirmed before it is stated); the foreign holding is below the line |
 
 ## Control components
 
-Eight components let the person steer. Each is bound to a named variable, so changing it updates the screen without another model reply.
+Eight components let the person steer. Each is bound to a named variable, so changing it updates the screen without another model reply. Phase 1 builds `PersonSwitch` (Everyone, Reporter, Broadcast) as an OpenUI component; the question box is the app's own input, not an OpenUI component. The rest are planned.
 
-| Component | What it does | Bound variable | Arrives already set when |
-| --- | --- | --- | --- |
-| `AskBox` | Takes a question, bill number, name or pasted text | none; sends to the agent | Always present at the top |
-| `PersonSwitch` | Chooses reporter, student, advocacy, company or broadcast | `$person` | The account has a default |
-| `DateRange` | Limits records to a period | `$dateFrom`, `$dateTo` | The question names a period, such as "this year" |
-| `Threshold` | Sets a minimum dollar amount | `$minAmount` | The question names an amount, such as "over $50,000" |
-| `MoneySourceToggle` | Counts PAC money, employees' donations, or both | `$moneySource` | The question says which, or defaults to PAC only |
+| Component | Status | What it does | Bound variable | Arrives already set when |
+| --- | --- | --- | --- | --- |
+| `AskBox` | Built, as the app's question box (not registered with OpenUI) | Takes a question, bill number, name or pasted text | none; sends to the agent | Always present at the top |
+| `PersonSwitch` | Built | Chooses reporter, student, advocacy, company or broadcast | `$person` | The account has a default |
+| `EmployerPicker` | Built, as the app's own control (not registered with OpenUI; `components/controls/EmployerPicker.tsx`, decision 066) | For a company not set up for the committee board, lists the employer spellings FEC's summary files employees' gifts under, each with "N gifts on file (FEC's count)" (or, when only part of FEC's summary was read, "N gifts in the rows read (FEC may list more)"), as labelled checkboxes in a fieldset, and builds the board from exactly the ticked set. Says plainly when no spellings were found, says "could not check" with a Try again when FEC did not answer, and disables Build with a plain line when nothing is ticked | none; the ticked spellings go to `/api/ask` with the question | The typed name, or the same name with Inc, Corp, LLC and the like, starts ticked; every other spelling starts unticked |
+| `DateRange` | Planned (not built in Phase 1) | Limits records to a period | `$dateFrom`, `$dateTo` | The question names a period, such as "this year" |
+| `Threshold` | Planned (not built in Phase 1) | Sets a minimum dollar amount | `$minAmount` | The question names an amount, such as "over $50,000" |
+| `MoneySourceToggle` | Planned (not built in Phase 1) | Counts PAC money, employees' donations, or both | `$moneySource` | The question says which, or defaults to PAC only |
 | `EntityPicker` | Chooses among several matches for a name | `$selectedEntity` | A name matches more than one record |
-| `CompanyListEditor` | Shows and edits the list that defines an industry | `$companyList` | The question uses an industry word, such as "AI companies" |
-| `WatchForm` | Sets up a recurring alert | subject, threshold, cadence fields | The person says "watch", "alert me" or "keep an eye on" |
+| `CompanyListEditor` | Planned (not built in Phase 1) | Shows and edits the list that defines an industry | `$companyList` | The question uses an industry word, such as "AI companies" |
+| `WatchForm` | Planned (not built in Phase 1) | Sets up a recurring alert | subject, threshold, cadence fields | The person says "watch", "alert me" or "keep an eye on" |
 
 **The pattern the judges asked for**
 
-The brief's example is "quiet at night, but let Mum through" returning exactly those settings, already set. Here, "pharma money to Senate Finance members since 2023 over $10,000" returns a screen whose `CompanyListEditor`, committee filter, `DateRange` and `Threshold` are all filled in, with the ledger beneath them already reflecting those values.
+The brief's example is "quiet at night, but let Mum through" returning exactly those settings, already set. Planned (not built in Phase 1): here, "pharma money to Senate Finance members since 2023 over $10,000" returns a screen whose `CompanyListEditor`, committee filter, `DateRange` and `Threshold` are all filled in, with the ledger beneath them already reflecting those values.
 
 ## Output components
 
-Eight components turn the work into something a person takes away or returns to.
+Nine components turn the work into something a person takes away or returns to: the eight below and `CoverageList`. Phase 1 builds `CallSheet` and `CoverageList`; the rest are planned. The app's own Share button saves a replayable copy of an investigation (`/s/<id>`); it is not an OpenUI component.
 
-| Component | What it produces | Key properties | Mainly for |
-| --- | --- | --- | --- |
-| `Memo` | A short written summary of pinned leads, each claim linked to its filing | title, sections, pinnedRefs | Reporter |
-| `CitationList` | Every source used on the map, formatted | sourceRefs, style | Reporter, student |
-| `CallSheet` | Who to contact, their role on the bill, and the relevant facts | contacts (name, role, facts) | Reporter, advocacy |
-| `OnePager` | A printable brief on one bill and the interests around it | billRef, keyFigures, organizations | Advocacy |
-| `SelfAuditReport` | What an organization's own filings show, with unmatched items listed | orgRef, findings, unmatchedRows | Company |
-| `QueueCard` | One new item from a watch, on the home screen | recordRef, headline, watchName | Everyone |
-| `ExportMenu` | Download as image, memo or FollowTheMoney data | investigationId, formats | Everyone |
-| `Storyboard` | A locked sequence of map steps and screens for presenting | steps (pathStep, panelRef, caption), locked | Broadcast |
+| Component | Status | What it produces | Key properties | Mainly for |
+| --- | --- | --- | --- | --- |
+| `Memo` | Planned (not built in Phase 1) | A short written summary of pinned leads, each claim linked to its filing | title, sections, pinnedRefs | Reporter |
+| `CitationList` | Planned (not built in Phase 1) | Every source used on the map, formatted | sourceRefs, style | Reporter, student |
+| `CallSheet` | Built | Who to contact, their role on the bill, and the relevant facts | contacts (name, role, facts) | Reporter, advocacy |
+| `OnePager` | Planned (not built in Phase 1) | A printable brief on one bill and the interests around it | billRef, keyFigures, organizations | Advocacy |
+| `SelfAuditReport` | Planned (not built in Phase 1) | What an organization's own filings show, with unmatched items listed | orgRef, findings, unmatchedRows | Company |
+| `QueueCard` | Planned (not built in Phase 1) | One new item from a watch, on the home screen | recordRef, headline, watchName | Everyone |
+| `ExportMenu` | Planned (not built in Phase 1) | Download as image, memo or FollowTheMoney data | investigationId, formats | Everyone |
+| `Storyboard` | Planned (not built in Phase 1) | A locked sequence of map steps and screens for presenting | steps (pathStep, panelRef, caption), locked | Broadcast |
 
 **What the person can do on each**
 
@@ -178,11 +187,13 @@ Eight components turn the work into something a person takes away or returns to.
 - `Memo`, `OnePager`, `SelfAuditReport`: edit the wording before export; figures stay tied to their sources and cannot be retyped.
 - `Storyboard`: reorder steps, write captions, then lock. A locked storyboard replays from saved records and makes no live requests.
 
-**If web search is added**
+**Web coverage (built)**
 
-A ninth output, `CoverageList`, shows news coverage related to a node or lead, found through Exa, marked as tentative and kept visually separate from filings. It is part of the core kit, which brings the total to 41.
+The ninth output, `CoverageList`, shows news coverage related to a box or a lead, marked as web results and kept apart from filings (rule 2). It is a button: the person asks, and it searches. Only the server writes it; it is never offered to the model, so a model never decides when the web is searched.
 
 ## State, data reads, writes and actions
+
+**Phase 1 status.** The tables below are the plan. Phase 1 builds eight tools in `lib/tools/handler.ts`: the reads `get_filing`, `get_lead` and `get_links`; the writes `run_check` and `resolve_near_match`; and `web_coverage`, `check_article` and `member_said`. It builds the `$person` and `$selectedEntity` variables. The other reads, writes and variables are planned (not built in Phase 1).
 
 Screens use seven variables, ten reads, eight writes and four actions. Reads and writes run in the browser through the renderer's tool provider, which calls Next.js routes; those routes share code with the eve agent's tools but are not eve tools themselves. The tool provider decides which of them a screen may call.
 
@@ -256,7 +267,7 @@ Bound controls take a name first, which the component passes with its `$variable
 
 ## Presentation mode and build order
 
-Presentation mode reuses the same components at a larger scale; the build order starts with the map and one evidence screen so the core loop is visible on day one.
+Presentation mode reuses the same components at a larger scale; the build order starts with the map and one evidence screen so the core loop is visible on day one. Phase 1 builds the Broadcast person's large-type panel frame; `PathView`, `Storyboard` and locked playback are planned (not built in Phase 1).
 
 **Presentation mode**
 
@@ -283,16 +294,31 @@ Presentation mode reuses the same components at a larger scale; the build order 
 9. `Memo`, `CitationList`, `CallSheet`, `OnePager`, `SelfAuditReport`, `ExportMenu`.
 10. `BranchCluster`, `PathView`, `Storyboard`, and presentation mode.
 
+**Layout components (built, not in the plan's 41)**
+
+| Component | What it does |
+| --- | --- |
+| `Panel` | The side panel for the selected box: a title, then its pieces, each in its tab |
+| `Section` | A titled part of the panel: a heading, one plain line on what it shows, then its components |
+| `Stack` | Root: the map, then the side panel |
+| `TextBlock` | A short plain sentence of records-and-dates text |
+
 **Component count**
 
-| Group | Count |
-| --- | --- |
-| Map | 5 |
-| Evidence | 12 |
-| Testing | 7 |
-| Controls | 8 |
-| Outputs | 9 |
-| Total | 41 |
+Built and registered in Phase 1, by the group each is registered in:
+
+| Group | Built | Components |
+| --- | --- | --- |
+| Map | 3 | `MapCanvas`, `MapNode`, `MapLink` |
+| Evidence | 11 | `SourceChip`, `StatTile`, `Ledger`, `Timeline`, `FilingCard`, `Bars`, `CareerLine`, `PeerComparison`, `MemberCard`, `NoRecords`, `CouldNotCheck` |
+| Testing | 6 | `LeadCard`, `CheckSteps`, `VerdictChip`, `TierChip`, `NearMatch`, `EntityPicker` |
+| Server only | 4 | `BillTimeline`, `MemberProfile`, `CommitteeBoard`, `CoverageList` |
+| Outputs | 1 | `CallSheet` |
+| Controls | 1 | `PersonSwitch` |
+| Layout | 4 | `Panel`, `Section`, `Stack`, `TextBlock` |
+| Total | 30 | |
+
+Planned (not built in Phase 1), 20: `BranchCluster`, `PathView`, `MoneyFlow`, `StatementVsMoney`, `FilingDiff`, `Explainer`, `TargetBoard`, `ReconcileTable`, `DateRange`, `Threshold`, `MoneySourceToggle`, `CompanyListEditor`, `WatchForm`, `Memo`, `CitationList`, `OnePager`, `SelfAuditReport`, `QueueCard`, `ExportMenu`, `Storyboard`. The question box (`AskBox` in the plan) is built as the app's own input, not as an OpenUI component.
 
 ## Sources
 

@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<billStatus>
+  <version>3.0.0</version>
+  <bill>
+    <number>6833</number>
+    <updateDate>2023-09-05T17:28:33Z</updateDate>
+    <updateDateIncludingText>2023-09-05T17:28:33Z</updateDateIncludingText>
+    <originChamber>House</originChamber>
+    <type>HR</type>
+    <introducedDate>2022-02-25</introducedDate>
+    <congress>117</congress>
+    <constitutionalAuthorityStatementText><![CDATA[<pre>[Congressional Record Volume 168, Number 35 (Friday, February 25, 2022)][House][Pages H1147-H1148]From the Congressional Record Online through the Government Publishing Office [<a href="https://www.gpo.gov">www.gpo.gov</a>]By Ms. CRAIG:H.R. 6833.[[Page H1148]]Congress has the power to enact this legislation pursuantto the following:Article 1, Section 8 for the Commerce Clause</pre>]]></constitutionalAuthorityStatementText>
+    <relatedBills>
+      <item>
+        <title>Providing for consideration of the bill (H.R. 3617) to decriminalize and deschedule cannabis, to provide for reinvestment in certain persons adversely impacted by the War on Drugs, to provide for expungement of certain cannabis offenses, and for other purposes; providing for consideration of the bill (H.R. 6833) to amend title XXVII of the Public Health Service Act, the Internal Revenue Code of 1986, and the Employee Retirement Income Security Act of 1974 to establish requirements with respect to cost-sharing for certain insulin products, and for other purposes; and for other purposes.</title>
+        <congress>117</congress>
+        <number>1017</number>
+        <type>HRES</type>
+        <latestAction>
+          <actionDate>2022-03-31</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>14:20:24</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Procedurally-related</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Affordable Insulin Now Act</title>
+        <congress>117</congress>
+        <number>3700</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-02-17</actionDate>
+          <text>Read twice and referred to the Committee on Finance.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Make Medicine Affordable Act</title>
+        <congress>117</congress>
+        <number>7497</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-04-12</actionDate>
+          <text>Referred to the Subcommittee on Health.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Inflation Reduction Act of 2022</title>
+        <congress>117</congress>
+        <number>5376</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-08-16</actionDate>
+          <text>Became Public Law No: 117-169.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>A concurrent resolution providing for a correction in the enrollment of H.R. 6833.</title>
+        <congress>117</congress>
+        <number>45</number>
+        <type>SCONRES</type>
+        <latestAction>
+          <actionDate>2022-09-30</actionDate>
+          <text>Motion to reconsider laid on the table Agreed to without objection.</text>
+          <actionTime>12:15:04</actionTime>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>House</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Hermit’s Peak Fire Assistance Act</title>
+        <congress>117</congress>
+        <number>7721</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-11-01</actionDate>
+          <text>Referred to the Subcommittee on the Constitution, Civil Rights, and Civil Liberties.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Extending America’s Spectrum Auction Leadership Act of 2022</title>
+        <congress>117</congress>
+        <number>7783</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-06-15</actionDate>
+          <text>Forwarded by Subcommittee to Full Committee by the Yeas and Nays: 29 - 0 .</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>To extend by 19 days the authorization for the special assessment for the Domestic Trafficking Victims' Fund.</title>
+        <congress>117</congress>
+        <number>8684</number>
+        <type>HR</type>
+        <latestAction>
+          <actionDate>2022-11-01</actionDate>
+          <text>Referred to the Subcommittee on Crime, Terrorism, and Homeland Security.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Hermit’s Peak Fire Assistance Act</title>
+        <congress>117</congress>
+        <number>4186</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-05-11</actionDate>
+          <text>Read twice and referred to the Committee on the Judiciary.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>FDASRA Act of 2022</title>
+        <congress>117</congress>
+        <number>4535</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-07-14</actionDate>
+          <text>Read twice and referred to the Committee on Health, Education, Labor, and Pensions.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Hermit's Peak/Calf Canyon Fire Forest Restoration Program Relief Act</title>
+        <congress>117</congress>
+        <number>4729</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-09-29</actionDate>
+          <text>Committee on Energy and Natural Resources. Hearings held.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>A bill to extend by 19 days the authorization for the special assessment for the Domestic Trafficking Victims' Fund.</title>
+        <congress>117</congress>
+        <number>4785</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-09-16</actionDate>
+          <text>Became Public Law No: 117-177.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+      <item>
+        <title>Keeping Our Commitment to Ending Veteran Homelessness Act of 2022</title>
+        <congress>117</congress>
+        <number>4958</number>
+        <type>S</type>
+        <latestAction>
+          <actionDate>2022-09-27</actionDate>
+          <text>Read twice and referred to the Committee on Veterans' Affairs.</text>
+        </latestAction>
+        <relationshipDetails>
+          <item>
+            <type>Related bill</type>
+            <identifiedBy>CRS</identifiedBy>
+          </item>
+        </relationshipDetails>
+      </item>
+    </relatedBills>
+    <sponsors>
+      <item>
+        <bioguideId>C001119</bioguideId>
+        <fullName>Rep. Craig, Angie [D-MN-2]</fullName>
+        <firstName>Angie</firstName>
+        <lastName>Craig</lastName>
+        <party>D</party>
+        <state>MN</state>
+        <district>2</district>
+        <isByRequest>N</isByRequest>
+      </item>
+    </sponsors>
+    <laws>
+      <item>
+        <type>Public Law</type>
+        <number>117-180</number>
+      </item>
+    </laws>
+    <policyArea>
+      <name>Economics and Public Finance</name>
+    </policyArea>
+    <title>Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023</title>
+    <titles>
+      <item>
+        <titleType>Display Title</titleType>
+        <title>Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023</title>
+      </item>
+      <item>
+        <titleType>Short Titles as Enacted</titleType>
+        <title>Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023</title>
+      </item>
+      <item>
+        <titleType>Official Title as Enacted</titleType>
+        <title>Making continuing appropriations for fiscal year 2023, and for other purposes.</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Hermit's Peak/Calf Canyon Fire Assistance Act</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>FDA User Fee Reauthorization Act of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Biosimilar User Fee Amendments of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>United States Parole Commission Extension Act of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Ukraine Supplemental Appropriations Act, 2023</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Medical Device User Fee Amendments of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Continuing Appropriations Act, 2023</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Generic Drug User Fee Amendments of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate</titleType>
+        <title>Continuing Appropriations and Ukraine Supplemental Appropriations Act, 2023</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Short Titles as Passed Senate for portions of this bill</titleType>
+        <title>Prescription Drug User Fee Amendments of 2022</title>
+        <chamberCode>S</chamberCode>
+        <chamberName>Senate</chamberName>
+      </item>
+      <item>
+        <titleType>Official Title as Introduced</titleType>
+        <title>To amend title XXVII of the Public Health Service Act, the Internal Revenue Code of 1986, and the Employee Retirement Income Security Act of 1974 to establish requirements with respect to cost-sharing for certain insulin products, and for other purposes.</title>
+        <billTextVersionName>Introduced in House</billTextVersionName>
+        <billTextVersionCode>IH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Passed House</titleType>
+        <title>Affordable Insulin Now Act</title>
+        <chamberCode>H</chamberCode>
+        <chamberName>House</chamberName>
+        <billTextVersionName>Engrossed in House</billTextVersionName>
+        <billTextVersionCode>EH</billTextVersionCode>
+      </item>
+      <item>
+        <titleType>Short Title(s) as Introduced</titleType>
+        <title>Affordable Insulin Now Act</title>
+        <billTextVersionName>Introduced in House</billTextVersionName>
+        <billTextVersionCode>IH</billTextVersionCode>
+      </item>
+    </titles>
+    <latestAction>
+      <actionDate>2022-09-30</actionDate>
+      <text>Became Public Law No: 117-180.</text>
+    </latestAction>
+  </bill>
+  <dublinCore xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:format>text/xml</dc:format>
+    <dc:language>EN</dc:language>
+    <dc:rights>Pursuant to Title 17 Section 105 of the United States Code, this file is not subject to copyright protection and is in the public domain.</dc:rights>
+    <dc:contributor>Congressional Research Service, Library of Congress</dc:contributor>
+    <dc:description>This file contains bill summaries and statuses for federal legislation. A bill summary describes the most significant provisions of a piece of legislation and details the effects the legislative text may have on current law and federal programs. Bill summaries are authored by the Congressional Research Service (CRS) of the Library of Congress. As stated in Public Law 91-510 (2 USC 166 (d)(6)), one of the duties of CRS is "to prepare summaries and digests of bills and resolutions of a public general nature introduced in the Senate or House of Representatives". For more information, refer to the User Guide that accompanies this file.</dc:description>
+  </dublinCore>
+</billStatus>

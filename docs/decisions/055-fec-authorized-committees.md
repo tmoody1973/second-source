@@ -1,0 +1,25 @@
+# 055. An authorized (A) committee counts as a member's own only when FEC files it under the member's candidate id
+
+**Decision.** When the app lists a member's committees (the ones whose employee gifts and PAC gifts it reads), it now keeps committees FEC designates "A" (authorized by a candidate), in addition to P (principal campaign), J (joint fundraising) and D (leadership PAC). An A committee is kept only when FEC's own record for it names one of the member's candidate ids; one found only because the member is its sponsor, or whose record names someone else, is left out. The code is `MEMBER_DESIGNATIONS` and `getCandidateCommittees` in `lib/sources/fec.ts`. The company's PAC (C00946111) is recorded in `lib/money/companies.ts` as a **candidate** PAC, not a confirmed one: FEC's own committee record names "ANTHROPIC PBC" as its affiliated committee, which is evidence, and the app reads it only after a person confirms it (rule 3, decision 016).
+
+**Why this came up.** The first build kept only P, J and D, as its brief said, so FEC's "authorized" committees were dropped. One of the 24 Senate Banking members has one: Dave McCormick's C00800623 ("DAVE MCCORMICK FOR US SENATE", designation A, affiliated committee TEAM MCCORMICK). The data-layer report flagged it. What was at stake: a member's own committee left out would show a checked $0 where gifts might sit, which is a false "no records".
+
+**What FEC says (read live 2026-12-18, one call each).** Of the 56 committees FEC links to the 24 members for the 2026 cycle (by candidate id or by sponsor id), 25 are P, 27 D, 2 J, 1 U and 1 A. The one A is C00800623, "Authorized by a candidate", Senate, filed under candidate id S2PA00661 only (McCormick), first filed 2022-01-12, last 2026-10-15. His principal committee C00851980 (FRIENDS OF DAVE MCCORMICK) is filed under the same id. No other member has an A committee in this cycle, and none was found whose candidate id belongs to someone else. Anthropic's PAC, C00946111 ("ANTHROPIC PBC POLITICAL ACTION COMMITTEE"): designation U (unauthorized), type "PAC - Nonqualified", organization type Corporation, affiliated committee "ANTHROPIC PBC", first filed 2026-04-03, no sponsor candidate.
+
+**Options.**
+- A. Keep P, J and D only (what the brief said). Cost: an authorized committee's gifts are never read, so a member with one could show a checked $0 that is not true. Today that affects no number for this committee, but it would for another.
+- B. Keep every designation FEC returns for the member's ids, including U. Cost: U is filed as "not the candidate's" (for example ALSOPAC, sponsored by Alsobrooks, is U), so its gifts would be attributed to a member who does not control it.
+- C. Keep P, A, J and D, with A only when FEC files it under the member's candidate id. Cost: a small rule in code, and a guard against a case that did not occur in this data.
+
+**What we chose and why.** C (Claude's proposal from the data-layer report, Tarik's brief). FEC itself files an A committee as authorized by that candidate, which is the same kind of identifier link the other committees rely on (rule 3: a shared id, not a name). The rule is in code as: designation A, found by the candidate-id list, and the record's `candidate_ids` contains one of the ids asked. A sponsor-only link is not enough, because "sponsor" is how a leadership PAC is linked and A is not that. The joint-committee transfer read (`readJoint`) now looks at A committees as well as P, because an authorized committee can also receive a joint committee's transfer.
+
+**What the live check shows.** Re-running the committee check (51 FEC and 99 lda.gov calls, no 429, every channel answered) changed no figure: McCormick's A committee holds no employee gifts from Anthropic employers since 2025-01-01, and the table matches the one before the change. So the rule is correct but not what explains any gap against the third-party draft.
+
+**What we gave up.**
+- Nothing in this data set shows an A committee that is not the member's own, so that half of the rule is tested on a row built in memory from a recorded one, not on a real case.
+- The PAC is kept as `candidatePac` and is not an input to any read. FEC's affiliated committee name "ANTHROPIC PBC" equals the company's name, but that is a name match, not a shared id, so a person confirms it (the committee board, a later task). Tarik ruled this on 2026-12-18; the first draft had set it as confirmed on the strength of that one field.
+- Committees active only in earlier cycles are not read (the check asks cycle 2026, since 2025-01-01).
+
+**How we'll know if this was right.** Re-run `node --env-file=<.env.local> scripts/verify-committee-money.mjs --rows`. McCormick's committees should list C00800623 (A) with C00851980 (P). If a member's A committee ever holds employer gifts, the employee channel should show them with the committee's own filing links. If FEC adds an A committee under a different member's candidate id, find out whether it is that member's own before relying on the rule.
+
+**What actually happened.**

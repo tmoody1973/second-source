@@ -1,0 +1,354 @@
+{
+  "bill": {
+    "bill": {
+      "actions": {
+        "count": 23,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/actions?format=json"
+      },
+      "committees": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/committees?format=json"
+      },
+      "congress": 119,
+      "cosponsors": {
+        "count": 21,
+        "countIncludingWithdrawnCosponsors": 21,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/cosponsors?format=json"
+      },
+      "introducedDate": "2025-01-16",
+      "latestAction": {
+        "actionDate": "2025-05-19",
+        "text": "Became Public Law No: 119-12."
+      },
+      "laws": [
+        {
+          "number": "119-12",
+          "type": "Public Law"
+        }
+      ],
+      "legislationUrl": "https://www.congress.gov/bill/119th-congress/senate-bill/146",
+      "number": "146",
+      "originChamber": "Senate",
+      "originChamberCode": "S",
+      "policyArea": {
+        "name": "Science, Technology, Communications"
+      },
+      "relatedBills": {
+        "count": 2,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/relatedbills?format=json"
+      },
+      "sponsors": [
+        {
+          "bioguideId": "C001098",
+          "firstName": "Ted",
+          "fullName": "Sen. Cruz, Ted [R-TX]",
+          "isByRequest": "N",
+          "lastName": "Cruz",
+          "party": "R",
+          "state": "TX",
+          "url": "https://api.congress.gov/v3/member/C001098?format=json"
+        }
+      ],
+      "subjects": {
+        "count": 9,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/subjects?format=json"
+      },
+      "summaries": {
+        "count": 2,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/summaries?format=json"
+      },
+      "textVersions": {
+        "count": 4,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/text?format=json"
+      },
+      "title": "TAKE IT DOWN Act",
+      "titles": {
+        "count": 8,
+        "url": "https://api.congress.gov/v3/bill/119/s/146/titles?format=json"
+      },
+      "type": "S",
+      "updateDate": "2026-09-08T18:03:40Z",
+      "updateDateIncludingText": "2026-09-08T18:09:51Z"
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "actionCode": "E40000",
+        "actionDate": "2025-05-19",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Became Public Law No: 119-12.",
+        "type": "President"
+      },
+      {
+        "actionCode": "36000",
+        "actionDate": "2025-05-19",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Became Public Law No: 119-12.",
+        "type": "BecameLaw"
+      },
+      {
+        "actionCode": "E30000",
+        "actionDate": "2025-05-19",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Signed by President.",
+        "type": "President"
+      },
+      {
+        "actionCode": "36000",
+        "actionDate": "2025-05-19",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Signed by President.",
+        "type": "BecameLaw"
+      },
+      {
+        "actionCode": "E20000",
+        "actionDate": "2025-05-19",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Presented to President.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "28000",
+        "actionDate": "2025-05-19",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Presented to President.",
+        "type": "President"
+      },
+      {
+        "actionCode": "H38310",
+        "actionDate": "2025-04-28",
+        "actionTime": "19:05:28",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Motion to reconsider laid on the table Agreed to without objection.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H37300",
+        "actionDate": "2025-04-28",
+        "actionTime": "19:05:27",
+        "recordedVotes": [
+          {
+            "chamber": "House",
+            "congress": 119,
+            "date": "2025-04-28T23:05:27Z",
+            "rollNumber": 104,
+            "sessionNumber": 1,
+            "url": "https://clerk.house.gov/evs/2025/roll104.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "On motion to suspend the rules and pass the bill Agreed to by the Yeas and Nays: (2/3 required): 409 - 2 (Roll no. 104). (text: CR H1644-1645)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "8000",
+        "actionDate": "2025-04-28",
+        "actionTime": "19:05:27",
+        "recordedVotes": [
+          {
+            "chamber": "House",
+            "congress": 119,
+            "date": "2025-04-28T23:05:27Z",
+            "rollNumber": 104,
+            "sessionNumber": 1,
+            "url": "https://clerk.house.gov/evs/2025/roll104.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Passed/agreed to in House: On motion to suspend the rules and pass the bill Agreed to by the Yeas and Nays: (2/3 required): 409 - 2 (Roll no. 104). (text: CR H1644-1645: 1)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H30000",
+        "actionDate": "2025-04-28",
+        "actionTime": "18:57:05",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Considered as unfinished business. (consideration: CR H1669)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H37220",
+        "actionDate": "2025-04-28",
+        "actionTime": "15:27:32",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "At the conclusion of debate, the Yeas and Nays were demanded and ordered. Pursuant to the provisions of clause 8, rule XX, the Chair announced that further proceedings on the motion would be postponed.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2025-04-28",
+        "actionTime": "15:07:43",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "DEBATE - The House proceeded with forty minutes of debate on S. 146.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H30000",
+        "actionDate": "2025-04-28",
+        "actionTime": "15:07:42",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Considered under suspension of the rules. (consideration: CR H1644-1643)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H30300",
+        "actionDate": "2025-04-28",
+        "actionTime": "15:07:34",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Mr. Bilirakis moved to suspend the rules and pass the bill.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H15000",
+        "actionDate": "2025-02-14",
+        "actionTime": "13:46:55",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Held at the desk.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H14000",
+        "actionDate": "2025-02-14",
+        "actionTime": "13:46:45",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Received in the House.",
+        "type": "Floor"
+      },
+      {
+        "actionDate": "2025-02-13",
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Message on Senate action sent to the House.",
+        "type": "Floor"
+      },
+      {
+        "actionDate": "2025-02-13",
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S988; text: CR S988-990)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "17000",
+        "actionDate": "2025-02-13",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Passed/agreed to in Senate: Passed Senate without amendment by Unanimous Consent.",
+        "type": "Floor"
+      },
+      {
+        "actionDate": "2025-02-13",
+        "committees": [
+          {
+            "name": "Commerce, Science, and Transportation Committee",
+            "systemCode": "sscm00",
+            "url": "https://api.congress.gov/v3/committee/senate/sscm00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Senate Committee on Commerce, Science, and Transportation discharged by Unanimous Consent.",
+        "type": "Discharge"
+      },
+      {
+        "actionCode": "14500",
+        "actionDate": "2025-02-13",
+        "committees": [
+          {
+            "name": "Commerce, Science, and Transportation Committee",
+            "systemCode": "sscm00",
+            "url": "https://api.congress.gov/v3/committee/senate/sscm00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Senate Committee on Commerce, Science, and Transportation discharged by Unanimous Consent.",
+        "type": "Committee"
+      },
+      {
+        "actionDate": "2025-01-16",
+        "committees": [
+          {
+            "name": "Commerce, Science, and Transportation Committee",
+            "systemCode": "sscm00",
+            "url": "https://api.congress.gov/v3/committee/senate/sscm00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Read twice and referred to the Committee on Commerce, Science, and Transportation.",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "10000",
+        "actionDate": "2025-01-16",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in Senate",
+        "type": "IntroReferral"
+      }
+    ],
+    "pagination": {
+      "count": 23
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+ "pagination": {
+  "count": 4
+ },
+ "titles": [
+  {
+   "title": "NO FAKES Act of 2025",
+   "titleType": "Display Title",
+   "titleTypeCode": 45,
+   "updateDate": "2026-04-15T11:03:26Z"
+  },
+  {
+   "billTextVersionCode": "IS",
+   "billTextVersionName": "Introduced in Senate",
+   "title": "NO FAKES Act of 2025",
+   "titleType": "Short Title(s) as Introduced",
+   "titleTypeCode": 101,
+   "updateDate": "2025-04-25T03:23:18Z"
+  },
+  {
+   "billTextVersionCode": "IS",
+   "billTextVersionName": "Introduced in Senate",
+   "title": "Nurture Originals, Foster Art, and Keep Entertainment Safe Act of 2025",
+   "titleType": "Short Title(s) as Introduced",
+   "titleTypeCode": 101,
+   "updateDate": "2025-04-25T03:23:18Z"
+  },
+  {
+   "billTextVersionCode": "IS",
+   "billTextVersionName": "Introduced in Senate",
+   "title": "A bill to protect intellectual property rights in the voice and visual likeness of individuals, and for other purposes.",
+   "titleType": "Official Title as Introduced",
+   "titleTypeCode": 6,
+   "updateDate": "2025-04-25T03:18:19Z"
+  }
+ ]
+}

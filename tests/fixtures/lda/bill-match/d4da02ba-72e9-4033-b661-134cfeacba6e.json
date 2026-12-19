@@ -1,0 +1,834 @@
+{
+  "url": "https://lda.gov/api/v1/filings/d4da02ba-72e9-4033-b661-134cfeacba6e/",
+  "filing_uuid": "d4da02ba-72e9-4033-b661-134cfeacba6e",
+  "filing_type": "Q4",
+  "filing_type_display": "4th Quarter - Report",
+  "filing_year": 2023,
+  "filing_period": "fourth_quarter",
+  "filing_period_display": "4th Quarter (Oct 1 - Dec 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/d4da02ba-72e9-4033-b661-134cfeacba6e/print/",
+  "filing_document_content_type": "text/html",
+  "income": "50000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Israel Klein",
+  "dt_posted": "2024-01-22T15:09:15-05:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "25 Massachusetts Avenue, NW",
+  "registrant_address_2": "500K",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20001",
+  "registrant": {
+    "id": 401104716,
+    "url": "https://lda.gov/api/v1/registrants/401104716/",
+    "house_registrant_id": null,
+    "name": "KLEIN/JOHNSON GROUP",
+    "description": "Lobbying firm",
+    "address_1": "25 Massachusetts Avenue NW",
+    "address_2": "500K",
+    "address_3": null,
+    "address_4": null,
+    "city": "Washington",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20001",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "FELICIA SCHNEIDER",
+    "contact_telephone": "+1 202-499-4254",
+    "dt_updated": "2026-07-30T09:42:36.227764-04:00"
+  },
+  "client": {
+    "id": 208545,
+    "url": "https://lda.gov/api/v1/clients/208545/",
+    "client_id": 226,
+    "name": "INTEL CORPORATION",
+    "general_description": "Technology manufacturer",
+    "client_government_entity": false,
+    "client_self_select": null,
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "DC",
+    "ppb_state_display": "District of Columbia",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2021-01-12"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "CPI",
+      "general_issue_code_display": "Computer Industry",
+      "description": "Issues related to domestic semiconductor manufacturing; Implementation of The CHIPS and Science Act (H.R. 4346); Issues related to artificial intelligence (AI).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Representative Ed Markey; Communications Director, Senator Chuck Schumer; Press Secretary and Legislative Assistant, Representative Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 108164,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KATE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior Leg. Asst., Rep John Larson; Leg. Asst., Rep Niki Tsongas; Leg. Asst., Rep. Martin Meehan",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 93331,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "IAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAYDER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Chief of Staff, Rep. Debbie Wasserman Schultz",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "MAN",
+      "general_issue_code_display": "Manufacturing",
+      "description": "Issues related to domestic semiconductor manufacturing; Implementation of the CHIPS and Science Act (H.R. 4346).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Representative Ed Markey; Communications Director, Senator Chuck Schumer; Press Secretary and Legislative Assistant, Representative Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "SCI",
+      "general_issue_code_display": "Science/Technology",
+      "description": "Issues related to domestic semiconductor manufacturing; Implementation of The CHIPS and Science Act (H.R. 4346); Issues related to artificial intelligence (AI).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Representative Ed Markey; Communications Director, Senator Chuck Schumer; Press Secretary and Legislative Assistant, Representative Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 108164,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KATE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior Leg. Asst., Rep John Larson; Leg. Asst., Rep Niki Tsongas; Leg. Asst., Rep. Martin Meehan",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 93331,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "IAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAYDER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Chief of Staff, Rep. Debbie Wasserman Schultz",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TRD",
+      "general_issue_code_display": "Trade (domestic/foreign)",
+      "description": "Issues related to domestic semiconductor manufacturing.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Representative Ed Markey; Communications Director, Senator Chuck Schumer; Press Secretary and Legislative Assistant, Representative Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "DEF",
+      "general_issue_code_display": "Defense",
+      "description": "National Defense Authorization Act for Fiscal Year 2024 (H.R. 2670).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Rep. Ed Markey; Communications Director, Sen. Chuck Schumer; Press Secretary and Legislative Assistant, Rep. Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 93331,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "IAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAYDER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Chief of Staff, Rep. Debbie Wasserman Schultz",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 108164,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KATE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior Leg. Asst., Rep John Larson; Leg. Asst., Rep Niki Tsongas; Leg. Asst., Rep. Martin Meehan",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi.",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "ENV",
+      "general_issue_code_display": "Environment/Superfund",
+      "description": "National Environmental Policy Act (NEPA) application to CHIPS projects.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Rep. Ed Markey; Communications Director, Sen. Chuck Schumer; Press Secretary and Legislative Assistant, Rep. Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 93331,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "IAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAYDER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Chief of Staff, Rep. Debbie Wasserman Schultz",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 108164,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KATE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior Leg. Asst., Rep John Larson; Leg. Asst., Rep Niki Tsongas; Leg. Asst., Rep. Martin Meehan",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi.",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TAX",
+      "general_issue_code_display": "Taxation/Internal Revenue Code",
+      "description": "Issues related to corporate taxation; Education around research and development tax credit and other tax issues; American Innovation and R & D Competitiveness Act of 2023 (H.R. 2673); American Innovation and Jobs Act (S. 866)",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Representative Ed Markey; Communications Director, Senator Chuck Schumer; Press Secretary and Legislative Assistant, Representative Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 93331,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "IAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAYDER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Chief of Staff, Rep. Debbie Wasserman Schultz",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 108164,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KATE",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "LYNCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior Leg. Asst., Rep John Larson; Leg. Asst., Rep Niki Tsongas; Leg. Asst., Rep. Martin Meehan",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 121875,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "NORMAN",
+            "nickname": null,
+            "middle_name": "FREDERICK",
+            "last_name": "LENT",
+            "suffix": "iii",
+            "suffix_display": "III"
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142911,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "KELLI",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BRIGGS",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief of Staff, Rep. Pat Tiberi; DC Chief of Staff, Rep. Tiberi; Deputy Chief of Staff, Rep. Tiberi; Legislative Director, Rep. Tiberi; Legislative Assistant, Rep. Tiberi; and Staff Assistant, Rep. Tiberi",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CPT",
+      "general_issue_code_display": "Copyright/Patent/Trademark",
+      "description": "Issues related to patent reform legislation.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 67763,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "ISRAEL",
+            "nickname": null,
+            "middle_name": "S",
+            "last_name": "KLEIN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Staff Director, Joint Economic Committee, Chairman Chuck Schumer; Senior Communications Advisor, Representative Ed Markey; Communications Director, Senator Chuck Schumer; Press Secretary and Legislative Assistant, Representative Ed Markey",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67764,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "MATTHEW",
+            "nickname": null,
+            "middle_name": "LEE",
+            "last_name": "JOHNSON",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Chief Counsel, Sen. John Cornyn; Senate Judiciary Committee",
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 93331,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "IAN",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "RAYDER",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Deputy Chief of Staff, Rep. Debbie Wasserman Schultz",
+          "new": false
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 18,
+          "name": "Office of Management & Budget (OMB)"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

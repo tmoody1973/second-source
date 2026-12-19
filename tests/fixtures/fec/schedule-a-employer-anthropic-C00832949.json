@@ -1,0 +1,111 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 10,
+    "is_count_exact": true,
+    "last_indexes": {
+      "last_contribution_receipt_date": "2026-05-01",
+      "last_index": "4072420261538023968"
+    },
+    "pages": 1,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "sub_id": "4072420261538024036",
+      "committee_id": "C00832949",
+      "committee": {
+        "name": "PETE RICKETTS VICTORY FUND"
+      },
+      "contributor_name": "LOFGREN, PETER",
+      "contributor_id": "C00694323",
+      "contributor_employer": "ANTHROPIC",
+      "contributor_occupation": "TECHNICAL STAFF",
+      "contribution_receipt_amount": 16500,
+      "contribution_receipt_date": "2026-06-30",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": null,
+      "receipt_type": "15E",
+      "line_number": "11AI",
+      "filing_form": "F3X",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875391736",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4072420261538024007",
+      "committee_id": "C00832949",
+      "committee": {
+        "name": "PETE RICKETTS VICTORY FUND"
+      },
+      "contributor_name": "GUPTA, RISHI",
+      "contributor_id": "C00694323",
+      "contributor_employer": "ANTHROPIC",
+      "contributor_occupation": "MEMBER OF TECHNICAL STAFF",
+      "contribution_receipt_amount": 16500,
+      "contribution_receipt_date": "2026-06-30",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": null,
+      "receipt_type": "15E",
+      "line_number": "11AI",
+      "filing_form": "F3X",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875391726",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4072420261538023999",
+      "committee_id": "C00832949",
+      "committee": {
+        "name": "PETE RICKETTS VICTORY FUND"
+      },
+      "contributor_name": "EHRLICH, JACOB",
+      "contributor_id": "C00694323",
+      "contributor_employer": "ANTHROPIC",
+      "contributor_occupation": "MTS",
+      "contribution_receipt_amount": 17000,
+      "contribution_receipt_date": "2026-06-23",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": null,
+      "receipt_type": "15E",
+      "line_number": "11AI",
+      "filing_form": "F3X",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875391723",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    },
+    {
+      "sub_id": "4072420261538023987",
+      "committee_id": "C00832949",
+      "committee": {
+        "name": "PETE RICKETTS VICTORY FUND"
+      },
+      "contributor_name": "CLINTON, JASON",
+      "contributor_id": "C00694323",
+      "contributor_employer": "ANTHROPIC",
+      "contributor_occupation": "EXECUTIVE",
+      "contribution_receipt_amount": 7000,
+      "contribution_receipt_date": "2026-06-22",
+      "entity_type": "IND",
+      "is_individual": true,
+      "memo_code": null,
+      "memo_text": null,
+      "receipt_type": "15E",
+      "line_number": "11AI",
+      "filing_form": "F3X",
+      "pdf_url": "https://docquery.fec.gov/cgi-bin/fecimg/?202607159875391719",
+      "conduit_committee_id": null,
+      "conduit_committee_name": null,
+      "two_year_transaction_period": 2026
+    }
+  ]
+}

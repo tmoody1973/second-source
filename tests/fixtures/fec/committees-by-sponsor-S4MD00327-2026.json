@@ -1,0 +1,41 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 2,
+    "is_count_exact": true,
+    "page": 1,
+    "pages": 1,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "committee_id": "C00859538",
+      "name": "ALSOPAC",
+      "designation": "U",
+      "committee_type": "Q",
+      "cycles": [
+        2024,
+        2026
+      ],
+      "candidate_ids": [],
+      "sponsor_candidate_ids": [
+        "S4MD00327"
+      ],
+      "affiliated_committee_name": "ALSOBROOKS VICTORY FUND"
+    },
+    {
+      "committee_id": "C00944017",
+      "name": "ALSOPAC STATE & LOCAL",
+      "designation": "D",
+      "committee_type": "N",
+      "cycles": [
+        2026
+      ],
+      "candidate_ids": [],
+      "sponsor_candidate_ids": [
+        "S4MD00327"
+      ],
+      "affiliated_committee_name": "ALSOPAC"
+    }
+  ]
+}

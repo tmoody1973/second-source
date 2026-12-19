@@ -1,0 +1,516 @@
+{
+  "bill": {
+    "bill": {
+      "actions": {
+        "count": 34,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/actions?format=json"
+      },
+      "cboCostEstimates": [
+        {
+          "description": "As posted on the Website of the House Committee on Rules on\nFebruary 23, 2023\n",
+          "pubDate": "2023-02-27T22:01:00Z",
+          "title": "H.J. Res. 30, Providing for Congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Department of Labor relating to &quot;Prudence and Loyalty in Selecting Plan Investments and Exercising Shareholder Rights&quot;",
+          "url": "https://www.cbo.gov/publication/58965"
+        }
+      ],
+      "committees": {
+        "count": 1,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/committees?format=json"
+      },
+      "congress": 118,
+      "constitutionalAuthorityStatementText": "<pre>\n[Congressional Record Volume 169, Number 25 (Tuesday, February 7, 2023)]\n[House]\nFrom the Congressional Record Online through the Government Publishing Office [<a href=\"https://www.gpo.gov\">www.gpo.gov</a>]\nBy Mr. BARR:\nH.J. Res. 30.\nCongress has the power to enact this legislation pursuant\nto the following:\nSection 8 of article I of the Constitution.\nThe single subject of this legislation is:\nResolution under the Congressional Review Act to nullify\nthe Department of Labor's Rule, ``Prudence and Loyalty in\nSelecting Plan Investments and Exercising Shareholder\nRights''.\n[Page H738]\n</pre>",
+      "cosponsors": {
+        "count": 119,
+        "countIncludingWithdrawnCosponsors": 119,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/cosponsors?format=json"
+      },
+      "introducedDate": "2023-02-07",
+      "latestAction": {
+        "actionDate": "2023-03-23",
+        "actionTime": "18:07:36",
+        "text": "The Chair directed the Clerk to notify the Senate of the action of the House."
+      },
+      "legislationUrl": "https://www.congress.gov/bill/118th-congress/house-joint-resolution/30",
+      "number": "30",
+      "originChamber": "House",
+      "originChamberCode": "H",
+      "policyArea": {
+        "name": "Labor and Employment"
+      },
+      "relatedBills": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/relatedbills?format=json"
+      },
+      "sponsors": [
+        {
+          "bioguideId": "B001282",
+          "district": 6,
+          "firstName": "Andy",
+          "fullName": "Rep. Barr, Andy [R-KY-6]",
+          "isByRequest": "N",
+          "lastName": "Barr",
+          "party": "R",
+          "state": "KY",
+          "url": "https://api.congress.gov/v3/member/B001282?format=json"
+        }
+      ],
+      "subjects": {
+        "count": 8,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/subjects?format=json"
+      },
+      "summaries": {
+        "count": 3,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/summaries?format=json"
+      },
+      "textVersions": {
+        "count": 4,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/text?format=json"
+      },
+      "title": "Providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Department of Labor relating to \"Prudence and Loyalty in Selecting Plan Investments and Exercising Shareholder Rights\".",
+      "titles": {
+        "count": 2,
+        "url": "https://api.congress.gov/v3/bill/118/hjres/30/titles?format=json"
+      },
+      "type": "HJRES",
+      "updateDate": "2025-12-05T08:05:13Z",
+      "updateDateIncludingText": "2025-12-05T08:05:13Z"
+    }
+  },
+  "actions": {
+    "actions": [
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-03-23",
+        "actionTime": "18:07:36",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "The Chair directed the Clerk to notify the Senate of the action of the House.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H43110",
+        "actionDate": "2023-03-23",
+        "committees": [
+          {
+            "name": "Education and Workforce Committee",
+            "systemCode": "hsed00",
+            "url": "https://api.congress.gov/v3/committee/house/hsed00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "On motion to refer the bill and the accompanying veto message to the Committee on Education and the Workforce. Agreed to without objection.",
+        "type": "Veto"
+      },
+      {
+        "actionCode": "H43100",
+        "actionDate": "2023-03-23",
+        "committees": [
+          {
+            "name": "Education and Workforce Committee",
+            "systemCode": "hsed00",
+            "url": "https://api.congress.gov/v3/committee/house/hsed00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Motion to refer the bill and accompanying veto message to the Committee on Education and the Workforce.",
+        "type": "Veto"
+      },
+      {
+        "actionCode": "H43410",
+        "actionDate": "2023-03-23",
+        "recordedVotes": [
+          {
+            "chamber": "House",
+            "congress": 118,
+            "date": "2023-03-23T22:07:00Z",
+            "rollNumber": 149,
+            "sessionNumber": 1,
+            "url": "https://clerk.house.gov/evs/2023/roll149.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "On passage, the objections of the President to the contrary notwithstanding Failed by the Yeas and Nays: (2/3 required): 219 - 200 (Roll no. 149).",
+        "type": "Veto"
+      },
+      {
+        "actionCode": "33000",
+        "actionDate": "2023-03-23",
+        "recordedVotes": [
+          {
+            "chamber": "House",
+            "congress": 118,
+            "date": "2023-03-23T22:07:00Z",
+            "rollNumber": 149,
+            "sessionNumber": 1,
+            "url": "https://clerk.house.gov/evs/2023/roll149.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Failed of passage in House over veto On passage, the objections of the President to the contrary notwithstanding Failed by the Yeas and Nays: (2/3 required): 219 - 200 (Roll no. 149).",
+        "type": "Veto"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-03-23",
+        "actionTime": "17:35:15",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "The previous question was ordered without objection.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-03-23",
+        "actionTime": "17:24:46",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "DEBATE - Pursuant to section 4 of H. Res. 199, the unfinished business is the further consideration of the veto message of the President on H.J. Res. 30. The House proceeded with one hour of debate on the objections of the President to the contrary notwithstanding. (consideration: CR H1383-1386)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H40300",
+        "actionDate": "2023-03-23",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "The Chair laid before the House the veto message from the President.",
+        "type": "Veto"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-03-21",
+        "actionTime": "17:14:49",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "POSTPONED CONSIDERATION OF VETO MESSAGE - The Chair announced that pursuant to section 4 of H. Res. 199, further consideration of the veto message and the joint resolution will be postponed until Thursday, March 23, 2023.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-03-21",
+        "actionTime": "17:14:30",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "The Chair announced that the objections of the President to H.J. Res. 30 would be spread at large upon the Journal and the veto message would be printed as a House Document (118-18).",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-03-21",
+        "actionTime": "17:12:36",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "The Chair laid before the House the veto message from the President. (text: CR H1299-1300)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "E30000",
+        "actionDate": "2023-03-20",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Vetoed by President.",
+        "type": "President"
+      },
+      {
+        "actionCode": "31000",
+        "actionDate": "2023-03-20",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Vetoed by President.",
+        "type": "President"
+      },
+      {
+        "actionCode": "E20000",
+        "actionDate": "2023-03-09",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Presented to President.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "28000",
+        "actionDate": "2023-03-09",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Presented to President.",
+        "type": "President"
+      },
+      {
+        "actionDate": "2023-03-02",
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Message on Senate action sent to the House.",
+        "type": "Floor"
+      },
+      {
+        "actionDate": "2023-03-01",
+        "recordedVotes": [
+          {
+            "chamber": "Senate",
+            "congress": 118,
+            "date": "2023-03-01T21:53:15Z",
+            "rollNumber": 35,
+            "sessionNumber": 1,
+            "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1181/vote_118_1_00035.xml"
+          }
+        ],
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Passed Senate without amendment by Yea-Nay Vote. 50 - 46. Record Vote Number: 35.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "17000",
+        "actionDate": "2023-03-01",
+        "recordedVotes": [
+          {
+            "chamber": "Senate",
+            "congress": 118,
+            "date": "2023-03-01T21:53:15Z",
+            "rollNumber": 35,
+            "sessionNumber": 1,
+            "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1181/vote_118_1_00035.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Passed/agreed to in Senate: Passed Senate without amendment by Yea-Nay Vote. 50 - 46. Record Vote Number: 35.",
+        "type": "Floor"
+      },
+      {
+        "actionDate": "2023-03-01",
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Measure laid before Senate by unanimous consent. (consideration: CR S550-556)",
+        "type": "Floor"
+      },
+      {
+        "actionDate": "2023-03-01",
+        "sourceSystem": {
+          "name": "Senate"
+        },
+        "text": "Received in the Senate, read twice.",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "H38310",
+        "actionDate": "2023-02-28",
+        "actionTime": "17:20:12",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Motion to reconsider laid on the table Agreed to without objection.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H37100",
+        "actionDate": "2023-02-28",
+        "actionTime": "17:20:09",
+        "recordedVotes": [
+          {
+            "chamber": "House",
+            "congress": 118,
+            "date": "2023-02-28T22:20:09Z",
+            "rollNumber": 124,
+            "sessionNumber": 1,
+            "url": "https://clerk.house.gov/evs/2023/roll124.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "On passage Passed by the Yeas and Nays: 216 - 204 (Roll no. 124). (text: CR H932)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "8000",
+        "actionDate": "2023-02-28",
+        "actionTime": "17:20:09",
+        "recordedVotes": [
+          {
+            "chamber": "House",
+            "congress": 118,
+            "date": "2023-02-28T22:20:09Z",
+            "rollNumber": 124,
+            "sessionNumber": 1,
+            "url": "https://clerk.house.gov/evs/2023/roll124.xml"
+          }
+        ],
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 216 - 204 (Roll no. 124). (text: CR H932)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H30000",
+        "actionDate": "2023-02-28",
+        "actionTime": "16:46:12",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Considered as unfinished business. (consideration: CR H941)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-02-28",
+        "actionTime": "14:51:09",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "POSTPONED PROCEEDINGS - At the conclusion of debate on H. J. Res. 30, the Chair put the question on passage of the resolution and by voice vote, announced that the ayes had prevailed. Mr. Scott (VA) demanded the yeas and nays and the Chair postponed further proceedings on passage of the resolution until a time to be announced.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H35000",
+        "actionDate": "2023-02-28",
+        "actionTime": "14:50:36",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "The previous question was ordered pursuant to the rule.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-02-28",
+        "actionTime": "14:08:46",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "DEBATE - The House proceeded with one hour of debate on H.J. Res. 30.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H8D000",
+        "actionDate": "2023-02-28",
+        "actionTime": "14:08:18",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Rule provides for consideration of H.R. 347 and H.J. Res. 30. Provides for consideration of H.R. 347 and H.J. Res. 30 and one hour of debate on each measure. The rule makes in order amendments to H.R. 347 printed in the report and provides for one motion to recommit on each measure.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H30000",
+        "actionDate": "2023-02-28",
+        "actionTime": "14:08:13",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Considered under the provisions of rule H. Res. 166. (consideration: CR H932-940)",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H1L220",
+        "actionDate": "2023-02-28",
+        "actionTime": "14:04:50",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Rule H. Res. 166 passed House.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H1L210",
+        "actionDate": "2023-02-27",
+        "actionTime": "20:37:30",
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Rules Committee Resolution H. Res. 166 Reported to House. Rule provides for consideration of H.R. 347 and H.J. Res. 30. Provides for consideration of H.R. 347 and H.J. Res. 30 and one hour of debate on each measure. The rule makes in order amendments to H.R. 347 printed in the report and provides for one motion to recommit on each measure.",
+        "type": "Floor"
+      },
+      {
+        "actionCode": "H11100",
+        "actionDate": "2023-02-07",
+        "committees": [
+          {
+            "name": "Education and Workforce Committee",
+            "systemCode": "hsed00",
+            "url": "https://api.congress.gov/v3/committee/house/hsed00?format=json"
+          }
+        ],
+        "sourceSystem": {
+          "code": 2,
+          "name": "House floor actions"
+        },
+        "text": "Referred to the House Committee on Education and the Workforce.",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "Intro-H",
+        "actionDate": "2023-02-07",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in House",
+        "type": "IntroReferral"
+      },
+      {
+        "actionCode": "1000",
+        "actionDate": "2023-02-07",
+        "sourceSystem": {
+          "code": 9,
+          "name": "Library of Congress"
+        },
+        "text": "Introduced in House",
+        "type": "IntroReferral"
+      }
+    ],
+    "pagination": {
+      "count": 34
+    }
+  }
+}

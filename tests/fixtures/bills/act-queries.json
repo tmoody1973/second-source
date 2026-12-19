@@ -1,0 +1,25 @@
+{
+  "source": ".superpowers/sdd/2026-12-14-phase-1-demo-slice/semantic-search-research.md, the 20-query test set. Expected bills are checked against the loaded records by scripts/bills/score-queries.ts, which prints each one's title and law.",
+  "queries": [
+    { "n": 1, "query": "CHIPS Act", "expect": ["hr4346-117"] },
+    { "n": 2, "query": "Inflation Reduction Act", "expect": ["hr5376-117"] },
+    { "n": 3, "query": "Build Back Better", "expect": ["hr5376-117"] },
+    { "n": 4, "query": "NO FAKES Act", "expect": ["s4875-118", "hr9551-118", "s1367-119", "hr2794-119"] },
+    { "n": 5, "query": "AI voice cloning", "expect": ["s4875-118", "hr9551-118", "s1367-119", "hr2794-119"] },
+    { "n": 6, "query": "Affordable Insulin Now Act", "expect": ["hr6833-117", "s3700-117", "hr1488-118", "s954-118"] },
+    { "n": 7, "query": "insulin prices", "expect": ["hr6833-117"] },
+    { "n": 8, "query": "One Big Beautiful Bill", "expect": ["hr1-119"] },
+    { "n": 9, "query": "infrastructure law", "expect": ["hr3684-117"] },
+    { "n": 10, "query": "American Rescue Plan", "expect": ["hr1319-117"] },
+    { "n": 11, "query": "Bipartisan Safer Communities Act", "expect": ["s2938-117"] },
+    { "n": 12, "query": "PACT Act burn pits", "expect": ["s3373-117", "hr3967-117"] },
+    { "n": 13, "query": "Respect for Marriage Act", "expect": ["hr8404-117"] },
+    { "n": 14, "query": "Fiscal Responsibility Act", "expect": ["hr3746-118"] },
+    { "n": 15, "query": "Take It Down deepfake law", "expect": ["s146-119"] },
+    { "n": 16, "query": "Laken Riley Act", "expect": ["s5-119"] },
+    { "n": 17, "query": "Kids Online Safety Act", "expect": ["s1409-118", "s1748-119"] },
+    { "n": 18, "query": "TikTok ban", "expect": ["hr815-118", "hr7521-118"] },
+    { "n": 19, "query": "GENIUS Act stablecoins", "expect": ["s1582-119"] },
+    { "n": 20, "query": "free parking for unicorns", "expect": [] }
+  ]
+}

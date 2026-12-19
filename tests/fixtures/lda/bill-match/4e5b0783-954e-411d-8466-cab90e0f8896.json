@@ -1,0 +1,1083 @@
+{
+  "url": "https://lda.gov/api/v1/filings/4e5b0783-954e-411d-8466-cab90e0f8896/",
+  "filing_uuid": "4e5b0783-954e-411d-8466-cab90e0f8896",
+  "filing_type": "Q1",
+  "filing_type_display": "1st Quarter - Report",
+  "filing_year": 2023,
+  "filing_period": "first_quarter",
+  "filing_period_display": "1st Quarter (Jan 1 - Mar 31)",
+  "filing_document_url": "https://lda.gov/filings/public/filing/4e5b0783-954e-411d-8466-cab90e0f8896/print/",
+  "filing_document_content_type": "text/html",
+  "income": "60000.00",
+  "expenses": null,
+  "expenses_method": null,
+  "expenses_method_display": null,
+  "posted_by_name": "Zachary Williams",
+  "dt_posted": "2023-04-17T10:10:11-04:00",
+  "termination_date": null,
+  "registrant_country": "United States of America",
+  "registrant_ppb_country": null,
+  "registrant_address_1": "777 6th Street NW",
+  "registrant_address_2": "8th Floor",
+  "registrant_different_address": false,
+  "registrant_city": "Washington",
+  "registrant_state": "DC",
+  "registrant_zip": "20001",
+  "registrant": {
+    "id": 400976792,
+    "url": "https://lda.gov/api/v1/registrants/400976792/",
+    "house_registrant_id": null,
+    "name": "FORBES-TATE",
+    "description": "Government Relations Firm.",
+    "address_1": "777 6th Street NW",
+    "address_2": "8th Floor",
+    "address_3": null,
+    "address_4": null,
+    "city": "Washington",
+    "state": "DC",
+    "state_display": "District of Columbia",
+    "zip": "20001",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "contact_name": "ZACHARY WILLIAMS",
+    "contact_telephone": "+1 202-638-0125",
+    "dt_updated": "2026-07-20T16:54:02.529740-04:00"
+  },
+  "client": {
+    "id": 205155,
+    "url": "https://lda.gov/api/v1/clients/205155/",
+    "client_id": 1801,
+    "name": "ADVANCED MICRO DEVICES (AMD)",
+    "general_description": "Semiconductor company that develops computer processors and related technologies.",
+    "client_government_entity": false,
+    "client_self_select": null,
+    "state": "TX",
+    "state_display": "Texas",
+    "country": "US",
+    "country_display": "United States of America",
+    "ppb_state": "TX",
+    "ppb_state_display": "Texas",
+    "ppb_country": "US",
+    "ppb_country_display": "United States of America",
+    "effective_date": "2020-04-02"
+  },
+  "lobbying_activities": [
+    {
+      "general_issue_code": "TEC",
+      "general_issue_code_display": "Telecommunications",
+      "description": "Issues related to the semiconductor industry; Issues related to trade; Issues related to manufacturing; Issues related implementation of H.R. 4346 - CHIPS and Science Act of 2022 (P.L. 117-167).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57908,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "JERRY",
+            "nickname": "JAY",
+            "middle_name": null,
+            "last_name": "DRISCOLL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68997,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CYNTHIA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63569,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANKLYN",
+            "nickname": null,
+            "middle_name": "E.",
+            "last_name": "STEINBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67897,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MURPHY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57923,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FORBES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58264,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STRUNK",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141500,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ARTHUR",
+            "nickname": null,
+            "middle_name": "DENNIS",
+            "last_name": "SIDNEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57921,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WESLEY",
+            "nickname": null,
+            "middle_name": "RYAN",
+            "last_name": "WELCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142030,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MCLEAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior LA, Senator Cruz (2018-2023); LA, Senator Cruz (2016-2018); Leg Aid, Senator Cruz (2013-2016); Assistant to the CoS and LD, Senator Cruz (2013-2013); SA, Senator DeMint (2012-2012).",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 63568,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "SADOSKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Communications Director, Sen. Rob Portman (2010-2013); Communications Director, Sen. Kay Bailey Hutchison (2008-2010); Press Secretary, Sen. Mike DeWine (2005-2006)",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "MAN",
+      "general_issue_code_display": "Manufacturing",
+      "description": "Issues related to the semiconductor industry; Issues related to trade; Issues related to manufacturing; Issues related to supply chain; Issues related to implementation of H.R. 4346 - CHIPS and Science Act of 2022 (P.L. 117-167).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57908,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "JERRY",
+            "nickname": "JAY",
+            "middle_name": null,
+            "last_name": "DRISCOLL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68997,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CYNTHIA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63569,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANKLYN",
+            "nickname": null,
+            "middle_name": "E.",
+            "last_name": "STEINBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67897,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MURPHY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57923,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FORBES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58264,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STRUNK",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141500,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ARTHUR",
+            "nickname": null,
+            "middle_name": "DENNIS",
+            "last_name": "SIDNEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57921,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WESLEY",
+            "nickname": null,
+            "middle_name": "RYAN",
+            "last_name": "WELCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142030,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MCLEAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior LA, Senator Cruz (2018-2023); LA, Senator Cruz (2016-2018); Leg Aid, Senator Cruz (2013-2016); Assistant to the CoS and LD, Senator Cruz (2013-2013); SA, Senator DeMint (2012-2012).",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 63568,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "SADOSKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Communications Director, Sen. Rob Portman (2010-2013); Communications Director, Sen. Kay Bailey Hutchison (2008-2010); Press Secretary, Sen. Mike DeWine (2005-2006)",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 24,
+          "name": "Commerce, Dept of (DOC)"
+        },
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "CPI",
+      "general_issue_code_display": "Computer Industry",
+      "description": "Issues related to the semiconductor industry; Issues related to trade; Issues related to manufacturing; Issues related to implementation of H.R. 4346 - CHIPS and Science Act of 2022 (P.L. 117-167).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57908,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "JERRY",
+            "nickname": "JAY",
+            "middle_name": null,
+            "last_name": "DRISCOLL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68997,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CYNTHIA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63569,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANKLYN",
+            "nickname": null,
+            "middle_name": "E.",
+            "last_name": "STEINBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67897,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MURPHY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57923,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FORBES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58264,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STRUNK",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141500,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ARTHUR",
+            "nickname": null,
+            "middle_name": "DENNIS",
+            "last_name": "SIDNEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57921,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WESLEY",
+            "nickname": null,
+            "middle_name": "RYAN",
+            "last_name": "WELCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142030,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MCLEAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior LA, Senator Cruz (2018-2023); LA, Senator Cruz (2016-2018); Leg Aid, Senator Cruz (2013-2016); Assistant to the CoS and LD, Senator Cruz (2013-2013); SA, Senator DeMint (2012-2012).",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 63568,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "SADOSKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Communications Director, Sen. Rob Portman (2010-2013); Communications Director, Sen. Kay Bailey Hutchison (2008-2010); Press Secretary, Sen. Mike DeWine (2005-2006)",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TRD",
+      "general_issue_code_display": "Trade (domestic/foreign)",
+      "description": "Issues related to the semiconductor industry; Issues related to trade; Issues related to manufacturing; Issues related to implementation of H.R. 4346 - CHIPS and Science Act of 2022 (P.L. 117-167).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57908,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "JERRY",
+            "nickname": "JAY",
+            "middle_name": null,
+            "last_name": "DRISCOLL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68997,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CYNTHIA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63569,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANKLYN",
+            "nickname": null,
+            "middle_name": "E.",
+            "last_name": "STEINBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67897,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MURPHY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57923,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FORBES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58264,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STRUNK",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141500,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ARTHUR",
+            "nickname": null,
+            "middle_name": "DENNIS",
+            "last_name": "SIDNEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57921,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WESLEY",
+            "nickname": null,
+            "middle_name": "RYAN",
+            "last_name": "WELCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142030,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MCLEAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior LA, Senator Cruz (2018-2023); LA, Senator Cruz (2016-2018); Leg Aid, Senator Cruz (2013-2016); Assistant to the CoS and LD, Senator Cruz (2013-2013); SA, Senator DeMint (2012-2012).",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 63568,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "SADOSKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Communications Director, Sen. Rob Portman (2010-2013); Communications Director, Sen. Kay Bailey Hutchison (2008-2010); Press Secretary, Sen. Mike DeWine (2005-2006)",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "TAX",
+      "general_issue_code_display": "Taxation/Internal Revenue Code",
+      "description": "Issues related to advanced design tax credit; Issues related to implementation of H.R. 4346 - CHIPS and Science Act of 2022 (P.L. 117-167), Issues related to research and development tax amortization fix.",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57908,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "JERRY",
+            "nickname": "JAY",
+            "middle_name": null,
+            "last_name": "DRISCOLL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68997,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CYNTHIA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63569,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANKLYN",
+            "nickname": null,
+            "middle_name": "E.",
+            "last_name": "STEINBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67897,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MURPHY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57923,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FORBES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58264,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STRUNK",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141500,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ARTHUR",
+            "nickname": null,
+            "middle_name": "DENNIS",
+            "last_name": "SIDNEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57921,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WESLEY",
+            "nickname": null,
+            "middle_name": "RYAN",
+            "last_name": "WELCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142030,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MCLEAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior LA, Senator Cruz (2018-2023); LA, Senator Cruz (2016-2018); Leg Aid, Senator Cruz (2013-2016); Assistant to the CoS and LD, Senator Cruz (2013-2013); SA, Senator DeMint (2012-2012).",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 63568,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "SADOSKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Communications Director, Sen. Rob Portman (2010-2013); Communications Director, Sen. Kay Bailey Hutchison (2008-2010); Press Secretary, Sen. Mike DeWine (2005-2006)",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    },
+    {
+      "general_issue_code": "DEF",
+      "general_issue_code_display": "Defense",
+      "description": "Issues related to the semiconductor industry in the FY 2024 National Defense Authorization Act; Issues related to implementation of H.R. 4346 - CHIPS and Science Act of 2022 (P.L. 117-167).",
+      "foreign_entity_issues": "",
+      "lobbyists": [
+        {
+          "lobbyist": {
+            "id": 57908,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "JERRY",
+            "nickname": "JAY",
+            "middle_name": null,
+            "last_name": "DRISCOLL",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 68997,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "CYNTHIA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "BROWN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 63569,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "FRANKLYN",
+            "nickname": null,
+            "middle_name": "E.",
+            "last_name": "STEINBERG",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 67897,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "RICK",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MURPHY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57923,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "FORBES",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 58264,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "STRUNK",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 57921,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "WESLEY",
+            "nickname": null,
+            "middle_name": "RYAN",
+            "last_name": "WELCH",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 141500,
+            "prefix": "mr",
+            "prefix_display": "MR.",
+            "first_name": "ARTHUR",
+            "nickname": null,
+            "middle_name": "DENNIS",
+            "last_name": "SIDNEY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": null,
+          "new": false
+        },
+        {
+          "lobbyist": {
+            "id": 142030,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "SAMANTHA",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "MCLEAN",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Senior LA, Senator Cruz (2018-2023); LA, Senator Cruz (2016-2018); Leg Aid, Senator Cruz (2013-2016); Assistant to the CoS and LD, Senator Cruz (2013-2013); SA, Senator DeMint (2012-2012).",
+          "new": true
+        },
+        {
+          "lobbyist": {
+            "id": 63568,
+            "prefix": null,
+            "prefix_display": null,
+            "first_name": "JEFFREY",
+            "nickname": null,
+            "middle_name": null,
+            "last_name": "SADOSKY",
+            "suffix": null,
+            "suffix_display": null
+          },
+          "covered_position": "Communications Director, Sen. Rob Portman (2010-2013); Communications Director, Sen. Kay Bailey Hutchison (2008-2010); Press Secretary, Sen. Mike DeWine (2005-2006)",
+          "new": true
+        }
+      ],
+      "government_entities": [
+        {
+          "id": 2,
+          "name": "HOUSE OF REPRESENTATIVES"
+        },
+        {
+          "id": 1,
+          "name": "SENATE"
+        }
+      ]
+    }
+  ],
+  "conviction_disclosures": [],
+  "foreign_entities": [],
+  "affiliated_organizations": []
+}

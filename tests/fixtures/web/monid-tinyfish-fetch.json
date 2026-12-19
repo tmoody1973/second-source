@@ -1,0 +1,49 @@
+{
+ "httpStatus": 200,
+ "ms": 9115,
+ "body": {
+  "runId": "01MA1V7RQKS7MR5Y7SQV1EZQP5",
+  "provider": "tinyfish",
+  "endpoint": "/free/fetch",
+  "status": "COMPLETED",
+  "outputSizeBytes": 5203,
+  "providerResponse": {
+   "httpStatus": 200
+  },
+  "price": {
+   "type": "PER_RESULT",
+   "amount": {
+    "value": 0,
+    "currency": "USD"
+   }
+  },
+  "billing": {
+   "reportedCost": {
+    "currency": "USD",
+    "value": 0,
+    "unit": "MICRO_DOLLAR"
+   }
+  },
+  "resultCount": 1,
+  "billedUnits": 1,
+  "createdAt": "2026-12-17T11:12:16.141Z",
+  "completedAt": "2026-12-17T11:12:22.146Z",
+  "output": {
+   "results": [
+    {
+     "url": "https://cryptobriefing.com/anthropic-lobbying-firm-linked-to-rubio/",
+     "final_url": "https://cryptobriefing.com/anthropic-lobbying-firm-linked-to-rubio/",
+     "title": "Anthropic pays $740,000 to lobbying firm linked to Rubio",
+     "description": "Anthropic paid $740,000 to a Rubio-linked lobbying firm and $1.63 million to two Trump-connected firms amid a Pentagon dispute over AI use.",
+     "language": "en",
+     "text": "Federal disclosures show the Claude maker paid two Trump-connected firms $1.63 million to lobby administration offices amid a Pentagon dispute\n\nby \nDiego Almada Lopez\n\nTue 17 Nov 2026 · 11:32 EST\n3 min read\n\nIn AI\n\nShare\n\n\nFollow on Google\n\nAnthropic, the AI company behind the Claude chatbot, has been spending like a company that needs friends in Washington. Federal lobbying disclosures show it paid **$740,000** to Continental Strategy, a firm run in Washington by Secretary of State Marco Rubio’s former Senate chief of staff.\n\nThat firm also counts the daughter of White House Chief of Staff Susie Wiles as a partner. In a city built on relationships, that is about as well connected as a lobbying shop gets.\n\nContinental Strategy is one of two Trump-connected firms on Anthropic’s payroll. The other is Ballard Partners, the firm Wiles previously worked at. Together, the two firms received **$1.63 million** from Anthropic to lobby offices inside the Trump administration, according to the disclosures.\n\n## Who got paid, and for what\n\nThe $740,000 paid to Continental Strategy covers the period through September 2026. Anthropic brought Ballard Partners on board in April 2026.\n\nThat hiring date is worth noticing. It came after disputes broke out between Anthropic and the Pentagon over supply chain risks tied to AI applications.\n\nAccording to the disclosures, Anthropic’s lobbying agenda covers a cluster of national security topics. These include:\n\nAdvertisement\n\nCrypto Briefing Pro Follow the news about what you own. Add your holdings to find related stories in Pro. Create a free account\n\n* AI procurement by the federal government\n* Defense policy and national security applications of AI\n* Acceptable use restrictions governing how AI can be deployed\n\nThat last item is the crux of the friction. Anthropic and the Trump administration, along with the Pentagon, have been at odds over what counts as acceptable use of AI in defense and surveillance settings.\n\n## A lobbying budget that keeps multiplying\n\nThe Rubio- and Wiles-linked contracts sit inside a much larger spending surge. Anthropic’s total federal lobbying spend has climbed sharply over three years.\n\nThe figures from the disclosures:\n\n* **2024:** $720,000\n* **2025:** over $3.1 million\n* **2026 so far:** $8.11 million\n\nThe $1.63 million routed to the two Trump-connected firms represents a meaningful slice of the 2026 total. It also shows where Anthropic thinks the leverage sits: the executive branch, not just Congress.\n\nThat is a tactical choice. Procurement decisions, acceptable use guidance and supply chain risk designations largely come from agencies, not from floor votes. If your problem lives in the Pentagon and the State Department, you hire people who know the hallways there.\n\n## Why the AI industry is lawyering up in Washington\n\nAnthropic is not alone in treating Washington as a growth market for its lobbying budget. AI companies broadly are preparing for regulatory frameworks that have yet to arrive, and AI has become a focal point of legislative scrutiny under the current administration.\n\nWhat makes Anthropic’s situation distinct is the open dispute with defense officials. Most AI firms lobbying today are trying to influence future rules. Anthropic is also trying to resolve a live disagreement about how its technology may be used by the military and in surveillance contexts.\n\n## What this means for Anthropic and its rivals\n\nFor Anthropic, the most immediate question is whether the spending buys a resolution with the Pentagon. The company’s lobbying priorities, especially acceptable use restrictions and procurement, map directly onto its dispute with defense officials.\n\nThere is also a reputational dimension. Anthropic has built its brand around a careful, safety-focused approach to AI. Paying firms tied to the administration’s most powerful insiders is a pragmatic move, but it puts the company squarely in the same influence game as everyone else in Washington.\n\nThe next round of federal lobbying disclosures will show whether Anthropic’s 2026 spending keeps climbing past $8.11 million. Any shift in Pentagon guidance on acceptable use or supply chain risk for AI vendors would indicate whether the effort is working.\n\nAnd the Ballard Partners relationship, which began only in April 2026, will show whether hiring Wiles’ former firm translates into access at the White House level.\n\n**Disclosure:** This article was edited by Diego Almada Lopez. For more information on how we create and review content, see our Editorial Policy.",
+     "author": "Diego Almada Lopez",
+     "published_date": "2026-11-17T16:32:07+00:00",
+     "latency_ms": 159.4548900029622,
+     "format": "markdown"
+    }
+   ],
+   "errors": []
+  }
+ }
+}

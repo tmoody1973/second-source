@@ -1,0 +1,55 @@
+{
+ "note": "Recorded 2026-12-17: exa /search lite, includeDomains coons.senate.gov, through Monid.",
+ "body": {
+  "status": "COMPLETED",
+  "provider": "exa",
+  "endpoint": "/search",
+  "providerResponse": {
+   "httpStatus": 200
+  },
+  "billing": {
+   "reportedCost": {
+    "currency": "USD",
+    "value": 4000,
+    "unit": "MICRO_DOLLAR"
+   }
+  },
+  "output": {
+   "requestId": "ceaed88a1a6e6bcc7904cf36dc8cd21f",
+   "resolvedSearchType": "",
+   "results": [
+    {
+     "id": "https://www.coons.senate.gov/news/press-releases/senators-coons-blackburn-klobuchar-tillis-introduce-bill-to-protect-individuals-voices-and-likenesses-from-ai-generated-replicas/",
+     "title": "Senators Coons, Blackburn, Klobuchar, Tillis introduce bill to protect individuals’ voices and likenesses from AI-generated replicas - Senator Christopher Coons",
+     "url": "https://www.coons.senate.gov/news/press-releases/senators-coons-blackburn-klobuchar-tillis-introduce-bill-to-protect-individuals-voices-and-likenesses-from-ai-generated-replicas/",
+     "publishedDate": "2024-07-31T17:26:00.000Z"
+    },
+    {
+     "id": "https://www.coons.senate.gov/news/press-releases/senators-coons-blackburn-reps-salazar-dean-colleagues-reintroduce-no-fakes-act-to-protect-individuals-and-creators-from-digital-replicas/",
+     "title": "Senators Coons, Blackburn, Reps. Salazar, Dean, colleagues reintroduce NO FAKES Act to protect individuals and creators from digital replicas - Senator Christopher Coons",
+     "url": "https://www.coons.senate.gov/news/press-releases/senators-coons-blackburn-reps-salazar-dean-colleagues-reintroduce-no-fakes-act-to-protect-individuals-and-creators-from-digital-replicas/",
+     "publishedDate": "2025-04-09T19:27:00.000Z"
+    },
+    {
+     "id": "https://www.coons.senate.gov/news/press-releases/senators-coons-blackburn-klobuchar-tillis-announce-draft-of-bill-to-protect-voice-and-likeness-of-actors-singers-performers-and-individuals-from-ai-generated-replicas/",
+     "title": "Senators Coons, Blackburn, Klobuchar, Tillis announce draft of bill to protect voice and likeness of actors, singers, performers, and individuals from AI-generated replicas",
+     "url": "https://www.coons.senate.gov/news/press-releases/senators-coons-blackburn-klobuchar-tillis-announce-draft-of-bill-to-protect-voice-and-likeness-of-actors-singers-performers-and-individuals-from-ai-generated-replicas/",
+     "publishedDate": "2023-10-13T02:31:00.000Z"
+    },
+    {
+     "id": "https://www.coons.senate.gov/news/press-releases/icymi-us-news-publishes-senator-coons-op-ed-on-need-to-pass-no-fakes-act-to-protect-americans-from-ai-deepfakes/",
+     "title": "ICYMI: U.S. News publishes Senator Coons op-ed on need to pass NO FAKES Act to protect Americans from AI deepfakes",
+     "url": "https://www.coons.senate.gov/news/press-releases/icymi-us-news-publishes-senator-coons-op-ed-on-need-to-pass-no-fakes-act-to-protect-americans-from-ai-deepfakes/",
+     "publishedDate": "2024-10-10T17:52:00.000Z"
+    },
+    {
+     "id": "https://www.coons.senate.gov/news/press-releases/icymi-senators-coons-blackburn-klobuchar-tillis-announce-draft-of-bill-to-protect-voice-and-likeness-of-actors-singers-performers-and-individuals-from-ai-generated-replicas/",
+     "title": "ICYMI: Senators Coons, Blackburn, Klobuchar, Tillis announce draft of bill to protect voice and likeness of actors, singers, performers, and individuals from AI-generated replicas - Senator Christopher Coons",
+     "url": "https://www.coons.senate.gov/news/press-releases/icymi-senators-coons-blackburn-klobuchar-tillis-announce-draft-of-bill-to-protect-voice-and-likeness-of-actors-singers-performers-and-individuals-from-ai-generated-replicas/",
+     "publishedDate": "2023-10-13T19:04:00.000Z"
+    }
+   ],
+   "searchTime": 82.9
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{"type":"statements","target":"panel","text":"panel = Panel(\"Invariant LLC Filings\", inv_panel_items)\n"}
+{"type":"statements","target":"panel","text":"inv_panel_items = [lead_inv, checks_inv, card_inv_lightspeed, card_inv_chrobinson, card_inv_sage, card_inv_secureai]\n"}
+{"type":"statement_dropped","name":"lead_inv","reason":"unknown_lead","component":"LeadCard"}
+{"type":"statements","target":"panel","text":"inv_refs = [\"lda:2280fc65-a4cc-4736-9acb-dc61c127742a\", \"lda:f0a54cd9-4daf-468d-89f1-494c1936ee2a\", \"lda:f044035a-7b05-4273-8858-84f372a3ca40\", \"lda:4da58b8c-df89-42ce-b69e-20fcfc1544d0\"]\n"}
+{"type":"statement_dropped","name":"checks_inv","reason":"unknown_lead","component":"CheckSteps"}
+{"type":"statements","target":"panel","text":"step_inv_1 = {id: \"step_inv_1\", question: \"Are these clients retaining multiple firms simultaneously on similar issues?\", state: \"needs_you\", settledBy: \"person\"}\n"}
+{"type":"statements","target":"panel","text":"step_inv_2 = {id: \"step_inv_2\", question: \"Did lobbying activities report actual expenditures or income in subsequent quarterly filings?\", state: \"needs_you\", settledBy: \"person\"}\n"}
+{"type":"statements","target":"panel","text":"card_inv_lightspeed = FilingCard(\"lda:2280fc65-a4cc-4736-9acb-dc61c127742a\", [{label: \"Filing\", value: \"Registration: Lightspeed Management Company, LLC. / Invariant LLC\"}, ls_p1, ls_p2, ls_p3])\n"}
+{"type":"statements","target":"panel","text":"ls_p1 = {label: \"Registration Date\", value: \"2026-03-13\"}\n"}
+{"type":"statements","target":"panel","text":"ls_p2 = {label: \"Client\", value: \"LIGHTSPEED MANAGEMENT COMPANY, LLC. (ID: 71744)\"}\n"}
+{"type":"statements","target":"panel","text":"ls_p3 = {label: \"Issues Description\", value: \"Issues related to artificial intelligence, defense innovation, emerging technologies, and the venture capital sector.\"}\n"}
+{"type":"statements","target":"panel","text":"card_inv_chrobinson = FilingCard(\"lda:f0a54cd9-4daf-468d-89f1-494c1936ee2a\", [{label: \"Filing\", value: \"Registration: C.H. Robinson Worldwide, Inc. / Invariant LLC\"}, chr_p1, chr_p2, chr_p3])\n"}
+{"type":"statements","target":"panel","text":"chr_p1 = {label: \"Registration Date\", value: \"2026-03-26\"}\n"}
+{"type":"statements","target":"panel","text":"chr_p2 = {label: \"Client\", value: \"C.H. ROBINSON WORLDWIDE, INC. (ID: 72010)\"}\n"}
+{"type":"statements","target":"panel","text":"chr_p3 = {label: \"Issues Description\", value: \"Cargo theft; artificial intelligence; global and domestic tax policy; U.S. trade policy; Highway Trust Fund and surface transportation reauthorization; and FMCSA and regulation of property freight brokers.\"}\n"}
+{"type":"statements","target":"panel","text":"card_inv_sage = FilingCard(\"lda:f044035a-7b05-4273-8858-84f372a3ca40\", [{label: \"Filing\", value: \"Registration: SAGE / Invariant LLC\"}, sage_p1, sage_p2, sage_p3])\n"}
+{"type":"statements","target":"panel","text":"sage_p1 = {label: \"Registration Date\", value: \"2026-04-08\"}\n"}
+{"type":"statements","target":"panel","text":"sage_p2 = {label: \"Client\", value: \"SAGE (ID: 72284)\"}\n"}
+{"type":"statements","target":"panel","text":"sage_p3 = {label: \"Issues Description\", value: \"Innovation in the senior living and long-term care sector and the use of artificial intelligence in healthcare.\"}\n"}
+{"type":"done","timings":{"firstStatementsMs":1,"totalMs":2}}

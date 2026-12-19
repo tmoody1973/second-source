@@ -1,0 +1,51 @@
+{
+  "api_version": "1.0",
+  "pagination": {
+    "count": 2,
+    "is_count_exact": true,
+    "page": 1,
+    "pages": 1,
+    "per_page": 100
+  },
+  "results": [
+    {
+      "committee_id": "C00832469",
+      "name": "BUILDING A NATIONAL KNOWLEDGEABLE SECURITY PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [
+        2024,
+        2026
+      ],
+      "candidate_ids": [],
+      "sponsor_candidate_ids": [
+        "S4IN00196"
+      ],
+      "affiliated_committee_name": "BANKS VICTORY FUND"
+    },
+    {
+      "committee_id": "C00412791",
+      "name": "FORWARD TOGETHER PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [
+        2006,
+        2008,
+        2010,
+        2012,
+        2014,
+        2016,
+        2018,
+        2020,
+        2022,
+        2024,
+        2026
+      ],
+      "candidate_ids": [],
+      "sponsor_candidate_ids": [
+        "S6VA00093"
+      ],
+      "affiliated_committee_name": "WARNER"
+    }
+  ]
+}

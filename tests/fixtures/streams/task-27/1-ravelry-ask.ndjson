@@ -1,0 +1,9 @@
+{"type":"activity","atMs":1147,"id":"model:1","step":"model","state":"running"}
+{"type":"activity","atMs":2439,"id":"toolu_01HUonyBX8wp9yaaJPwFE4tG","step":"search_lobbying","state":"running","source":"lda"}
+{"type":"activity","atMs":3184,"id":"toolu_01HUonyBX8wp9yaaJPwFE4tG","step":"search_lobbying","state":"none","source":"lda"}
+{"type":"activity","atMs":3185,"id":"model:1","step":"model","state":"done"}
+{"type":"activity","atMs":3209,"id":"model:2","step":"model","state":"running"}
+{"type":"activity","atMs":4555,"id":"model:2","step":"model","state":"done"}
+{"type":"statements","target":"panel","text":"panel = Panel(\"Ravelry\", [nr], \"Organization\")\n"}
+{"type":"statements","target":"panel","text":"nr = NoRecords(\"Ravelry as an organization that hired a lobbying firm\", \"Lobbying Disclosure Act filings (lda.gov)\")\n"}
+{"type":"done","timings":{"firstStatementsMs":4564,"totalMs":4624}}

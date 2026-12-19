@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Design tokens: docs/design/DESIGN.md. Each token is declared exactly once. */
+:root {
+  --ground: #0E0E0B;
+  --panel: #171712;
+  --bone: #E9E6DC;
+  --mute: #A9A69A;
+  --rule: #4A483F;
+  --dim: #6E6C62;
+  --coral: #F0705A;
+  --on-light: #171712;
+
+  /* shadcn semantic tokens mapped onto the palette. Square corners everywhere. */
+  --radius: 0;
+  --background: var(--ground);
+  --foreground: var(--bone);
+  --card: var(--panel);
+  --card-foreground: var(--bone);
+  --popover: var(--panel);
+  --popover-foreground: var(--bone);
+  --primary: var(--bone);
+  --primary-foreground: var(--on-light);
+  --secondary: var(--panel);
+  --secondary-foreground: var(--bone);
+  --muted: var(--panel);
+  --muted-foreground: var(--mute);
+  --accent: var(--bone);
+  --accent-foreground: var(--on-light);
+  --destructive: var(--coral);
+  --border: var(--bone);
+  --input: var(--bone);
+  --ring: var(--coral);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-bone: var(--bone);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-dim: var(--dim);
+  --color-coral: var(--coral);
+  --color-on-light: var(--on-light);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+}
+
+/* Fonts live here only. static emits them on :root so plain CSS can use var(--font-body). */
+@theme static {
+  --font-display: var(--font-archivo), "Archivo Black", Impact, sans-serif;
+  --font-body: var(--font-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), "Space Mono", ui-monospace, monospace;
+  --font-sans: var(--font-body);
+}
+
+@layer base {
+  * {
+    border-color: var(--bone);
+    outline-color: var(--coral);
+  }
+  body {
+    background: var(--ground);
+    color: var(--bone);
+    font-family: var(--font-body);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+  }
+}
+
+/* React Flow's attribution stays (the xyflow team asks for it), in the brand's colours at 4.5:1 or better. */
+.react-flow .react-flow__attribution {
+  background: var(--panel);
+}
+.react-flow .react-flow__attribution a {
+  color: var(--mute);
+}
+
+/* Map draw-in (Task 24b). A box fades and scales in once, when it mounts; a solid line draws along its path (pathLength 1)
+   from the box that was there first; a dashed line fades in. Fill mode backwards: once done, the element's own opacity (hover
+   dimming) applies again. Boxes already on the map keep their element, so nothing replays on a re-render or a tap. */
+@keyframes map-box-in {
+  from { opacity: 0; transform: scale(0.92); }
+}
+@keyframes map-line-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes map-line-fade {
+  from { opacity: 0; }
+}
+.map-box-in { animation: map-box-in 320ms ease-out backwards; }
+.map-line-draw { stroke-dasharray: 1; animation: map-line-draw 520ms ease-out backwards; }
+.map-line-fade { animation: map-line-fade 320ms ease-out backwards; }
+/* When boxes already drawn move (the end-of-stream re-rank, "+ N more"), they glide to their new place, and the lines and
+   their squares, which jump straight to the new routes, stay hidden until the boxes arrive, then fade back (Task 24b). */
+.react-flow__node { transition: transform 360ms ease-in-out; }
+@keyframes map-settle {
+  from { opacity: 0; }
+}
+.map-settling .react-flow__edge,
+.map-settling .react-flow__edgelabel-renderer { animation: map-settle 240ms ease-out 360ms backwards; }
+/* The walkthrough (Task 32a): each new screen's words fade up once; the map's new column uses map-box-in. */
+@keyframes learn-step-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.learn-step-in { animation: learn-step-in 280ms ease-out backwards; }
+/* The side panel's Expand view (Task 23) fades up over the workspace. */
+@keyframes panel-expand {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.panel-expand-in { animation: panel-expand 200ms ease-out; }
+/* The bill card: a step's detail fades up when the step opens. */
+@keyframes bill-step {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.bill-step-in { animation: bill-step 180ms ease-out; }
+/* Streaming wave: each panel piece fades up once, when it mounts (pieces are keyed by statement name, so a later statement
+   under the same name, or one arriving before it, never replays it); each code line does the same as it prints. */
+@keyframes panel-piece-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.panel-piece { animation: panel-piece-in 260ms ease-out backwards; }
+.code-line-in { animation: map-line-fade 200ms ease-out backwards; }
+/* "Show the code": the piece a hovered or focused line drew. An outline, so nothing moves. */
+[data-code-highlight] { outline: 2px solid var(--coral); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .bill-step-in,
+  .panel-piece,
+  .code-line-in,
+  .panel-expand-in,
+  .learn-step-in,
+  .map-box-in,
+  .map-line-draw,
+  .map-line-fade { animation: none; }
+  .react-flow__node { transition: none; }
+  .map-settling .react-flow__edge,
+  .map-settling .react-flow__edgelabel-renderer { animation: none; }
+}
+
+/* The phone layout as a Tailwind variant (phone-experience Task 4): the same test as PHONE_QUERY in lib/workspace/sheet-snap.ts, so
+   a phone held sideways (48rem or wider, short, touch) gets the same touch sizes as one held upright. */
+@custom-variant phone {
+  @media (width < 48rem) { @slot; }
+  @media (max-height: 500px) and (pointer: coarse) { @slot; }
+}
+
+/* A short screen (a phone held sideways), the same height test as SHORT_QUERY in lib/workspace/sheet-snap.ts. Used by the share box. */
+@custom-variant short {
+  @media (max-height: 500px) { @slot; }
+}
+
+/* A focused control must not stop under a sticky bar (WCAG 2.4.11): the walkthrough's step bar is 69 px tall, so the page keeps
+   5rem clear at the foot when it scrolls a focused control into view. Every width: scroll padding moves no pixel at rest. The
+   walkthrough dialog sets the same on its own scroller. */
+html { scroll-padding-bottom: 5rem; }
+
+/* Phone setup (phone-experience Task 1). Under 48rem (Tailwind's md, in rem like PHONE_QUERY) or a short touch screen (a phone held
+   sideways); desktop is untouched, since the short-screen clause needs pointer: coarse. */
+@media (width < 48rem), (max-height: 500px) and (pointer: coarse) {
+  /* A scroll box with more to the right shows a bone-tinted edge there (the board's table). Two backgrounds, so no content is covered:
+     the edge is fixed to the box, and a panel-coloured cover rides with the content's end and hides the edge once it is reached. */
+  .scroll-hint-x {
+    background:
+      linear-gradient(to left, var(--panel) 30%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to left, color-mix(in srgb, var(--bone) 40%, transparent), transparent) right / 0.875rem 100% no-repeat scroll;
+  }
+  /* No double-tap-to-zoom delay on controls. Pinch zoom stays on (the viewport sets no scale limit). */
+  button, a, input, select, summary, [role="button"] { touch-action: manipulation; }
+  /* The grey flash iOS paints on tap is replaced by an explicit pressed state in the brand's own look. */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a, summary, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  button:active:not(:disabled), a:active, summary:active, [role="button"]:active { opacity: 0.7; }
+  /* The page itself never rubber-bands or pull-to-refreshes; scrollers must not chain into it (Task 2 uses .scroll-contain). */
+  html, body { overscroll-behavior: none; }
+  .scroll-contain { overscroll-behavior: contain; }
+}

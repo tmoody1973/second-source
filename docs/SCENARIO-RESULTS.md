@@ -662,3 +662,7 @@ Also answered on December 14, 2026 ("do recommendation and continue"):
 - **PAC matches:** the near-match card shows the filings behind a suggestion; a person confirms every match (decision 016). Research: `scripts/phase0/out/results-pac.md`.
 
 Nothing from Phase 0 is still open.
+
+## Note, December 17, 2026: measurements on live records
+
+Phase 1's live runs of the demo minute are written up in `docs/PHASE-1-RESULTS.md`. The rerun on December 17 ran against the built app and measured five taps: each map branch finished in 5.0 to 7.8 s (target under 8 s), the first new box took 2.7 to 4.0 s (target under 3 s, met once in four), and each panel finished 7.8 to 27.4 s after its branch (target: within a few seconds). The first answer took 46.0 s. The pass cost $0.91 by the AI Gateway's count, and the app's spend counter charged 75 cents. In the first pass on December 15, a first answer cost $0.2515 (trace cost figures), about 3.8 times the $0.0666 in "Cost of one reply" above, and a panel through the agent cost $0.0397, about 1.7 to 2 times the $0.0198 to $0.0230 a Gemini reply cost there.
