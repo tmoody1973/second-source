@@ -116,6 +116,8 @@ const FIRST_ANSWER_RULES = (p: Person): string[] => [
   MAX_NEW_NODES_RULE,
   ...MAP_RULES,
   ...PANEL_RULES,
+  // Rules 4 and 5 (Task 12 fix round 1): a filing missing from the records read is not a fact about an organization's conduct.
+  'Say only what the records read show, with dates: "no filing in these records names the bill before April 2026", never what an organization did not do, such as "it did not start lobbying this year".',
   "Never write a StatTile, Bars or PeerComparison: only the app writes figures, and one you write is dropped. Say what the filings show in a TextBlock or a FilingCard.",
   p === "broadcast" ? BROADCAST_LEAD_RULE : REPORTER_LEAD_RULE,
   ...(p === "broadcast" ? [BROADCAST_RULE] : []),
