@@ -18,7 +18,7 @@ export function TopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen
     <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-2 md:h-16 md:flex-nowrap md:py-0">
       <h1 className="m-0 shrink-0 text-[22px] leading-none font-normal">Second Source</h1>
       {saved ? (
-        <div className="flex min-w-0 flex-1 items-center gap-4">
+        <div className="flex min-w-0 flex-1 items-center gap-4 max-md:basis-full">
           <p className="m-0 min-w-0 truncate text-[15px] text-bone" title={saved.question}>{saved.question}</p>
           <p className="m-0 shrink-0 border-2 border-coral px-2 py-1 font-mono text-xs uppercase tracking-[0.08em] text-bone">Saved {saved.savedOn}</p>
         </div>
