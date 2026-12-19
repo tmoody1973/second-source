@@ -11,6 +11,7 @@ import { committeeMoney, type CommitteeMoney, type CommitteeMoneyQuery } from "@
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import { resetHttpState } from "@/lib/sources/http";
 import type { StreamEvent } from "@/lib/stream/events";
+import { MAX_SHARE_BYTES } from "@/lib/share/store";
 import { deps, FOUR, recordedEvidence, STATES } from "../money/recorded";
 
 const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
@@ -56,7 +57,7 @@ const pressed = (who: string, investigationId: string, pacAnswer?: "yes" | "no",
 
 const mapTexts = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statements" && e.target === "map" ? [e.text] : []));
 const panelTexts = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statements" && e.target === "panel" ? [e.text] : []));
-const nodeIds = (es: StreamEvent[]) => mapTexts(es).flatMap((t) => { const p = parseStatement(t); return p?.component === "MapNode" ? [stringArg(p.args[0])] : []; });
+const nodeIds = (es: StreamEvent[]) => mapTexts(es).flatMap((t) => { const p = parseStatement(t); const id = p?.component === "MapNode" ? stringArg(p.args[0]) : null; return id === null ? [] : [id]; });
 const links = (es: StreamEvent[]) => mapTexts(es).filter((t) => parseStatement(t)?.component === "MapLink");
 const answerOf = (es: StreamEvent[]) => /\banswer: "(waiting|yes|no)"/.exec(panelTexts(es).join("\n"))?.[1]; // the PAC question's own key
 const confirmOf = (es: StreamEvent[]) => es.find((e) => e.type === "committee_confirm");
@@ -180,6 +181,18 @@ describe("the PAC answer and the committee box", { timeout: 60_000 }, () => {
     expect(queries).toEqual([]);
   });
 
+  it("a member box's panel says where its records are, with nothing read and no model call", async () => {
+    const g = guest();
+    const { id, es } = await first(g);
+    const member = nodeIds(es).find((n) => n.startsWith("member:"))!;
+    queries.length = 0;
+    const r = await run({ kind: "panel", person: "reporter", investigationId: id!, nodeId: member }, depsFor(g));
+    expect(r.es.map((e) => e.type)).toEqual(["statements", "statements", "done"]);
+    expect(panelTexts(r.es)[0]).toContain("their row of the committee board");
+    expect(queries).toEqual([]);
+    expect((await ask({ kind: "panel", person: "reporter", investigationId: id!, nodeId: "member:Z999999" }, depsFor(g))).status).toBe("bad_node");
+  });
+
   it("no string any answer produces holds a banned phrase, in either wording", async () => {
     const g = guest();
     for (const person of ["reporter", "everyone"] as const) {
@@ -208,3 +221,28 @@ describe("the PAC answer and the committee box", { timeout: 60_000 }, () => {
     expect([...keys].filter((k) => /total|combined|sum|overall/i.test(k))).toEqual([]);
   });
 });
+
+// Review Focus 5 and Task 5: a full committee's board must fit a share. Measured on a 24-seat board SCALED UP IN MEMORY from the
+// recorded data: the four recorded members, each copied six times under new bioguide ids, every row kept. Not real records.
+describe("size of a full board (24 seats, scaled up in memory from the recordings)", { timeout: 60_000 }, () => {
+  const scaled = (m: CommitteeMoney): CommitteeMoney => {
+    const members = Array.from({ length: 6 }, (_, k) => m.members.map((x, i) => ({ ...x, bioguide: `Q${String(k * 10 + i).padStart(6, "0")}`, name: `${x.name} ${k + 1}` }))).flat();
+    return { ...m, seats: { ...m.seats, count: members.length }, members };
+  };
+
+  it("draws every box with none capped, and the saved log of a first answer plus a yes fits MAX_SHARE_BYTES with room to spare", async () => {
+    const g = guest();
+    const reads = recordedReads({}, scaled);
+    const a = await first(g, { reads });
+    const b = await pressed(g, a.id!, "yes", { reads });
+    for (const r of [a, b]) {
+      expect(r.es.some((e) => e.type === "error" || e.type === "node_capped")).toBe(false);
+    }
+    expect(nodeIds(b.es).filter((n) => n.startsWith("member:")).length).toBeGreaterThan(4);
+    const kept = (es: StreamEvent[]) => es.filter((e) => e.type !== "done");
+    const bytes = Buffer.byteLength(JSON.stringify([kept(a.es), kept(b.es)]), "utf8");
+    console.info(`committee board size: 24 seats scaled up in memory, first answer + yes = ${bytes} bytes of ${MAX_SHARE_BYTES}`);
+    expect(bytes).toBeLessThan(MAX_SHARE_BYTES / 2);
+  });
+});
+

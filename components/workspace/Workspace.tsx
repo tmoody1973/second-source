@@ -15,7 +15,7 @@ import { plainFor } from "@/lib/openui/persons-core";
 import { WordingProvider } from "@/lib/plain/wording-context";
 import { recordUrl } from "@/lib/map/record-url";
 import { RecordProvider, type RecordLookup } from "@/lib/records/record-context";
-import { TYPED_NODE_ID } from "@/lib/ask/body";
+import { BRANCH_NODE_ID } from "@/lib/ask/body";
 import { mapCounts, mapStreaming, nodeLabel, type InvestigationState, type PanelWait } from "@/lib/workspace/investigation";
 import { toolsFor, type WebCaps } from "@/lib/workspace/tool-provider";
 import { outsideFilingsLang } from "@/lib/web/lang";
@@ -31,6 +31,7 @@ import { dialOverrides, OPEN_DIALS, type Dials } from "@/lib/panel/dials";
 import type { PanelRows } from "@/lib/stream/events";
 import { CODE_DRAWER_ID, CodeDrawer } from "./CodeDrawer";
 import { HeldProvider, heldPieces } from "@/lib/workspace/held";
+import { BoardSessionProvider } from "@/components/evidence/CommitteeBoard";
 import { liveStatus } from "@/lib/workspace/live-status";
 import { BillScopeLine, FamilyLine, MapStatus, PanelNotices } from "./Notices";
 import { PanelChromeProvider } from "./panel-chrome";
@@ -189,7 +190,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const busy = inv.pending.tap + inv.pending.panel > 0;
   const box = nodeLabel(inv.map, inv.selectedNodeId);
   const subject = box ?? "this question";
-  const canGoDeeper = !saved && inv.selectedNodeId !== null && TYPED_NODE_ID.test(inv.selectedNodeId);
+  const canGoDeeper = !saved && inv.selectedNodeId !== null && BRANCH_NODE_ID.test(inv.selectedNodeId);
   const notSaved = saved ? nodeLabel(inv.map, replayed.notSaved) ?? replayed.notSaved : null;
   // Code-written Lang, drawn by the same Renderer and library as the panel; broadcast has no buttons, so no web section.
   // Everyone (Task 31): plain words on the map and in a panel built for Everyone; "Show official wording" turns them off.
@@ -230,6 +231,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const away = expanded || walking;
   // A question that names an act or a topic is resolved to real bills first, and the person picks one (no model call).
   const acts = useActPick(inv.ask);
+  // The committee board's PAC question (decision 063): answered live; a saved copy shows the answer in words for its reader.
+  const board = useMemo(() => (saved ? { saved: true } : { onPacAnswer: live.answerPac }), [saved, live.answerPac]);
 
   return (
     <RecordProvider value={records}>
@@ -340,7 +343,9 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                     ) : null}
                     <PanelChromeProvider value={chrome}>
                       <HeldProvider value={held}>
-                        <Renderer key={inv.panelPerson} response={response} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
+                        <BoardSessionProvider value={board}>
+                          <Renderer key={inv.panelPerson} response={response} library={libraryFor(inv.panelPerson)} isStreaming={inv.pending.panel > 0} onError={onError} />
+                        </BoardSessionProvider>
                       </HeldProvider>
                     </PanelChromeProvider>
                     {outsideView && !outsideInPanel ? <div className="border-t border-rule px-6 py-6">{outsideView}</div> : null}

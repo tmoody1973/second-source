@@ -1,0 +1,55 @@
+// The committee board streams the workspace tests and the tap e2e serve (tests/fixtures/streams/committee-*.ndjson): the server's
+// own output, from the real request path on the recordings (tests/unit/money/recorded.ts), with no model. This test keeps each file
+// equal to what the server sends (WRITE_FIXTURES=1 rewrites them). Only `done`'s timings are fixed at 0: they are clock readings.
+import { readFileSync, writeFileSync } from "node:fs";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { ask, type AskDeps } from "@/lib/ask/run";
+import type { AskBody } from "@/lib/ask/body";
+import { committeeMoney } from "@/lib/money/committee-money";
+import { resetHttpState } from "@/lib/sources/http";
+import type { StreamEvent } from "@/lib/stream/events";
+import { deps, FOUR, recordedEvidence } from "../money/recorded";
+
+export const COMMITTEE_QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
+const GUEST = "8d3f2e51-4c6b-4a7f-9e0d-1b2c3d4e5f60";
+
+let db: Db;
+beforeAll(async () => {
+  vi.stubEnv("FEC_API_KEY", "test-key-not-real");
+  vi.stubEnv("LDA_API_KEY", "test-key-not-real");
+  db = await createTestDb();
+}, 240_000);
+
+const throwing = () => { throw new Error("no model call"); };
+const depsFor = (): AskDeps => ({
+  db, who: { kind: "guest", id: GUEST }, session: throwing, panelSession: throwing, repair: throwing, signal: new AbortController().signal,
+  committeeReads: {
+    money: async (q) => (resetHttpState(), committeeMoney({ ...q, since: "2025-01-01" }, deps(FOUR))),
+    evidence: (co) => recordedEvidence(co),
+  },
+});
+
+async function run(body: AskBody): Promise<{ id: string; text: string }> {
+  const start = await ask(body, depsFor());
+  if (start.status !== "ok" || start.investigationId === null) throw new Error("no investigation");
+  const es: StreamEvent[] = [];
+  for await (const e of start.events) es.push(e.type === "done" ? { type: "done", timings: { firstStatementsMs: 0, totalMs: 0 } } : e);
+  return { id: start.investigationId, text: es.map((e) => JSON.stringify(e)).join("\n") + "\n" };
+}
+
+const guard = (name: string, text: string) => {
+  const path = `tests/fixtures/streams/${name}.ndjson`;
+  if (process.env.WRITE_FIXTURES === "1") writeFileSync(path, text);
+  expect(readFileSync(path, "utf8")).toBe(text);
+};
+
+describe("the committee board stream fixtures", { timeout: 60_000 }, () => {
+  it("are the server's own first answer, and its answers to yes and no on the committee box", async () => {
+    const first = await run({ kind: "first_answer", person: "reporter", question: COMMITTEE_QUESTION });
+    guard("committee-first-ssbk", first.text);
+    const press = (pacAnswer: "yes" | "no") => run({ kind: "panel", person: "reporter", investigationId: first.id, nodeId: "committee:SSBK", pacAnswer });
+    guard("committee-yes-ssbk", (await press("yes")).text);
+    guard("committee-no-ssbk", (await press("no")).text);
+  });
+});

@@ -36,6 +36,16 @@ const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.n
 const done = (t0: number, first: number | null): StreamEvent => ({ type: "done", timings: { firstStatementsMs: first, totalMs: Math.round(performance.now() - t0) } });
 const app = (target: "map" | "panel", text: string): StreamEvent => ({ type: "statements", target, text, by: "app" });
 
+/** A member box's panel (decision 063): the member card is built from a bill's record, and a committee map has no bill, so the
+ *  panel says where this member's records are: their row on the committee board. Written by the app; nothing is read. */
+const MEMBER = "This member's gifts on file are in their row of the committee board. Press the committee box on the map to open the board.";
+async function* memberPanel(): AsyncGenerator<StreamEvent> {
+  const t0 = performance.now();
+  yield app("panel", `t = TextBlock(${literal(MEMBER)})\n`);
+  yield app("panel", `panel = Panel("Committee member", [t], "Committee")\n`);
+  yield done(t0, 0);
+}
+
 /** The first day of the current Congress's first (odd) year: the earliest gift the board reads. */
 export const boardSince = (d: Date): string => `${d.getUTCFullYear() - (d.getUTCFullYear() % 2 === 0 ? 1 : 0)}-01-01`;
 
@@ -130,8 +140,9 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
     return { status: "ok", investigationId: id, events: boardStream({ scope, answer: null, person: body.person, title: question }, deps, id, known) };
   }
   const node = body.nodeId ?? "";
-  if (!node.startsWith("committee:")) return null;
+  if (!node.startsWith("committee:") && !node.startsWith("member:")) return null;
   if (!known.includes(node)) return { status: "bad_node" };
+  if (node.startsWith("member:")) return { status: "ok", investigationId: body.investigationId as string, events: memberPanel() };
   const id = body.investigationId as string; // parseBody requires one for a panel, and ask() has checked it is this owner's
   const code = node.slice("committee:".length);
   const title = committeeName(code) ?? code;

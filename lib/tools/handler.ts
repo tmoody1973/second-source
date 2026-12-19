@@ -7,7 +7,7 @@ import { getFilingTool, type ToolSources } from "@/lib/agent/tools";
 import { getLeadTool, getLinks } from "@/lib/agent/lead-tools";
 import { json } from "@/lib/ask/handler";
 import { existingNodes } from "@/lib/ask/persist";
-import { TYPED_NODE_ID } from "@/lib/ask/body";
+import { BRANCH_NODE_ID } from "@/lib/ask/body";
 import { checksFor } from "@/lib/checks";
 import type { CheckContext, Lead } from "@/lib/checks/types";
 import type { Db } from "@/lib/db/client";
@@ -50,7 +50,7 @@ const NOT_YOURS = "This lead was not raised in an investigation you own, so its 
 const ok = (body: unknown, c: Ctx) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...c.cookie } });
 
 const id = z.guid(); // lead ids are uuids (lib/leads/raise.ts)
-const nodeIdArg = z.string().max(200).regex(TYPED_NODE_ID);
+const nodeIdArg = z.string().max(200).regex(BRANCH_NODE_ID); // the filed lobbying boxes; a committee or member box has no tools
 const recordRefArg = z.string().max(200).refine(isRecordRef, { message: "not a record ref" });
 
 const oneBox = (a: { nodeId?: string; leadId?: string }) => (a.nodeId === undefined) !== (a.leadId === undefined);

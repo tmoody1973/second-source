@@ -2,7 +2,8 @@
 // The workspace's one hook: asks, taps, switches the person, retries a source. Each request streams NDJSON events
 // (lib/stream/events.ts) into the pure state in ./investigation.ts. There is no transcript: only the map and the panel.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TYPED_NODE_ID } from "@/lib/ask/body";
+import { BRANCH_NODE_ID, TYPED_NODE_ID } from "@/lib/ask/body";
+import type { PacAnswerEvent } from "@/components/evidence/committee-board/PacQuestion";
 import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
 import { replay, type Segment } from "@/lib/share/replay";
@@ -57,6 +58,10 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
   const drawing = useRef<Drawing>(noDrawing); // boxes unfinished streams drew, and a click waiting on one (Task 20b fix round 1)
   const streamSeq = useRef(0);
   const sendHeld = useRef<(nodeId: string) => void>(() => undefined);
+  const pacAnswers = useRef<InvestigationState["pacAnswers"]>({}); // the board's PAC answers, sent with each committee box press
+  useEffect(() => {
+    pacAnswers.current = { ...pacAnswers.current, ...state.pacAnswers };
+  }, [state.pacAnswers]);
 
   const run = useCallback(async (spec: Spec, controller = new AbortController()) => {
     const mine = epoch.current;
@@ -138,7 +143,10 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       setState((s) => startPanel(s, person));
       const controller = new AbortController();
       panelAbort.current = controller;
-      void run({ kind: "panel", url: "/api/ask", body: { kind: "panel", person, investigationId, nodeId } }, controller);
+      // A committee box's board is built with the PAC answer already given, so the person is never asked twice (decision 063).
+      const pacAnswer = nodeId.startsWith("committee:") ? pacAnswers.current[nodeId.slice("committee:".length)] : undefined;
+      const body = { kind: "panel", person, investigationId, nodeId, ...(pacAnswer ? { pacAnswer } : {}) };
+      void run({ kind: "panel", url: "/api/ask", body }, controller);
     },
     [run],
   );
@@ -150,6 +158,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       controllers.current.forEach((c) => c.abort());
       retries.current.clear();
       drawing.current = noDrawing; // the old investigation's streams and any held click go with it
+      pacAnswers.current = {}; // answers belong to the investigation they were given in
       const person = live.current.person;
       live.current = { investigationId: null, person, selectedNodeId: null, question };
       setQuestion(question);
@@ -171,7 +180,8 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       if (investigationId === null) return;
       select(nodeId);
       requestPanel(nodeId, investigationId, person);
-      void run({ kind: "tap", url: "/api/tap", body: { person, investigationId, nodeId } });
+      // A committee box opens its board and a member box its panel: neither draws a branch, so neither calls the model (/api/tap).
+      if (BRANCH_NODE_ID.test(nodeId)) void run({ kind: "tap", url: "/api/tap", body: { person, investigationId, nodeId } });
     },
     [requestPanel, run, select],
   );
@@ -221,6 +231,19 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     [ask, requestPanel, run],
   );
 
+  /** The person's yes or no to a committee board's PAC question: the board is built again with it, from records, no model. */
+  const answerPac = useCallback(
+    (e: PacAnswerEvent) => {
+      const { investigationId, person } = live.current;
+      if (investigationId === null) return;
+      const nodeId = `committee:${e.committeeCode}`;
+      pacAnswers.current = { ...pacAnswers.current, [e.committeeCode]: e.answer };
+      select(nodeId);
+      requestPanel(nodeId, investigationId, person);
+    },
+    [requestPanel, select],
+  );
+
   /** A bill card read again (its Try again, when lda.gov was too busy): the new card statement replaces the old under the same
    * name, written in code by /api/bills/card; no model call. Resolves to null when drawn, else what to say. A panel opened
    * meanwhile keeps its own card. */
@@ -246,6 +269,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     retries.current.clear();
     drawing.current = noDrawing;
     const s = replay(segments);
+    pacAnswers.current = s.pacAnswers; // the answers kept in the saved log
     live.current = { investigationId, person: s.person, selectedNodeId: s.selectedNodeId, question };
     setQuestion(question);
     setState({ ...s, investigationId });
@@ -274,5 +298,5 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     };
   }, [restore, resume]);
 
-  return { ...state, question, ask, tap, setPerson, retry, refetchCard };
+  return { ...state, question, ask, tap, setPerson, retry, refetchCard, answerPac };
 }
