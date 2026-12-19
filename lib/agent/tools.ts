@@ -23,8 +23,9 @@ export type ToolSources = {
   getReceipts: (q: { committeeIds: readonly string[]; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
 };
 /** `busyKeepMs`: how long a list lda.gov was too busy to finish is served from the cache; 0 reads it again (the card's Try again).
- *  `budgetMs`: how long a bill search may take before it answers with what it has read so far (the agent's, decision 040). */
-export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number; budgetMs?: number };
+ *  `budgetMs`: how long a bill search may take before it answers with what it has read so far (the agent's, decision 040).
+ *  `onRead`: hears how many of the bill's filings a bill search has read so far, each time it saves them (Task 12). */
+export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number; budgetMs?: number; onRead?: (filings: number) => void };
 
 export type CouldNotCheckResult = { status: "could_not_check"; source: SourceName; reason: string; retryAfterSec?: number };
 export type ToolResult<T> =
@@ -177,7 +178,11 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
     const byTitle: (SourceResult<LdaFiling> | null)[] = [];
     // After each group of searches, what is read so far is saved with the read's marker: a caller whose time is up serves it
     // (decision 040). Amendments are not looked up for it; one that names the bill already replaces its report.
-    const sofar = () => progress(applyAmendments([...keptOf([...byNumber, ...byTitle]).values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc));
+    const sofar = async () => {
+      const rows = applyAmendments([...keptOf([...byNumber, ...byTitle]).values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc);
+      d.onRead?.(rows.length);
+      await progress(rows);
+    };
     for (const year of years) {
       byNumber.push(...(await send(asQueries(numbers, year))));
       await sofar();

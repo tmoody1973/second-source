@@ -14,8 +14,10 @@ export default defineTool({
     client_id: z.number().int().optional(),
     registrant_id: z.number().int().optional(),
   }),
-  async execute(input) {
-    const [{ searchAndHunt }, { toolDeps }] = await Promise.all([import("../../lib/agent/lead-tools"), import("../lib/deps")]);
-    return searchAndHunt(input, toolDeps());
+  // An async generator (eve: "Stream preliminary tool results"): lda.gov's waits and the filings read so far go out as
+  // call.progress while it runs (Task 12); only the last yield, the search's result, reaches the model.
+  async *execute(input) {
+    const [{ searchWithProgress }, { toolDeps }] = await Promise.all([import("../../lib/agent/progress"), import("../lib/deps")]);
+    yield* searchWithProgress(input, toolDeps());
   },
 });

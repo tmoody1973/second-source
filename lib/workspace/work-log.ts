@@ -45,7 +45,8 @@ function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
   const next: Entry = {
     id, step, state,
     ...(source ? { source } : {}),
-    ...(count !== undefined ? { count } : {}),
+    // A running search's count is the filings read so far (Task 12): an update without one, such as a wait, keeps the last.
+    ...((count ?? (state === "running" ? was?.count : undefined)) !== undefined ? { count: count ?? was?.count } : {}),
     ...((detail ?? was?.detail) ? { detail: detail ?? was?.detail } : {}),
     ...(truncated ? { truncated } : {}),
     ...(busy ? { busy } : {}),
@@ -160,6 +161,8 @@ const CAUSE_WORDS: Record<NonNullable<Activity["cause"]>, string> = {
 };
 const causeOf = (x: Entry): string => (x.cause ? ` · ${CAUSE_WORDS[x.cause]}` : x.busy ? " · lda.gov was busy, none read" : x.truncated ? " · the list was cut short" : "");
 const isSearch = (x: Entry) => x.step === "search_lobbying" || x.step === "count_bill";
+/** A running search's filings read so far, as its progress reported them (Task 12): a count, never an estimate. */
+const soFar = (x: Entry): string => (x.step === "search_lobbying" && x.count !== undefined ? ` · ${plural(x.count, "filing", "filings")} read so far` : "");
 
 function entryRow(x: Entry, now: number): WorkRow {
   const [running, done, thing] = words(x);
@@ -167,7 +170,7 @@ function entryRow(x: Entry, now: number): WorkRow {
   const empty = x.state === "done" && x.count === 0 && isSearch(x);
   const state: RowState = empty ? (x.busy || x.truncated ? "could_not_check" : "none") : x.state;
   const label =
-    state === "running" ? `${running}${where(x)}${x.waitSec !== undefined ? ` · lda.gov asked us to wait ${x.waitSec} s` : x.limited ? " · lda.gov is limiting requests" : ""}`
+    state === "running" ? `${running}${where(x)}${soFar(x)}${x.waitSec !== undefined ? ` · lda.gov asked us to wait ${x.waitSec} s` : x.limited ? " · lda.gov is limiting requests" : ""}`
     : state === "done" ? `${done}${covered(x)}${where(x)}${countWords(x)}`
     : state === "none" ? `${done}${where(x)} · no records found`
     : state === "could_not_check" ? `Could not check ${thing}${where(x)}${causeOf(x)}`

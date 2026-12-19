@@ -507,3 +507,16 @@ describe("a bill search with a time budget", () => {
     expect(out.busy).toBeUndefined();
   });
 });
+
+// Task 12, step 3: the agent's search says how many of the bill's filings it has read each time it saves them, so the working
+// view can show a real count while it runs.
+describe("a bill search's count while it runs", () => {
+  it("tells onRead the bill's filings read so far after each group of searches, ending at the whole count", async () => {
+    const { deps } = fakeLda([OLD, NOW_DOT, NOW_SPACE]);
+    const heard: number[] = [];
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, { ...deps, onRead: (n) => heard.push(n) });
+    expect(heard.length).toBeGreaterThan(0);
+    expect(heard.at(-1)).toBe(r.status === "ok" ? r.records.length : -1);
+    expect(heard.every((n, i) => i === 0 || n >= (heard[i - 1] as number))).toBe(true);
+  });
+});

@@ -258,3 +258,25 @@ describe("the bill card the server streams first (streaming wave)", () => {
   });
 });
 
+
+// Task 12, steps 2 and 3: the search step says lda.gov's wait and the filings read so far while it runs, not only after.
+describe("a lobbying search while it runs", () => {
+  it("a gated search's row carries the wait while running, then the count read so far; a wait-only update keeps the count", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "running", { source: "lda" }), 1800],
+      [act("c1", "search_lobbying", "running", { source: "lda", waitSec: 38 }), 3000],
+      [act("c1", "search_lobbying", "running", { source: "lda", count: 75, waitSec: 38 }), 9000],
+    ]);
+    expect(rows(l, 10_000)[0]).toBe("running | Searching lobbying filings · Senate LDA · 75 filings read so far · lda.gov asked us to wait 38 s | 8.2 s");
+    const later = workEvent(l, act("c1", "search_lobbying", "running", { source: "lda", limited: true }), 9500);
+    expect(rows(later, 10_000)[0]).toMatch(/· 75 filings read so far · lda\.gov asked us to wait 38 s/);
+  });
+
+  it("once done, the row says what the search returned, not the running count", () => {
+    const l = feed([
+      [act("c1", "search_lobbying", "running", { source: "lda", count: 75 }), 1800],
+      [act("c1", "search_lobbying", "done", { source: "lda", count: 237, busy: true }), 27_300],
+    ]);
+    expect(rows(l)[0]).toBe("done | Searched lobbying filings · Senate LDA · 237 read; lda.gov was busy, the rest not read | 25.5 s");
+  });
+});

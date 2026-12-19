@@ -126,3 +126,27 @@ describe("activityTracker", () => {
     expect(run(ev("content.delta", { partId: "a", kind: "reasoning", delta: "I think" }), ev("content.delta", { partId: "b", kind: "text", delta: "root" }))).toEqual([]);
   });
 });
+
+// Task 12, steps 2 and 3: a search's progress snapshots (lib/agent/progress.ts) keep its row running with the filings read so
+// far and lda.gov's wait, only when each part has its shape.
+describe("a lobbying search while it runs", () => {
+  const progress = (callId: string, output: unknown) => ev("call.progress", { callId, output });
+  it("a wait lda.gov asked for, and the filings read so far, ride on the running row", () => {
+    const out = run(req("c1", "search_lobbying"), progress("c1", { status: "progress", wait: { asked: true, waitSec: 38 } }), progress("c1", { status: "progress", read: 75, wait: { asked: true, waitSec: 38 } }));
+    expect(out.slice(1)).toEqual([
+      { id: "c1", step: "search_lobbying", state: "running", source: "lda", waitSec: 38 },
+      { id: "c1", step: "search_lobbying", state: "running", source: "lda", count: 75, waitSec: 38 },
+    ]);
+  });
+
+  it("a limit with no number says no number", () => {
+    expect(run(req("c1", "search_lobbying"), progress("c1", { status: "progress", wait: { asked: false } })).at(-1)).toEqual({ id: "c1", step: "search_lobbying", state: "running", source: "lda", limited: true });
+  });
+
+  it("nothing for a snapshot out of shape, another tool's, or a call it never saw", () => {
+    expect(run(req("c1", "search_lobbying"), progress("c1", { status: "progress", read: -1, wait: { asked: true, waitSec: "38" } }))).toHaveLength(1);
+    expect(run(req("c1", "search_lobbying"), progress("c1", { status: "ok", read: 3 }))).toHaveLength(1);
+    expect(run(req("c2", "get_filing"), progress("c2", { status: "progress", read: 3 }))).toHaveLength(1);
+    expect(run(progress("c9", { status: "progress", read: 3 }))).toEqual([]);
+  });
+});

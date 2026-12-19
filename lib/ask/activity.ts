@@ -69,6 +69,11 @@ export function activityTracker(): (e: Ev) => Activity[] {
       calls.set(String(d.callId), { step, detail });
       return [tidy({ id: String(d.callId), step, state: "running", source: SOURCE[step], detail })];
     }
+    if (e.type === "call.progress") {
+      const call = calls.get(String(d.callId));
+      const now = call?.step === "search_lobbying" ? progressOf(d.output) : null;
+      return now ? [tidy({ id: String(d.callId), step: "search_lobbying", state: "running", source: "lda", ...now })] : [];
+    }
     if (e.type === "call.settled") {
       const id = String(d.callId);
       const call = calls.get(id);
@@ -89,6 +94,16 @@ export function activityTracker(): (e: Ev) => Activity[] {
     }
     return [];
   };
+}
+
+/** A search's progress snapshot (lib/agent/progress.ts) as a running row's facts: the filings read so far and lda.gov's wait, each
+ *  only when it has its shape; null when neither does. */
+function progressOf(o: unknown): Pick<Activity, "count" | "waitSec" | "limited"> | null {
+  const p = o as { status?: unknown; read?: unknown; wait?: { asked?: unknown; waitSec?: unknown } } | null;
+  if (p?.status !== "progress") return null;
+  const wait = p.wait?.asked === true && isCount(p.wait.waitSec) && p.wait.waitSec > 0 ? { waitSec: p.wait.waitSec } : p.wait?.asked === false ? { limited: true as const } : {};
+  const out = { ...(isCount(p.read) ? { count: p.read } : {}), ...wait };
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 /** A ranked bill search's clients as map ids, and how many clients there were; nothing unless every part has its shape. With them,
