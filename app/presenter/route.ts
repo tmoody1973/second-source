@@ -5,7 +5,7 @@ import { presenterCookie } from "@/lib/limits/guest";
 
 const page = (note: string): Response =>
   new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Presenter · Second Source</title>
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Presenter · Second Source</title>
 <style>body{background:#0E0E0B;color:#E9E6DC;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}
 form{display:flex;flex-direction:column;gap:12px;border:2px solid #E9E6DC;padding:32px;background:#171712;min-width:320px}
 input,button{font:inherit;min-height:44px;border:2px solid #E9E6DC;border-radius:0;background:#171712;color:#E9E6DC;padding:0 12px}

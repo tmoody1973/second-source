@@ -71,6 +71,15 @@ describe("form controls are 16 px or larger below 768 px", () => {
   it("the presenter page sets 16 px on its input at phone width", () => {
     expect(src("app/presenter/route.ts")).toMatch(/max-width:\s*767px\)\s*\{\s*input\s*\{\s*font-size:\s*16px/);
   });
+  it("the presenter page's GET HTML has a viewport meta (without it iOS lays out at 980 px and the 16 px rule never matches)", async () => {
+    const html = await (await import("@/app/presenter/route")).GET().text();
+    expect(html).toMatch(/<meta name="viewport" content="[^"]*width=device-width/);
+    expect(html).not.toMatch(/maximum-scale|user-scalable/);
+  });
+  it("any route handler that returns raw HTML with an input also carries a viewport meta", () => {
+    const out = execSync(`rg -l "<input" app --glob "**/route.ts"`, { encoding: "utf8" });
+    for (const f of out.split("\n").filter(Boolean)) expect(src(f), f).toContain('<meta name="viewport"');
+  });
   it("every file with a text control is on the list (checkbox, radio and range excluded)", () => {
     const out = execSync(`rg -l -e "<input" -e "<select" -e "<textarea" components app`, { encoding: "utf8" });
     const withText = out.split("\n").filter(Boolean).filter((f) => {
