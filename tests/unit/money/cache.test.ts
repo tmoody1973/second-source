@@ -142,10 +142,17 @@ describe("a company resolved by its spellings (decision 066)", { timeout: 60_000
 
   it("the one-build token a live resolver read leaves is taken once only, even by two requests at the same moment", async () => {
     const id = "0b9c8d7e-6f5a-4b3c-8d2e-1f0a9b8c7d6e";
-    expect(await takePrepaid(db, id)).toBe(false);
+    expect(await takePrepaid(db, id, "2026-12-18")).toBe(false);
     await putPrepaid(db, id, "2026-12-18", AT);
-    const both = await Promise.all([takePrepaid(db, id), takePrepaid(db, id)]);
+    const both = await Promise.all([takePrepaid(db, id, "2026-12-18"), takePrepaid(db, id, "2026-12-18")]);
     expect(both.filter(Boolean)).toHaveLength(1);
-    expect(await takePrepaid(db, id)).toBe(false);
+    expect(await takePrepaid(db, id, "2026-12-18")).toBe(false);
+  });
+
+  it("a token is good only on the day its read was made: a later day's build pays its own slot", async () => {
+    const id = "1c9c8d7e-6f5a-4b3c-8d2e-1f0a9b8c7d6e";
+    await putPrepaid(db, id, "2026-12-18", AT);
+    expect(await takePrepaid(db, id, "2026-12-19")).toBe(false);
+    expect(await takePrepaid(db, id, "2026-12-18")).toBe(true);
   });
 });

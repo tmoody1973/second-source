@@ -105,8 +105,9 @@ export async function putPrepaid(db: Db, investigationId: string, day: string, a
   await db.insert(committeeBoardCache).values(row).onConflictDoNothing();
 }
 
-/** Takes the investigation's token if it has one: one delete, so two requests at once can never both take it. */
-export async function takePrepaid(db: Db, investigationId: string): Promise<boolean> {
-  const gone = await db.delete(committeeBoardCache).where(and(eq(committeeBoardCache.committeeCode, PREPAID), eq(committeeBoardCache.companySlug, investigationId))).returning({ day: committeeBoardCache.day });
+/** Takes the investigation's token for `day` if it has one: one delete, so two requests at once can never both take it. A token
+ *  from another day is never taken: that day's read is not this build's. */
+export async function takePrepaid(db: Db, investigationId: string, day: string): Promise<boolean> {
+  const gone = await db.delete(committeeBoardCache).where(and(eq(committeeBoardCache.committeeCode, PREPAID), eq(committeeBoardCache.companySlug, investigationId), eq(committeeBoardCache.day, day))).returning({ day: committeeBoardCache.day });
   return gone.length > 0;
 }
