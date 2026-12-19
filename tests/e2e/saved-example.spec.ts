@@ -10,6 +10,8 @@ test("phone width: the saved bar's badge and question stay inside the screen", a
   await page.setViewportSize({ width: 390, height: 844 });
   const res = await page.goto(`/s/${SHARE_ID}`);
   test.skip(res?.status() === 404, "the example's share row is not in this database");
+  // The phone's compact bar (phone plan Task 3) replaces the server's wide bar on the render after the page loads: measure that one.
+  await expect(page.getByRole("banner").getByRole("button", { name: "Menu" })).toBeVisible();
   const badge = page.getByText(/^Saved /, { exact: false }).first();
   await expect(badge).toBeVisible();
   const box = await badge.boundingBox();

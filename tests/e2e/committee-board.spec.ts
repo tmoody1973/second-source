@@ -17,7 +17,10 @@ async function openBoard(page: Page, phone = false) {
     r.fulfill({ status: 200, contentType: "application/x-ndjson; charset=utf-8", headers: { "x-investigation-id": "3f0c9a52-6d1e-4b8a-9c2f-5e7d1a0b4c63" }, body: STREAM }),
   );
   await page.goto("/");
+  // On a phone the person switch is in the top bar's Menu (phone plan Task 3).
+  if (phone) await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
   await page.getByRole("combobox", { name: "Viewing as" }).selectOption("reporter"); // the stream carries the detailed wording
+  if (phone) await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
   await page.getByRole("textbox", { name: /Ask a question/ }).fill(QUESTION);
   await page.keyboard.press("Enter");
   if (phone) {
