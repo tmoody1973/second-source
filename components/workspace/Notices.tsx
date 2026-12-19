@@ -100,11 +100,12 @@ const STATUS = "m-0 flex flex-wrap gap-x-3 text-[13px] text-mute";
 /**
  * `shown`: how many nodes the canvas draws (it folds some away); the line then says "N of M shown", never more than the screen.
  * `fold` (phones, phone plan Task 3): the count and any gap stay in view; a Details button opens the method text in place, word for
- * word, so the map keeps its room. Every word is one press away; none is dropped or reworded.
+ * word, so the map keeps its room. Every word is one press away; none is dropped or reworded. `action` (folded only): the map's own
+ * button (Walk me through this), set beside Details so the two share one row.
  */
-export function MapStatus({ map, notices, shown = null, fold = false }: { map: string; notices: readonly Notice[]; shown?: number | null; fold?: boolean }) {
+export function MapStatus({ map, notices, shown = null, fold = false, action = null }: { map: string; notices: readonly Notice[]; shown?: number | null; fold?: boolean; action?: ReactNode }) {
   const parts = statusParts(map, notices, shown, usePlain());
-  if (fold) return <FoldedStatus parts={parts} />;
+  if (fold) return <FoldedStatus parts={parts} action={action} />;
   return (
     <p role="status" className={STATUS}>
       {parts.map((part, i) => <span key={i}>{part.node}</span>)}
@@ -112,24 +113,29 @@ export function MapStatus({ map, notices, shown = null, fold = false }: { map: s
   );
 }
 
-/** In view, and announced: the count and the gaps. Behind Details: the method text (its live region is silent while hidden). */
-function FoldedStatus({ parts }: { parts: readonly Part[] }) {
+/**
+ * In view, and announced: the count and the gaps. Behind Details: the method text (its live region is silent while hidden). Details
+ * and `action` share one row. On a tall phone the words take their own line above it (the count alone beside both buttons does not
+ * fit 390 px); on a short one (a phone held sideways, 500 px or less) they flow on, so a line with no gap stays one row.
+ */
+function FoldedStatus({ parts, action }: { parts: readonly Part[]; action: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const shown = parts.filter((p) => p.keep);
   const method = parts.filter((p) => !p.keep);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p role="status" className={STATUS}>{shown.map((part, i) => <span key={i}>{part.node}</span>)}</p>
+    <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+      <p role="status" className={`${STATUS} [@media(min-height:501px)]:basis-full`}>{shown.map((part, i) => <span key={i}>{part.node}</span>)}</p>
       {method.length > 0 ? (
-        <>
-          <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
-            Details
-          </button>
-          <p id={id} role="status" hidden={!open} className={`${STATUS} basis-full`}>
-            {method.map((part, i) => <span key={i}>{part.node}</span>)}
-          </p>
-        </>
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="min-h-11 rounded-none border-2 border-bone bg-panel px-3 text-[13px] font-semibold text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+          Details
+        </button>
+      ) : null}
+      {action}
+      {method.length > 0 ? (
+        <p id={id} role="status" hidden={!open} className={`${STATUS} basis-full`}>
+          {method.map((part, i) => <span key={i}>{part.node}</span>)}
+        </p>
       ) : null}
     </div>
   );

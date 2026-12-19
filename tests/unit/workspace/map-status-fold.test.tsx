@@ -93,6 +93,15 @@ describe("MapStatus folded (phones)", () => {
     }
   });
 
+  it("takes the map's own button (Walk me through this) right after Details, before the folded method text", () => {
+    render(<MapStatus map={MAP} notices={[RECORDS, RANKED].map(notice)} fold action={<button type="button">Walk me through this</button>} />);
+    const details = screen.getByRole("button", { name: "Details" });
+    const walk = screen.getByRole("button", { name: "Walk me through this" });
+    const rest = document.getElementById(details.getAttribute("aria-controls") ?? "")!;
+    expect(details.nextElementSibling).toBe(walk);
+    expect(walk.compareDocumentPosition(rest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("a gap is in the live region that is in view, not only in the hidden paragraph", () => {
     folded([RECORDS, RANKED, { type: "committee_map", heldBack: 2 }]);
     const live = [...document.querySelectorAll("[role=status]")].filter((el) => !el.closest("[hidden]"));

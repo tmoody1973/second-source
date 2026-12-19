@@ -37,6 +37,13 @@ const box = (page: Page, sel: string) => page.locator(sel).first().evaluate((el)
 /** The map's own canvas: what is left for boxes and lines once the bar, the status line and the key take their share. */
 const mapHeight = async (page: Page) => (await box(page, ".react-flow")).height;
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || document.body.scrollWidth > window.innerWidth);
+/** Ruling after fix round 1: Details and Walk me through this share one row on a phone. */
+async function oneRow(page: Page) {
+  const [d, w] = await Promise.all([page.getByRole("button", { name: "Details" }).boundingBox(), page.getByRole("button", { name: "Walk me through this" }).boundingBox()]);
+  expect(Math.abs(d!.y - w!.y)).toBeLessThanOrEqual(1);
+  expect(d!.height).toBeGreaterThanOrEqual(44);
+  expect(w!.height).toBeGreaterThanOrEqual(44);
+}
 const focusName = (page: Page) => page.evaluate(() => { const a = document.activeElement as HTMLElement | null; return a ? (a.getAttribute("aria-label") ?? (a.tagName === "SELECT" ? `select:${(a as HTMLSelectElement).labels?.[0]?.textContent}` : a.textContent?.trim())) : null; });
 
 test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
@@ -116,6 +123,7 @@ test.describe("390 by 844, touch", () => {
     const height = await mapHeight(page);
     test.info().annotations.push({ type: "map height at 390 by 844, peek", description: `${Math.round(height)} px` });
     expect(height).toBeGreaterThanOrEqual(300);
+    await oneRow(page);
     expect(await sideways(page)).toBe(false);
     await page.screenshot({ path: `${SHOTS}/task3-390-peek.png` });
 
@@ -209,6 +217,7 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
       await expect(page.getByText(GAP_TEXT)).toBeVisible();
       await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
       test.info().annotations.push({ type: `map height at ${w} by ${h}, a line not drawn`, description: `${Math.round(await mapHeight(page))} px` });
+      await oneRow(page);
       expect(await sideways(page)).toBe(false);
       await page.screenshot({ path: `${SHOTS}/task3-fix-${name}-gap.png` });
     });
@@ -217,7 +226,11 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
       await billMap(page, PARTIAL);
       await expect(page.getByText(/lda\.gov was busy/)).toBeVisible();
       await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
-      test.info().annotations.push({ type: `map height at ${w} by ${h}, a partial ranking`, description: `${Math.round(await mapHeight(page))} px` });
+      const height = await mapHeight(page);
+      test.info().annotations.push({ type: `map height at ${w} by ${h}, a partial ranking`, description: `${Math.round(height)} px` });
+      await oneRow(page);
+      // Before the shared row: 250 px upright, 12 px sideways (fix round 1). The row gives back at least 40 px.
+      expect(height).toBeGreaterThanOrEqual((w === 390 ? 250 : 12) + 40);
       expect(await sideways(page)).toBe(false);
       await page.screenshot({ path: `${SHOTS}/task3-fix-${name}-partial.png` });
     });
@@ -236,6 +249,7 @@ test.describe("844 by 390, touch (a phone held sideways)", () => {
     const height = await mapHeight(page);
     test.info().annotations.push({ type: "map height at 844 by 390, peek", description: `${Math.round(height)} px` });
     expect(height).toBeGreaterThanOrEqual(160);
+    await oneRow(page);
     expect(await sideways(page)).toBe(false);
     await page.screenshot({ path: `${SHOTS}/task3-844x390-peek.png` });
   });

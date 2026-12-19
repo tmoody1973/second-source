@@ -264,6 +264,11 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
     requestAnimationFrame(() => walkRef.current?.focus());
   }, []);
   const away = expanded || walking;
+  const walk = canWalk ? (
+    <button ref={walkRef} type="button" aria-haspopup="dialog" onClick={() => setWalking(true)} className={`${TOGGLE} ml-auto`}>
+      Walk me through this
+    </button>
+  ) : null;
   // A question that names an act or a topic is resolved to real bills first, and the person picks one (no model call).
   const acts = useActPick(inv.ask);
   // The committee board's PAC question (decision 063): answered live; a saved copy shows the answer in words for its reader.
@@ -304,12 +309,9 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} fold={phone.phone} />
-                  {canWalk ? (
-                    <button ref={walkRef} type="button" aria-haspopup="dialog" onClick={() => setWalking(true)} className={`${TOGGLE} ml-auto`}>
-                      Walk me through this
-                    </button>
-                  ) : null}
+                  {/* A phone sets Walk me through this beside Details, on one row (phone plan Task 3); desktop as before. */}
+                  <MapStatus map={inv.map} notices={inv.notices} shown={inv.map === "" ? null : shown} fold={phone.phone} action={phone.phone ? walk : null} />
+                  {phone.phone ? null : walk}
                 </div>
               </div>
             ) : null}
