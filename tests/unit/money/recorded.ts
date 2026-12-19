@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import type { MoneyDeps } from "@/lib/money/committee-money";
 import { getCommittee, getContributionsFrom, getDisbursements, getEmployerGifts, getJointTransfers, getUnlinkedJointGifts, type FecCandidateCommittee } from "@/lib/sources/fec";
-import { getContributionsByLobbyist, getOwnContributionReports, type ClientLobbyist } from "@/lib/sources/lda";
+import { getContributionsByLobbyist, getOwnContributionReports, isCompany, type ClientLobbyist } from "@/lib/sources/lda";
 import type { ConfirmedCompany } from "@/lib/money/companies";
 import { pacEvidence, type PacEvidence } from "@/lib/money/pac-evidence";
 import type { Legislator } from "@/lib/sources/legislators";
@@ -89,6 +89,17 @@ export const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
   },
   ...over,
 });
+/** The recorded lobbying forms kept as lda.ts's lobbyistsOnClientForms keeps them: only forms whose client is one of the asked
+ *  names (isCompany); every other client record is a near client, and its lobbyists are in no list. The plain stub above keeps the
+ *  recorded lobbyist whatever is asked; the resolver path (decision 066), which asks only the typed name, needs the real rule. */
+export const byClientName: MoneyDeps["lobbyistsOnClientForms"] = async (q, years) => {
+  const r = await deps().lobbyistsOnClientForms!(q, years);
+  if (r.status !== "ok") return r;
+  const kept = r.rows.map((l) => ({ ...l, forms: l.forms.filter((f) => isCompany(f.client.name, q.companyNames)) })).filter((l) => l.forms.length > 0);
+  const dropped = r.rows.flatMap((l) => l.forms.map((f) => f.client)).filter((c) => !isCompany(c.name, q.companyNames));
+  const nearClients = [...new Map([...r.nearClients, ...dropped].map((c) => [c.id, c])).values()].sort((a, b) => a.id - b.id);
+  return kept.length === 0 ? { status: "none", fetchedAt: r.fetchedAt, nearClients } : { ...r, rows: kept, nearClients };
+};
 export const FOUR = { members: () => ["W000805", "R000605", "R000618", "S001184"].map((bioguide) => ({ bioguide, title: null })) };
 export const Q = { committeeCode: "SSBK", company: { clientName: "Anthropic", employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" }, since: "2025-01-01" };
 

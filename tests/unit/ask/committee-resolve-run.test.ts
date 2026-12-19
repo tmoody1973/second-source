@@ -17,7 +17,7 @@ import { resetHttpState } from "@/lib/sources/http";
 import type { StreamEvent } from "@/lib/stream/events";
 import { recorded } from "@/lib/share/log";
 import type { SavedBoard } from "@/lib/share/saved-board";
-import { deps, FOUR, fx, json } from "../money/recorded";
+import { byClientName, deps, FOUR, fx, json } from "../money/recorded";
 
 const pages = vi.hoisted(() => ({ fec: 0, lda: 0 } as Record<string, number>));
 vi.mock("@/lib/sources/http", async (load) => {
@@ -36,7 +36,7 @@ const queries: CommitteeMoneyQuery[] = [];
 type Found = (company: string) => Promise<Spellings>;
 const realSummary: Found = (company) => findEmployerSpellings(company, { fetchImpl: (async () => json(SUMMARY)) as unknown as typeof fetch, cycle: 2026, maxPages: 1 });
 const reads = (employers: Found = realSummary): AskDeps["committeeReads"] => ({
-  money: async (q, signal) => { calls.money += 1; queries.push(q); resetHttpState(); return committeeMoney({ ...q, since: "2025-01-01" }, deps(FOUR), signal); },
+  money: async (q, signal) => { calls.money += 1; queries.push(q); resetHttpState(); return committeeMoney({ ...q, since: "2025-01-01" }, deps({ ...FOUR, lobbyistsOnClientForms: byClientName }), signal); },
   evidence: async () => { calls.evidence += 1; throw new Error("a company with no PAC set up reads no PAC evidence"); },
   employers: async (company) => { calls.employers += 1; return employers(company); },
 });
