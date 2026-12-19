@@ -7,6 +7,14 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { EXAMPLES } from "@/lib/examples";
 
+// On CI a missing share row is a failure (the database is wrong), not a reason to skip; locally it skips.
+const CI = Boolean(process.env.CI);
+function needRow(res: { status(): number } | null | undefined) {
+  if (res?.status() !== 404) return;
+  if (CI) throw new Error("the saved example's share row is missing from the database CI runs against");
+  test.skip(true, "the example's share row is not in this database");
+}
+
 const SHOTS = ".superpowers/sdd/2026-12-19-phone-experience/shots";
 const STREAM = readFileSync("tests/fixtures/streams/bill-map-s1367.ndjson", "utf8");
 const ID = "d86209bc-1932-4f94-84a1-5f3e3d9d708e";
@@ -135,7 +143,7 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
 
     test("a saved board: every control is 44 by 44", async ({ page }) => {
       const res = await page.goto(`/s/${BOARD_ID}`);
-      test.skip(res?.status() === 404, "the example's share row is not in this database");
+      needRow(res);
       await expect(page.getByRole("banner").getByRole("button", { name: "Menu" })).toBeVisible();
       expect(await audit(page, "saved board")).toEqual([]);
     });

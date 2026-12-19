@@ -7,6 +7,14 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { EXAMPLES } from "@/lib/examples";
 
+// On CI a missing share row is a failure (the database is wrong), not a reason to skip; locally it skips.
+const CI = Boolean(process.env.CI);
+function needRow(res: { status(): number } | null | undefined) {
+  if (res?.status() !== 404) return;
+  if (CI) throw new Error("the saved example's share row is missing from the database CI runs against");
+  test.skip(true, "the example's share row is not in this database");
+}
+
 const SHOTS = ".superpowers/sdd/2026-12-19-phone-experience/shots";
 const STREAM = readFileSync("tests/fixtures/streams/bill-map-s1367.ndjson", "utf8");
 const ID = "d86209bc-1932-4f94-84a1-5f3e3d9d708e";
@@ -164,6 +172,10 @@ test.describe("390 by 844, touch", () => {
     await region.getByRole("button", { name: "Share…" }).tap();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __shared: unknown[] }).__shared)).toEqual([{ url: new URL("/s/abc", page.url()).toString() }]);
     // The menu sits over the sheet, and the sheet still answers once it closes.
+    // The first Escape closes only the share box (it is handled there); the Menu around it stays open until the second.
+    await page.keyboard.press("Escape");
+    await expect(region).toHaveCount(0);
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
     await page.getByRole("button", { name: /^Side panel/ }).tap();
@@ -172,7 +184,7 @@ test.describe("390 by 844, touch", () => {
 
   test("a saved link keeps its question and SAVED badge in the bar, and Ask your own question in the menu", async ({ page }) => {
     const res = await page.goto(`/s/${EXAMPLES[2]!.shareId}`);
-    test.skip(res?.status() === 404, "the example's share row is not in this database");
+    needRow(res);
     const header = page.getByRole("banner");
     await expect(menuButton(page)).toBeVisible(); // the phone bar replaces the server's wide one on the render after hydration
     const badge = header.getByText(/^Saved /);
@@ -221,7 +233,7 @@ test("390 by 844 before hydration: a saved link's server markup has a tall map a
   const raw = await ctx.newPage();
   await raw.route(/\/_next\/static\/.*\.js/, (r) => r.abort());
   const res = await raw.goto(`/s/${EXAMPLES[2]!.shareId}`);
-  test.skip(res?.status() === 404, "the example's share row is not in this database");
+  needRow(res);
   const map = raw.getByRole("region", { name: "Map" });
   await expect(map).toBeAttached({ timeout: 30_000 });
   await raw.waitForTimeout(500);
@@ -229,7 +241,7 @@ test("390 by 844 before hydration: a saved link's server markup has a tall map a
   expect(m.height, "the map region is taller than 300 px").toBeGreaterThan(300);
   expect(m.width, "and as wide as the screen").toBeGreaterThanOrEqual(390);
   await expect(raw.getByRole("complementary", { name: "Side panel" })).toBeHidden();
-  expect(await raw.evaluate(() => document.getElementById("__next_f") === null && !document.querySelector('[data-testid="bottom-sheet"]'))).toBe(true); // nothing hydrated
+  await expect(raw.getByRole("button", { name: /Side panel/ }), "no sheet handle yet: the sheet is drawn by script, which has not run").toHaveCount(0);
   await raw.screenshot({ path: `${SHOTS}/task6r1-390-prehydration-saved.png` });
   await ctx.close();
 });
@@ -253,7 +265,7 @@ test("390 by 844, processor 6x slower: the sheet never shows above its peek posi
   const cdp = await ctx.newCDPSession(p);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   const res = await p.goto(`/s/${EXAMPLES[2]!.shareId}`);
-  test.skip(res?.status() === 404, "the example's share row is not in this database");
+  needRow(res);
   await expect(p.getByTestId("bottom-sheet")).toBeVisible({ timeout: 60_000 });
   await p.waitForTimeout(1500);
   const tops = await p.evaluate(() => (window as unknown as { __tops: number[] }).__tops);
@@ -305,7 +317,7 @@ for (const [w, h, shade] of [[390, 844, true], [1280, 800, false]] as const) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(shade ? { hasTouch: true, isMobile: true } : {}) });
     const p = await ctx.newPage();
     const res = await p.goto(`/s/${EXAMPLES[2]!.shareId}`);
-    test.skip(res?.status() === 404, "the example's share row is not in this database");
+    needRow(res);
     const scroller = p.locator("[aria-label$='one row per seat']");
     await expect(scroller).toBeAttached({ timeout: 30_000 });
     // Polled: on a busy machine the stylesheet can land a moment after the markup.
