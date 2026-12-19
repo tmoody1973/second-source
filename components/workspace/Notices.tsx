@@ -177,6 +177,7 @@ function PanelNotice({ event: e, subject, retry, box }: { event: StreamEvent; su
     case "ranked": // MapStatus, on the map
     case "committee_map": // MapStatus, on the map
     case "committee_confirm": // the board's own PAC question
+    case "committee_employers": // the employer picker draws it (EmployerPicker)
       return null;
     default: {
       const never: never = e;

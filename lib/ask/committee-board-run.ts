@@ -6,16 +6,20 @@
 // reads are kept per committee, company and Eastern day (lib/money/cache.ts), so a press or an answer the same day reads nothing.
 // The money is always read with the company's candidate PAC, so the read never depends on the person's answer; the answer only
 // decides what is shown (rule 3). The answer travels with the request and is kept in the saved log (`committee_confirm`).
+// A company not set up (decision 066) takes two steps: the resolver step reads FEC's employer summary and sends the spellings for
+// the person to tick (`committee_employers`, no board); the pick builds the board from exactly the ticked spellings, with no PAC.
+// The read and the build are one live board against the hour's limit: a live resolver read leaves a token the first build uses.
 import type { Db } from "@/lib/db/client";
 import { easternDay } from "@/lib/eastern-day";
 import { charge, settle, type Who } from "@/lib/limits/spend";
 import { easternClock, liveBoardsMessage, takeLiveBoard } from "@/lib/limits/live-boards";
-import { getCachedBoard, putCachedBoard, type BoardKey, type BoardReads, type CachedBoard } from "@/lib/money/cache";
+import { getCachedBoard, getCachedSpellings, putCachedBoard, putCachedSpellings, putPrepaid, takePrepaid, type BoardKey, type BoardReads, type CachedBoard } from "@/lib/money/cache";
 import { checkStream, type CheckDeps } from "@/lib/map/check-stream";
 import { committeeName } from "@/lib/member/roster";
 import { committeeBoard, type PacAnswer } from "@/lib/money/board";
 import { committeeMoney, type CommitteeMoney, type CommitteeMoneyQuery } from "@/lib/money/committee-money";
-import { CONFIRMED_COMPANIES, companyBySlug, type ConfirmedCompany } from "@/lib/money/companies";
+import { CONFIRMED_COMPANIES, type ConfirmedCompany } from "@/lib/money/companies";
+import { checkTicked, cycleOf, findEmployerSpellings, resolvedCompany, type Spellings } from "@/lib/money/resolver";
 import { committeeMapChecks, committeeMapHeldBack, committeeMapLines } from "@/lib/money/map";
 import { pacEvidence, type PacEvidence } from "@/lib/money/pac-evidence";
 import { COMMITTEE_MAP_MAX_NEW_NODES } from "@/lib/openui/caps";
@@ -24,26 +28,35 @@ import { plainFor, type Person } from "@/lib/openui/persons-core";
 import { committeeBoardStatement } from "@/lib/panel/statements";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { AskBody } from "./body";
-import { committeeScope, type CommitteeQuestion } from "./committee-scope";
+import { committeeScope, type CommitteeQuestion, type CommitteeRequest } from "./committee-scope";
+import { choiceOf, listedEmployers, NO_COMMITTEE, NO_LIST, NOT_LISTED, PICK_FIRST, pickedEmployers, pickedEvent, UNCLEAR, type EmployersEvent } from "./committee-resolve";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, persistMap, startQuestionOf, type MapLinkRow, type MapNodeRow } from "./persist";
 import { readLog } from "@/lib/share/log";
 import { fallbackNote, type AskedBoard, type SavedBoard } from "@/lib/share/saved-board";
 import type { AskStart } from "./run";
 
-/** The two reads behind a board: live by default (FEC and lda.gov), recorded in tests. `signal`: the person left, stop reading. */
-export type CommitteeReads = { money: (q: CommitteeMoneyQuery, signal?: AbortSignal) => Promise<CommitteeMoney>; evidence: (co: ConfirmedCompany) => Promise<PacEvidence | null> };
-const LIVE: CommitteeReads = { money: (q, signal) => committeeMoney(q, {}, signal), evidence: (co) => pacEvidence(co) };
+/** The reads behind a board: live by default (FEC and lda.gov), recorded in tests. `signal`: the person left, stop reading.
+ *  `employers`: the resolver's read for a company not set up (FEC's employer summary for the period `at` falls in). */
+export type CommitteeReads = {
+  money: (q: CommitteeMoneyQuery, signal?: AbortSignal) => Promise<CommitteeMoney>;
+  evidence: (co: ConfirmedCompany) => Promise<PacEvidence | null>;
+  employers: (company: string, at: Date) => Promise<Spellings>;
+};
+const LIVE: CommitteeReads = { money: (q, signal) => committeeMoney(q, {}, signal), evidence: (co) => pacEvidence(co), employers: (co, at) => findEmployerSpellings(co, { cycle: cycleOf(at) }) };
 /** A saved board shown when a live one is refused (the saved example, decision 065); null when there is none. The board is
  *  drawn as saved, under its own committee and company, whatever `key` asked: the note above it says whether they match. */
 export type FallbackBoard = (key: BoardKey) => Promise<SavedBoard | null>;
 /** `now`: the request's clock (the cache day, the hour counted, the board's read time); the real one by default. */
-export type CommitteeDeps = { db: Db; owner: string; who: Who; signal: AbortSignal; reads?: Partial<CommitteeReads>; now?: () => Date; fallbackBoard?: FallbackBoard };
+/** `companies`: the companies set up (lib/money/companies.ts by default); any other is resolved by its spellings. */
+export type CommitteeDeps = { db: Db; owner: string; who: Who; signal: AbortSignal; reads?: Partial<CommitteeReads>; now?: () => Date; fallbackBoard?: FallbackBoard; companies?: readonly ConfirmedCompany[] };
 
 /** Where a build's reads come from, settled before anything is sent: reads kept today, or a live read (to keep) at `at`. */
 type Source = { kind: "kept"; board: CachedBoard } | { kind: "live"; key: BoardKey; at: Date };
-type Run = { scope: CommitteeQuestion; answer: PacAnswer; person: Person; title: string; source: Source };
-type Built = { lines: string; checks: Pick<CheckDeps, "lookup" | "fec" | "backing">; heldBack: number; board: string; confirm: StreamEvent };
+/** `extra`: an event sent after the board (the spellings a resolved company's board was built from). */
+type Run = { scope: CommitteeQuestion; company: ConfirmedCompany; answer: PacAnswer; person: Person; title: string; source: Source; extra?: StreamEvent };
+/** `confirm` null: the company has no PAC set up, so there is no PAC question (decision 066). */
+type Built = { lines: string; checks: Pick<CheckDeps, "lookup" | "fec" | "backing">; heldBack: number; board: string; confirm: StreamEvent | null };
 
 const FAILED: StreamEvent = { type: "error", message: "The answer could not be completed. Try again." };
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
@@ -59,10 +72,8 @@ const NOT_BOARD = `This map was not started as a committee board question. To se
 /** The first day of the current Congress's first (odd) year: the earliest gift the board reads. */
 export const boardSince = (d: Date): string => `${d.getUTCFullYear() - (d.getUTCFullYear() % 2 === 0 ? 1 : 0)}-01-01`;
 
-const SET_UP = `I do not have records set up for that. Committee boards are set up for ${CONFIRMED_COMPANIES.map((c) => c.label).join(", ")} only, on a Senate committee asked by its full name (for example, Senate Committee on Finance) or "Senate Banking".`;
-
 /** One app-written line in its own panel, nothing read and nothing guessed (Review Focus 6, and the boxes above). */
-async function* plainAnswer(title: string, text = SET_UP): AsyncGenerator<StreamEvent> {
+async function* plainAnswer(title: string, text: string): AsyncGenerator<StreamEvent> {
   const t0 = performance.now();
   yield app("panel", `t = TextBlock(${literal(text)})\n`);
   yield app("panel", `panel = Panel(${literal(title)}, [t], "Committee")\n`);
@@ -73,14 +84,15 @@ async function* plainAnswer(title: string, text = SET_UP): AsyncGenerator<Stream
 export const readLine = (readAt: string): string => `Read from the FEC and lda.gov filings on ${easternDay(readAt)} at ${easternClock(new Date(readAt))} Eastern.`;
 
 /** The reads kept today, or read now and kept when every part could be checked (a failure to keep them still shows the board). */
-async function readsFor(run: Run, company: ConfirmedCompany, pacCommitteeId: string, deps: CommitteeDeps): Promise<CachedBoard | null> {
-  const { source } = run;
+async function readsFor(run: Run, deps: CommitteeDeps): Promise<CachedBoard | null> {
+  const { source, company } = run;
   if (source.kind === "kept") return source.board;
   const reads = { ...LIVE, ...deps.reads };
-  const { clientName, clientNames, employerSpellings } = company;
-  const q: CommitteeMoneyQuery = { committeeCode: run.scope.committeeCode, company: { clientName, clientNames, employerSpellings, pacCommitteeId }, since: boardSince(source.at) };
-  const [money, evidence] = await Promise.all([reads.money(q, deps.signal), reads.evidence(company)]);
-  if (!evidence) return null;
+  const { clientName, clientNames, employerSpellings, candidatePac } = company;
+  const pacId = candidatePac ? { pacCommitteeId: candidatePac.committeeId } : {}; // no PAC set up: none is read (decision 066)
+  const q: CommitteeMoneyQuery = { committeeCode: run.scope.committeeCode, company: { clientName, clientNames, employerSpellings, ...pacId }, since: boardSince(source.at) };
+  const [money, evidence] = await Promise.all([reads.money(q, deps.signal), candidatePac ? reads.evidence(company) : null]);
+  if (candidatePac && !evidence) return null;
   const got: BoardReads = { money, evidence };
   await putCachedBoard(deps.db, source.key, got, source.at).catch((e: unknown) => console.error(`committee board: keeping the reads failed (${errorClass(e)})`));
   return { ...got, readAt: source.at.toISOString() };
@@ -88,17 +100,14 @@ async function readsFor(run: Run, company: ConfirmedCompany, pacCommitteeId: str
 
 /** Every piece of the answer, built before anything is sent: a read or a builder that throws gives null, never part of a board. */
 async function build(run: Run, deps: CommitteeDeps): Promise<Built | null> {
-  const company = companyBySlug(run.scope.companySlug);
-  const candidate = company?.candidatePac;
-  if (!company || !candidate) return null;
+  const { company } = run;
   try {
-    const got = await readsFor(run, company, candidate.committeeId, deps);
+    const got = await readsFor(run, deps);
     if (!got) return null;
     const { money, evidence } = got;
-    const pac = { evidence, confirmed: run.answer };
+    const pac = evidence ? { evidence, confirmed: run.answer } : null;
     const props = committeeBoard({ money, company, pac, plain: plainFor(run.person) });
     const board = committeeBoardStatement({ ...props, footer: { ...props.footer, lines: [...props.footer.lines, readLine(got.readAt)] } });
-    const { committee: c, grade } = evidence;
     const answer = run.answer === null ? null : run.answer ? "yes" : "no";
     return {
       lines: committeeMapLines({ money, company, pac }).join(""),
@@ -106,7 +115,7 @@ async function build(run: Run, deps: CommitteeDeps): Promise<Built | null> {
       checks: committeeMapChecks(money, pac),
       heldBack: committeeMapHeldBack({ money, company, pac }),
       board,
-      confirm: { type: "committee_confirm", committeeCode: run.scope.committeeCode, companySlug: company.slug, pac: { committeeId: c.id, name: c.name, affiliatedCommitteeName: c.affiliatedCommitteeName, grade }, answer },
+      confirm: evidence ? { type: "committee_confirm", committeeCode: run.scope.committeeCode, companySlug: company.slug, pac: { committeeId: evidence.committee.id, name: evidence.committee.name, affiliatedCommitteeName: evidence.committee.affiliatedCommitteeName, grade: evidence.grade }, answer } : null,
     };
   } catch (e) {
     if (!deps.signal.aborted) console.error(`committee board: building the answer failed (${errorClass(e)})`);
@@ -131,7 +140,8 @@ async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet
   if (built.heldBack > 0) yield { type: "committee_map", heldBack: built.heldBack };
   yield app("panel", built.board);
   yield app("panel", `panel = Panel(${literal(run.title)}, [committee_board], "Committee")\n`);
-  yield built.confirm;
+  if (built.confirm) yield built.confirm;
+  if (run.extra) yield run.extra;
 }
 
 /** The events, the boxes they drew saved as the stream ends (however it ends), then done. */
@@ -158,24 +168,33 @@ async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: stri
 /** A refused build: the saved board then the line when one is given (decision 065), else the line alone. Never "no records found". */
 type Gate = { ok: true; source: Source } | { ok: false; line: StreamEvent; saved: SavedBoard | null };
 
-async function refused(deps: CommitteeDeps, key: BoardKey, line: StreamEvent): Promise<Gate> {
+async function refused(deps: CommitteeDeps, key: BoardKey, line: StreamEvent): Promise<Extract<Gate, { ok: false }>> {
   const saved = (await deps.fallbackBoard?.(key).catch((e: unknown) => (console.error(`committee board: the saved board failed (${errorClass(e)})`), null))) ?? null;
   return { ok: false, line, saved };
 }
 
+type Admit<T> = { ok: true; kept: T | null } | { ok: false; line: StreamEvent };
+
 /**
- * Decision 064, before anything is read or an investigation is made: every build counts one reply on the person's daily
- * allowance (and their network's); reads kept today are used as they are; otherwise the build takes one of this hour's live
- * boards, and when none is left the reply is given back and the build is refused with no read at all.
+ * Decision 064, before anything is read or an investigation is made: every press counts one reply on the person's daily
+ * allowance (and their network's); reads kept today are used as they are; otherwise the press takes one of this hour's live
+ * boards (or the token a live resolver read left, decision 066), and when none is left the reply is given back and the press is
+ * refused with no read at all.
  */
-async function gate(deps: CommitteeDeps, key: BoardKey, at: Date): Promise<Gate> {
-  const paid = await charge(deps.db, deps.who, "board", key.day);
-  if (!paid.ok) return refused(deps, key, { type: "limit", reason: paid.reason, message: paid.message });
-  const kept = await getCachedBoard(deps.db, key);
-  if (kept) return { ok: true, source: { kind: "kept", board: kept } };
-  if (await takeLiveBoard(deps.db, at)) return { ok: true, source: { kind: "live", key, at } };
-  await settle(deps.db, deps.who, "board", key.day, { reserved: 0, cents: 0, refundReply: true });
-  return refused(deps, key, { type: "limit", reason: "live_boards", message: liveBoardsMessage(at) });
+async function admit<T>(deps: CommitteeDeps, day: string, at: Date, kept: () => Promise<T | null>, prepaid: () => Promise<boolean> = async () => false): Promise<Admit<T>> {
+  const paid = await charge(deps.db, deps.who, "board", day);
+  if (!paid.ok) return { ok: false, line: { type: "limit", reason: paid.reason, message: paid.message } };
+  const got = await kept();
+  if (got) return { ok: true, kept: got };
+  if ((await prepaid()) || (await takeLiveBoard(deps.db, at))) return { ok: true, kept: null };
+  await settle(deps.db, deps.who, "board", day, { reserved: 0, cents: 0, refundReply: true });
+  return { ok: false, line: { type: "limit", reason: "live_boards", message: liveBoardsMessage(at) } };
+}
+
+async function gate(deps: CommitteeDeps, key: BoardKey, at: Date, prepaid?: () => Promise<boolean>): Promise<Gate> {
+  const a = await admit(deps, key.day, at, () => getCachedBoard(deps.db, key), prepaid);
+  if (!a.ok) return refused(deps, key, a.line);
+  return { ok: true, source: a.kept ? { kind: "kept", board: a.kept } : { kind: "live", key, at } };
 }
 
 async function* single(line: StreamEvent): AsyncGenerator<StreamEvent> {
@@ -212,22 +231,78 @@ async function savedAnswer(deps: CommitteeDeps, investigationId: string, code: s
 }
 
 const keyOf = (scope: CommitteeQuestion, at: Date): BoardKey => ({ committeeCode: scope.committeeCode, companySlug: scope.companySlug, day: easternDay(at) });
+const plainStart = (id: string | null, title: string, text: string): AskStart => ({ status: "ok", investigationId: id, events: plainAnswer(title, text), record: false });
+const companyOf = (deps: CommitteeDeps, slug: string): ConfirmedCompany | null => (deps.companies ?? CONFIRMED_COMPANIES).find((c) => c.slug === slug) ?? null;
 
+async function* one(e: StreamEvent): AsyncGenerator<StreamEvent> {
+  const t0 = performance.now();
+  yield e;
+  yield done(t0, null);
+}
+
+type Resolve = Extract<CommitteeRequest, { kind: "needs_resolving" }>;
+
+/** The resolver step (decision 066): the spellings for the person to tick, read once a day per name; no board is built. A live
+ *  read takes one of the hour's boards and leaves a token, so the first board built from it in this investigation is free. */
+async function resolveStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: Date): Promise<AskStart> {
+  const day = easternDay(at);
+  const a = await admit(deps, day, at, () => getCachedSpellings(deps.db, r.companyName, day));
+  if (!a.ok) {
+    const g = await refused(deps, { committeeCode: r.committeeCode, companySlug: "", day }, a.line);
+    return { status: "ok", investigationId: null, events: refusal(g, { committeeCode: r.committeeCode, companySlug: "", answer: null, companyLabel: r.companyName }), record: false };
+  }
+  const found = a.kept ?? (await ({ ...LIVE, ...deps.reads }).employers(r.companyName, at));
+  if (!a.kept) await putCachedSpellings(deps.db, r.companyName, day, found).catch((e: unknown) => console.error(`committee board: keeping the spellings failed (${errorClass(e)})`));
+  const question = (body.question ?? "").trim();
+  const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
+  if (!a.kept && found.status === "found") await putPrepaid(deps.db, id, day, at).catch((e: unknown) => console.error(`committee board: keeping the build token failed (${errorClass(e)})`));
+  const event: EmployersEvent = { type: "committee_employers", committeeCode: r.committeeCode, company: r.companyName, found: choiceOf(r.companyName, found, cycleOf(at)), confirmed: null };
+  return { status: "ok", investigationId: id, events: one(event) };
+}
+
+/** A resolved company's board from spellings already checked against the server's own list. */
+async function resolvedBoard(listed: EmployersEvent, spellings: readonly string[], ctx: { id: string; title: string; person: Person; known: readonly string[]; prepaid?: boolean }, deps: CommitteeDeps, at: Date): Promise<AskStart> {
+  const company = resolvedCompany(listed.company, spellings);
+  const scope = { committeeCode: listed.committeeCode, companySlug: company.slug };
+  const g = await gate(deps, keyOf(scope, at), at, ctx.prepaid ? () => takePrepaid(deps.db, ctx.id) : undefined);
+  if (!g.ok) return { status: "ok", investigationId: ctx.id, events: refusal(g, { ...scope, answer: null, companyLabel: listed.company }), record: false };
+  const run: Run = { scope, company, answer: null, person: ctx.person, title: ctx.title, source: g.source, extra: pickedEvent(listed, company.employerSpellings) };
+  return { status: "ok", investigationId: ctx.id, events: boardStream(run, deps, ctx.id, ctx.known) };
+}
+
+/** The person's pick: checked (bounds, then every spelling on the list this investigation was sent) before anything is read. */
+async function pickStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: Date, known: readonly string[]): Promise<AskStart> {
+  const title = (body.question ?? "").trim();
+  const id = body.investigationId ?? null;
+  const ticked = checkTicked(body.employers ?? []);
+  if (!ticked.ok) return plainStart(id, title, ticked.message);
+  const listed = id === null ? null : await listedEmployers(deps.db, deps.owner, id, r.committeeCode);
+  if (id === null || listed === null || listed.found.status !== "found") return plainStart(id, title, NO_LIST);
+  const on = new Set(listed.found.spellings.map((s) => s.spelling));
+  if (ticked.spellings.some((x) => !on.has(x))) return plainStart(id, title, NOT_LISTED);
+  return resolvedBoard(listed, ticked.spellings, { id, title, person: body.person, known, prepaid: true }, deps, at);
+}
+
+async function firstAnswer(body: AskBody, deps: CommitteeDeps, known: readonly string[], at: Date): Promise<AskStart | null> {
+  const question = (body.question ?? "").trim();
+  const scope = committeeScope(question, deps.companies);
+  if (scope === null) return null;
+  if (scope.status === "unknown") return plainStart(null, question, NO_COMMITTEE);
+  if (scope.status === "unclear") return plainStart(null, question, UNCLEAR);
+  if (scope.kind === "needs_resolving") return body.employers === undefined ? resolveStep(body, scope, deps, at) : pickStep(body, scope, deps, at, known);
+  const company = companyOf(deps, scope.companySlug);
+  if (!company) return null;
+  const g = await gate(deps, keyOf(scope, at), at);
+  // As a refused charge: nothing made, so nothing saved (a saved board is a saved copy already).
+  if (!g.ok) return { status: "ok", investigationId: null, events: refusal(g, { ...scope, answer: null }), record: false };
+  const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
+  return { status: "ok", investigationId: id, events: boardStream({ scope, company, answer: null, person: body.person, title: question, source: g.source }, deps, id, known) };
+}
 
 /** The board's answer to this request, or null when the request is not the board's (the model's path then runs as before). */
 export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: readonly string[]): Promise<AskStart | null> {
   const at = deps.now?.() ?? new Date();
-  if (body.kind === "first_answer") {
-    const question = (body.question ?? "").trim();
-    const scope = committeeScope(question);
-    if (scope === null) return null;
-    if (scope.status === "unknown") return { status: "ok", investigationId: null, events: plainAnswer(question) };
-    const g = await gate(deps, keyOf(scope, at), at);
-    // As a refused charge: nothing made, so nothing saved (a saved board is a saved copy already).
-    if (!g.ok) return { status: "ok", investigationId: null, events: refusal(g, { ...scope, answer: null }), record: false };
-    const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
-    return { status: "ok", investigationId: id, events: boardStream({ scope, answer: null, person: body.person, title: question, source: g.source }, deps, id, known) };
-  }
+  if (body.kind === "first_answer") return firstAnswer(body, deps, known, at);
   const node = body.nodeId ?? "";
   if (!node.startsWith("committee:") && !node.startsWith("member:")) return null;
   if (!known.includes(node)) return { status: "bad_node" };
@@ -236,13 +311,19 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   const code = node.slice("committee:".length);
   const title = member ? "Committee member" : (committeeName(code) ?? code);
   // The company is the investigation's own question's: a box press never names one.
-  const start = committeeScope((await startQuestionOf(deps.db, id)) ?? "");
+  const start = committeeScope((await startQuestionOf(deps.db, id)) ?? "", deps.companies);
   if (start?.status !== "ok") return { status: "ok", investigationId: id, events: plainAnswer(title, NOT_BOARD) };
   if (member) return { status: "ok", investigationId: id, events: plainAnswer(title, MEMBER) };
+  if (start.kind === "needs_resolving") {
+    const picked = await pickedEmployers(deps.db, deps.owner, id, code);
+    return picked ? resolvedBoard(picked, picked.confirmed, { id, title, person: body.person, known }, deps, at) : plainStart(id, title, PICK_FIRST);
+  }
+  const company = companyOf(deps, start.companySlug);
+  if (!company) return { status: "ok", investigationId: id, events: plainAnswer(title, NOT_BOARD) };
   const answer = answerOf((await savedAnswer(deps, id, code)) ?? body.pacAnswer);
   const scope: CommitteeQuestion = { committeeCode: code, companySlug: start.companySlug };
   const g = await gate(deps, keyOf(scope, at), at);
   // A refusal is not saved in the log (decision 065): it can be repeated at no cost, and the saved board alone is ~160 KB.
   if (!g.ok) return { status: "ok", investigationId: id, events: refusal(g, { ...scope, answer: answer === null ? null : answer ? "yes" : "no" }), record: false };
-  return { status: "ok", investigationId: id, events: boardStream({ scope, answer, person: body.person, title, source: g.source }, deps, id, known) };
+  return { status: "ok", investigationId: id, events: boardStream({ scope, company, answer, person: body.person, title, source: g.source }, deps, id, known) };
 }

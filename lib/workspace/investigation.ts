@@ -34,6 +34,9 @@ export type InvestigationState = {
   /** The person's answers to committee boards' PAC questions, by committee code (committee_confirm, decision 063): sent again with
    *  the next press on that committee box, so the board is never asked twice. Replayed from the log on a reload. */
   pacAnswers: Readonly<Record<string, "yes" | "no">>;
+  /** The employer spellings for a company not set up (committee_employers, decision 066): the newest list, drawn by the
+   *  employer picker above the panel; null when the question named a company that is set up, or none. */
+  employers: Extract<StreamEvent, { type: "committee_employers" }> | null;
 };
 
 /** `asked: true`: the seconds are lda.gov's own Retry-After. `asked: false`: it is limiting requests and named no time. */
@@ -56,6 +59,7 @@ export const initialState = (person: Person = DEFAULT_PERSON): InvestigationStat
   work: null,
   code: [],
   pacAnswers: {},
+  employers: null,
 });
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);
@@ -86,6 +90,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "source_wait": // kept with the panel's loading line, never a notice
     case "panel_rows": // kept with the panel for the dials, never a notice
     case "committee_confirm": // the board's PAC question: the board draws it; the answer is kept, never a notice
+    case "committee_employers": // the employer picker draws it; never a notice
       return "panel";
     default: {
       const never: never = e;
@@ -117,6 +122,8 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
       return { ...s, panelWait: e.asked ? { asked: true, waitSec: e.waitSec } : { asked: false } };
     case "committee_confirm":
       return e.answer === null ? s : { ...s, pacAnswers: { ...s.pacAnswers, [e.committeeCode]: e.answer } };
+    case "committee_employers":
+      return { ...s, employers: e };
     case "done": // the end of a panel request clears its wait in the hook (use-investigation): another stream's done is not its end
     case "activity": // the working view's (./activity.ts); not part of the map or the panel
       return s;

@@ -17,6 +17,9 @@ const shape = z.object({
   nodeId: z.string().max(MAX_NODE_ID_CHARS).regex(TYPED_NODE_ID).optional(),
   /** The person's answer to the committee board's PAC question (rule 3, decision 063): only with a committee box's panel. */
   pacAnswer: z.enum(["yes", "no"]).optional(),
+  /** The employer spellings a person ticked for a company not set up (decision 066): only with a first answer. Loose bounds here
+   *  so the server can answer an oversized or odd set with a plain line (checkTicked); never trusted beyond that check. */
+  employers: z.array(z.string().max(500)).max(200).optional(),
 });
 export type AskBody = z.infer<typeof shape>;
 
@@ -25,6 +28,7 @@ export const askBody = shape.superRefine((b, ctx) => {
   if (b.kind === "panel" && b.nodeId === undefined) ctx.addIssue({ code: "custom", path: ["nodeId"], message: "required for a panel" });
   if (b.kind === "panel" && b.investigationId === undefined) ctx.addIssue({ code: "custom", path: ["investigationId"], message: "required for a panel" }); // the node must be on a saved map
   if (b.pacAnswer !== undefined && !(b.kind === "panel" && b.nodeId?.startsWith("committee:"))) ctx.addIssue({ code: "custom", path: ["pacAnswer"], message: "only with a committee box's panel" });
+  if (b.employers !== undefined && b.kind !== "first_answer") ctx.addIssue({ code: "custom", path: ["employers"], message: "only with a first answer" });
 });
 
 export type ParsedBody = { ok: true; body: AskBody } | { ok: false; message: string };

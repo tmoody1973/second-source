@@ -47,6 +47,14 @@ export type Activity = {
 /** The rows behind a tap panel's figures, and how the server wrote them (plain: Everyone's summary sentence). */
 export type PanelRows = { nodeId: string; rows: readonly FactRow[]; cut: Facts["cut"]; plain: boolean };
 
+/** The employer spellings FEC's summary listed for a company not set up (decision 066), each with FEC's own count of the gifts
+ *  filed under it (never dollars) and whether it starts ticked. `cycle`: the two-year period read. could_not_check: FEC did not
+ *  answer, so the spellings are unknown (rule 5), never "none". */
+export type EmployerChoice =
+  | { status: "found"; spellings: readonly { spelling: string; giftCount: number; ticked: boolean }[]; partial: { read: number; of: number } | null; cycle: number }
+  | { status: "none"; cycle: number }
+  | { status: "could_not_check" };
+
 /** What /api/ask and /api/tap send to the browser, one JSON object per line. */
 export type StreamEvent =
   // by: "app" marks a statement the server wrote from the records (the bill card, its panel), not the model's reply.
@@ -95,7 +103,11 @@ export type StreamEvent =
   // the saved log, so a reload knows the answer; the browser sends it with the next press on the committee box.
   | { type: "committee_confirm"; committeeCode: string; companySlug: string; pac: { committeeId: string; name: string; affiliatedCommitteeName: string | null; grade: PacGrade }; answer: "yes" | "no" | null }
   // The committee map left out members whose records could not be read in full (decision 062): said on the map's status line.
-  | { type: "committee_map"; heldBack: number };
+  | { type: "committee_map"; heldBack: number }
+  // A company not set up for the committee board (decision 066): the spellings FEC files its employees' gifts under, for the person
+  // to tick. `confirmed` null: no board yet, the person picks. A list: the spellings this board was built from, exactly. Kept in
+  // the saved log, so a reload shows the picker and a press on the committee box builds the board from the same spellings.
+  | { type: "committee_employers"; committeeCode: string; company: string; found: EmployerChoice; confirmed: readonly string[] | null };
 
 export function encodeEvent(e: StreamEvent): string {
   return `${JSON.stringify(e)}\n`;

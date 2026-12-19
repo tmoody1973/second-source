@@ -105,13 +105,14 @@ describe("a committee question's first answer", { timeout: 60_000 }, () => {
     expect([...((await existingNodes(db, `guest:${g}`, id!)) ?? [])].sort()).toEqual([...nodeIds(es)].sort());
   });
 
-  it("a question of the board's shape about an unknown committee or company is answered plainly: one statement, no investigation, no read", async () => {
+  // A company not set up is no longer refused: it goes to the resolver (Task 11, tests/unit/ask/committee-resolve-run.test.ts).
+  it("a question of the board's shape about an unknown committee is answered plainly: one statement, no investigation, no read", async () => {
     queries.length = 0;
-    for (const q of ["Which Senate Bank members appear in Anthropic's money records?", "Which Senate Banking members appear in OpenAI's money records?"]) {
+    for (const q of ["Which Senate Bank members appear in Anthropic's money records?", "Which Senate Bank members appear in OpenAI's money records?"]) {
       const { id, es } = await first(guest(), undefined, q);
       expect(id).toBeNull();
       expect(es.map((e) => e.type)).toEqual(["statements", "statements", "done"]);
-      expect(panelTexts(es)[0]).toMatch(/^t = TextBlock\("I do not have records set up for that\./);
+      expect(panelTexts(es)[0]).toMatch(/^t = TextBlock\("I do not have records set up for that committee\./);
       expect(mapTexts(es)).toEqual([]);
     }
     expect(queries).toEqual([]);
