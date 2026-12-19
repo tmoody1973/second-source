@@ -93,6 +93,10 @@ describe("demo film", () => {
     expect(v.DEMO_VIDEO_ID === null || /^[\w-]{11}$/.test(v.DEMO_VIDEO_ID)).toBe(true);
   });
 
-  // Flip to a plain `it` once the YouTube id is known: the page must not ship the placeholder.
-  it.todo("demo video id is set");
+  it("demo video id is set", async () => {
+    const { DEMO_VIDEO_ID } = await import("@/app/welcome/video");
+    expect(DEMO_VIDEO_ID).toBe("jfuOHms-ZC4");
+    expect(await html()).toContain("Play the demo film");
+    expect(await html()).not.toContain("link coming");
+  });
 });

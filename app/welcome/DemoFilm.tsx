@@ -42,7 +42,7 @@ export function DemoFilm({ videoId }: { videoId: string | null }) {
       <button
         type="button"
         onClick={() => setPlaying(true)}
-        className="absolute left-1/2 top-1/2 flex min-h-14 -translate-x-1/2 -translate-y-1/2 items-center gap-3 border-2 border-bone bg-ground px-6 font-display text-base uppercase tracking-wide text-bone hover:bg-bone hover:text-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+        className="absolute left-1/2 top-1/2 flex min-h-14 -translate-x-1/2 -translate-y-1/2 items-center gap-3 whitespace-nowrap border-2 border-bone bg-ground px-5 font-display text-sm md:px-6 md:text-base uppercase tracking-wide text-bone hover:bg-bone hover:text-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
       >
         <span aria-hidden="true" className="size-0 border-y-[9px] border-l-[14px] border-y-transparent border-l-current" />
         Play the demo film
