@@ -95,8 +95,11 @@ export const deps = (over: Partial<MoneyDeps> = {}): Partial<MoneyDeps> => ({
 export const byClientName: MoneyDeps["lobbyistsOnClientForms"] = async (q, years) => {
   const r = await deps().lobbyistsOnClientForms!(q, years);
   if (r.status !== "ok") return r;
-  const kept = r.rows.map((l) => ({ ...l, forms: l.forms.filter((f) => isCompany(f.client.name, q.companyNames)) })).filter((l) => l.forms.length > 0);
-  const dropped = r.rows.flatMap((l) => l.forms.map((f) => f.client)).filter((c) => !isCompany(c.name, q.companyNames));
+  const counts = (c: { id: number; name: string }) => isCompany(c.name, q.companyNames) || (q.clientIds ?? []).includes(c.id); // decision 067: or confirmed by id
+  const kept = r.rows.map((l) => ({ ...l, forms: l.forms.filter((f) => counts(f.client)) })).filter((l) => l.forms.length > 0);
+  const droppedForms = r.rows.flatMap((l) => l.forms).filter((f) => !counts(f.client));
+  // Each dropped client's form count, from the recorded forms (by filing uuid); the stub's own near client has no forms recorded.
+  const dropped = droppedForms.map((f) => ({ ...f.client, forms: new Set(droppedForms.filter((x) => x.client.id === f.client.id).map((x) => x.filing_uuid)).size }));
   const nearClients = [...new Map([...r.nearClients, ...dropped].map((c) => [c.id, c])).values()].sort((a, b) => a.id - b.id);
   return kept.length === 0 ? { status: "none", fetchedAt: r.fetchedAt, nearClients } : { ...r, rows: kept, nearClients };
 };

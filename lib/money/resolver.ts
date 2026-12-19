@@ -77,14 +77,18 @@ export function checkTicked(raw: readonly string[]): { ok: true; spellings: stri
   return { ok: true, spellings };
 }
 
-/** The cache slug of a resolved company: the name (case aside) and the ticked set, hashed, so two sets never share a row. */
-export function resolvedSlug(company: string, spellings: readonly string[]): string {
+/** The cache slug of a resolved company: the name (case aside), the ticked set and the confirmed lda.gov client ids (decision
+ *  067), hashed, so two sets never share a row. No client ids hashes as before. */
+export function resolvedSlug(company: string, spellings: readonly string[], clientIds: readonly number[] = []): string {
   const set = [...new Set(spellings)].sort();
-  return `set-${createHash("sha256").update(JSON.stringify([company.trim().toLowerCase(), set])).digest("hex").slice(0, 24)}`;
+  const ids = [...new Set(clientIds)].sort((a, b) => a - b);
+  const key = ids.length > 0 ? [company.trim().toLowerCase(), set, ids] : [company.trim().toLowerCase(), set];
+  return `set-${createHash("sha256").update(JSON.stringify(key)).digest("hex").slice(0, 24)}`;
 }
 
 /** The board's company from a person's picks: exactly the ticked spellings, the typed name as its client name, and no PAC. */
-export function resolvedCompany(company: string, spellings: readonly string[]): ConfirmedCompany {
+export function resolvedCompany(company: string, spellings: readonly string[], clientIds: readonly number[] = []): ConfirmedCompany {
   const employerSpellings = [...new Set(spellings)].sort();
-  return { slug: resolvedSlug(company, employerSpellings), label: company, clientName: company, clientNames: [company], employerSpellings };
+  const ids = [...new Set(clientIds)].sort((a, b) => a - b);
+  return { slug: resolvedSlug(company, employerSpellings, ids), label: company, clientName: company, clientNames: [company], employerSpellings, ...(ids.length > 0 ? { clientIds: ids } : {}) };
 }

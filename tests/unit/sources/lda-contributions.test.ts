@@ -119,7 +119,7 @@ describe("lobbyistsOnClientForms", () => {
     const r = await lobbyistsOnClientForms(COMPANY, [2025, 2026], { fetchImpl: forms });
     if (r.status !== "ok") throw new Error("expected ok");
     // lda.gov's client search is by substring: client 54583, "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC", comes back too.
-    expect(r.nearClients).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
+    expect(r.nearClients.map(({ id, name }) => ({ id, name }))).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
     // Its lobbyist (id 96834, named only on that form) is not among the company's lobbyists.
     expect(r.rows.map((l) => l.id)).not.toContain(96834);
     expect(r.rows.flatMap((l) => l.forms.map((f) => f.client.id))).not.toContain(54583);
@@ -130,6 +130,19 @@ describe("lobbyistsOnClientForms", () => {
     if (r.status !== "ok") throw new Error("expected ok");
     expect(r.nearClients.map((c) => c.id).sort()).toEqual([54583, 70749, 72378]);
     expect(r.rows.every((l) => l.forms.every((f) => f.client.id === 59201))).toBe(true);
+  });
+
+  // Decision 067: a person confirms a near client by its lda.gov client id, never by its name; each near client says how many forms
+  // lda.gov holds for it, so the person can see what ticking it would count.
+  it("a client record a person confirmed by its lda.gov id counts whatever its name; each near client carries its own form count", async () => {
+    const r = await lobbyistsOnClientForms({ search: "Anthropic", companyNames: ["Anthropic"], clientIds: [72378] }, [2026], { fetchImpl: forms });
+    if (r.status !== "ok") throw new Error("expected ok");
+    expect(r.rows.flatMap((l) => l.forms.map((f) => f.client.id))).toContain(72378);
+    expect(r.nearClients.map((c) => c.id)).toEqual([54583, 70749]);
+    const filed = JSON.parse(fx("filings-client-anthropic-2026.json")) as { results: { filing_uuid: string; client?: { id: number } }[] };
+    const formsOf = (id: number) => new Set(filed.results.filter((f) => f.client?.id === id).map((f) => f.filing_uuid)).size;
+    for (const c of r.nearClients) expect(c.forms).toBe(formsOf(c.id));
+    expect(r.nearClients.every((c) => (c.forms ?? 0) > 0)).toBe(true);
   });
 
   it("could not check when a year's forms do not answer", async () => {

@@ -164,3 +164,19 @@ describe("employer gift rows count only under the spellings asked, as filed (fil
     expect(g.employersAsFiled.map((e) => e.employer)).toEqual(g.rows.length > 0 ? ["ANTHROPIC"] : []);
   });
 });
+
+describe("a confirmed client set in the board's key (decision 067)", () => {
+  it("the slug changes with the confirmed lda.gov client ids, in any order, and no ids is the same slug as before", () => {
+    const base = resolvedSlug("Anthropic", ["ANTHROPIC"]);
+    expect(resolvedSlug("Anthropic", ["ANTHROPIC"], [])).toBe(base);
+    expect(resolvedSlug("Anthropic", ["ANTHROPIC"], [72378, 54583])).toBe(resolvedSlug("Anthropic", ["ANTHROPIC"], [54583, 72378]));
+    expect(resolvedSlug("Anthropic", ["ANTHROPIC"], [72378])).not.toBe(base);
+  });
+
+  it("the resolved company carries the confirmed client ids, and its slug encodes them", () => {
+    const c = resolvedCompany("Anthropic", ["ANTHROPIC"], [72378]);
+    expect(c.clientIds).toEqual([72378]);
+    expect(c.slug).toBe(resolvedSlug("Anthropic", ["ANTHROPIC"], [72378]));
+    expect(resolvedCompany("Anthropic", ["ANTHROPIC"]).clientIds).toBeUndefined();
+  });
+});

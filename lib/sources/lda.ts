@@ -643,8 +643,9 @@ export type ClientLobbyist = {
 
 const QUARTER: Record<string, number> = { first_quarter: 1, second_quarter: 2, mid_year: 2, third_quarter: 3, fourth_quarter: 4, year_end: 4 };
 
-/** A client record the substring search returned whose name is not the company's: listed, its lobbyists never counted. */
-export type NearClient = { id: number; name: string };
+/** A client record the substring search returned whose name is not the company's: listed, its lobbyists never counted.
+ *  `forms`: how many forms (by filing uuid) lda.gov returned for it in the years read; absent when not known. */
+export type NearClient = { id: number; name: string; forms?: number };
 export type ClientForms = SourceResult<ClientLobbyist> & { nearClients: readonly NearClient[] };
 
 const plainName = (s: string): string => s.toUpperCase().replace(/[^\p{L}\d]+/gu, " ").trim();
@@ -660,7 +661,7 @@ export const isCompany = (clientName: string, companyNames: readonly string[]): 
  * `companyNames` (isCompany) count; every other client returned is in `nearClients`, and its lobbyists are in no list.
  */
 export async function lobbyistsOnClientForms(
-  q: { search: string; companyNames: readonly string[] },
+  q: { search: string; companyNames: readonly string[]; clientIds?: readonly number[] },
   years: readonly number[],
   opts: LdaOpts = {},
 ): Promise<ClientForms> {
@@ -676,12 +677,14 @@ export async function lobbyistsOnClientForms(
       truncated ??= r.truncated;
     }
   }
-  const near = new Map<number, NearClient>();
+  const near = new Map<number, { id: number; name: string; forms: Set<string> }>();
+  const confirmed = new Set(q.clientIds ?? []); // client records a person confirmed by their lda.gov id (decision 067)
   const by = new Map<number, { id: number; name: string; first: [number, number]; forms: Map<string, ClientLobbyist["forms"][number]>; clientNames: Set<string> }>();
   for (const f of filings) { // searchFilings has applied the amendments
     const client = { id: f.client?.id ?? 0, name: f.client?.name ?? "" };
-    if (!isCompany(client.name, q.companyNames)) {
-      near.set(client.id, client);
+    if (!isCompany(client.name, q.companyNames) && !confirmed.has(client.id)) {
+      const had = near.get(client.id) ?? { ...client, forms: new Set<string>() };
+      near.set(client.id, { ...had, forms: new Set([...had.forms, f.filing_uuid]) });
       continue;
     }
     const q4 = QUARTER[f.filing_period ?? ""];
@@ -701,7 +704,7 @@ export async function lobbyistsOnClientForms(
       }
     }
   }
-  const nearClients = [...near.values()].sort((a, b) => a.id - b.id);
+  const nearClients: NearClient[] = [...near.values()].sort((a, b) => a.id - b.id).map((c) => ({ id: c.id, name: c.name, forms: c.forms.size }));
   if (by.size === 0) return { status: "none", fetchedAt, nearClients };
   const rows: ClientLobbyist[] = [...by.values()].map((x) => ({
     id: x.id,

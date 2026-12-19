@@ -48,7 +48,7 @@ export type MoneyDeps = {
   getDisbursements: (q: { committeeId: string; twoYearPeriod: number; minDate?: string }) => Promise<SourceResult<FecDisbursement>>;
   getContributionsFrom: (q: { committeeId: string; twoYearPeriod: number }) => Promise<SourceResult<FecReceipt>>;
   getUnlinkedJointGifts: (q: { employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string }) => Promise<SourceResult<FecReceipt>>;
-  lobbyistsOnClientForms: (q: { search: string; companyNames: readonly string[] }, years: readonly number[]) => Promise<ClientForms>;
+  lobbyistsOnClientForms: (q: { search: string; companyNames: readonly string[]; clientIds?: readonly number[] }, years: readonly number[]) => Promise<ClientForms>;
   getContributionsByLobbyist: (id: number, years: readonly number[]) => Promise<SourceResult<LdaContributionItem>>;
 };
 
@@ -90,7 +90,9 @@ export type MemberMoney = {
 /** `clientName`: what lda.gov's client search is asked (it matches by substring). `clientNames`: the company's names as its LD-2
  *  client records are written; a client record counts only when its name is one of these, exactly or by family (rule 3).
  *  Defaults to [clientName]. */
-export type Company = { clientName: string; clientNames?: readonly string[]; employerSpellings: readonly string[]; pacCommitteeId?: string };
+export type Company = { clientName: string; clientNames?: readonly string[]; employerSpellings: readonly string[]; pacCommitteeId?: string;
+  /** lda.gov client ids a person confirmed are the company's (decision 067): counted whatever their name. */
+  clientIds?: readonly number[] };
 
 export type CommitteeMoney = {
   committee: { code: string; name: string | null };
@@ -219,7 +221,8 @@ async function readUnattributed({ q, d, periods }: Ctx, comms: ReadonlyMap<strin
 
 /** The lobbyists on the company's LD-2 forms and their own LD-203 lines; a lobbyist whose reports went unread is listed. */
 async function readLobbyists({ q, d, ldaYears }: Ctx) {
-  const forms = await d.lobbyistsOnClientForms({ search: q.company.clientName, companyNames: q.company.clientNames ?? [q.company.clientName] }, ldaYears);
+  const ids = q.company.clientIds?.length ? { clientIds: q.company.clientIds } : {};
+  const forms = await d.lobbyistsOnClientForms({ search: q.company.clientName, companyNames: q.company.clientNames ?? [q.company.clientName], ...ids }, ldaYears);
   if (forms.status === "could_not_check") return { failure: `lda.gov's lobbying forms could not be read (${forms.reason})`, named: [], items: [], unread: [], partial: false, nearClients: forms.nearClients };
   const named = forms.status === "ok" ? forms.rows : [];
   const reports = await inBatches(named, LOBBYIST_CONCURRENCY, async (l) => ({ l, r: await d.getContributionsByLobbyist(l.id, ldaYears) }));
