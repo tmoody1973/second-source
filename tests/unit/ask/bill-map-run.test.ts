@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { spendDaily } from "@/lib/db/schema";
+import { investigations, spendDaily } from "@/lib/db/schema";
 import { ask, type AskDeps } from "@/lib/ask/run";
 import type { AskBody } from "@/lib/ask/body";
 import { existingNodes } from "@/lib/ask/persist";
@@ -106,7 +106,7 @@ describe("a first answer that names a bill: the map from its filings, no model",
       expect(records.get(ref)?.url).toMatch(/^https:\/\/lda\.(senate\.)?gov\//);
     }
     expect(mapRows(es).at(-1)).toMatchObject({ state: "done", count: nodeIds(es).length });
-    expect(mapRows(es)[0]?.detail).toMatch(/no model/i);
+    expect(mapRows(es)[0]?.detail).toBe("No model asked on this map"); // a phrase: live-status adds ": the map will be drawn…"
     expect(es.at(-1)?.type).toBe("done");
   });
 
@@ -159,13 +159,20 @@ describe("a first answer that names a bill: the map from its filings, no model",
 
   it("refuses a forged or out-of-range bill with a plain line and charges nothing", async () => {
     const g = guest();
-    for (const bill of ["zz5-119", "s1367-116", "s1367-120", "s0-119", "s99999999999999999999-119"]) {
+    const lines: Record<string, string> = {
+      "zz5-119": "That is not a bill the app can open.",
+      "s0-119": "That bill number cannot be opened here.",
+      "s99999999999999999999-119": "That bill number cannot be opened here.",
+      "s1367-116": "Only bills of the 117th to the 119th Congress can be drawn here.",
+      "s1367-120": "Only bills of the 117th to the 119th Congress can be drawn here.",
+    };
+    for (const [bill, want] of Object.entries(lines)) {
       const stages = filed([RIAA]);
       const { id, es } = await run({ ...ASK, bill }, depsFor(g, stages));
       expect(id, bill).toBeNull();
       expect(es.map((e) => e.type), bill).toEqual(["error", "done"]);
       const line = es[0]?.type === "error" ? es[0].message : "";
-      expect(line, bill).toMatch(/^(That is not a bill the app can open\.|Only bills of the 117th to the 119th Congress can be drawn here\.)$/);
+      expect(line, bill).toBe(want);
       expect(stages.calls, bill).toBe(0);
     }
     expect(await row(`guest:${g}`)).toBeUndefined();
@@ -201,6 +208,7 @@ describe("a first answer that names a bill: the map from its filings, no model",
     expect(ranked).toMatchObject({ type: "ranked", shown: 14, of: 14, others: 3 });
     expect(es.find((e) => e.type === "records_map")).toMatchObject({ notDrawn: 3 });
     expect(nodeIds(es).filter((x) => x.startsWith("client:"))).toHaveLength(14);
+    expect(ranked).not.toHaveProperty("partial"); // a complete count: the line is unchanged
   });
 
   it("no text the run sends contains a banned phrase", async () => {
@@ -212,5 +220,82 @@ describe("a first answer that names a bill: the map from its filings, no model",
     ];
     const text = JSON.stringify(texts).toLowerCase();
     for (const b of BANNED) expect(text).not.toContain(b);
+  });
+});
+
+describe("fix round 1: honest states, refusals and order", { timeout: 60_000 }, () => {
+  const busyRead = (records: readonly SourceRecord[]) => {
+    const l = Promise.resolve({ ...counted(records), busy: { unanswered: 1 } } as never);
+    return stagesOf({ lobbying: l, uncapped: l });
+  };
+  const investigationsOf = async (g: string) => (await db.select().from(investigations).where(eq(investigations.owner, `guest:${g}`))).length;
+
+  it("lda.gov busy and nothing read: could not check, never no records found (rule 5)", async () => {
+    const { es } = await run(ASK, depsFor(guest(), busyRead([])));
+    expect(mapTexts(es)).toEqual([]);
+    expect(mapRows(es).map((r) => r.state)).not.toContain("none");
+    expect(mapRows(es).at(-1)).toMatchObject({ state: "could_not_check", cause: "server_error" });
+    expect(es.some((e) => e.type === "no_records")).toBe(false);
+  });
+
+  it("lda.gov busy with some filings read: the map is drawn and its ranked line is marked partial", async () => {
+    const { es } = await run(ASK, depsFor(guest(), busyRead([RIAA])));
+    expect(nodeIds(es)).toContain("client:155665");
+    expect(es.find((e) => e.type === "ranked")).toMatchObject({ type: "ranked", shown: 1, of: 1, partial: true });
+  });
+
+  it("a bill Congress.gov does not have: the reply is given back and no records found is said for congress", async () => {
+    const g = guest();
+    const { id, es } = await run(ASK, depsFor(g, stagesOf({ lobbying: Promise.resolve(counted([]) as never) }, Promise.resolve({ status: "none" } as never))));
+    expect(id).toBeNull();
+    expect(es.filter((e) => e.type !== "done")).toEqual([{ type: "no_records", source: "congress" }]);
+    expect(await row(`guest:${g}`)).toMatchObject({ replies: 0 });
+    expect(await investigationsOf(g)).toBe(0);
+  });
+
+  it("a bill read that throws: the reply is given back, a plain error, and no investigation is made", async () => {
+    const g = guest();
+    const { id, es } = await run(ASK, depsFor(g, stagesOf({ lobbying: Promise.resolve(counted([]) as never) }, Promise.reject(new Error("congress gone")))));
+    expect(id).toBeNull();
+    expect(es.filter((e) => e.type !== "done")).toEqual([{ type: "error", message: "The answer could not be completed. Try again." }]);
+    expect(await row(`guest:${g}`)).toMatchObject({ replies: 0 });
+    expect(await investigationsOf(g)).toBe(0);
+  });
+
+  it("no card reads at all (billStages gives null): the reply is given back and a plain error", async () => {
+    const g = guest();
+    const { id, es } = await run(ASK, { ...depsFor(g, filed([])), billStages: () => null });
+    expect(id).toBeNull();
+    expect(es.filter((e) => e.type !== "done")).toEqual([{ type: "error", message: "The answer could not be completed. Try again." }]);
+    expect(await row(`guest:${g}`)).toMatchObject({ replies: 0 });
+    expect(await investigationsOf(g)).toBe(0);
+  });
+
+  it("a bill into an investigation already open: its owner is checked first, and boxes already drawn are not drawn twice", async () => {
+    const g = guest();
+    const firstRun = await run(ASK, depsFor(g, filed([RIAA])));
+    const again = await run({ ...ASK, investigationId: firstRun.id! }, depsFor(g, filed([RIAA])));
+    expect(again.id).toBe(firstRun.id);
+    expect(nodeIds(again.es).filter((x) => nodeIds(firstRun.es).includes(x))).toEqual([]);
+    const stranger = guest();
+    const stages = filed([RIAA]);
+    expect(await ask({ ...ASK, investigationId: firstRun.id! }, depsFor(stranger, stages))).toEqual({ status: "not_found" });
+    expect(stages.calls).toBe(0);
+    expect(await row(`guest:${stranger}`)).toBeUndefined();
+  });
+
+  it("a bill press whose question reads like a committee board question goes to the bill, never the board", async () => {
+    let boardReads = 0;
+    const reads: AskDeps["committeeReads"] = {
+      money: async () => { boardReads++; throw new Error("the board may not read"); },
+      evidence: async () => { boardReads++; throw new Error("the board may not read"); },
+      employers: async () => { boardReads++; throw new Error("the board may not read"); },
+    };
+    const question = "Which Senate Banking members appear in Anthropic's money records?";
+    const { id, es } = await run({ ...ASK, question }, depsFor(guest(), filed([RIAA]), { committeeReads: reads }));
+    expect(id).not.toBeNull();
+    expect(boardReads).toBe(0);
+    expect(nodeIds(es)).toContain("client:155665");
+    expect(es.some((e) => e.type === "committee_confirm" || e.type === "limit")).toBe(false);
   });
 });

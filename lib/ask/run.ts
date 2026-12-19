@@ -90,11 +90,12 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
   }
   // The committee board (decisions 063 and 064): written by the server from records, with no model call; it counts a reply on
   // the person's allowance and, when it reads the sources, one of the app's live boards an hour.
-  const board = await committeeAsk(body, { db: deps.db, owner: owner(deps.who), who: deps.who, signal: deps.signal, reads: deps.committeeReads, now: deps.now, fallbackBoard: deps.fallbackBoard, companies: deps.committeeCompanies }, known);
-  if (board) return board;
-  // "Show on the map" (spec 2026-12-19): a first answer that names a bill is drawn from its filings, with no model call.
+  // "Show on the map" (spec 2026-12-19): a first answer that names a bill is drawn from its filings, with no model call. First, so
+  // a bill press is never taken by the board because its question reads like a board question.
   const billMap = await billMapAsk(body, deps, known);
   if (billMap) return billMap;
+  const board = await committeeAsk(body, { db: deps.db, owner: owner(deps.who), who: deps.who, signal: deps.signal, reads: deps.committeeReads, now: deps.now, fallbackBoard: deps.fallbackBoard, companies: deps.committeeCompanies }, known);
+  if (board) return board;
   let records: NodeRecords | undefined;
   if (body.kind === "panel") {
     const gate = await panelRecords(body, deps, known, clock);

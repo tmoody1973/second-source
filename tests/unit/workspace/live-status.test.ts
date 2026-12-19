@@ -66,6 +66,16 @@ describe("the one-line status", () => {
     expect(liveStatus(l, true)).toBe("Counting the forms that name H.R. 4346 · Live answers are paused: the map will be drawn from the forms once they are counted · lda.gov asked us to wait 46 s");
   });
 
+  // Fix round 1: "Show on the map" draws with no model; its row's detail is a phrase the line can carry (lib/ask/bill-map-run.ts).
+  it("a bill's map drawn with no model: says so, then what it waits for", () => {
+    const l = feed([
+      act("card:count", "count_bill", "running", { source: "lda", detail: "S. 1367" }),
+      act("records_map", "records_map", "running", { detail: "No model asked on this map" }),
+    ]);
+    expect(liveStatus(l, false)).toBe("Counting the filings that name S. 1367 · No model asked on this map: the map will be drawn from the filings once they are counted");
+    expect(liveStatus(l, true)).toBe("Counting the forms that name S. 1367 · No model asked on this map: the map will be drawn from the forms once they are counted");
+  });
+
   it("goes away when the answer is done or stops", () => {
     expect(liveStatus(feed([act("c1", "search_lobbying", "running"), { type: "done" }]), false)).toBeNull();
     expect(liveStatus(feed([act("c1", "search_lobbying", "running"), { type: "error", message: "x" }]), false)).toBeNull();

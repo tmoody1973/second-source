@@ -22,19 +22,28 @@ import { streamCard } from "./card-stream";
 import { createInvestigation, persistMap } from "./persist";
 import { cardStages, done, fromRecords, since, type AskDeps, type AskStart, type Clock, type Tally } from "./run";
 
-/** The records_map row's words: who drew the map, and that no model was asked. */
-const DETAIL = "Drawn by the app from the bill's lobbying filings. No model was asked.";
+/** The records_map row's detail: a phrase, as Job D's are ("Live answers are paused"); the live line adds what it waits for. */
+const DETAIL = "No model asked on this map";
 const NOT_A_BILL = "That is not a bill the app can open.";
+const BAD_NUMBER = "That bill number cannot be opened here.";
 const FAILED: StreamEvent = { type: "error", message: "The answer could not be completed. Try again." };
 const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.name : typeof e);
 
 /** A start with nothing made: never saved in the investigation's log (as the board's refusals, decision 065). */
 const nothing = (clock: Clock, e: StreamEvent): AskStart => ({ status: "ok", investigationId: null, events: (async function* () { yield e; yield done(clock); })(), record: false });
 
-/** The bill's own record, read before anything is made; a read that throws is one that could not be checked. */
-async function billOf(stages: CardStages | null): Promise<BillResult> {
-  if (!stages) return { status: "could_not_check" };
-  return stages.bill.catch((e: unknown): BillResult => (console.error(`bill map: reading the bill's record failed (${errorClass(e)})`), { status: "could_not_check" }));
+/** The bill's own record, read before anything is made; null when there are no card reads or the read threw (a plain error). */
+async function billOf(stages: CardStages | null): Promise<BillResult | null> {
+  if (!stages) return null;
+  return stages.bill.catch((e: unknown) => (console.error(`bill map: reading the bill's record failed (${errorClass(e)})`), null));
+}
+
+/** Why a bill is refused, in a plain line that never repeats what was sent. */
+function refusal(bill: string, day: string): string {
+  const parsed = parseBillId(bill);
+  if (!parsed) return NOT_A_BILL;
+  if (!Number.isSafeInteger(parsed.number) || parsed.number <= 0) return BAD_NUMBER;
+  return `Only bills of the ${ordinal(LOADED_FROM)} to the ${ordinal(currentCongress(day))} Congress can be drawn here.`;
 }
 
 /** The bill's map, or null when the request names no bill (every other path then runs as before). */
@@ -43,15 +52,15 @@ export async function billMapAsk(body: AskBody, deps: AskDeps, known: readonly s
   const clock: Clock = { t0: performance.now(), firstStatementsMs: null };
   const day = easternDay(deps.now?.() ?? new Date());
   const ref = billMapRef(body, day);
-  if (!ref) return nothing(clock, { type: "error", message: parseBillId(body.bill) ? `Only bills of the ${ordinal(LOADED_FROM)} to the ${ordinal(currentCongress(day))} Congress can be drawn here.` : NOT_A_BILL });
+  if (!ref) return nothing(clock, { type: "error", message: refusal(body.bill, day) });
   const paid = await charge(deps.db, deps.who, "tool", day);
   if (!paid.ok) return nothing(clock, { type: "limit", reason: paid.reason, message: paid.message });
   const stages = cardStages(deps, billNodeId(ref));
   const bill = await billOf(stages);
-  if (!stages || bill.status !== "ok") {
+  if (!stages || bill?.status !== "ok") {
     // Nothing could be started: the reply is given back, and the screen says which record did not answer (rule 5).
     await settle(deps.db, deps.who, "tool", day, { reserved: 0, cents: 0, refundReply: true }).catch((e: unknown) => console.error(`bill map: giving the reply back failed (${errorClass(e)})`));
-    return nothing(clock, bill.status === "none" ? { type: "no_records", source: "congress" } : { type: "could_not_check", source: "congress" });
+    return nothing(clock, bill === null ? FAILED : bill.status === "none" ? { type: "no_records", source: "congress" } : { type: "could_not_check", source: "congress" });
   }
   const question = (body.question ?? "").trim() || `Who lobbied on ${billLabel(ref)}?`;
   const investigationId = body.investigationId ?? (await createInvestigation(deps.db, `${deps.who.kind}:${deps.who.id}`, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
