@@ -38,8 +38,8 @@ export const EXAMPLES: readonly Example[] = [
   },
   {
     question: "Which Senate Banking members appear in Anthropic's money records?",
-    shareId: "QuTlB-WtUXfcymrEIC_B5A",
-    savedAt: "2026-12-19T05:14:29.283Z",
+    shareId: "QzybFoys35J4GZfOWKjGJw",
+    savedAt: "2026-12-19T08:22:09.963Z",
     shows: "Each Senate Banking seat against Anthropic's employee gifts, PAC gifts and lobbyists' gifts, in three columns that are never added. Every figure opens its filings.",
   },
 ];

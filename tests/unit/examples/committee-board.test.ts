@@ -1,6 +1,6 @@
 // Task 10: the saved committee board example. The fixture is the real share made on the Neon dev branch by the app's own Share
 // button (POST /api/share) after the Banking question was asked live and the PAC answered yes on 2026-12-19 (FEC and lda.gov
-// records, read live at 12:12 am Eastern; tests/fixtures/shares/committee-board-ssbk-anthropic.json, as readShare returns it).
+// records, read live at 3:19 am Eastern; tests/fixtures/shares/committee-board-ssbk-anthropic.json, as readShare returns it).
 // Opening it replays saved records: `fetch`, the model, the panel model and Autofix all throw if anything calls them. PGlite with
 // the real migrations holds the share row under the example's own id; nothing here reads the dev database.
 import { readFileSync } from "node:fs";
@@ -22,9 +22,9 @@ import type { StreamEvent } from "@/lib/stream/events";
 import { events, jar } from "../api/ask-helpers";
 
 const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
-const SHARE_ID = "QuTlB-WtUXfcymrEIC_B5A";
+const SHARE_ID = "QzybFoys35J4GZfOWKjGJw";
 const FIXTURE = JSON.parse(readFileSync("tests/fixtures/shares/committee-board-ssbk-anthropic.json", "utf8")) as SavedShare;
-const READ_LINE = "Read from the FEC and lda.gov filings on 2026-12-19 at 12:12 am Eastern.";
+const READ_LINE = "Read from the FEC and lda.gov filings on 2026-12-19 at 3:19 am Eastern.";
 const BANNED = ["received money", "donated by", "influence", "lobbied for", "lobbied against", "on behalf of the hearing", "bought", "paid off", "owned by", "controls"];
 
 const strings = (v: unknown): string[] =>
@@ -59,7 +59,7 @@ describe("the saved committee board example", { timeout: 60_000 }, () => {
 
   it("fits MAX_SHARE_BYTES", () => {
     const bytes = Buffer.byteLength(JSON.stringify(FIXTURE.snapshot));
-    expect(bytes).toBe(343_857); // the share row's own byte count on dev
+    expect(bytes).toBe(344_653); // the share row's own byte count on dev
     expect(bytes).toBeLessThanOrEqual(MAX_SHARE_BYTES);
   });
 
@@ -84,6 +84,13 @@ describe("the saved committee board example", { timeout: 60_000 }, () => {
     const board = savedBoardOf(FIXTURE)!;
     expect(board.props.footer.lines.at(-1)).toBe(READ_LINE);
     expect(board.readLine).toBe(READ_LINE);
+  });
+
+  it("never says no lobbyists' gifts for a seat while lda.gov lists a client close to Anthropic that is not one of its names (final review 4)", () => {
+    const board = savedBoardOf(FIXTURE)!;
+    const kinds = board.props.rows.map((r) => r.lobbyists.kind);
+    expect(kinds).not.toContain("none");
+    expect(kinds).toContain("not_counted");
   });
 
   it("holds no total across the three channels: no total field, rows hold only their own cells, and each figure is its own rows' sum", () => {
