@@ -138,7 +138,9 @@ describe("the cache on the request path", { timeout: 120_000 }, () => {
       const later = await pressed(g, id!, answer, { at: minutes(10) });
       expect(isBoard(later.es)).toBe(true);
       expect(later.es.some((e) => e.type === "error" || e.type === "limit")).toBe(false);
+      expect(later.es.some((e) => e.type === "activity")).toBe(false); // a kept build reads nothing, so no read step is shown
     }
+    expect(es.filter((e) => e.type === "activity").length).toBe(2); // the live one: started, then finished
     expect(snapshot()).toEqual(once);
     expect(await replies(g)).toBe(4); // every build counts on the guest's allowance, the cached ones too
   });

@@ -78,7 +78,7 @@ describe("a committee question's first answer", { timeout: 60_000 }, () => {
     expect(types.at(-1)).toBe("done");
     expect(types.indexOf("panel")).toBeGreaterThan(types.lastIndexOf("map"));
     expect(types.indexOf("committee_confirm")).toBeGreaterThan(types.lastIndexOf("panel"));
-    expect(es.some((e) => e.type === "error" || e.type === "activity")).toBe(false);
+    expect(es.some((e) => e.type === "error")).toBe(false);
     for (const e of es) if (e.type === "statements") expect(e.by).toBe("app");
     expect(panelTexts(es)[0]?.startsWith("committee_board = CommitteeBoard(")).toBe(true);
     expect(panelTexts(es)[1]).toBe(`panel = Panel(${JSON.stringify(QUESTION)}, [committee_board], "Committee")\n`);
@@ -123,13 +123,34 @@ describe("a committee question's first answer", { timeout: 60_000 }, () => {
     const { id } = await first(g);
     const other = recordedReads({}, (m) => ({ ...m, company: { ...m.company, pacCommitteeId: "C99999999" } }));
     const { es } = await pressed(g, id!, "yes", { reads: other });
-    expect(es.filter((e) => e.type !== "done")).toEqual([{ type: "error", message: "The answer could not be completed. Try again." }]);
+    expect(es.filter((e) => e.type !== "done" && e.type !== "activity")).toEqual([{ type: "error", message: "The answer could not be completed. Try again." }]);
     expect(es.at(-1)?.type).toBe("done");
   });
 
   it("a read that fails ends in the same plain error", async () => {
     const { es } = await first(guest(), { reads: { money: async () => { throw new Error("boom"); }, evidence: recordedEvidence } });
-    expect(es.map((e) => e.type)).toEqual(["error", "done"]);
+    expect(es.map((e) => e.type)).toEqual(["activity", "activity", "error", "done"]);
+    expect(es.filter((e) => e.type === "activity").map((e) => (e.type === "activity" ? e.state : null))).toEqual(["running", "could_not_check"]);
+  });
+
+  // Final review Important 2: a live read takes about 140 s, and nothing used to be sent until the whole board was built.
+  it("a live read says so at once: the working view's step starts before the reads finish and ends after them", async () => {
+    let release = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    let readDone = false;
+    const base = recordedReads();
+    const slow: AskDeps["committeeReads"] = { ...base, money: async (q, signal) => { await held; const m = await base!.money!(q, signal); readDone = true; return m; } };
+    const start = await ask({ kind: "first_answer", person: "reporter", question: QUESTION }, depsFor(guest(), { reads: slow }));
+    if (start.status !== "ok") throw new Error(start.status);
+    const it = start.events[Symbol.asyncIterator]();
+    const firstEvent = (await it.next()).value as StreamEvent;
+    expect(readDone).toBe(false);
+    expect(firstEvent).toEqual({ type: "activity", atMs: expect.any(Number), id: "committee_board_read", step: "get_committee_money", state: "running", source: "fec" });
+    release();
+    const rest: StreamEvent[] = [];
+    for (let r = await it.next(); !r.done; r = await it.next()) rest.push(r.value);
+    expect(rest[0]).toEqual({ type: "activity", atMs: expect.any(Number), id: "committee_board_read", step: "get_committee_money", state: "done", source: "fec" });
+    expect(rest.slice(1).some((e) => e.type === "activity")).toBe(false);
   });
 
   it("stops when the person leaves: nothing is drawn after the abort", async () => {

@@ -1,3 +1,5 @@
+{"type":"activity","atMs":0,"id":"committee_board_read","step":"get_committee_money","state":"running","source":"fec"}
+{"type":"activity","atMs":0,"id":"committee_board_read","step":"get_committee_money","state":"done","source":"fec"}
 {"type":"statements","target":"map","text":"cm_client_72378 = MapNode(\"client:72378\", \"organization\", \"ANTHROPIC, PBC\", \"Lobbying client record\", \"tentative\")\n","by":"app"}
 {"type":"statements","target":"map","text":"cm_committee = MapNode(\"committee:SSBK\", \"committee\", \"Senate Committee on Banking, Housing, and Urban Affairs\", \"Members as congress-legislators lists them\", \"tentative\")\n","by":"app"}
 {"type":"statements","target":"map","text":"cm_m_W000805 = MapNode(\"member:W000805\", \"member\", \"Mark R. Warner\", \"Employee gifts on file\", \"tentative\")\n","by":"app"}

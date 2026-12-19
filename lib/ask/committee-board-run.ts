@@ -127,10 +127,18 @@ async function build(run: Run, deps: CommitteeDeps): Promise<Built | null> {
   }
 }
 
-async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet<string>): AsyncGenerator<StreamEvent> {
+/** The working view's read step (final review Important 2): a live read takes about 140 s, so it is said as it starts, on the
+ *  step the model's own committee tool uses ("Reading campaign money records"). Reads kept today send none: nothing is read. */
+const readStep = (t0: number, state: "running" | "done" | "could_not_check"): StreamEvent =>
+  ({ type: "activity", atMs: Math.round(performance.now() - t0), id: "committee_board_read", step: "get_committee_money", state, source: "fec" });
+
+async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet<string>, t0: number): AsyncGenerator<StreamEvent> {
   if (deps.signal.aborted) return;
+  const live = run.source.kind === "live";
+  if (live) yield readStep(t0, "running");
   const built = await build(run, deps);
   if (deps.signal.aborted) return; // the person left: nothing more is drawn
+  if (live) yield readStep(t0, built ? "done" : "could_not_check");
   if (!built) return void (yield FAILED);
   try {
     const lines = (async function* () { yield built.lines; })();
@@ -155,7 +163,7 @@ async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: stri
   const nodes = new Map<string, MapNodeRow>();
   const links: MapLinkRow[] = [];
   try {
-    for await (const e of boardEvents(run, deps, new Set(known))) {
+    for await (const e of boardEvents(run, deps, new Set(known), t0)) {
       const row = mapRowOf(e);
       if (row.node) nodes.set(row.node.id, row.node);
       if (row.link) links.push(row.link);

@@ -1,6 +1,7 @@
 // The committee board streams the workspace tests and the tap e2e serve (tests/fixtures/streams/committee-*.ndjson): the server's
 // own output, from the real request path on the recordings (tests/unit/money/recorded.ts), with no model. This test keeps each file
-// equal to what the server sends (WRITE_FIXTURES=1 rewrites them). Only `done`'s timings are fixed at 0: they are clock readings.
+// equal to what the server sends (WRITE_FIXTURES=1 rewrites them). Only `done`'s timings and an activity's `atMs` are fixed at 0:
+// they are clock readings.
 import { readFileSync, writeFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
@@ -43,7 +44,7 @@ async function run(body: AskBody, extra: Partial<AskDeps> = {}, keep = false): P
   const id = start.investigationId;
   const row = { investigationId: id, kind: "first" as const, nodeId: null, person: body.person };
   const es: StreamEvent[] = [];
-  for await (const e of keep ? recorded(start.events, db, row) : start.events) es.push(e.type === "done" ? { type: "done", timings: { firstStatementsMs: 0, totalMs: 0 } } : e);
+  for await (const e of keep ? recorded(start.events, db, row) : start.events) es.push(e.type === "done" ? { type: "done", timings: { firstStatementsMs: 0, totalMs: 0 } } : e.type === "activity" ? { ...e, atMs: 0 } : e);
   return { id: start.investigationId, text: es.map((e) => JSON.stringify(e)).join("\n") + "\n" };
 }
 
