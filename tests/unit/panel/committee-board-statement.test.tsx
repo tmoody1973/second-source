@@ -28,7 +28,8 @@ beforeAll(async () => {
   vi.stubEnv("FEC_API_KEY", "test-key-not-real");
   vi.stubEnv("LDA_API_KEY", "test-key-not-real");
   resetHttpState();
-  money = await committeeMoney(Q, deps(FOUR));
+  // The spellings the company is set up with: only asked spellings count (filedUnder, decision 066), and the recordings hold all three.
+  money = await committeeMoney({ ...Q, company: { ...Q.company, employerSpellings: company.employerSpellings } }, deps(FOUR));
   evidence = (await recordedEvidence(company))!;
 });
 afterAll(() => vi.unstubAllEnvs());

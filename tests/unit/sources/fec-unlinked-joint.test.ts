@@ -28,7 +28,8 @@ describe("getUnlinkedJointGifts", () => {
     expect(q.has("committee_id")).toBe(false);
     if (r.status !== "ok") throw new Error("expected ok");
     expect(new Set(r.rows.map((x) => x.committee_id))).toEqual(new Set(["C00772228"]));
-    expect(r.rows).toHaveLength(6);
+    expect(r.rows).toHaveLength(5); // the sixth recorded row is filed under "ANTHROPIC PBC", not asked here (decision 066)
+    expect(r.rows.every((x) => x.contributor_employer === "ANTHROPIC")).toBe(true);
     expect(r.rows[0]).toMatchObject({ committee_name: "TEAM CRAMER", committee_designation: "J", committee_candidate_ids: [] });
   });
 

@@ -38,7 +38,7 @@ describe("getEmployerGifts", () => {
 
   it("keeps each row's employer exactly as filed and summarises the spellings it met", async () => {
     const r = await getEmployerGifts(
-      { committeeIds: ["C00438713"], employers: ["ANTHROPIC"], twoYearPeriods: [2026] },
+      { committeeIds: ["C00438713"], employers: ["ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC, PBC"], twoYearPeriods: [2026] },
       { fetchImpl: thenEmpty(EMPLOYER) },
     );
     expect(r.rows.map((x) => x.contributor_employer).sort()).toEqual(["ANTHROPIC", "ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC PBC", "ANTHROPIC, PBC"]);
@@ -53,7 +53,7 @@ describe("getEmployerGifts", () => {
   });
 
   it("returns the memo code, so a JFC memo line can be told from the gift itself", async () => {
-    const r = await getEmployerGifts({ committeeIds: ["C00438713"], employers: ["ANTHROPIC"], twoYearPeriods: [2026] }, { fetchImpl: thenEmpty(EMPLOYER) });
+    const r = await getEmployerGifts({ committeeIds: ["C00438713"], employers: ["ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC, PBC"], twoYearPeriods: [2026] }, { fetchImpl: thenEmpty(EMPLOYER) });
     expect(r.rows.filter((x) => x.memo_code === "X").map((x) => x.sub_id).sort()).toEqual(["4080420261541065027", "4080420261541065066"]);
   });
 
@@ -79,10 +79,18 @@ describe("getEmployerGifts", () => {
 
   it("one row found under two spellings is kept once", async () => {
     const r = await getEmployerGifts(
-      { committeeIds: ["C00438713"], employers: ["ANTHROPIC", "ANTHROPIC PBC"], twoYearPeriods: [2026] },
+      { committeeIds: ["C00438713"], employers: ["ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC, PBC"], twoYearPeriods: [2026] },
       { fetchImpl: thenEmpty(EMPLOYER) },
     );
-    expect(r.rows).toHaveLength(5);
+    expect(r.rows).toHaveLength(5); // each spelling's read returns the same five recorded rows
+  });
+
+  // Decision 066: FEC matches the employer by word prefix, so a read for "ANTHROPIC" also returns rows filed under "ANTHROPIC PBC"
+  // and "ANTHROPIC, PBC". Only rows filed under a spelling that was asked count.
+  it("keeps only rows filed under an asked spelling (case and spaces aside), dropping the look-alikes FEC returns", async () => {
+    const r = await getEmployerGifts({ committeeIds: ["C00438713"], employers: ["anthropic"], twoYearPeriods: [2026] }, { fetchImpl: thenEmpty(EMPLOYER) });
+    expect(r.rows.map((x) => x.contributor_employer)).toEqual(["ANTHROPIC", "ANTHROPIC"]);
+    expect(r.employersAsFiled).toEqual([{ employer: "ANTHROPIC", rows: 2 }]);
   });
 
   it("says which committees were cut short by the page cap, and which could not be read", async () => {
