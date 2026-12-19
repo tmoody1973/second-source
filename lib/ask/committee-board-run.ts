@@ -297,7 +297,7 @@ async function pickStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: Date
   if (listed.company.trim().toLowerCase() !== r.companyName.trim().toLowerCase()) return plainStart(id, title, otherCompany(listed.company, r.companyName));
   const on = new Set(listed.found.spellings.map((s) => s.spelling));
   if (ticked.spellings.some((x) => !on.has(x))) return plainStart(id, title, NOT_LISTED);
-  const clients = await clientChoice(deps.db, deps.owner, id, r.committeeCode, undefined); // a saved client answer still holds (067)
+  const clients = await clientChoice(deps.db, deps.owner, id, { committeeCode: r.committeeCode, company: listed.company }, undefined); // a saved client answer still holds (067)
   return resolvedBoard(listed, ticked.spellings, { id, title, person: body.person, known, prepaid: true, clients: typeof clients === "string" ? null : clients }, deps, at);
 }
 
@@ -335,7 +335,7 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   if (start.kind === "needs_resolving") {
     const picked = await pickedEmployers(deps.db, deps.owner, id, code);
     if (!picked) return plainStart(id, title, PICK_FIRST);
-    const clients = await clientChoice(deps.db, deps.owner, id, code, body.clients); // checked before anything is charged or read
+    const clients = await clientChoice(deps.db, deps.owner, id, { committeeCode: code, company: picked.company }, body.clients); // checked before anything is charged or read
     return typeof clients === "string" ? plainStart(id, title, clients) : resolvedBoard(picked, picked.confirmed, { id, title, person: body.person, known, clients }, deps, at);
   }
   const company = companyOf(deps, start.companySlug);

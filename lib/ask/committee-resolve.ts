@@ -65,20 +65,22 @@ export const NO_CLIENT_LIST = "There is no list of lobbying client records on a 
 /** A client id the server did not list on this investigation's board. */
 export const NOT_LISTED_CLIENT = "One or more client records sent are not on the list of client records the board showed. Tick them on the board.";
 
-/** Every board the app wrote for this committee in this investigation's own log (owner-scoped), oldest first. */
-async function boards(db: Db, owner: string, investigationId: string, committeeCode: string): Promise<CommitteeBoardProps[]> {
+/** Every board the app wrote for this committee and company in this investigation's own log (owner-scoped), oldest first: a
+ *  hand-built question about another company in the same investigation never takes this company's answer. */
+async function boards(db: Db, owner: string, investigationId: string, committeeCode: string, company: string): Promise<CommitteeBoardProps[]> {
+  const co = company.trim().toLowerCase();
   const log = await readLog(db, owner, investigationId);
   return (log?.segments ?? []).flatMap((s) => s.events).flatMap((e) => {
     if (e.type !== "statements" || e.by !== "app" || !e.text.startsWith("committee_board = CommitteeBoard(")) return [];
     const b = readCommitteeBoard(e.text);
-    return b && b.committee.code === committeeCode ? [b] : [];
+    return b && b.committee.code === committeeCode && b.company.label.trim().toLowerCase() === co ? [b] : [];
   });
 }
 
 /** The client answer this request builds with (decision 067): the first answer saved on a board in this log wins (as Task 8's PAC
  *  answer); else the ids sent, each checked against the newest board's own list; else not answered. A string is a plain refusal. */
-export async function clientChoice(db: Db, owner: string, investigationId: string, committeeCode: string, sent: readonly number[] | undefined): Promise<ClientAnswer | string> {
-  const all = await boards(db, owner, investigationId, committeeCode);
+export async function clientChoice(db: Db, owner: string, investigationId: string, scope: { committeeCode: string; company: string }, sent: readonly number[] | undefined): Promise<ClientAnswer | string> {
+  const all = await boards(db, owner, investigationId, scope.committeeCode, scope.company);
   const saved = all.find((b) => b.clientQuestion?.answer != null)?.clientQuestion;
   if (saved?.answer) return saved.near.filter((c) => saved.answer?.includes(c.id)).map(({ id, name }) => ({ id, name }));
   if (sent === undefined) return null;

@@ -16,6 +16,7 @@ import { LIVE_BOARDS_PER_HOUR, takeLiveBoard } from "@/lib/limits/live-boards";
 import { resetHttpState } from "@/lib/sources/http";
 import type { StreamEvent } from "@/lib/stream/events";
 import { recorded } from "@/lib/share/log";
+import { takePrepaid } from "@/lib/money/cache";
 import { byClientName, deps, FOUR, fx, json } from "../money/recorded";
 
 const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
@@ -159,5 +160,36 @@ describe("the client answer's trust rule and budget (decision 067)", { timeout: 
     expect(parseBody({ kind: "first_answer", person: "reporter", question: QUESTION, clients: [1] }).ok).toBe(false);
     expect(parseBody({ kind: "panel", person: "reporter", investigationId: "6b4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b0001", nodeId: "member:W000805", clients: [1] }).ok).toBe(false);
     expect(parseBody({ kind: "panel", person: "reporter", investigationId: "6b4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b0001", nodeId: "committee:SSBK", clients: [1] }).ok).toBe(true);
+  });
+
+  it("a confirm on a cache miss in a used-up hour is refused with nothing read, the reply given back, and a leftover token left alone", async () => {
+    const a = guest();
+    const { id: idA } = await run({ kind: "first_answer", person: "reporter", question: QUESTION }, depsFor(a)); // live read: slot 1, token for A
+    const b = guest();
+    await picked(b); // kept spellings; B's pick is the cache miss: slot 2
+    await run({ kind: "first_answer", person: "reporter", question: QUESTION, investigationId: idA!, employers: ["ANTHROPIC"] }, depsFor(a)); // kept board: A's token stays
+    for (let i = 2; i < LIVE_BOARDS_PER_HOUR; i++) expect(await takeLiveBoard(db, T)).toBe(true);
+    const r = await replies(a);
+    const before = { ...calls };
+    const { es } = await confirm(a, idA!, [72378]);
+    expect(es.some((e) => e.type === "limit")).toBe(true);
+    expect(boardOf(es)).toBeNull();
+    expect(calls).toEqual(before);
+    expect(await replies(a)).toBe(r);
+    expect(await takePrepaid(db, idA!, easternDay(T))).toBe(true); // a box press never spends the resolver's token
+  });
+});
+
+describe("a client answer belongs to its company (decision 067)", { timeout: 60_000 }, () => {
+  it("a pick for another company on the same committee, in the same investigation, does not inherit the first company's client ids", async () => {
+    const g = guest();
+    const id = await picked(g);
+    await confirm(g, id, [72378]);
+    const other = "Which Senate Banking members appear in Ravelry's money records?";
+    await run({ kind: "first_answer", person: "reporter", question: other, investigationId: id }, depsFor(g)); // its own list (the stub answers any name)
+    const { es } = await run({ kind: "first_answer", person: "reporter", question: other, investigationId: id, employers: ["ANTHROPIC"] }, depsFor(g));
+    expect(queries.at(-1)!.company.clientName).toBe("Ravelry");
+    expect(queries.at(-1)!.company.clientIds).toBeUndefined();
+    expect(boardOf(es)!.clientQuestion?.answer ?? null).toBeNull();
   });
 });
