@@ -26,6 +26,9 @@ Code names used below: `checkStream` (the code that checks every map line before
 6. **Questions it cannot answer.** A question of the board's shape about a committee or company with no records set up gets one plain line ("I do not have records set up for that.") with no read, no guess and no investigation. Anything else goes to the model as before.
 
 7. **A member box.** The member card (MemberProfile) is built from a bill's record, and a committee map has no bill. A member box press therefore gets a short app-written panel that points to the member's row on the committee board. It does not call `/api/tap` (the model's branch). Neither does a committee box press.
+   - **Only on a board's map (fix round 1).** The model can draw member boxes on a bill or lobbying map too. On a map that was not started as a committee board question, a member or committee box gets one plain line instead: "This map was not started as a committee board question", with an example question to ask. We did not hand the press back to the old path, because that path would show a "could not check lda.gov" card with a Try again button that can never help. Cost: a member box on a bill map has no panel of its own.
+
+8. **The first answer wins (fix round 1).** The server reads the investigation's saved log before it builds a board. If a yes or no is already saved for that committee, that answer is used, and any later answer in the request is ignored. So a second tab, or a hand-built request, cannot leave a "PAC, confirmed by a person" box on the map next to a board that says "answered no". Costs: a person who pressed the wrong button cannot change their answer in this investigation, and has to ask the question again. Each committee box press also reads the log once more. Two presses sent at the very same moment can both find nothing saved, and the one saved first then wins from the next press on. A press after an answer still reads the money again, as in choice 2; nothing is cached.
 
 **What we chose and why.** The options marked chosen above. Decided by Claude as controller; Tarik can veto. Each choice keeps the board free of model calls and keeps the PAC line off the map until a person says yes.
 
@@ -34,7 +37,7 @@ Code names used below: `checkStream` (the code that checks every map line before
 - Every press after an answer reads everything again until Task 9's cache.
 - Live board reads are not charged or limited yet. A guest can run them one at a time without limit.
 - A member box has no member card of its own.
-- Once yes has drawn the PAC box, a later no would leave it on the map. The buttons appear only while the board waits, so the screen offers no way to answer twice.
+- An answer cannot be changed inside an investigation (choice 8).
 
 **How we'll know if this was right.** `tests/unit/ask/committee-board-run.test.ts` runs the request path on the recordings with a model that throws if called. It checks the order of events, that no PAC box appears before yes, that the PAC box and lines appear after yes and not after no, the plain error, the plain answer, aborts and the held-back note. A 24-seat board scaled up in memory from the recordings made 72,069 bytes of saved log for a first answer plus a yes, against a 1,000,000-byte share cap. `tests/unit/workspace/committee-tap.test.tsx` and `tests/e2e/committee-tap.spec.ts` check that Yes goes back with the committee box, that `/api/tap` is never called, and that a saved copy makes no request and never says "you". On a live run, answer yes and open a PAC line: it should open a Schedule B row the PAC filed.
 
