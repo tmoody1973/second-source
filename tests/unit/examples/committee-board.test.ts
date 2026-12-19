@@ -6,8 +6,11 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
-import { shares } from "@/lib/db/schema";
-import { createInvestigation } from "@/lib/ask/persist";
+import { eq } from "drizzle-orm";
+import { investigationLog, shares, spendDaily } from "@/lib/db/schema";
+import { createInvestigation, persistMap } from "@/lib/ask/persist";
+import { GUEST_DAILY_REPLIES } from "@/lib/limits/config";
+import { easternDay } from "@/lib/limits/spend";
 import { handleAsk } from "@/lib/ask/handler";
 import { EXAMPLE_OWNER, EXAMPLES } from "@/lib/examples";
 import { LIVE_BOARDS_PER_HOUR, takeLiveBoard } from "@/lib/limits/live-boards";
@@ -140,6 +143,24 @@ describe("the handler's fallback when a live board is refused (decision 065)", {
     expect(text).toContain('committee_board = CommitteeBoard({code: "SSBK"');
     expect(text).not.toContain('code: "SSFI"');
     expect(es.map((e) => e.type).slice(-2)).toEqual(["limit", "done"]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("a refused committee box press shows the saved board but saves nothing in the visitor's log, however often it is pressed", async () => {
+    const visitor = "7c1e0d52-8a3b-4f6c-9d2e-0b1a2c3d4e5f";
+    const id = await createInvestigation(db, `guest:${visitor}`, { title: QUESTION, startQuestion: QUESTION, personSetting: "reporter" });
+    await persistMap(db, id, [{ id: "committee:SSBK", kind: "committee", label: "Senate Banking", tier: "ground_truth" }], []);
+    await db.insert(spendDaily).values({ day: easternDay(), who: `guest:${visitor}`, cents: 0, replies: GUEST_DAILY_REPLIES });
+    const press = () =>
+      handleAsk(new Request("http://localhost/api/ask", { method: "POST", body: JSON.stringify({ kind: "panel", person: "reporter", investigationId: id, nodeId: "committee:SSBK", pacAnswer: "yes" }), headers: { "content-type": "application/json" } }), {
+        db, cookies: jar(visitor), session: noModel, panelSession: noModel, repair: noModel,
+      });
+    for (let i = 0; i < 3; i++) {
+      const es = await events(await press());
+      expect(panel(es)).toContain("This is the saved example board for the same committee and company");
+      expect(es.find((e) => e.type === "limit")).toMatchObject({ reason: "person_cap" });
+    }
+    expect(await db.select().from(investigationLog).where(eq(investigationLog.investigationId, id))).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();
   });
 

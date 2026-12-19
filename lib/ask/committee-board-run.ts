@@ -222,7 +222,7 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
     if (scope.status === "unknown") return { status: "ok", investigationId: null, events: plainAnswer(question) };
     const g = await gate(deps, keyOf(scope, at), at);
     // As a refused charge: nothing made, so nothing saved (a saved board is a saved copy already).
-    if (!g.ok) return { status: "ok", investigationId: null, events: refusal(g, { ...scope, answer: null }) };
+    if (!g.ok) return { status: "ok", investigationId: null, events: refusal(g, { ...scope, answer: null }), record: false };
     const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
     return { status: "ok", investigationId: id, events: boardStream({ scope, answer: null, person: body.person, title: question, source: g.source }, deps, id, known) };
   }
@@ -240,6 +240,7 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   const answer = answerOf((await savedAnswer(deps, id, code)) ?? body.pacAnswer);
   const scope: CommitteeQuestion = { committeeCode: code, companySlug: start.companySlug };
   const g = await gate(deps, keyOf(scope, at), at);
-  if (!g.ok) return { status: "ok", investigationId: id, events: refusal(g, { ...scope, answer: answer === null ? null : answer ? "yes" : "no" }) };
+  // A refusal is not saved in the log (decision 065): it can be repeated at no cost, and the saved board alone is ~160 KB.
+  if (!g.ok) return { status: "ok", investigationId: id, events: refusal(g, { ...scope, answer: answer === null ? null : answer ? "yes" : "no" }), record: false };
   return { status: "ok", investigationId: id, events: boardStream({ scope, answer, person: body.person, title, source: g.source }, deps, id, known) };
 }

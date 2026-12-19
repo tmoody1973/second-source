@@ -87,7 +87,7 @@ async function run(body: AskBody, d: AskDeps): Promise<{ id: string | null; es: 
   const id = start.investigationId ?? body.investigationId ?? null;
   const row = { investigationId: id!, kind: body.kind === "first_answer" ? ("first" as const) : ("panel" as const), nodeId: body.nodeId ?? null, person: body.person };
   const es: StreamEvent[] = [];
-  for await (const e of id === null ? start.events : recorded(start.events, db, row)) es.push(e);
+  for await (const e of id === null || start.record === false ? start.events : recorded(start.events, db, row)) es.push(e); // as the handler
   return { id: start.investigationId, es };
 }
 const first = (who: string, o?: Opts) => run({ kind: "first_answer", person: "reporter", question: QUESTION }, depsFor(who, o));

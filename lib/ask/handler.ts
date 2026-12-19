@@ -84,8 +84,8 @@ export async function handleAsk(req: Request, deps: HandlerDeps): Promise<Respon
   if (started.status === "bad_node") return json(400, NOT_SAVED, cookie);
   const investigationId = started.investigationId ?? parsed.body.investigationId ?? null;
   const b = parsed.body;
-  // What the browser is sent is saved as the stream ends, for a reload or a shared link (shares wave).
-  const events = investigationId === null ? started.events : recorded(started.events, deps.db, { investigationId, kind: b.kind === "first_answer" ? "first" : "panel", nodeId: b.nodeId ?? null, person: b.person });
+  // What the browser is sent is saved as the stream ends, for a reload or a shared link (shares wave); a refusal never is.
+  const events = investigationId === null || started.record === false ? started.events : recorded(started.events, deps.db, { investigationId, kind: b.kind === "first_answer" ? "first" : "panel", nodeId: b.nodeId ?? null, person: b.person });
   return new Response(ndjson(releasing(events, deps.db, lease), abort), {
     status: 200,
     headers: {

@@ -59,7 +59,8 @@ export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: Sess
 export type AskStart =
   | { status: "not_found" }
   | { status: "bad_node" }
-  | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent> };
+  /** `record: false`: a refusal (decision 065), never saved in the investigation's log, so repeating one cannot grow it. */
+  | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent>; record?: false };
 
 type Clock = { t0: number; firstStatementsMs: number | null };
 const since = (c: Clock): number => Math.round(performance.now() - c.t0);
