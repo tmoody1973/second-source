@@ -9,6 +9,10 @@ import { committeeBoardCache } from "@/lib/db/schema";
 import type { CommitteeMoney } from "./committee-money";
 import type { PacEvidence } from "./pac-evidence";
 
+/** The stored payload's shape version, kept inside the row's payload (no column: migration 0014 is already applied). A row at
+ *  any other version, or with none, is a miss and is replaced on the next put. Raise it whenever BoardReads changes shape. */
+export const BOARD_CACHE_VERSION = 1;
+
 /** `day`: the Eastern calendar day the reads were made on (YYYY-MM-DD). */
 export type BoardKey = { committeeCode: string; companySlug: string; day: string };
 export type BoardReads = { money: CommitteeMoney; evidence: PacEvidence };
@@ -32,9 +36,10 @@ export function readFailed(x: unknown): boolean {
 
 const isObject = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === "object" && !Array.isArray(x);
 
-/** A minimal structural check (no schema exists for these types): the shape the board reads first, under this very key. */
+/** A minimal structural check (no schema exists for these types): this version's payload, and the shape the board reads first,
+ *  under this very key. */
 function boardReadsOf(payload: unknown, key: BoardKey): BoardReads | null {
-  if (!isObject(payload) || !isObject(payload.money) || !isObject(payload.evidence)) return null;
+  if (!isObject(payload) || payload.v !== BOARD_CACHE_VERSION || !isObject(payload.money) || !isObject(payload.evidence)) return null;
   const { money, evidence } = payload;
   if (!isObject(money.committee) || money.committee.code !== key.committeeCode || !Array.isArray(money.members) || !isObject(money.company)) return null;
   if (!isObject(evidence.committee) || typeof evidence.committee.id !== "string" || typeof evidence.grade !== "string") return null;
@@ -44,13 +49,13 @@ function boardReadsOf(payload: unknown, key: BoardKey): BoardReads | null {
 const where = (key: BoardKey) =>
   and(eq(committeeBoardCache.committeeCode, key.committeeCode), eq(committeeBoardCache.companySlug, key.companySlug), eq(committeeBoardCache.day, key.day));
 
-/** The reads kept under this key, or null: none kept, or a row that is not a board's reads (treated as a miss, replaced on put). */
+/** The reads kept under this key, or null: none kept, or a row that is not this version's board reads (a miss, replaced on put). */
 export async function getCachedBoard(db: Db, key: BoardKey): Promise<CachedBoard | null> {
   const [row] = await db.select().from(committeeBoardCache).where(where(key)).limit(1);
   if (!row) return null;
   const reads = boardReadsOf(row.payload, key);
   if (!reads) {
-    console.warn("committee board cache: a stored row is not a board's reads; reading again");
+    console.warn("committee board cache: a stored row is not this version's board reads; reading again");
     return null;
   }
   return { ...reads, readAt: row.createdAt.toISOString() };
@@ -59,7 +64,7 @@ export async function getCachedBoard(db: Db, key: BoardKey): Promise<CachedBoard
 /** Keeps the reads under this key (replacing any row there), unless part of them could not be checked. Returns whether kept. */
 export async function putCachedBoard(db: Db, key: BoardKey, reads: BoardReads, readAt: Date): Promise<boolean> {
   if (readFailed(reads)) return false;
-  const row = { committeeCode: key.committeeCode, companySlug: key.companySlug, day: key.day, payload: { money: reads.money, evidence: reads.evidence }, createdAt: readAt };
+  const row = { committeeCode: key.committeeCode, companySlug: key.companySlug, day: key.day, payload: { v: BOARD_CACHE_VERSION, money: reads.money, evidence: reads.evidence }, createdAt: readAt };
   await db.insert(committeeBoardCache).values(row).onConflictDoUpdate({
     target: [committeeBoardCache.committeeCode, committeeBoardCache.companySlug, committeeBoardCache.day],
     set: { payload: row.payload, createdAt: readAt },

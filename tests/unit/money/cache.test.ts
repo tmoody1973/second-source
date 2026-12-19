@@ -5,7 +5,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { committeeBoardCache } from "@/lib/db/schema";
 import { committeeMoney, type MoneyDeps } from "@/lib/money/committee-money";
-import { getCachedBoard, putCachedBoard, readFailed, type BoardKey, type BoardReads } from "@/lib/money/cache";
+import { eq } from "drizzle-orm";
+import { BOARD_CACHE_VERSION, getCachedBoard, putCachedBoard, readFailed, type BoardKey, type BoardReads } from "@/lib/money/cache";
 import { companyBySlug } from "@/lib/money/companies";
 import { resetHttpState } from "@/lib/sources/http";
 import { deps, FOUR, Q, recordedEvidence, STATES } from "./recorded";
@@ -57,6 +58,19 @@ describe("getCachedBoard and putCachedBoard", { timeout: 60_000 }, () => {
     expect(await getCachedBoard(db, { ...KEY, day: "2026-12-17" })).toBeNull(); // another committee's money under this key
     const r = await reads();
     expect(await putCachedBoard(db, KEY, r, AT)).toBe(true);
+    expect(await getCachedBoard(db, KEY)).toEqual({ ...r, readAt: AT.toISOString() });
+  });
+
+  it("a row stored at another version, or with none, is a miss and the next put replaces it; the current version is a hit", async () => {
+    const r = await reads();
+    const whole = { money: r.money, evidence: r.evidence };
+    await db.insert(committeeBoardCache).values({ ...KEY, payload: whole, createdAt: AT }); // a row from before versions: none
+    expect(await getCachedBoard(db, KEY)).toBeNull();
+    await db.insert(committeeBoardCache).values({ ...KEY, day: "2026-12-17", payload: { ...whole, v: BOARD_CACHE_VERSION - 1 }, createdAt: AT });
+    expect(await getCachedBoard(db, { ...KEY, day: "2026-12-17" })).toBeNull(); // an older version
+    expect(await putCachedBoard(db, KEY, r, AT)).toBe(true);
+    const [row] = await db.select().from(committeeBoardCache).where(eq(committeeBoardCache.day, KEY.day));
+    expect((row!.payload as { v: unknown }).v).toBe(BOARD_CACHE_VERSION);
     expect(await getCachedBoard(db, KEY)).toEqual({ ...r, readAt: AT.toISOString() });
   });
 
