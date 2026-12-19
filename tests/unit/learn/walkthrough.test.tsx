@@ -84,6 +84,7 @@ describe("5 WHAT WE DON'T KNOW", () => {
     const seen = show.cloneNode(true) as Element;
     seen.querySelectorAll(".sr-only").forEach((n) => n.remove());
     expect(seen.textContent).toBe("Show on the map");
+    expect(show.getAttribute("aria-label")).toBe("Show on the map, S. 1367"); // not a hidden span: Chrome adds " ," there
     expect(show.getAttribute("rel")).toBe("nofollow"); // a crawler running the page's script never starts a run
     expect(show.getAttribute("href")).toBe("/?bill=s1367-119");
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));

@@ -176,9 +176,10 @@ export function WayOn({ story, onClose }: { story: LearnStory; onClose?: () => v
       {onClose ? <button type="button" onClick={onClose} className={SOLID_BUTTON}>Back to the map</button> : null}
       {!onClose && story.search ? <a href={story.search.href} className={SOLID_BUTTON}>{story.search.label}</a> : null}
       {bill ? (
-        <a href={`/?bill=${bill}`} rel="nofollow" className={`${PLAIN_BUTTON} flex items-center`}>
-          {/* WCAG 2.5.3: the visible words open the accessible name, whole; the bill follows for screen readers. */}
-          Show on the map<span className="sr-only">, {story.bill?.label ?? "this bill"}</span>
+        // WCAG 2.5.3: the visible words open the accessible name, whole. An aria-label, not a hidden span: Chrome puts a space
+        // before a positioned span's text ("Show on the map , S. 1367"), which jsdom does not show (Task 5 real-browser check).
+        <a href={`/?bill=${bill}`} rel="nofollow" aria-label={`Show on the map, ${story.bill?.label ?? "this bill"}`} className={`${PLAIN_BUTTON} flex items-center`}>
+          Show on the map
         </a>
       ) : null}
     </>
