@@ -20,6 +20,8 @@ export type WorkLog = {
   panelStartMs: number | null;
   /** When the server's own bill card first reached the panel (written in code, not by the model). */
   cardMs?: number | null;
+  /** The server's panel was a committee board (decision 063, or a saved one after a refusal, decision 065), not a bill card. */
+  board?: true;
   endMs: number | null;
   /** The server's own time for the whole answer, from `done`: a replayed stream reaches the browser all at once. */
   serverMs: number | null;
@@ -66,7 +68,12 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
       return withActivity(l, e, at);
     case "statements": {
       // The bill card the server wrote: the model has not begun the panel, but the panel is not empty.
-      if (e.by === "app") return e.target === "panel" && (l.cardMs ?? null) === null ? { ...l, cardMs: at } : l;
+      if (e.by === "app") {
+        if (e.target !== "panel") return l;
+        const board = e.text.startsWith("committee_board = CommitteeBoard(") && !l.board;
+        if (!board && (l.cardMs ?? null) !== null) return l;
+        return { ...l, ...(board ? { board: true as const } : {}), cardMs: l.cardMs ?? at };
+      }
       if (e.target === "panel") return l.panelStartMs === null ? { ...l, panelStartMs: at, entries: closeModel(l.entries, at) } : l;
       const n = [...e.text.matchAll(MAP_NODE)].length;
       if (l.mapStartMs !== null) return { ...l, boxes: l.boxes + n };
@@ -182,11 +189,12 @@ export function workRows(l: WorkLog, now: number): readonly WorkRow[] {
     : mapEnd === null ? { key: "map", state: "running", label: `Drawing the map · ${plural(l.boxes, "box", "boxes")} so far`, elapsed: secs(now - l.mapStartMs) }
     : { key: "map", state: "done", label: `Drew the map · ${plural(l.boxes, "box", "boxes")}`, elapsed: secs(mapEnd - l.mapStartMs) };
   const card = (l.cardMs ?? null) !== null;
+  const what = l.board ? "the committee board" : "the bill card";
   const panel: WorkRow =
     l.panelStartMs === null && card
       ? l.phase === "running"
-        ? { key: "panel", state: "waiting", label: "Showing the bill card from the records; the rest of your panel is waiting", elapsed: null }
-        : { key: "panel", state: "done", label: "Showed the bill card from the records", elapsed: null }
+        ? { key: "panel", state: "waiting", label: l.board ? "Showing the committee board from the records" : "Showing the bill card from the records; the rest of your panel is waiting", elapsed: null }
+        : { key: "panel", state: "done", label: `Showed ${what} from the records`, elapsed: null }
       : l.panelStartMs === null ? (l.phase === "running" ? { key: "panel", state: "waiting", label: "Build your panel", elapsed: null } : { key: "panel", state: "none", label: "No panel built", elapsed: null })
     : l.endMs === null ? { key: "panel", state: "running", label: "Building your panel", elapsed: secs(now - l.panelStartMs) }
     : { key: "panel", state: l.phase === "failed" ? "failed" : "done", label: l.phase === "failed" ? "Stopped: Building your panel" : "Built your panel", elapsed: secs(l.endMs - l.panelStartMs) };

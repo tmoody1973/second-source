@@ -215,6 +215,14 @@ describe("the bill card the server streams first (streaming wave)", () => {
     expect(rows(feed([[{ type: "done" }, 5000]])).at(-1)).toBe("none | No panel built"); // nothing shown: says so
   });
 
+  it("a committee board the server wrote (live, or a saved one after a refusal) is named as the board, never as a bill card", () => {
+    const note: [StreamEvent, number] = [{ type: "statements", target: "panel", text: 'fallback_note = TextBlock("You have used today\'s free answers.")\n', by: "app" }, 100];
+    const board: [StreamEvent, number] = [{ type: "statements", target: "panel", text: 'committee_board = CommitteeBoard({code: "SSBK"})\n', by: "app" }, 120];
+    expect(rows(feed([note, board, [{ type: "limit", reason: "person_cap", message: "m" }, 130], [{ type: "done" }, 140]])).at(-1)).toBe("done | Showed the committee board from the records");
+    expect(rows(feed([board, [{ type: "done" }, 140]])).at(-1)).toBe("done | Showed the committee board from the records");
+    expect(rows(feed([board]), 500).at(-1)).toBe("waiting | Showing the committee board from the records");
+  });
+
   it("a model the gateway refused: 'Live answers paused', the card's own rows kept, never 'Stopped'", () => {
     const l = feed([
       [act("card:count", "count_bill", "running", { source: "lda", detail: "H.R. 4346" }), 50],
