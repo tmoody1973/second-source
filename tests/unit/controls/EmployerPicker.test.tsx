@@ -29,9 +29,20 @@ describe("EmployerPicker", () => {
     expect(screen.getByRole("group", { name: "Which employer spellings count as Anthropic?" })).toBeTruthy();
     expect(box("ANTHROPIC").checked).toBe(true);
     expect(box("ANTHROPIC PBC").checked).toBe(false); // not the typed name or its family: the person decides
-    expect(screen.getByRole("checkbox", { description: "1,725 gifts on file (FEC's count)" })).toBe(box("ANTHROPIC"));
-    expect(screen.getByText("1 gift on file (FEC's count)")).toBeTruthy();
+    // A partial read sums only the rows read, so the count can be lower than FEC's: it never says "FEC's count" then.
+    expect(screen.getByRole("checkbox", { description: "1,725 gifts in the rows read (FEC may list more)" })).toBe(box("ANTHROPIC"));
+    expect(screen.getByText("1 gift in the rows read (FEC may list more)")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/FEC's count/);
     expect(container.textContent).toMatch(/first 100 of the 712 rows/);
+    expect(container.textContent).toMatch(/summed from the rows read, so they can be lower than FEC's own/);
+    await expectNoAxeViolations(container);
+  });
+
+  it("a whole read gives FEC's own count", async () => {
+    const whole: Ev = { ...FOUND, found: FOUND.found.status === "found" ? { ...FOUND.found, partial: null } : FOUND.found };
+    const { container } = render(<EmployerPicker choice={whole} onBuild={() => {}} onRetry={() => {}} />);
+    expect(screen.getByRole("checkbox", { description: "1,725 gifts on file (FEC's count)" })).toBe(box("ANTHROPIC"));
+    expect(container.textContent).toMatch(/The counts are FEC's own across every committee/);
     await expectNoAxeViolations(container);
   });
 

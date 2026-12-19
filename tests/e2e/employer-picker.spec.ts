@@ -39,7 +39,7 @@ test("the spellings to tick come first, no board until the pick; the board is bu
   const pbc = group.getByRole("checkbox", { name: "ANTHROPIC PBC", exact: true });
   await expect(anthropic).toBeChecked();
   await expect(pbc).not.toBeChecked();
-  await expect(group.getByText("1,725 gifts on file (FEC's count)")).toBeVisible();
+  await expect(group.getByText("1,725 gifts in the rows read (FEC may list more)")).toBeVisible();
   await expect(page.getByRole("region", { name: /^Committee board:/ })).toHaveCount(0);
   expect(await seriousOrWorse(page, "section[aria-label='Employer spellings']")).toEqual([]);
   await page.screenshot({ path: `${SHOTS}/picker-1440.png` });

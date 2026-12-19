@@ -16,7 +16,8 @@ const PRIMARY = `min-h-11 rounded-none border-2 border-bone bg-bone px-4 text-sm
 const SECONDARY = `min-h-11 rounded-none border-2 border-bone bg-panel px-4 text-sm font-semibold uppercase tracking-[0.06em] text-bone ${OUTLINE}`;
 const NONE_TICKED = "Tick at least one spelling to build the board.";
 
-const gifts = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "gift" : "gifts"} on file (FEC's count)`;
+/** FEC's count, or, when only part of the summary was read, the sum of the rows read (which can be lower than FEC's own). */
+const gifts = (n: number, partial: boolean) => `${n.toLocaleString("en-US")} ${n === 1 ? "gift" : "gifts"} ${partial ? "in the rows read (FEC may list more)" : "on file (FEC's count)"}`;
 const period = (cycle: number) => `${cycle - 1} to ${cycle}`;
 
 function Spellings({ choice, found, onBuild, busy }: { choice: Choice; found: Found; onBuild: (s: string[]) => void; busy: boolean }) {
@@ -32,7 +33,8 @@ function Spellings({ choice, found, onBuild, busy }: { choice: Choice; found: Fo
         <p className={SMALL}>
           Donors write their own employer, so FEC files the same company under different spellings. These are the spellings FEC&apos;s summary of {period(found.cycle)} gifts
           lists for {choice.company}, in alphabetical order. The typed name, or the same name with Inc, Corp, LLC and the like, starts ticked; other spellings start
-          unticked, because a similar name can be a different employer. The counts are FEC&apos;s own across every committee; the board lists only the filings it counts.
+          unticked, because a similar name can be a different employer.{" "}
+          {found.partial ? "The counts are summed from the rows read, so they can be lower than FEC's own across every committee" : "The counts are FEC's own across every committee"}; the board lists only the filings it counts.
         </p>
         {found.partial ? <p className={SMALL}>Only the first {found.partial.read} of the {found.partial.of} rows in FEC&apos;s summary were read, so other spellings may exist.</p> : null}
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -43,7 +45,7 @@ function Spellings({ choice, found, onBuild, busy }: { choice: Choice; found: Fo
                 <input type="checkbox" checked={ticked.has(s.spelling)} onChange={() => toggle(s.spelling)} aria-labelledby={`${countId}-${i}-n`} aria-describedby={`${countId}-${i}-c`} className="size-5 shrink-0 rounded-none accent-coral focus-visible:outline-none" />
                 <span className="flex min-w-0 flex-col">
                   <span id={`${countId}-${i}-n`} className="font-mono text-sm font-bold break-words">{s.spelling}</span>
-                  <span id={`${countId}-${i}-c`} className="text-[13px] text-mute">{gifts(s.giftCount)}</span>
+                  <span id={`${countId}-${i}-c`} className="text-[13px] text-mute">{gifts(s.giftCount, found.partial !== null)}</span>
                 </span>
               </label>
             </li>
