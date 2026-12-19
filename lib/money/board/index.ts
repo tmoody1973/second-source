@@ -77,7 +77,7 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
     since: money.since,
     plain,
     columns: columns(company.label, plain),
-    labels: { ...labels(plain), notCounted: notCountedLabel(company.label, asked?.near.length ?? 0, plain) },
+    labels: { ...labels(plain), notCounted: notCountedLabel(company.label, asked?.near.length ?? null, plain) },
     ...body,
     caveats: caveatKeys(body).map((key) => ({ key, text: caveatText(key, ctx, plain) })),
     footer: { seats: money.seats.count, rosterAsOf: money.rosterAsOf, lines: footerLines(ctx, plain) },

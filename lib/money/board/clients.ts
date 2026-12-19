@@ -37,9 +37,10 @@ export function clientQuestion(money: CommitteeMoney, co: string, answer: Client
   };
 }
 
-/** The not_counted cell's words, naming how many client records wait for an answer. */
-export const notCountedLabel = (co: string, n: number, plain: boolean): string =>
-  pick([`Not counted: lda.gov lists ${n} client record${s(n)} with a name like ${co}, and none is ${co} as typed`, `Not counted: lobbying records list ${n} client${s(n)} with a name close to ${co}, not ${co} itself`], plain);
+/** The not_counted cell's words, naming how many client records wait for an answer; a board with no client question never draws
+ *  that cell, so its label stays the schema's own words. */
+export const notCountedLabel = (co: string, n: number | null, plain: boolean): string =>
+  n === null ? "Not counted: client records named like this company are not confirmed" : pick([`Not counted: lda.gov lists ${n} client record${s(n)} with a name like ${co}, and none is ${co} as typed`, `Not counted: lobbying records list ${n} client${s(n)} with a name close to ${co}, not ${co} itself`], plain);
 
 /** Unanswered with near clients: a lobbyists cell that would say "no records found" says not counted instead (rule 5). */
 export function withNotCounted(rows: BoardRow[], q: ClientQuestionProps | null): BoardRow[] {
