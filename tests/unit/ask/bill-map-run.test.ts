@@ -244,13 +244,32 @@ describe("fix round 1: honest states, refusals and order", { timeout: 60_000 }, 
     expect(es.find((e) => e.type === "ranked")).toMatchObject({ type: "ranked", shown: 1, of: 1, partial: true });
   });
 
-  it("a bill Congress.gov does not have: the reply is given back and no records found is said for congress", async () => {
+  // Final review: a source that answered "no such bill" is a result, so the reply stays counted. A refund here let a script send
+  // distinct made-up bill ids for free Congress.gov reads on the app's one key, the caps never filling.
+  it("a bill Congress.gov does not have: one reply is counted and no records found is said for congress", async () => {
     const g = guest();
     const { id, es } = await run(ASK, depsFor(g, stagesOf({ lobbying: Promise.resolve(counted([]) as never) }, Promise.resolve({ status: "none" } as never))));
     expect(id).toBeNull();
     expect(es.filter((e) => e.type !== "done")).toEqual([{ type: "no_records", source: "congress" }]);
-    expect(await row(`guest:${g}`)).toMatchObject({ replies: 0 });
+    expect(await row(`guest:${g}`)).toMatchObject({ replies: 1, cents: 0 });
+    expect(await row(netOf(g))).toMatchObject({ replies: 1, cents: 0 });
     expect(await investigationsOf(g)).toBe(0);
+  });
+
+  it("made-up bill ids fill the person's allowance at 30, then are refused with no further Congress.gov read", async () => {
+    const g = guest();
+    const reads = stagesOf({ lobbying: Promise.resolve(counted([]) as never) }, Promise.resolve({ status: "none" } as never));
+    for (let i = 1; i <= GUEST_DAILY_REPLIES; i++) {
+      const { es } = await run({ ...ASK, bill: `s${99000 + i}-119` }, depsFor(g, reads));
+      expect(es[0], `id ${i}`).toEqual({ type: "no_records", source: "congress" });
+    }
+    expect(reads.calls).toBe(GUEST_DAILY_REPLIES);
+    expect(await row(`guest:${g}`)).toMatchObject({ replies: GUEST_DAILY_REPLIES });
+    expect(await row(netOf(g))).toMatchObject({ replies: GUEST_DAILY_REPLIES });
+    const { es } = await run({ ...ASK, bill: `s${99000 + GUEST_DAILY_REPLIES + 1}-119` }, depsFor(g, reads));
+    expect(es.map((e) => e.type)).toEqual(["limit", "done"]);
+    expect(es[0]).toMatchObject({ reason: "person_cap" });
+    expect(reads.calls).toBe(GUEST_DAILY_REPLIES); // refused before any read
   });
 
   it("a bill read that throws: the reply is given back, a plain error, and no investigation is made", async () => {

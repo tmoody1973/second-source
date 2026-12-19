@@ -57,10 +57,13 @@ export async function billMapAsk(body: AskBody, deps: AskDeps, known: readonly s
   if (!paid.ok) return nothing(clock, { type: "limit", reason: paid.reason, message: paid.message });
   const stages = cardStages(deps, billNodeId(ref));
   const bill = await billOf(stages);
+  // Congress.gov answered "no such bill": a result (rule 5), so the reply stays counted. A refund here would let made-up bill ids
+  // read Congress.gov for free on the app's one key, the caps never filling (final review).
+  if (bill?.status === "none") return nothing(clock, { type: "no_records", source: "congress" });
   if (!stages || bill?.status !== "ok") {
-    // Nothing could be started: the reply is given back, and the screen says which record did not answer (rule 5).
+    // The record could not be read: nothing was started, so the reply is given back.
     await settle(deps.db, deps.who, "tool", day, { reserved: 0, cents: 0, refundReply: true }).catch((e: unknown) => console.error(`bill map: giving the reply back failed (${errorClass(e)})`));
-    return nothing(clock, bill === null ? FAILED : bill.status === "none" ? { type: "no_records", source: "congress" } : { type: "could_not_check", source: "congress" });
+    return nothing(clock, bill === null ? FAILED : { type: "could_not_check", source: "congress" });
   }
   const question = (body.question ?? "").trim() || `Who lobbied on ${billLabel(ref)}?`;
   const investigationId = body.investigationId ?? (await createInvestigation(deps.db, `${deps.who.kind}:${deps.who.id}`, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
