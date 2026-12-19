@@ -45,7 +45,7 @@ function withActivity(l: WorkLog, a: Activity, at: number): WorkLog {
   const next: Entry = {
     id, step, state,
     ...(source ? { source } : {}),
-    // A running search's count is the filings read so far (Task 12): an update without one, such as a wait, keeps the last.
+    // A running search's count is the matching filings read so far (Task 12): an update without one, such as a wait, keeps the last.
     ...((count ?? (state === "running" ? was?.count : undefined)) !== undefined ? { count: count ?? was?.count } : {}),
     ...((detail ?? was?.detail) ? { detail: detail ?? was?.detail } : {}),
     ...(truncated ? { truncated } : {}),
@@ -161,8 +161,9 @@ const CAUSE_WORDS: Record<NonNullable<Activity["cause"]>, string> = {
 };
 const causeOf = (x: Entry): string => (x.cause ? ` · ${CAUSE_WORDS[x.cause]}` : x.busy ? " · lda.gov was busy, none read" : x.truncated ? " · the list was cut short" : "");
 const isSearch = (x: Entry) => x.step === "search_lobbying" || x.step === "count_bill";
-/** A running search's filings read so far, as its progress reported them (Task 12): a count, never an estimate. */
-const soFar = (x: Entry): string => (x.step === "search_lobbying" && x.count !== undefined ? ` · ${plural(x.count, "filing", "filings")} read so far` : "");
+/** A running search's filings read so far that its finished list would count (the bill's own, within the question's filters), as
+ *  its progress reported them (Task 12): a count, never an estimate. */
+const soFar = (x: Entry): string => (x.step === "search_lobbying" && x.count !== undefined ? ` · ${plural(x.count, "matching filing", "matching filings")} read so far` : "");
 
 function entryRow(x: Entry, now: number): WorkRow {
   const [running, done, thing] = words(x);

@@ -267,9 +267,9 @@ describe("a lobbying search while it runs", () => {
       [act("c1", "search_lobbying", "running", { source: "lda", waitSec: 38 }), 3000],
       [act("c1", "search_lobbying", "running", { source: "lda", count: 75, waitSec: 38 }), 9000],
     ]);
-    expect(rows(l, 10_000)[0]).toBe("running | Searching lobbying filings · Senate LDA · 75 filings read so far · lda.gov asked us to wait 38 s | 8.2 s");
+    expect(rows(l, 10_000)[0]).toBe("running | Searching lobbying filings · Senate LDA · 75 matching filings read so far · lda.gov asked us to wait 38 s | 8.2 s");
     const later = workEvent(l, act("c1", "search_lobbying", "running", { source: "lda", limited: true }), 9500);
-    expect(rows(later, 10_000)[0]).toMatch(/· 75 filings read so far · lda\.gov asked us to wait 38 s/);
+    expect(rows(later, 10_000)[0]).toMatch(/· 75 matching filings read so far · lda\.gov asked us to wait 38 s/);
   });
 
   it("once done, the row says what the search returned, not the running count", () => {
@@ -278,5 +278,12 @@ describe("a lobbying search while it runs", () => {
       [act("c1", "search_lobbying", "done", { source: "lda", count: 237, busy: true }), 27_300],
     ]);
     expect(rows(l)[0]).toBe("done | Searched lobbying filings · Senate LDA · 237 read; lda.gov was busy, the rest not read | 25.5 s");
+  });
+});
+
+describe("the running count's words (fix round 1)", () => {
+  it("says the filings are the matching ones, and one filing is one", () => {
+    const one = feed([[act("c1", "search_lobbying", "running", { source: "lda", count: 1 }), 1800]]);
+    expect(rows(one, 2000)[0]).toBe("running | Searching lobbying filings · Senate LDA · 1 matching filing read so far | 0.2 s");
   });
 });

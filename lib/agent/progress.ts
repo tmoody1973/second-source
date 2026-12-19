@@ -6,7 +6,8 @@ import type { LdaFilingQuery } from "@/lib/sources/lda";
 import { searchAndHunt } from "./lead-tools";
 import type { ToolDeps } from "./tools";
 
-/** What the lobbying search can say while it runs: the filings it has read so far, and the last wait lda.gov asked for. */
+/** What the lobbying search can say while it runs: how many filings it has read so far that its finished list would count (the
+ *  bill's own, within the question's filters), and the last wait lda.gov asked for. */
 export type SearchProgress = { status: "progress"; read?: number; wait?: { asked: true; waitSec: number } | { asked: false } };
 export type Report = (p: Omit<SearchProgress, "status">) => void;
 
@@ -48,6 +49,6 @@ export function searchWithProgress(q: LdaFilingQuery, d: ToolDeps, o: SearchOpts
   const search = o.search ?? searchAndHunt;
   return withProgress((report) => {
     const stop = listen((waitSec, asked) => report({ wait: asked ? { asked: true, waitSec } : { asked: false } }));
-    return search(q, { ...d, onRead: (read) => report({ read }) }).finally(stop);
+    return search(q, { ...d, onRead: (rows) => report({ read: rows.length }) }).finally(stop);
   });
 }

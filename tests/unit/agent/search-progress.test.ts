@@ -51,10 +51,10 @@ describe("the agent's search_lobbying while it runs", () => {
     const { searchWithProgress } = await import("@/lib/agent/progress");
     const heard = new Set<(sec: number, asked: boolean) => void>();
     const listen = (fn: (sec: number, asked: boolean) => void) => (heard.add(fn), () => void heard.delete(fn));
-    const search = async (_q: unknown, d: { onRead?: (n: number) => void }) => {
+    const search = async (_q: unknown, d: { onRead?: (rows: readonly unknown[]) => void }) => {
       for (const fn of heard) fn(38, true);
       await new Promise((r) => setTimeout(r, 5));
-      d.onRead?.(75);
+      d.onRead?.(Array.from({ length: 75 }));
       await new Promise((r) => setTimeout(r, 5));
       return { status: "none" as const };
     };

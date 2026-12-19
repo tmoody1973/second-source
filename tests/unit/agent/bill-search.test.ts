@@ -508,14 +508,27 @@ describe("a bill search with a time budget", () => {
   });
 });
 
-// Task 12, step 3: the agent's search says how many of the bill's filings it has read each time it saves them, so the working
-// view can show a real count while it runs.
+// Task 12, step 3: the agent's search says how many filings it has read so far that the finished list would count: the bill's
+// own (no near match, nothing from before the bill was introduced) and the question's own filters. A count of filings read never
+// goes down, so no running count may be above the finished one (fix round 1).
 describe("a bill search's count while it runs", () => {
-  it("tells onRead the bill's filings read so far after each group of searches, ending at the whole count", async () => {
+  const NEAR = filing("00000000-0000-4000-8000-000000000029", 2026, "S. 1367 of the 110th Congress, a different bill");
+
+  it("tells onRead the filings read so far that would be counted; every running count is at most the finished count", async () => {
+    const { deps } = fakeLda([OLD, NOW_DOT, NOW_SPACE, HOUSE_ONLY, NEAR], () => false, "NO FAKES Act of 2025");
+    const heard: number[] = [];
+    const r = await searchLobbying({ client_name: "CLIENT 26", filing_specific_lobbying_issues: "S. 1367" }, { ...deps, onRead: (rows) => heard.push(rows.length) });
+    const total = r.status === "ok" ? r.records.length : 0;
+    expect(total).toBe(1); // NOW_SPACE: NOW_DOT's first quarter ended before the bill was introduced; NEAR is another Congress's; the rest fail the filter
+    expect(heard.length).toBeGreaterThan(0);
+    expect(heard.every((n) => n <= total)).toBe(true);
+    expect(heard.at(-1)).toBe(total);
+  });
+
+  it("with no filter and no near match, the last count is the whole list", async () => {
     const { deps } = fakeLda([OLD, NOW_DOT, NOW_SPACE]);
     const heard: number[] = [];
-    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, { ...deps, onRead: (n) => heard.push(n) });
-    expect(heard.length).toBeGreaterThan(0);
+    const r = await searchLobbying({ filing_specific_lobbying_issues: "S. 1367" }, { ...deps, onRead: (rows) => heard.push(rows.length) });
     expect(heard.at(-1)).toBe(r.status === "ok" ? r.records.length : -1);
     expect(heard.every((n, i) => i === 0 || n >= (heard[i - 1] as number))).toBe(true);
   });

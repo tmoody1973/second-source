@@ -24,8 +24,8 @@ export type ToolSources = {
 };
 /** `busyKeepMs`: how long a list lda.gov was too busy to finish is served from the cache; 0 reads it again (the card's Try again).
  *  `budgetMs`: how long a bill search may take before it answers with what it has read so far (the agent's, decision 040).
- *  `onRead`: hears how many of the bill's filings a bill search has read so far, each time it saves them (Task 12). */
-export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number; budgetMs?: number; onRead?: (filings: number) => void };
+ *  `onRead`: hears the filings a bill search has read so far that its finished list would count, each time it saves them (Task 12). */
+export type ToolDeps = { db: Db; sources: ToolSources; now?: () => string; maxAgeHours?: number; busyKeepMs?: number; budgetMs?: number; onRead?: (filings: readonly LdaFiling[]) => void };
 
 export type CouldNotCheckResult = { status: "could_not_check"; source: SourceName; reason: string; retryAfterSec?: number };
 export type ToolResult<T> =
@@ -180,7 +180,8 @@ export async function billFilings(bills: readonly BillRef[], d: ToolDeps, record
     // (decision 040). Amendments are not looked up for it; one that names the bill already replaces its report.
     const sofar = async () => {
       const rows = applyAmendments([...keptOf([...byNumber, ...byTitle]).values()]).filter((f) => bills.some((b) => billMatch(f, b).tier !== "no")).sort(postedDesc);
-      d.onRead?.(rows.length);
+      // Counted as the finished list counts: the bill's own filings, checked against its record (no near match, none from before it).
+      d.onRead?.(rows.filter((f) => bills.some((b, i) => billMatch(f, b, facts[i] ?? undefined).tier === "match")));
       await progress(rows);
     };
     for (const year of years) {
@@ -297,7 +298,8 @@ async function searchBills(asked: readonly Pick<BillRef, "type" | "number">[], q
   const bills: BillRef[] = asked.map((b) => ({ ...b, congress }));
   const years = yearsOf(congress);
   const facts = await Promise.all(bills.map((b) => factsOf(b, d)));
-  const found = await billFilings(bills, d, facts);
+  const onRead = d.onRead && ((rows: readonly LdaFiling[]) => d.onRead?.(rows.filter((f) => passes(f, { ...q, filing_year: undefined }))));
+  const found = await billFilings(bills, { ...d, onRead }, facts); // the running count keeps the question's filters, as `kept` does
   // The Congress-wide list is fetched and cached once; the question's other filters apply to it here (review I1). Its year only
   // picks the Congress: the agent is told "filing_year 2021" for the 117th, and cutting to that year left only 2021's
   // Legislative Branch filings of H.R. 4346, none from the CHIPS year (the CHIPS run, 2026-12-18).
