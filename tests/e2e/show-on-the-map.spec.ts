@@ -151,31 +151,22 @@ test("390: the picker card and the finished map", async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}/bill-map-390.png` });
 });
 
-// Known and out of this feature's scope: after any question at 390 px the side panel leaves the map 0 px wide.
-const PHONE_FIX = "docs/superpowers/plans/2026-12-19-phone-experience.md Task 2 (the bottom sheet and the phone map layout) fixes the 0 px map; remove test.fail when it lands";
-async function phoneBillMap(page: Page) {
+// The phone plan's Task 2 (docs/superpowers/plans/2026-12-19-phone-experience.md) fixed the 0 px map: after a question a phone
+// gets the whole map, and the side panel is a bottom sheet peeking over its bottom edge (tests/e2e/phone-map.spec.ts has the rest).
+const mapRegion = (page: Page) => page.getByRole("region", { name: "Map" });
+
+test("390: after a bill map, the map is more than 300 px wide and the side panel peeks as a sheet over its bottom", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   serve(page);
   await page.goto("/?bill=s1367-119");
-}
-const mapRegion = (page: Page) => page.getByRole("region", { name: "Map" });
-
-// Today's failure mode, pinned in a normal test so a crash or a broken route turns it red. DELETE this test when the phone
-// plan's Task 2 lands (it will then fail on the width), and remove the test.fail below.
-test("390 today: the bill map draws, and the map region is under 50 px wide (phone plan Task 2 pending)", { annotation: { type: "issue", description: PHONE_FIX } }, async ({ page }) => {
-  await phoneBillMap(page);
   await expect(boxes(page)).toHaveCount(22, { timeout: 15_000 });
-  await expect(mapRegion(page)).toBeAttached();
-  expect((await mapRegion(page).boundingBox())!.width).toBeLessThan(50);
-});
-
-// The target. Only the layout checks sit inside the expected failure. A page that never draws returns early here, so Playwright
-// reports an unexpected pass (red), never a quiet expected failure.
-test.fail("390: after a bill map, the map is more than 300 px wide and the panel sits under it", { annotation: { type: "issue", description: PHONE_FIX } }, async ({ page }) => {
-  await phoneBillMap(page);
-  const drawn = await boxes(page).nth(21).waitFor({ state: "attached", timeout: 15_000 }).then(() => true, () => false);
-  if (!drawn) return;
-  const [map, panel] = await Promise.all([mapRegion(page).boundingBox(), page.getByRole("heading", { name: "Who lobbied on S. 1367?" }).boundingBox()]);
+  await settled(page);
+  const sheet = page.getByTestId("bottom-sheet");
+  await expect(sheet).toHaveAttribute("data-snap", "peek");
+  const [map, peek] = await Promise.all([mapRegion(page).boundingBox(), sheet.evaluate((el) => el.getBoundingClientRect().top)]);
   expect(map!.width).toBeGreaterThan(300);
-  expect(panel!.y).toBeGreaterThanOrEqual(map!.y + 200);
+  // Not under the map any more: the map runs to the bottom of the screen and the sheet's handle row lies over its last strip.
+  expect(Math.round(map!.y + map!.height)).toBe(844);
+  expect(peek).toBeGreaterThan(844 - 110);
+  await expect(page.getByRole("button", { name: /^Side panel/ })).toBeInViewport();
 });

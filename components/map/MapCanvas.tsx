@@ -3,7 +3,8 @@ import "@xyflow/react/dist/style.css";
 import { Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, type EdgeTypes, type NodeTypes, type OnMoveStart } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { displayTier, withFiledNames, type LinkView, type NodeView } from "@/lib/map/display";
-import { branchView, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
+import { branchView, FIT_PAD, FIT_PADDING, READABLE_ZOOM, streamStartView, zoomToFit } from "@/lib/map/fit";
+import { SHEET_PEEK_CSS } from "@/lib/workspace/sheet-snap";
 import { BOX_H, BOX_W, isRankedMap, mapScene, type Point } from "@/lib/map/layout";
 import { figureLine, figureLit } from "@/lib/map/figure-lit";
 import { boxAliases, lineSuffixes, namedLabel } from "@/lib/map/names";
@@ -25,23 +26,33 @@ export type MapCanvasProps = {
 };
 
 /** `ranked`: a bill question's ranked map (decision 039), which opens on its top-left corner, the top of the ranking. */
-type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean>; ranked?: boolean };
+/** `cover`: px of the map's area a phone's sheet hides (0 on desktop); `below`: px of the map's area under the canvas (legend row). */
+type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean>; ranked?: boolean; cover?: number; below?: () => number };
+
+/** How far a phone's settled sheet reaches up over the canvas itself, in px. */
+const overOf = (cover: number, below?: () => number) => Math.max(0, cover - (below?.() ?? 0));
+/** The fit padding, with the part of the canvas under a phone's sheet added at the bottom (FIT_PADDING itself when none). */
+const padFor = (over: number) => (over === 0 ? FIT_PADDING : { ...FIT_PADDING, bottom: `${FIT_PAD.bottom + over}px` as const });
 
 /**
  * Fits the map once per growth batch, when the boxes stop streaming in, so the view does not jump per box (finding 1, I1).
  * The whole map is fitted while it stays readable; past that, the tapped box and its new branch, and the rest is a pan away.
  * A pan made while the batch streamed in is kept. The chosen box is brought into view at the current zoom when it changes.
  */
-function Fit({ ids, focusId, streaming, pannedMidStreamRef, ranked = false }: FitProps) {
+function Fit({ ids, focusId, streaming, pannedMidStreamRef, ranked = false, cover = 0, below }: FitProps) {
   const { fitView, getZoom, getNodesBounds, setViewport } = useReactFlow();
   const width = useViewportStore((s) => s.width);
   const height = useViewportStore((s) => s.height);
   const fitted = useRef<ReadonlySet<string>>(new Set());
+  const focused = useRef<string | null>(null); // brought into view once per choice; a sheet moving later does not move the map
   useEffect(() => {
+    if (focused.current === focusId) return;
+    focused.current = focusId ?? null;
     if (!focusId) return;
     const zoom = getZoom();
-    void fitView({ nodes: [{ id: focusId }], padding: FIT_PADDING, duration: 0, minZoom: zoom, maxZoom: zoom });
-  }, [fitView, getZoom, focusId]);
+    // A phone's sheet rises to half in the same render as the choice, so the box lands in the part of the map still in view.
+    void fitView({ nodes: [{ id: focusId }], padding: padFor(overOf(cover, below)), duration: 0, minZoom: zoom, maxZoom: zoom });
+  }, [fitView, getZoom, focusId, cover, below]);
   useEffect(() => {
     if (streaming) pannedMidStreamRef.current = false; // a batch starts
   }, [streaming, pannedMidStreamRef]);
@@ -61,18 +72,20 @@ function Fit({ ids, focusId, streaming, pannedMidStreamRef, ranked = false }: Fi
       pannedMidStreamRef.current = false;
       return;
     }
+    const over = overOf(cover, below);
+    const shown = height - over; // the canvas a phone's sheet leaves in view (all of it on desktop)
     // A ranked bill map (about 25 boxes, decision 039) is no exception: past the 12px floor it opens on its top-left corner, the
     // bill and the top of the ranking, at reading zoom, and the rest is a pan or Fit map away.
-    if (zoomToFit(getNodesBounds([...ids]), width, height) >= READABLE_ZOOM) {
-      void fitView({ padding: FIT_PADDING, duration: 0, maxZoom: READABLE_ZOOM }); // never enlarged past reading size (T30a)
+    if (zoomToFit(getNodesBounds([...ids]), width, shown) >= READABLE_ZOOM) {
+      void fitView({ padding: padFor(over), duration: 0, maxZoom: READABLE_ZOOM }); // never enlarged past reading size (T30a)
       return;
     }
     // The server's completion comes in a later batch than the model's boxes (live CHIPS run): without a tapped box, a ranked map
     // frames the whole map from its corner, never the new batch at the bottom of the ranking.
     const branch = ranked && !focusId ? [...ids] : [...new Set([...(focusId ? [focusId] : []), ...fresh])];
     const tapped = focusId ? getNodesBounds([focusId]) : null;
-    void setViewport(branchView(getNodesBounds(branch), tapped, width, height), { duration: 0 });
-  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef, ranked]);
+    void setViewport(branchView(getNodesBounds(branch), tapped, width, shown), { duration: 0 });
+  }, [fitView, getNodesBounds, setViewport, width, height, ids, focusId, streaming, pannedMidStreamRef, ranked, cover, below]);
   return null;
 }
 
@@ -103,7 +116,11 @@ const SETTLE_MS = 700;
 const signature = (m: ReadonlyMap<string, Point>) => [...m].map(([id, p]) => `${id}:${p.x},${p.y}`).join("|");
 
 export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCanvasProps) {
-  const { selectedNodeId, streaming = false, onShown, similar, figure, onClearFigure } = useMapContext();
+  const { selectedNodeId, streaming = false, onShown, similar, figure, onClearFigure, sheet } = useMapContext();
+  // The map's area under the canvas (figure line, legend and Fit map row): a phone's sheet covers that first.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const flowRef = useRef<HTMLDivElement>(null);
+  const below = useCallback(() => (rootRef.current?.offsetHeight ?? 0) - (flowRef.current?.offsetHeight ?? 0), []);
   const plain = usePlain();
   // A similar-name line the person said is not the same is hidden (decision 039); both boxes stay.
   const links = useMemo(() => (similar ? drawn.filter((l) => similar.decided.get(similarKey(l)) !== "reject") : drawn), [drawn, similar]);
@@ -224,8 +241,8 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
 
   return (
     <ReactFlowProvider>
-    <div className={`flex h-full w-full flex-col bg-ground${settling ? " map-settling" : ""}`}>
-      <div className="min-h-0 flex-1">
+    <div ref={rootRef} className={`flex h-full w-full flex-col bg-ground${settling ? " map-settling" : ""}`}>
+      <div ref={flowRef} className="min-h-0 flex-1">
         <ReactFlow
           nodes={flowNodes}
           edges={flowEdges}
@@ -239,7 +256,7 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
           elementsSelectable={false}
           minZoom={0.2}
         >
-          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} ranked={isRankedMap(typed)} />
+          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} ranked={isRankedMap(typed)} cover={sheet?.cover} below={below} />
         </ReactFlow>
       </div>
       <p aria-live="polite" data-similar-announce className="sr-only">{hiddenSaid}</p>
@@ -252,7 +269,8 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
           </button>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2">
+      {/* On a phone the row sits above the sheet's peek strip and the home bar (phone plan Task 2). */}
+      <div className="flex shrink-0 items-end gap-4 px-6 pb-5 pt-2" style={sheet ? { paddingBottom: `calc(1.25rem + ${SHEET_PEEK_CSS})` } : undefined}>
         <div className="min-w-0 flex-1"><Legend /></div>
         <FitButton />
       </div>

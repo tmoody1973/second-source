@@ -16,6 +16,8 @@ export type MapContextValue = {
   figure?: FigureFocus | null;
   onClearFigure?: () => void;
   similar?: { decided: ReadonlyMap<string, "confirm" | "reject">; decide: (link: LinkView, decision: "confirm" | "reject" | "open") => Promise<void> };
+  /** A phone's bottom sheet over the map (phone plan Task 2): `cover`, the px of the map's area it hides when settled. Absent on desktop. */
+  sheet?: { cover: number };
 };
 
 const MapContext = createContext<MapContextValue>({ onSelectNode: () => {} });

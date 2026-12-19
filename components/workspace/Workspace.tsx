@@ -50,6 +50,9 @@ import { ActPicker } from "./ActPicker";
 import { FigureProvider } from "@/components/evidence/figure-context";
 import { easternDay } from "@/lib/eastern-day";
 import { useFigureFocus } from "@/lib/workspace/use-figure-focus";
+import { usePhoneLayout } from "@/lib/workspace/use-phone-sheet";
+import { SHEET_PEEK_CSS } from "@/lib/workspace/sheet-snap";
+import { PanelSlot } from "./PanelSlot";
 
 const recordFor = (ref: string): RecordLookup | null => {
   const url = recordUrl(ref);
@@ -212,6 +215,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const liveTools = useMemo(() => toolsFor(inv.investigationId, web), [inv.investigationId, web]);
   const tools = useMemo(() => (savedWebTools ? { ...SAVED_TOOLS, ...savedWebTools.tools } : liveTools), [savedWebTools, liveTools]);
   const drawing = mapStreaming(inv);
+  const phone = usePhoneLayout(inv, isHome); // a phone after a question: the panel is a bottom sheet (phone plan Task 2)
+  const mapAreaRef = useRef<HTMLDivElement>(null); // a half sheet leaves this area's top strip in view
   const [codeOpen, setCodeOpen] = useState(false); // "Show the code" (Task 24b): above the side panel, beside the map
   const [shown, setShown] = useState<number | null>(null); // nodes the canvas draws: the header and the panel count from it
   // A bill question's rank order travels in its client boxes' own statements (decision 039), so the map reads it from them.
@@ -242,8 +247,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   // Task 30b: a pressed figure's filings on the map; a citation's day is today's, or the saved copy's for a shared link.
   const figures = useFigureFocus(inv.selectedNodeId, response, saved ? easternDay(saved.savedAt) : null);
   const mapCtx = useMemo(
-    () => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, figure: figures.focus, onClearFigure: figures.clear, ...(similar ? { similar } : {}) }),
-    [inv.tap, inv.selectedNodeId, drawing, similar, figures.focus, figures.clear],
+    () => ({ onSelectNode: inv.tap, selectedNodeId: inv.selectedNodeId, streaming: drawing, onShown: setShown, figure: figures.focus, onClearFigure: figures.clear, ...(similar ? { similar } : {}), ...(phone.phone ? { sheet: { cover: phone.cover } } : {}) }),
+    [inv.tap, inv.selectedNodeId, drawing, similar, figures.focus, figures.clear, phone.phone, phone.cover],
   );
   const chrome = useMemo(() => ({ dials: rows ? <PanelDials data={rows} dials={dials} onChange={setDials} /> : null, outside: outsideInPanel ? outsideView : null }), [rows, dials, setDials, outsideInPanel, outsideView]);
   const { expanded, toggle: toggleExpand, dialogRef, buttonRef, scrollRef } = useExpand(inv.panel !== "");
@@ -274,14 +279,17 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             person={inv.person}
             onPerson={inv.setPerson}
             codeOpen={codeOpen}
-            onCode={() => setCodeOpen((v) => !v)}
+            onCode={() => {
+              setCodeOpen((v) => !v);
+              if (!codeOpen) phone.raise();
+            }}
             codeFor={CODE_DRAWER_ID}
             saved={saved ? { question: saved.question, savedOn: savedOn(saved.savedAt) } : undefined}
             share={!saved && inv.investigationId !== null ? <ShareControl key={inv.investigationId} investigationId={inv.investigationId} busy={busy} /> : undefined}
           />
         </div>
         {/* Home only, below md: the panel stacks under the map. Side by side, the 400px panel left the map 0px wide at 390 px. */}
-        <main className={`flex min-h-0 flex-1 ${isHome ? "max-md:flex-col" : ""}`}>
+        <main className={`flex min-h-0 flex-1 ${isHome ? "max-md:flex-col" : ""}${phone.phone ? " relative overflow-hidden" : ""}`}>
           <WordingProvider value={mapWords}>
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={away} className="flex min-w-0 flex-1 flex-col bg-ground">
             {/* Above the canvas, not over it (T30a): the first box can never sit under the "N of M nodes shown" line. */}
@@ -304,14 +312,14 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
                 </div>
               </div>
             ) : null}
-            <div className="relative min-h-0 flex-1">
+            <div ref={mapAreaRef} className="relative min-h-0 flex-1">
             {isHome ? <NewToThis /> : null}
             {acts.pick && !saved ? (
               <ActPicker pick={acts.pick} plain={mapWords.plain} current={congressOf(Number(easternDay().slice(0, 4)))} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
             ) : null}
             {inv.map === "" ? (
               // the key explains a map's lines; on the home screen there is no map yet, and the key sat on top of the example cards
-              isHome ? null : <div className="absolute bottom-5 left-6"><Legend /></div>
+              isHome ? null : <div className="absolute bottom-5 left-6" style={phone.phone ? { bottom: `calc(1.25rem + ${SHEET_PEEK_CSS})` } : undefined}><Legend /></div>
             ) : (
               // react-lang 1.3.0 wraps its output in three unsized divs; the canvas needs the section's full height through them
               <div className="absolute inset-0 [&>div]:h-full [&>div>div]:h-full [&>div>div>div]:h-full">
@@ -323,17 +331,19 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             </div>
           </section>
           </WordingProvider>
-          {/* The 480px column stays in the row while the panel is expanded over the page, so the map does not move. */}
-          {/* 400px below 1280 wide, so a 1024 screen still gives the map most of the width (T30a); 480px from xl up (mockup 01). */}
-          <div inert={walking} className={`flex w-[400px] shrink-0 xl:w-[480px] ${isHome ? "max-md:w-full" : ""}`}>
-          {expanded ? <div data-testid="panel-backdrop" aria-hidden="true" className="fixed inset-0 z-30 bg-ground/85" /> : null}
+          <PanelSlot
+            walking={walking}
+            expanded={expanded}
+            isHome={isHome}
+            sheet={phone.phone ? { snap: phone.snap, onSnap: phone.setSnap, peekLabel: box ?? "Side panel", landscape: phone.landscape, onHeights: phone.setHeights, keepClear: mapAreaRef } : undefined}
+          >
           <aside
             ref={dialogRef}
             aria-label="Side panel"
             aria-busy={inv.pending.panel > 0}
             role={expanded ? "dialog" : undefined}
             aria-modal={expanded ? true : undefined}
-            className={expanded ? "panel-expand-in fixed inset-x-6 top-6 bottom-6 z-40 mx-auto flex max-w-[1200px] flex-col border-2 border-bone bg-panel" : "relative flex w-full flex-col border-l border-rule bg-panel"}
+            className={expanded ? "panel-expand-in fixed inset-x-6 top-6 bottom-6 z-40 mx-auto flex max-w-[1200px] flex-col border-2 border-bone bg-panel" : phone.phone ? "relative flex min-h-0 flex-1 flex-col bg-panel" : "relative flex w-full flex-col border-l border-rule bg-panel"}
           >
             {codeOpen ? <CodeDrawer code={inv.code} onClose={() => setCodeOpen(false)} /> : null}
             {offersPlain || inv.panel !== "" ? (
@@ -355,7 +365,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
               // The code-written summary is Everyone's sentence (lib/plain/summary.ts); it has no official form, so the toggle says so.
               <p id={OFFICIAL_NOTE_ID} className="m-0 border-b border-rule px-6 py-2 text-[13px] text-mute">Labels and figures now use the forms&apos; own terms. The summary sentence stays in plain words.</p>
             ) : null}
-            <div ref={scrollRef} data-testid="panel-scroll" className="min-h-0 flex-1 overflow-y-auto">
+            <div ref={scrollRef} data-testid="panel-scroll" className={`min-h-0 flex-1 overflow-y-auto${phone.phone ? " overscroll-contain" : ""}`}>
               {notSaved !== null ? <p role="status" className="m-0 border-b border-rule px-6 py-3 text-[13px] text-bone">This saved link holds no panel for {notSaved}. The panel below is the one last shown.</p> : null}
               <BillScopeLine notices={inv.notices} />
               {/* A company not set up (decision 066): its employer spellings to tick, above the board they build. Live only. */}
@@ -403,7 +413,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
               </div>
             ) : null}
           </aside>
-          </div>
+          </PanelSlot>
         </main>
         {walking ? <WalkDialog inv={inv} question={saved?.question ?? (live.question || null)} onClose={closeWalk} savedCopy={saved !== undefined} /> : null}
       </div>

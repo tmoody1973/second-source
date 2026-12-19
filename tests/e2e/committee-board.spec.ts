@@ -11,7 +11,8 @@ const STREAM = readFileSync("tests/fixtures/streams/committee-board-ssbk.ndjson"
 const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
 const ALPHABETICAL = ["Pete Ricketts", "Mike Rounds", "Tim Scott", "Mark R. Warner"];
 
-async function openBoard(page: Page) {
+/** `phone`: at phone width the panel is a bottom sheet (phone plan Task 2); a reader opens it to full before reading the board. */
+async function openBoard(page: Page, phone = false) {
   await page.route("**/api/ask", (r) =>
     r.fulfill({ status: 200, contentType: "application/x-ndjson; charset=utf-8", headers: { "x-investigation-id": "3f0c9a52-6d1e-4b8a-9c2f-5e7d1a0b4c63" }, body: STREAM }),
   );
@@ -19,6 +20,11 @@ async function openBoard(page: Page) {
   await page.getByRole("combobox", { name: "Viewing as" }).selectOption("reporter"); // the stream carries the detailed wording
   await page.getByRole("textbox", { name: /Ask a question/ }).fill(QUESTION);
   await page.keyboard.press("Enter");
+  if (phone) {
+    const handle = page.getByRole("button", { name: /^Side panel/ });
+    await expect(page.getByTestId("bottom-sheet")).toBeVisible({ timeout: 15_000 });
+    while ((await page.getByTestId("bottom-sheet").getAttribute("data-snap")) !== "full") await handle.click();
+  }
   const board = page.getByRole("region", { name: /^Committee board:/ });
   await expect(board.getByRole("table")).toBeVisible({ timeout: 15_000 });
   await settled(page);
@@ -93,7 +99,7 @@ test("1440 wide: the board in the side panel, sorted only on request, keyboard r
 
 test("phone width: the table scrolls sideways inside a focusable region, the member column stays in view", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const board = await openBoard(page);
+  const board = await openBoard(page, true);
   await page.screenshot({ path: `${SHOTS}/board-390.png` });
   const region = board.getByRole("region", { name: /one row per seat/ });
   const wide = await region.evaluate((el) => el.scrollWidth > el.clientWidth);
