@@ -182,7 +182,7 @@ function NewToThis() {
         <form action="/learn" method="get" role="search" className="flex w-full flex-col gap-2">
           <label htmlFor="home-topic" className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-bone">Or type any topic</label>
           <div className="flex flex-wrap gap-3">
-            <input id="home-topic" name="topic" type="search" required minLength={2} maxLength={120} placeholder="insulin prices" className="min-h-11 min-w-0 flex-1 rounded-none border-2 border-bone bg-ground px-3 [&::-webkit-search-cancel-button]:appearance-none text-[15px] max-md:text-base text-bone placeholder:text-mute focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral" />
+            <input id="home-topic" name="topic" type="search" required minLength={2} maxLength={120} placeholder="insulin prices" className="min-h-11 min-w-0 flex-1 rounded-none border-2 border-bone bg-ground px-3 [&::-webkit-search-cancel-button]:appearance-none text-[15px] phone:text-base text-bone placeholder:text-mute focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral" />
             <button type="submit" className="min-h-11 rounded-none border-2 border-bone bg-panel px-5 text-sm font-semibold uppercase tracking-[0.06em] text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Find bills</button>
           </div>
         </form>

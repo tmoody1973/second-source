@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { BOX_H } from "@/lib/map/layout";
 import { FIT_PAD } from "@/lib/map/fit";
-import { FLICK_PX_PER_MS, MAP_KEEP_PX, lowerSnap, nextSnap, settle, snapHeights, type Snap } from "@/lib/workspace/sheet-snap";
+import { FLICK_PX_PER_MS, LANDSCAPE_QUERY, MAP_KEEP_PX, PHONE_QUERY, SHEET_PEEK_CSS, lowerSnap, nextSnap, settle, snapHeights, type Snap } from "@/lib/workspace/sheet-snap";
 
 // A 390 by 844 phone: about 700 px under the top bar, a 90 px peek (56 px handle plus a 34 px home bar).
 const H = snapHeights(700, 90);
@@ -78,5 +78,15 @@ describe("settle (releasing a drag)", () => {
     expect(settle(-320, slow, "peek", H, true)).toBe("full"); // 410 visible: nearer full (700) than peek (90)
     expect(settle(-30, -(FLICK_PX_PER_MS + 0.1), "peek", H, true)).toBe("full");
     expect(settle(30, FLICK_PX_PER_MS + 0.1, "full", H, true)).toBe("peek");
+  });
+});
+
+describe("units that follow the browser's font size", () => {
+  it("the peek strip is rem like the handle's h-14, never px", () => {
+    expect(SHEET_PEEK_CSS).toBe("calc(3.5rem + env(safe-area-inset-bottom))");
+  });
+  it("sideways needs a touch screen as well as a short one, in the layout test and the landscape test alike", () => {
+    expect(LANDSCAPE_QUERY).toBe("(max-height: 500px) and (pointer: coarse)");
+    expect(PHONE_QUERY).toBe(`(width < 48rem), ${LANDSCAPE_QUERY}`);
   });
 });

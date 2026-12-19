@@ -15,7 +15,7 @@ function PersonSelect({ selected, onSelect }: PersonSwitchProps) {
         id={id}
         value={selected}
         onChange={(e) => onSelect(e.target.value as Person)}
-        className="h-11 rounded-none border-2 border-bone bg-panel px-2.5 text-sm font-medium uppercase tracking-[0.06em] text-bone max-md:text-base"
+        className="h-11 rounded-none border-2 border-bone bg-panel px-2.5 text-sm font-medium uppercase tracking-[0.06em] text-bone phone:text-base"
       >
         {SHOWN_PERSONS.map((p) => (
           <option key={p} value={p}>{PERSON_LABELS[p]}</option>

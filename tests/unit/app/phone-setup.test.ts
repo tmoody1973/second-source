@@ -1,4 +1,4 @@
-// Phone setup (phone-experience Task 1): viewport, install manifest, icons, and 16 px inputs below 768 px.
+// Phone setup (phone-experience Task 1): viewport, install manifest, icons, and 16 px inputs below 48rem or on a phone held sideways.
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
@@ -51,8 +51,8 @@ describe("generated icons", () => {
   });
 });
 
-// iPhone zooms the page when a focused control has a font under 16 px. Convention: `max-md:text-base` on the control.
-describe("form controls are 16 px or larger below 768 px", () => {
+// iPhone zooms the page when a focused control has a font under 16 px. Convention: `phone:text-base` on the control.
+describe("form controls are 16 px or larger below 48rem or on a phone held sideways", () => {
   const MUST = [
     "components/controls/AskBox.tsx",
     "components/controls/PersonSwitch.tsx",
@@ -62,14 +62,14 @@ describe("form controls are 16 px or larger below 768 px", () => {
     "components/workspace/PanelDials.tsx",
     "components/workspace/Workspace.tsx",
   ];
-  it.each(MUST)("%s marks its text control max-md:text-base", (file) => {
-    expect(src(file)).toContain("max-md:text-base");
+  it.each(MUST)("%s marks its text control phone:text-base", (file) => {
+    expect(src(file)).toContain("phone:text-base");
   });
   it("AskBox no longer leaves text-[15px] unguarded", () => {
-    expect(src("components/controls/AskBox.tsx")).toMatch(/text-\[15px\][^`]*max-md:text-base|max-md:text-base[^`]*text-\[15px\]/);
+    expect(src("components/controls/AskBox.tsx")).toMatch(/text-\[15px\][^`]*phone:text-base|phone:text-base[^`]*text-\[15px\]/);
   });
   it("the presenter page sets 16 px on its input at phone width", () => {
-    expect(src("app/presenter/route.ts")).toMatch(/max-width:\s*767px\)\s*\{\s*input\s*\{\s*font-size:\s*16px/);
+    expect(src("app/presenter/route.ts")).toMatch(/width\s*<\s*48rem\),\s*\(max-height:\s*500px\) and \(pointer:\s*coarse\)\s*\{\s*input\s*\{\s*font-size:\s*16px/);
   });
   it("the presenter page's GET HTML has a viewport meta (without it iOS lays out at 980 px and the 16 px rule never matches)", async () => {
     const html = await (await import("@/app/presenter/route")).GET().text();
@@ -93,7 +93,7 @@ describe("form controls are 16 px or larger below 768 px", () => {
 
 describe("touch CSS", () => {
   const css = src("app/globals.css");
-  const phone = css.slice(css.indexOf("@media (max-width: 767px)"));
+  const phone = css.slice(css.indexOf("@media (width < 48rem), (max-height: 500px) and (pointer: coarse)"));
   it("removes the double-tap delay and the grey tap flash, and adds a pressed state, only at phone width", () => {
     expect(phone).toMatch(/touch-action:\s*manipulation/);
     expect(phone).toMatch(/-webkit-tap-highlight-color:\s*transparent/);

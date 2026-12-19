@@ -54,6 +54,22 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
     };
   }, [heights.full]);
 
+  // Sideways at peek the body is inert, so a notice or status line that lands in it (Could not show..., lda.gov is limiting requests)
+  // is neither shown nor heard. This line, outside the body, repeats that text for a screen reader; elsewhere it stays empty.
+  const [said, setSaid] = useState("");
+  useEffect(() => {
+    const body = document.getElementById(bodyId);
+    if (!landscape || snap !== "peek" || !body) return; // the last run's cleanup already emptied the line
+    const read = () => setSaid([...body.querySelectorAll('[role="status"], [role="alert"]')].map((n) => n.textContent?.trim()).filter(Boolean).join(" "));
+    read();
+    const watch = new MutationObserver(read);
+    watch.observe(body, { childList: true, subtree: true, characterData: true });
+    return () => {
+      watch.disconnect();
+      setSaid("");
+    };
+  }, [landscape, snap, bodyId]);
+
   // The area's height, the peek strip (its CSS holds the safe area) and where the map's canvas starts, measured before paint and
   // again whenever either resizes (the map's status lines above the canvas grow as an answer streams in).
   useLayoutEffect(() => {
@@ -162,6 +178,7 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
           </span>
         </button>
       </div>
+      <p data-testid="sheet-live" aria-live="polite" className="sr-only">{said}</p>
       <div id={bodyId} inert={snap === "peek" && dy === null} className="overscroll-contain flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-rule pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
         {children}
       </div>

@@ -166,9 +166,9 @@
 }
 
 /* The phone layout as a Tailwind variant (phone-experience Task 4): the same test as PHONE_QUERY in lib/workspace/sheet-snap.ts, so
-   a phone held sideways (wider than 768 px, short, touch) gets the same touch sizes as one held upright. */
+   a phone held sideways (48rem or wider, short, touch) gets the same touch sizes as one held upright. */
 @custom-variant phone {
-  @media (max-width: 767px) { @slot; }
+  @media (width < 48rem) { @slot; }
   @media (max-height: 500px) and (pointer: coarse) { @slot; }
 }
 
@@ -182,8 +182,9 @@
    walkthrough dialog sets the same on its own scroller. */
 html { scroll-padding-bottom: 5rem; }
 
-/* Phone setup (phone-experience Task 1). Everything here is under 768 px; desktop is untouched. */
-@media (max-width: 767px) {
+/* Phone setup (phone-experience Task 1). Under 48rem (Tailwind's md, in rem like PHONE_QUERY) or a short touch screen (a phone held
+   sideways); desktop is untouched, since the short-screen clause needs pointer: coarse. */
+@media (width < 48rem), (max-height: 500px) and (pointer: coarse) {
   /* A scroll box with more to the right shows a bone-tinted edge there (the board's table). Two backgrounds, so no content is covered:
      the edge is fixed to the box, and a panel-coloured cover rides with the content's end and hides the edge once it is reached. */
   .scroll-hint-x {

@@ -42,7 +42,7 @@ export function CopyCitation({ cite, what }: { cite: () => string; what: string 
       {state === "failed" ? (
         <>
           <label htmlFor={id} className="text-bone">Could not copy. Select the citation below and copy it.</label>
-          <textarea id={id} readOnly value={text} rows={4} onFocus={(e) => e.currentTarget.select()} className="w-full resize-y rounded-none border border-rule bg-ground p-2 font-mono text-xs max-md:text-base text-bone" />
+          <textarea id={id} readOnly value={text} rows={4} onFocus={(e) => e.currentTarget.select()} className="w-full resize-y rounded-none border border-rule bg-ground p-2 font-mono text-xs phone:text-base text-bone" />
         </>
       ) : null}
     </span>

@@ -1,7 +1,7 @@
 "use client";
 // When the phone's bottom sheet moves by itself (phone plan Task 2). The person's own drags and presses always win otherwise.
 import { useCallback, useState } from "react";
-import { PHONE_QUERY, SHORT_QUERY, type Snap, type SnapHeights } from "./sheet-snap";
+import { LANDSCAPE_QUERY, PHONE_QUERY, type Snap, type SnapHeights } from "./sheet-snap";
 import { useMediaQuery } from "./use-media-query";
 
 type Inputs = {
@@ -34,7 +34,7 @@ export function usePhoneSheet({ selectedNodeId, drawing, empty, landscape }: Inp
  */
 export function usePhoneLayout(inv: { selectedNodeId: string | null; map: string; work: { phase: string } | null }, isHome: boolean) {
   const phone = useMediaQuery(PHONE_QUERY) && !isHome;
-  const landscape = useMediaQuery(SHORT_QUERY);
+  const landscape = useMediaQuery(LANDSCAPE_QUERY);
   const [snap, setSnap] = usePhoneSheet({ selectedNodeId: inv.selectedNodeId, drawing: inv.work?.phase === "running", empty: inv.map === "", landscape });
   const [heights, setHeights] = useState<SnapHeights | null>(null);
   const cover = phone && heights !== null && snap !== "full" ? heights[snap] : 0;

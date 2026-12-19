@@ -219,6 +219,25 @@ describe("ShareControl", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/link was copied/));
   });
 
+  it("Escape in the share box closes the box and marks the key handled, so the Menu around it stays open", async () => {
+    phone = true;
+    await makeLink();
+    const proceeded = fireEvent.keyDown(screen.getByRole("textbox", { name: /Link to this investigation/ }), { key: "Escape" });
+    expect(proceeded).toBe(false); // defaultPrevented: PhoneMenu leaves a handled Escape alone
+    expect(screen.queryByRole("region", { name: "Share this investigation" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Share" })); // focus is not lost: the next Escape reaches the Menu
+  });
+
+  it("when the share sheet fails and the clipboard fails too, a status line says to copy the link from the box", async () => {
+    phone = true;
+    Object.defineProperty(navigator, "share", { value: vi.fn(async () => Promise.reject(new DOMException("no", "NotAllowedError"))), configurable: true });
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn(async () => Promise.reject(new Error("denied"))) }, configurable: true });
+    await makeLink();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share…" })));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Could not copy the link. Select it above and copy it yourself."));
+    expect(screen.getByRole("textbox", { name: /Link to this investigation/ })).toBeTruthy();
+  });
+
   it("on a phone without a share sheet: Copy link copies, as before", async () => {
     phone = true;
     await makeLink();

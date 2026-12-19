@@ -341,3 +341,33 @@ describe("useMediaQuery", () => {
     expect(result.current).toBe(false);
   });
 });
+
+describe("BottomSheet landscape announcements", () => {
+  const notice = <p role="status">Could not show this item (Table)</p>;
+  const said = (view: { container: HTMLElement }) => view.container.querySelector<HTMLElement>('[data-testid="sheet-live"]');
+  it("sideways at peek, the body is inert, so a polite line outside it repeats the panel's status text", async () => {
+    const view = render(<BottomSheet snap="peek" onSnap={() => {}} peekLabel="Side panel" landscape>{notice}</BottomSheet>);
+    const line = said(view)!;
+    expect(line.getAttribute("aria-live")).toBe("polite");
+    const body = document.getElementById(screen.getByRole("button", { name: /^Side panel/ }).getAttribute("aria-controls") ?? "")!;
+    expect(body.contains(line)).toBe(false);
+    await waitFor(() => expect(line.textContent).toBe("Could not show this item (Table)"));
+  });
+  it("says nothing when the sheet is open or the phone is upright (the panel itself is then heard)", async () => {
+    const open = render(<BottomSheet snap="full" onSnap={() => {}} peekLabel="Side panel" landscape>{notice}</BottomSheet>);
+    expect(said(open)!.textContent).toBe("");
+    cleanup();
+    const upright = render(<BottomSheet snap="peek" onSnap={() => {}} peekLabel="Side panel">{notice}</BottomSheet>);
+    expect(said(upright)!.textContent).toBe("");
+  });
+  it("a notice that arrives while it sits at peek is announced", async () => {
+    function Late() {
+      const [on, set] = useState(false);
+      return <><button type="button" onClick={() => set(true)}>arrive</button><BottomSheet snap="peek" onSnap={() => {}} peekLabel="Side panel" landscape>{on ? notice : null}</BottomSheet></>;
+    }
+    const view = render(<Late />);
+    expect(said(view)!.textContent).toBe("");
+    fireEvent.click(screen.getByText("arrive"));
+    await waitFor(() => expect(said(view)!.textContent).toBe("Could not show this item (Table)"));
+  });
+});
