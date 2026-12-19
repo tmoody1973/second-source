@@ -200,7 +200,7 @@ export const committeeBoardProps = z.object({
   apart: z.object({ note: z.string(), lines: z.array(apartLine) }),
   details: boardDetails,
   /** null: the company has no PAC set up, so there is nothing to confirm (decision 066). */
-  pacQuestion: pacQuestion.nullable(),
+  pacQuestion: pacQuestion.nullable().default(null), // null: no PAC set up (decision 066); the Renderer drops nulls, so absent reads as null
   caveats: z.array(z.object({ key: z.enum(CAVEAT_KEYS), text: z.string().min(1) })),
   footer: z.object({ seats: count, rosterAsOf: z.string(), lines: z.array(z.string()) }),
   /** The PAC answer in words true for a reader who did not give it: a saved copy or a shared link (decision 063), never "you".

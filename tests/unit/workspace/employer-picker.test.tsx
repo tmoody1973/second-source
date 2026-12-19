@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+// The employer picker in the workspace (Task 11, decision 066), served the server's own streams for a company not set up
+// (committee-employers-ssbk and committee-picked-ssbk, kept equal to the runner's output by tests/unit/ask/committee-fixtures.test.ts).
+import { readFileSync } from "node:fs";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { Workspace } from "@/components/workspace/Workspace";
+import { installReactFlowShims } from "../components/rf-shims";
+
+beforeAll(installReactFlowShims);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
+
+const ID = "7b1e4c20-9a3d-4f6e-8b5c-2d0a9e1f3c47";
+const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
+const text = (name: string) => readFileSync(`tests/fixtures/streams/committee-${name}-ssbk.ndjson`, "utf8");
+
+describe("the employer picker, live", () => {
+  it("shows the spellings with no board; Build sends exactly the ticked set in the same investigation and the board is drawn", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      bodies.push(body);
+      return new Response(text(body.employers ? "picked" : "employers"), { status: 200, headers: { "x-investigation-id": ID } });
+    }));
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Viewing as" }), { target: { value: "reporter" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: QUESTION } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByRole("group", { name: "Which employer spellings count as Anthropic?" })).toBeTruthy());
+    expect(screen.queryByRole("region", { name: /^Committee board:/ })).toBeNull();
+    expect(screen.queryByText(/Nothing was drawn on the map/)).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "ANTHROPIC PBC" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build the board" }));
+    await waitFor(() => expect(screen.getByRole("region", { name: /^Committee board:/ })).toBeTruthy());
+    expect(bodies.at(-1)).toEqual({ kind: "first_answer", person: "reporter", question: QUESTION, investigationId: ID, employers: ["ANTHROPIC", "ANTHROPIC PBC"] });
+    expect(screen.getByText("The board below counts gifts filed under ANTHROPIC and ANTHROPIC PBC, the spellings picked here.")).toBeTruthy();
+  });
+});

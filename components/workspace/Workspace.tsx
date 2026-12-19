@@ -41,6 +41,7 @@ import { TopBar } from "./TopBar";
 import { ASK_LIMIT } from "@/components/controls/AskBox";
 import { Working } from "./Working";
 import { SavedExamples } from "./SavedExamples";
+import { EmployerPicker } from "@/components/controls/EmployerPicker";
 import { congressOf } from "@/lib/sources/lda";
 import { useActPick } from "@/lib/workspace/use-act-pick";
 import { ActPicker } from "./ActPicker";
@@ -327,12 +328,15 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             <div ref={scrollRef} data-testid="panel-scroll" className="min-h-0 flex-1 overflow-y-auto">
               {notSaved !== null ? <p role="status" className="m-0 border-b border-rule px-6 py-3 text-[13px] text-bone">This saved link holds no panel for {notSaved}. The panel below is the one last shown.</p> : null}
               <BillScopeLine notices={inv.notices} />
+              {/* A company not set up (decision 066): its employer spellings to tick, above the board they build. Live only. */}
+              {inv.employers && !saved ? <EmployerPicker key={inv.investigationId} choice={inv.employers} onBuild={live.chooseEmployers} onRetry={() => live.ask(live.question)} busy={live.work?.phase === "running"} /> : null}
               {inv.work ? <Working log={inv.work} /> : null}
               <WordingProvider value={panelWords}>
               <ToolProvider tools={tools}>
               <FigureProvider value={figures}>
                 {inv.panel === "" ? (
-                  <PanelEmpty phase={emptyPhase(inv, subject, shown)} />
+                  // The employer picker above says what is next; "nothing was drawn" would read as no records (rule 5).
+                  inv.employers && !saved ? null : <PanelEmpty phase={emptyPhase(inv, subject, shown)} />
                 ) : (
                   <>
                     <FamilyLine map={inv.map} nodeId={inv.selectedNodeId} />

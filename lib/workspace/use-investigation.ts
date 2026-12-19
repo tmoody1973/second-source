@@ -168,6 +168,24 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     [run],
   );
 
+  /** The person's pick of employer spellings for a company not set up (decision 066): the board is built from exactly these,
+   *  in the same investigation, with no model call. The picker stays on screen while it builds; the answer replaces the rest. */
+  const chooseEmployers = useCallback(
+    (employers: readonly string[]) => {
+      const { investigationId, person, question } = live.current;
+      if (investigationId === null) return;
+      epoch.current += 1;
+      panelGen.current += 1;
+      controllers.current.forEach((c) => c.abort());
+      retries.current.clear();
+      drawing.current = noDrawing;
+      live.current = { investigationId, person, selectedNodeId: null, question };
+      setState((s) => ({ ...initialState(person), investigationId, employers: s.employers, work: startWork(question, performance.now()) }));
+      void run({ kind: "first", url: "/api/ask", body: { kind: "first_answer", person, question, investigationId, employers } });
+    },
+    [run],
+  );
+
   const select = useCallback((nodeId: string) => {
     live.current.selectedNodeId = nodeId;
     setState((s) => ({ ...s, selectedNodeId: nodeId, panelWait: null }));
@@ -223,12 +241,13 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       // Try again clears that request's errors; a source's retry clears that source's notices.
       const cleared = (n: Notice) => n.retry === source || (n.event.type === "could_not_check" && n.event.source === source);
       setState((s) => ({ ...s, notices: s.notices.filter((n) => !cleared(n)) }));
-      if (spec.kind === "first") return ask(live.current.question);
+      const picked = (spec.body as { employers?: readonly string[] }).employers;
+      if (spec.kind === "first") return picked ? chooseEmployers(picked) : ask(live.current.question);
       const { investigationId, nodeId, person } = spec.body as { investigationId: string; nodeId: string; person: Person };
       if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person);
       void run(spec);
     },
-    [ask, requestPanel, run],
+    [ask, chooseEmployers, requestPanel, run],
   );
 
   /** The person's yes or no to a committee board's PAC question: the board is built again with it, from records, no model. */
@@ -298,5 +317,5 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     };
   }, [restore, resume]);
 
-  return { ...state, question, ask, tap, setPerson, retry, refetchCard, answerPac };
+  return { ...state, question, ask, tap, setPerson, retry, refetchCard, answerPac, chooseEmployers };
 }
