@@ -22,6 +22,9 @@ export const UNCLEAR = `I could not read a company name in that question. Ask, f
 export const NO_LIST = "There is no list of employer spellings in this investigation to pick from. Ask the question again to see the list.";
 /** A pick holding a spelling the server did not list for this company. */
 export const NOT_LISTED = "One or more spellings sent are not on the list FEC gave for this company. Pick the spellings from the list.";
+/** A pick sent with a question about another company than the one the list was made for. */
+export const otherCompany = (listed: string, asked: string): string =>
+  `These spellings were listed for ${listed}, not ${asked}. Ask the question about ${asked} again to see its own list.`;
 /** A press on the committee box before any pick. */
 export const PICK_FIRST = "Pick the employer spellings that count for this company first: the board is built only from spellings a person ticks.";
 

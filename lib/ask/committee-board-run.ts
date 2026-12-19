@@ -29,7 +29,7 @@ import { committeeBoardStatement } from "@/lib/panel/statements";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { AskBody } from "./body";
 import { committeeScope, type CommitteeQuestion, type CommitteeRequest } from "./committee-scope";
-import { choiceOf, clientChoice, listedEmployers, NO_COMMITTEE, NO_LIST, NOT_LISTED, PICK_FIRST, pickedEmployers, pickedEvent, UNCLEAR, type EmployersEvent } from "./committee-resolve";
+import { choiceOf, clientChoice, listedEmployers, otherCompany, NO_COMMITTEE, NO_LIST, NOT_LISTED, PICK_FIRST, pickedEmployers, pickedEvent, UNCLEAR, type EmployersEvent } from "./committee-resolve";
 import type { ClientAnswer } from "@/lib/money/board/clients";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, persistMap, startQuestionOf, type MapLinkRow, type MapNodeRow } from "./persist";
@@ -246,6 +246,17 @@ async function* one(e: StreamEvent): AsyncGenerator<StreamEvent> {
 
 type Resolve = Extract<CommitteeRequest, { kind: "needs_resolving" }>;
 
+/** The live resolver read. An unexpected throw gives the reply back and keeps the slot (the read started, Task 9's rule): null. */
+async function readSpellings(deps: CommitteeDeps, day: string, company: string, at: Date): Promise<Spellings | null> {
+  try {
+    return await ({ ...LIVE, ...deps.reads }).employers(company, at);
+  } catch (e) {
+    console.error(`committee board: the resolver read failed (${errorClass(e)})`);
+    await settle(deps.db, deps.who, "board", day, { reserved: 0, cents: 0, refundReply: true });
+    return null;
+  }
+}
+
 /** The resolver step (decision 066): the spellings for the person to tick, read once a day per name; no board is built. A live
  *  read takes one of the hour's boards and leaves a token, so the first board built from it in this investigation is free. */
 async function resolveStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: Date): Promise<AskStart> {
@@ -255,7 +266,8 @@ async function resolveStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: D
     const g = await refused(deps, { committeeCode: r.committeeCode, companySlug: "", day }, a.line);
     return { status: "ok", investigationId: null, events: refusal(g, { committeeCode: r.committeeCode, companySlug: "", answer: null, companyLabel: r.companyName }), record: false };
   }
-  const found = a.kept ?? (await ({ ...LIVE, ...deps.reads }).employers(r.companyName, at));
+  const found = a.kept ?? (await readSpellings(deps, day, r.companyName, at));
+  if (found === null) return { status: "ok", investigationId: null, events: one(FAILED), record: false };
   if (!a.kept) await putCachedSpellings(deps.db, r.companyName, day, found).catch((e: unknown) => console.error(`committee board: keeping the spellings failed (${errorClass(e)})`));
   const question = (body.question ?? "").trim();
   const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
@@ -268,7 +280,7 @@ async function resolveStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: D
 async function resolvedBoard(listed: EmployersEvent, spellings: readonly string[], ctx: { id: string; title: string; person: Person; known: readonly string[]; prepaid?: boolean; clients: ClientAnswer }, deps: CommitteeDeps, at: Date): Promise<AskStart> {
   const company = resolvedCompany(listed.company, spellings, (ctx.clients ?? []).map((c) => c.id));
   const scope = { committeeCode: listed.committeeCode, companySlug: company.slug };
-  const g = await gate(deps, keyOf(scope, at), at, ctx.prepaid ? () => takePrepaid(deps.db, ctx.id) : undefined);
+  const g = await gate(deps, keyOf(scope, at), at, ctx.prepaid ? () => takePrepaid(deps.db, ctx.id, easternDay(at)) : undefined);
   if (!g.ok) return { status: "ok", investigationId: ctx.id, events: refusal(g, { ...scope, answer: null, companyLabel: listed.company }), record: false };
   const run: Run = { scope, company, answer: null, person: ctx.person, title: ctx.title, source: g.source, extra: pickedEvent(listed, company.employerSpellings), clients: ctx.clients };
   return { status: "ok", investigationId: ctx.id, events: boardStream(run, deps, ctx.id, ctx.known) };
@@ -282,6 +294,7 @@ async function pickStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: Date
   if (!ticked.ok) return plainStart(id, title, ticked.message);
   const listed = id === null ? null : await listedEmployers(deps.db, deps.owner, id, r.committeeCode);
   if (id === null || listed === null || listed.found.status !== "found") return plainStart(id, title, NO_LIST);
+  if (listed.company.trim().toLowerCase() !== r.companyName.trim().toLowerCase()) return plainStart(id, title, otherCompany(listed.company, r.companyName));
   const on = new Set(listed.found.spellings.map((s) => s.spelling));
   if (ticked.spellings.some((x) => !on.has(x))) return plainStart(id, title, NOT_LISTED);
   const clients = await clientChoice(deps.db, deps.owner, id, r.committeeCode, undefined); // a saved client answer still holds (067)

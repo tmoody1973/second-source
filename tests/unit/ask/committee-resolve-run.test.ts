@@ -252,4 +252,37 @@ describe("the resolver path's limits (decision 064 and 066)", { timeout: 120_000
     expect(note?.type === "statements" && note.text).toMatch(/It is not a board for Senate Committee on Banking, Housing, and Urban Affairs and Ravelry/);
     expect(shown.es.at(-2)?.type).toBe("limit");
   });
+
+  it("a pick after spellings kept today (no token) in a used-up hour is refused, with no money or evidence read", async () => {
+    await resolve(guest()); // the live read: one slot, and a token for that investigation only
+    const b = guest();
+    const { id } = await resolve(b); // kept spellings: no slot, no token
+    await fillHour(1);
+    const { es } = await choose(b, id!, ["ANTHROPIC"]);
+    expect(es.some((e) => e.type === "limit")).toBe(true);
+    expect(boardOf(es)).toBeNull();
+    expect(calls.money).toBe(0);
+    expect(calls.evidence).toBe(0);
+    expect(await replies(b)).toBe(1); // the resolve's reply; the refused pick's was given back
+  });
+
+  it("an unexpected failure in the resolver read gives the reply back, keeps the slot (the read started), and says so plainly", async () => {
+    const g = guest();
+    const broken: Found = async () => { throw new Error("not a source result"); };
+    const { id, es } = await resolve(g, { employers: broken });
+    expect(id).toBeNull();
+    expect(es.map((e) => e.type)).toEqual(["error", "done"]);
+    expect(await replies(g)).toBe(0);
+    expect(await slotsLeft()).toBe(LIVE_BOARDS_PER_HOUR - 1);
+  });
+});
+
+describe("a pick for a different company than the list was made for", { timeout: 60_000 }, () => {
+  it("is refused with one plain line, nothing read", async () => {
+    const g = guest();
+    const { id } = await resolve(g);
+    const other = await run({ kind: "first_answer", person: "reporter", question: "Which Senate Banking members appear in Ravelry's money records?", investigationId: id!, employers: ["ANTHROPIC"] }, depsFor(g));
+    expect(isPlain(other.es, /listed for Anthropic, not Ravelry/)).toBe(true);
+    expect(calls.money).toBe(0);
+  });
 });
