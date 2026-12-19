@@ -34,18 +34,41 @@ const rowRecord = (row: FecDisbursement): SourceRecord => ({ ref: fecRef(row), s
 const fecCheckFor = (money: CommitteeMoney, m: MemberMoney): FecCheck | undefined =>
   money.company.pacCommitteeId ? { pacCommitteeId: money.company.pacCommitteeId, memberFecIds: m.fecCandidateIds, committees: m.committees } : undefined;
 
+/** The company's lobbying client records on its own forms, by client id, under the name as filed (rule 3: two ids, two boxes). */
+function clientsOf(money: CommitteeMoney): Map<number, string> {
+  const clients = new Map<number, string>();
+  for (const f of money.lobbyistsNamed.flatMap((l) => l.forms)) if (!clients.has(f.client.id)) clients.set(f.client.id, f.client.name);
+  return clients;
+}
+
+const committeeBacked = (money: CommitteeMoney): string | null => (SENATE_COMMITTEE.test(money.committee.code) ? money.committee.name : null);
+
+/** Box backing from this same read only, in checkStream's `backing` shape: the name a record gives the id, or null. Nothing is read
+ *  or joined by name: an id is backed only when this read holds a record of that very id. */
+function readBacking(money: CommitteeMoney, pac: CommitteeMapInput["pac"]): (id: string) => Promise<string | null> {
+  const names = new Map<string, string>([
+    ...[...clientsOf(money)].map(([id, name]) => [`client:${id}`, name] as const),
+    ...money.members.flatMap((m) => (m.lastName !== null ? [[memberNode(m.bioguide), m.name] as const] : [])), // in the roster snapshot
+    ...(pacShown({ money, pac }) ? [[`fec_committee:${pac.evidence.committee.id}`, pac.evidence.committee.name] as const] : []),
+  ]);
+  const committee = committeeBacked(money);
+  if (committee !== null) names.set(`committee:${money.committee.code}`, committee);
+  return async (id) => names.get(id) ?? null;
+}
+
 /**
- * What checkStream needs to judge these lines exactly as it judges the model's: the PAC's own Schedule B rows this answer read,
- * and, for each member box, that same member's roster FEC ids and the committees FEC files under them (the Task 2 carry-forward:
- * never another member's ids).
+ * What checkStream needs to judge these lines exactly as it judges the model's: the PAC's own Schedule B rows this answer read;
+ * for each member box, that same member's roster FEC ids and the committees FEC files under them (the Task 2 carry-forward:
+ * never another member's ids), only once the person said yes to the PAC; and each box's backing from this read.
  */
-export function committeeMapChecks(money: CommitteeMoney): Pick<CheckDeps, "lookup" | "fec"> {
+export function committeeMapChecks(money: CommitteeMoney, pac: CommitteeMapInput["pac"]): Pick<CheckDeps, "lookup" | "fec"> & { backing: (id: string) => Promise<string | null> } {
   const rows = money.members.flatMap((m) => (m.pac.status === "checked" ? m.pac.rows : []));
   const records = new Map(rows.map((r) => [fecRef(r), rowRecord(r)] as const));
   const byNode = new Map(money.members.map((m) => [memberNode(m.bioguide), m] as const));
   return {
     lookup: async (refs) => new Map(refs.flatMap((ref) => { const r = records.get(ref); return r ? [[ref, r] as const] : []; })),
-    fec: (id) => { const m = byNode.get(id); return m ? fecCheckFor(money, m) : undefined; },
+    fec: pacShown({ money, pac }) ? (id) => { const m = byNode.get(id); return m ? fecCheckFor(money, m) : undefined; } : undefined,
+    backing: readBacking(money, pac),
   };
 }
 
@@ -64,8 +87,10 @@ function acceptedRows(money: CommitteeMoney, m: MemberMoney): Accepted[] {
     });
 }
 
-/** Rule 5: a member any of whose drawn channels could not be read is not drawn, so a missing line never reads as "none". */
-const unread = (m: MemberMoney, pacShown: boolean): boolean => m.employees.status === "could_not_check" || (pacShown && m.pac.status === "could_not_check");
+/** Rule 5: a member any of whose drawn channels could not be read is not drawn, so a missing line never reads as "none". A PAC
+ *  report read only in part (page cap) counts as unread for a member with no row in the part read: the rest may hold one. */
+const unread = (m: MemberMoney, pacShown: boolean, accepted: number): boolean =>
+  m.employees.status === "could_not_check" || (pacShown && (m.pac.status === "could_not_check" || (m.pac.status === "checked" && m.pac.partial === true && accepted === 0)));
 
 /** The recipient committees as FEC's committee record names them, by id, each labelled when the member sponsors it. */
 function recipients(m: MemberMoney, rows: readonly Accepted[]): string | null {
@@ -80,19 +105,17 @@ function recipients(m: MemberMoney, rows: readonly Accepted[]): string | null {
 
 /** The company's lobbying client records on its own forms, one box per client id (rule 3: two ids are never one box). */
 function companyNodes(money: CommitteeMoney): string[] {
-  const clients = new Map<number, string>();
-  for (const f of money.lobbyistsNamed.flatMap((l) => l.forms)) if (!clients.has(f.client.id)) clients.set(f.client.id, f.client.name);
-  return [...clients].sort(([a], [b]) => a - b).map(([id, name]) => `cm_client_${id} = MapNode(${s(`client:${id}`)}, "organization", ${s(name)}, "Lobbying client record", "tentative")\n`);
+  return [...clientsOf(money)].sort(([a], [b]) => a - b).map(([id, name]) => `cm_client_${id} = MapNode(${s(`client:${id}`)}, "organization", ${s(name)}, "Lobbying client record", "tentative")\n`);
 }
 
 function committeeNode(money: CommitteeMoney): string[] {
-  const { code, name } = money.committee;
-  if (!SENATE_COMMITTEE.test(code) || name === null) return [];
-  return [`cm_committee = MapNode(${s(`committee:${code}`)}, "committee", ${s(name)}, "Members as congress-legislators lists them", "tentative")\n`];
+  const name = committeeBacked(money);
+  if (name === null) return [];
+  return [`cm_committee = MapNode(${s(`committee:${money.committee.code}`)}, "committee", ${s(name)}, "Members as congress-legislators lists them", "tentative")\n`];
 }
 
 /** The PAC is drawn only when the person said yes to the PAC the money was read with: anything else is a caller's mistake. */
-function pacShown({ money, pac }: CommitteeMapInput): boolean {
+function pacShown({ money, pac }: Pick<CommitteeMapInput, "money" | "pac">): boolean {
   if (pac.confirmed !== true) return false;
   if (money.company.pacCommitteeId !== pac.evidence.committee.id) {
     throw new Error(`committee map: the person confirmed ${pac.evidence.committee.id}, but the money was read with ${money.company.pacCommitteeId ?? "no PAC"}`);
@@ -105,8 +128,8 @@ export function committeeMapLines(input: CommitteeMapInput): readonly string[] {
   const shown = pacShown(input);
   const pacId = `fec_committee:${pac.evidence.committee.id}`;
   const members = alphabetical(money.members).flatMap((m) => {
-    if (unread(m, shown)) return [];
     const rows = shown ? acceptedRows(money, m) : [];
+    if (unread(m, shown, rows.length)) return [];
     const employees = m.employees.status === "checked" && m.employees.rows.length > 0;
     return rows.length > 0 || employees ? [{ m, rows, employees }] : [];
   });

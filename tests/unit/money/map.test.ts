@@ -43,10 +43,11 @@ const hasPacRows = (x: MemberMoney) => x.pac.status === "checked" && x.pac.rows.
 const hasEmployeeRows = (x: MemberMoney) => x.employees.status === "checked" && x.employees.rows.length > 0;
 
 /** The lines through the same check the model's lines pass, with the checks Task 8 hands it. */
-async function check(ls: readonly string[], m: CommitteeMoney = money): Promise<StreamEvent[]> {
+async function check(ls: readonly string[], m: CommitteeMoney = money, confirmed: boolean | null = true, withBacking = false): Promise<StreamEvent[]> {
   const out: StreamEvent[] = [];
   const source = (async function* () { yield ls.join(""); })();
-  for await (const e of checkStream(source, { ...committeeMapChecks(m), maxNewNodes: 100, existingNodeIds: new Set() })) out.push(e);
+  const { backing, ...rest } = committeeMapChecks(m, { evidence, confirmed });
+  for await (const e of checkStream(source, { ...rest, ...(withBacking ? { backing } : {}), maxNewNodes: 100, existingNodeIds: new Set() })) out.push(e);
   return out;
 }
 
@@ -144,6 +145,52 @@ describe("committeeMapLines: boxes", () => {
   });
 });
 
+describe("committeeMapLines: a PAC report read only in part", () => {
+  it("members with a row in the part read keep their line (the recorded Schedule B cut at the page cap)", async () => {
+    const m = await read("pacPageCap");
+    expect(money.members.some((x) => x.pac.status === "checked" && x.pac.partial)).toBe(false);
+    expect(member(m, "W000805").pac).toMatchObject({ status: "checked", partial: true });
+    const ls = lines(true, m);
+    expect(links(ls).map((l) => stringArg(l.args[1]))).toEqual(["member:R000618", "member:W000805"]);
+    expect((await check(ls, m)).filter((e) => e.type !== "statements")).toEqual([]);
+  });
+  it("a member with no PAC row in the part read is not drawn, even with employee rows (IN MEMORY: page-cap read, Warner's PAC rows emptied)", async () => {
+    const m = withMember(await read("pacPageCap"), "W000805", (x) => (x.pac.status === "checked" ? { ...x, pac: { ...x.pac, rows: [], total: 0 } } : x));
+    expect(hasEmployeeRows(member(m, "W000805"))).toBe(true);
+    expect(lines(true, m).join("")).not.toContain("W000805");
+    // unconfirmed, the PAC is not shown, so its partial read does not matter: Warner is drawn on his employee rows
+    expect(ids(lines(null, m))).toContain("member:W000805");
+  });
+});
+
+describe("committeeMapChecks: what the check is handed", () => {
+  it("every drawn box id is backed, under the name the line gives it, from this read only", async () => {
+    const { backing } = committeeMapChecks(money, { evidence, confirmed: true });
+    for (const p of nodes(lines(true))) expect(await backing(stringArg(p.args[0])!)).toBe(stringArg(p.args[2]));
+  });
+  it("the PAC box is not backed when the PAC is unconfirmed or declined", async () => {
+    for (const confirmed of [null, false]) expect(await committeeMapChecks(money, { evidence, confirmed }).backing(`fec_committee:${PAC}`)).toBeNull();
+  });
+  it("ids outside this read are not backed: another member, another client, another committee, another PAC", async () => {
+    const { backing } = committeeMapChecks(money, { evidence, confirmed: true });
+    for (const id of ["member:X000000", "client:1", "committee:SSFI", "fec_committee:C00000001", "lobbyist:65360", "bill:s1-119"]) expect(await backing(id)).toBeNull();
+  });
+  it("the lines pass checkStream WITH the backing on recorded data, nothing dropped, confirmed or not", async () => {
+    for (const confirmed of [true, null, false]) {
+      expect((await check(lines(confirmed), money, confirmed, true)).filter((e) => e.type !== "statements")).toEqual([]);
+    }
+  });
+  it("no FEC check unless the PAC is confirmed: a confirmed line is dropped when the check is handed null or false", async () => {
+    expect(committeeMapChecks(money, { evidence, confirmed: true }).fec).toBeTypeOf("function");
+    for (const confirmed of [null, false]) {
+      expect(committeeMapChecks(money, { evidence, confirmed }).fec).toBeUndefined();
+      const events = await check(lines(true), money, confirmed);
+      expect(events.filter((e) => e.type === "link_dropped")).toHaveLength(links(lines(true)).length);
+    }
+    expect((await check(lines(true), money, true)).filter((e) => e.type === "link_dropped")).toEqual([]);
+  });
+});
+
 describe("committeeMapLines: links", () => {
   it("one PAC-to-member line per pair, citing the first accepted row, never a name-matched end", () => {
     const ls = lines(true);
@@ -156,7 +203,7 @@ describe("committeeMapLines: links", () => {
       expect(box.has(from) && box.has(to)).toBe(true);
       const m = member(money, to.slice(7));
       if (m.pac.status !== "checked") throw new Error("expected checked");
-      const rows = [...m.pac.rows].sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || a.sub_id.localeCompare(b.sub_id));
+      const rows = m.pac.rows.filter((r) => r.date !== null).sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || a.sub_id.localeCompare(b.sub_id));
       expect(ref).toBe(`fec:${rows[0]!.sub_id}`);
       // the row's recipient is one of this member's committees by id, and the committee's candidate ids are this member's
       const c = m.committees.find((x) => x.committee_id === rows[0]!.recipient_committee_id)!;
@@ -241,7 +288,7 @@ describe("committeeMapLines: the same check as the model's lines", () => {
     const ls = lines(true);
     const out: StreamEvent[] = [];
     const source = (async function* () { yield ls.join(""); })();
-    for await (const e of checkStream(source, { lookup: committeeMapChecks(money).lookup, maxNewNodes: 100, existingNodeIds: new Set() })) out.push(e);
+    for await (const e of checkStream(source, { lookup: committeeMapChecks(money, { evidence, confirmed: true }).lookup, maxNewNodes: 100, existingNodeIds: new Set() })) out.push(e);
     expect(out.filter((e) => e.type === "link_dropped")).toHaveLength(links(ls).length);
   });
 });
