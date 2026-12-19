@@ -1,8 +1,9 @@
 // "Show on the map" (spec 2026-12-19): a first answer that names a bill (`bill: "s1367-119"`) is drawn by the server from that
 // bill's lobbying filings, with NO model call, on the same events a first answer sends. In order: the bill is checked (billMapRef)
 // before anything is charged; one reply is counted on the person's allowance and network row at no cost ("tool", as the
-// walkthrough's own reads); the bill's Congress.gov record is read, and when it cannot be (or there is no such bill) the reply is
-// given back and nothing is saved; else the investigation is made, the bill card is sent, the full count is waited for (bounded
+// walkthrough's own reads); the bill's Congress.gov record is read: when it answers "no such bill" the reply stays counted (1 reply,
+// 0 cents) and nothing is saved, and only a read that could not be made gives the reply back; else the investigation is made, the
+// bill card is sent, the full count is waited for (bounded
 // like the model-failed path, and by the person leaving), and the map is drawn by the records-map code in run.ts (fromRecords),
 // through the same checks as a model's statements. Its boxes are saved as the stream ends; every stream ends with `done`.
 import { LOADED_FROM } from "@/lib/bills/detect";
