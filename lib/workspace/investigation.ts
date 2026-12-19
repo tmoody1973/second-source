@@ -31,6 +31,9 @@ export type InvestigationState = {
   work: WorkLog | null;
   /** Every statements event that reached the browser, in order: what "Show the code" prints (Task 24b). */
   code: readonly CodeLine[];
+  /** The person's answers to committee boards' PAC questions, by committee code (committee_confirm, decision 063): sent again with
+   *  the next press on that committee box, so the board is never asked twice. Replayed from the log on a reload. */
+  pacAnswers: Readonly<Record<string, "yes" | "no">>;
 };
 
 /** `asked: true`: the seconds are lda.gov's own Retry-After. `asked: false`: it is limiting requests and named no time. */
@@ -52,6 +55,7 @@ export const initialState = (person: Person = DEFAULT_PERSON): InvestigationStat
   notices: [],
   work: null,
   code: [],
+  pacAnswers: {},
 });
 
 const MAP_COMPONENTS = new Set(["MapNode", "MapLink", "MapCanvas"]);
@@ -64,6 +68,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "bill_scope": // which Congress the map's bill is: stays with the map
     case "records_map": // the map was drawn from the records without the model: said on the map's status line
     case "ranked": // who was drawn, by a count of forms: said on the map's status line
+    case "committee_map": // members the committee map held back: said on the map's status line
       return "map";
     case "statement_dropped":
       return e.component === undefined || MAP_COMPONENTS.has(e.component) ? "map" : "panel";
@@ -80,6 +85,7 @@ export function channelOf(e: StreamEvent): Channel {
     case "activity": // drawn by the working view, never as a notice
     case "source_wait": // kept with the panel's loading line, never a notice
     case "panel_rows": // kept with the panel for the dials, never a notice
+    case "committee_confirm": // the board's PAC question: the board draws it; the answer is kept, never a notice
       return "panel";
     default: {
       const never: never = e;
@@ -109,6 +115,8 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
       return { ...s, panelRows: { nodeId: e.nodeId, rows: e.rows, cut: e.cut, plain: e.plain } };
     case "source_wait":
       return { ...s, panelWait: e.asked ? { asked: true, waitSec: e.waitSec } : { asked: false } };
+    case "committee_confirm":
+      return e.answer === null ? s : { ...s, pacAnswers: { ...s.pacAnswers, [e.committeeCode]: e.answer } };
     case "done": // the end of a panel request clears its wait in the hook (use-investigation): another stream's done is not its end
     case "activity": // the working view's (./activity.ts); not part of the map or the panel
       return s;
@@ -118,6 +126,7 @@ export function applyEvent(s: InvestigationState, e: StreamEvent): Investigation
     case "bill_scope":
     case "records_map":
     case "ranked":
+    case "committee_map":
     case "could_not_check":
     case "no_records":
     case "limit":

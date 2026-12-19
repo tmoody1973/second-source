@@ -38,3 +38,9 @@ export async function persistMap(db: Db, investigationId: string, ns: readonly M
   }
   await db.update(investigations).set({ updatedAt: new Date() }).where(eq(investigations.id, investigationId));
 }
+
+/** The question an investigation was started with; null when there is no such investigation. Ownership is the caller's check. */
+export async function startQuestionOf(db: Db, investigationId: string): Promise<string | null> {
+  const [row] = await db.select({ q: investigations.startQuestion }).from(investigations).where(eq(investigations.id, investigationId));
+  return row?.q ?? null;
+}

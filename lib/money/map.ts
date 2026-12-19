@@ -123,16 +123,28 @@ function pacShown({ money, pac }: Pick<CommitteeMapInput, "money" | "pac">): boo
   return true;
 }
 
+type Drawn = { m: MemberMoney; rows: Accepted[]; employees: boolean };
+
+/** The members drawn, alphabetical, and how many were held back because a drawn channel could not be read in full (rule 5). */
+function membersOf(input: CommitteeMapInput, shown: boolean): { drawn: Drawn[]; heldBack: number } {
+  let heldBack = 0;
+  const drawn = alphabetical(input.money.members).flatMap((m) => {
+    const rows = shown ? acceptedRows(input.money, m) : [];
+    if (unread(m, shown, rows.length)) return (heldBack += 1, []);
+    const employees = m.employees.status === "checked" && m.employees.rows.length > 0;
+    return rows.length > 0 || employees ? [{ m, rows, employees }] : [];
+  });
+  return { drawn, heldBack };
+}
+
+/** How many members committeeMapLines leaves out because a channel it draws from could not be read in full: the map says so. */
+export const committeeMapHeldBack = (input: CommitteeMapInput): number => membersOf(input, pacShown(input)).heldBack;
+
 export function committeeMapLines(input: CommitteeMapInput): readonly string[] {
   const { money, pac } = input;
   const shown = pacShown(input);
   const pacId = `fec_committee:${pac.evidence.committee.id}`;
-  const members = alphabetical(money.members).flatMap((m) => {
-    const rows = shown ? acceptedRows(money, m) : [];
-    if (unread(m, shown, rows.length)) return [];
-    const employees = m.employees.status === "checked" && m.employees.rows.length > 0;
-    return rows.length > 0 || employees ? [{ m, rows, employees }] : [];
-  });
+  const members = membersOf(input, shown).drawn;
   const memberNodes = members.map(({ m, rows, employees }) => {
     const sub = [recipients(m, rows), employees ? "Employee gifts on file" : null].filter((x) => x !== null).join(" · ");
     return `cm_m_${m.bioguide} = MapNode(${s(memberNode(m.bioguide))}, "member", ${s(m.name)}, ${s(sub)}, "tentative")\n`;

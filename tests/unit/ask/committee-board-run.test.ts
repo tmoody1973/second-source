@@ -1,0 +1,210 @@
+// The committee board's request path (Task 8, decision 063): a committee-and-company question, or a press on the committee box,
+// answered by the server from records with NO model call, on the same NDJSON events a first answer sends. The reads are the real
+// committeeMoney and pacEvidence over the recordings (tests/unit/money/recorded.ts); the model, the panel model and Autofix
+// throw if anything calls them. PGlite with the real migrations holds the investigation and its saved map.
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createTestDb, type Db } from "@/lib/db/client";
+import { ask, type AskDeps } from "@/lib/ask/run";
+import type { AskBody } from "@/lib/ask/body";
+import { createInvestigation, existingNodes, persistMap } from "@/lib/ask/persist";
+import { committeeMoney, type CommitteeMoney, type CommitteeMoneyQuery } from "@/lib/money/committee-money";
+import { parseStatement, stringArg } from "@/lib/map/statements";
+import { resetHttpState } from "@/lib/sources/http";
+import type { StreamEvent } from "@/lib/stream/events";
+import { deps, FOUR, recordedEvidence, STATES } from "../money/recorded";
+
+const QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
+const PAC = "fec_committee:C00946111";
+const BANNED = ["received money", "donated by", "influence", "lobbied for", "lobbied against", "on behalf of the hearing", "bought", "paid off", "owned by", "controls"];
+
+let db: Db;
+let n = 0;
+const guest = () => `7c2e1d40-3b5a-4f6e-8d9c-0a1b2c3d${String(++n).padStart(4, "0")}`;
+beforeAll(async () => {
+  vi.stubEnv("FEC_API_KEY", "test-key-not-real");
+  vi.stubEnv("LDA_API_KEY", "test-key-not-real");
+  resetHttpState();
+  db = await createTestDb();
+}, 240_000);
+
+const queries: CommitteeMoneyQuery[] = [];
+/** The recorded reads, given the query the runner asks; `since` held to the recordings' period. */
+const recordedReads = (over: Parameters<typeof deps>[0] = {}, tweak: (m: CommitteeMoney) => CommitteeMoney = (m) => m): AskDeps["committeeReads"] => ({
+  money: async (q) => {
+    queries.push(q);
+    resetHttpState(); // each read is a fresh minute for the shared limiter, as in the money tests
+    return tweak(await committeeMoney({ ...q, since: "2025-01-01" }, deps({ ...FOUR, ...over })));
+  },
+  evidence: (co) => recordedEvidence(co),
+});
+const throwing = () => { throw new Error("no model call may be made on the committee board path"); };
+const depsFor = (who: string, o: { reads?: AskDeps["committeeReads"]; signal?: AbortSignal } = {}): AskDeps => ({
+  db, who: { kind: "guest", id: who }, session: throwing, panelSession: throwing, repair: throwing, signal: o.signal ?? new AbortController().signal, committeeReads: o.reads ?? recordedReads(),
+});
+
+async function run(body: AskBody, d: AskDeps): Promise<{ id: string | null; es: StreamEvent[] }> {
+  const start = await ask(body, d);
+  if (start.status !== "ok") throw new Error(start.status);
+  const es: StreamEvent[] = [];
+  for await (const e of start.events) es.push(e);
+  return { id: start.investigationId, es };
+}
+const first = (who: string, o?: Parameters<typeof depsFor>[1], question = QUESTION, person: AskBody["person"] = "reporter") =>
+  run({ kind: "first_answer", person, question }, depsFor(who, o));
+const pressed = (who: string, investigationId: string, pacAnswer?: "yes" | "no", o?: Parameters<typeof depsFor>[1]) =>
+  run({ kind: "panel", person: "reporter", investigationId, nodeId: "committee:SSBK", ...(pacAnswer ? { pacAnswer } : {}) }, depsFor(who, o));
+
+const mapTexts = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statements" && e.target === "map" ? [e.text] : []));
+const panelTexts = (es: StreamEvent[]) => es.flatMap((e) => (e.type === "statements" && e.target === "panel" ? [e.text] : []));
+const nodeIds = (es: StreamEvent[]) => mapTexts(es).flatMap((t) => { const p = parseStatement(t); return p?.component === "MapNode" ? [stringArg(p.args[0])] : []; });
+const links = (es: StreamEvent[]) => mapTexts(es).filter((t) => parseStatement(t)?.component === "MapLink");
+const answerOf = (es: StreamEvent[]) => /\banswer: "(waiting|yes|no)"/.exec(panelTexts(es).join("\n"))?.[1]; // the PAC question's own key
+const confirmOf = (es: StreamEvent[]) => es.find((e) => e.type === "committee_confirm");
+
+describe("a committee question's first answer", { timeout: 60_000 }, () => {
+  it("makes no model call and sends map statements, the board, the PAC question, then done, in that order", async () => {
+    const { id, es } = await first(guest());
+    expect(id).not.toBeNull();
+    const types = es.map((e) => (e.type === "statements" ? `${e.target}` : e.type));
+    expect(types.at(-1)).toBe("done");
+    expect(types.indexOf("panel")).toBeGreaterThan(types.lastIndexOf("map"));
+    expect(types.indexOf("committee_confirm")).toBeGreaterThan(types.lastIndexOf("panel"));
+    expect(es.some((e) => e.type === "error" || e.type === "activity")).toBe(false);
+    for (const e of es) if (e.type === "statements") expect(e.by).toBe("app");
+    expect(panelTexts(es)[0]?.startsWith("committee_board = CommitteeBoard(")).toBe(true);
+    expect(panelTexts(es)[1]).toBe(`panel = Panel(${JSON.stringify(QUESTION)}, [committee_board], "Committee")\n`);
+  });
+
+  it("reads the money with the company's candidate PAC whatever the answer, and asks the person about it (rule 3)", async () => {
+    queries.length = 0;
+    const { es } = await first(guest());
+    expect(queries.map((q) => [q.committeeCode, q.company.pacCommitteeId])).toEqual([["SSBK", "C00946111"]]);
+    expect(confirmOf(es)).toEqual({
+      type: "committee_confirm", committeeCode: "SSBK", companySlug: "anthropic", answer: null,
+      pac: { committeeId: "C00946111", name: expect.any(String), affiliatedCommitteeName: "ANTHROPIC PBC", grade: expect.any(String) },
+    });
+    // Until the person answers: waiting cells, and no PAC box or line on the map.
+    expect(answerOf(es)).toBe("waiting");
+    expect(nodeIds(es)).toContain("committee:SSBK");
+    expect(nodeIds(es)).not.toContain(PAC);
+    expect(links(es)).toEqual([]);
+  });
+
+  it("saves the server's boxes, so the committee box and member boxes can be pressed later", async () => {
+    const g = guest();
+    const { id, es } = await first(g);
+    expect([...((await existingNodes(db, `guest:${g}`, id!)) ?? [])].sort()).toEqual([...nodeIds(es)].sort());
+  });
+
+  it("a question of the board's shape about an unknown committee or company is answered plainly: one statement, no investigation, no read", async () => {
+    queries.length = 0;
+    for (const q of ["Which Senate Bank members appear in Anthropic's money records?", "Which Senate Banking members appear in OpenAI's money records?"]) {
+      const { id, es } = await first(guest(), undefined, q);
+      expect(id).toBeNull();
+      expect(es.map((e) => e.type)).toEqual(["statements", "statements", "done"]);
+      expect(panelTexts(es)[0]).toMatch(/^t = TextBlock\("I do not have records set up for that\./);
+      expect(mapTexts(es)).toEqual([]);
+    }
+    expect(queries).toEqual([]);
+  });
+
+  it("a builder that throws (the PAC answered differs from the one read) ends in a plain error, never a broken board", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    const other = recordedReads({}, (m) => ({ ...m, company: { ...m.company, pacCommitteeId: "C99999999" } }));
+    const { es } = await pressed(g, id!, "yes", { reads: other });
+    expect(es.filter((e) => e.type !== "done")).toEqual([{ type: "error", message: "The answer could not be completed. Try again." }]);
+    expect(es.at(-1)?.type).toBe("done");
+  });
+
+  it("a read that fails ends in the same plain error", async () => {
+    const { es } = await first(guest(), { reads: { money: async () => { throw new Error("boom"); }, evidence: recordedEvidence } });
+    expect(es.map((e) => e.type)).toEqual(["error", "done"]);
+  });
+
+  it("stops when the person leaves: nothing is drawn after the abort", async () => {
+    const ctrl = new AbortController();
+    const start = await ask({ kind: "first_answer", person: "reporter", question: QUESTION }, depsFor(guest(), { signal: ctrl.signal }));
+    if (start.status !== "ok") throw new Error(start.status);
+    ctrl.abort();
+    const es: StreamEvent[] = [];
+    for await (const e of start.events) es.push(e);
+    expect(es.filter((e) => e.type === "statements")).toEqual([]);
+  });
+
+  it("says on the map when members are held back because a channel could not be read", async () => {
+    const { es } = await first(guest(), { reads: recordedReads(STATES.employeesUnread) });
+    const note = es.find((e) => e.type === "committee_map");
+    expect(note).toEqual({ type: "committee_map", heldBack: expect.any(Number) });
+    expect((note as { heldBack: number }).heldBack).toBeGreaterThan(0);
+    const clean = await first(guest());
+    expect(clean.es.some((e) => e.type === "committee_map")).toBe(false);
+  });
+});
+
+describe("the PAC answer and the committee box", { timeout: 60_000 }, () => {
+  it("after yes: the board shows the PAC, the map gains the PAC box and its solid lines, and the answer is recorded", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    const { es } = await pressed(g, id!, "yes");
+    expect(es.some((e) => e.type === "error")).toBe(false);
+    expect(answerOf(es)).toBe("yes");
+    expect(nodeIds(es)).toContain(PAC);
+    expect(links(es).length).toBeGreaterThan(0);
+    for (const l of links(es)) expect(l).toContain('"ground_truth"');
+    expect(confirmOf(es)).toMatchObject({ answer: "yes" });
+    expect(panelTexts(es)[1]).toBe('panel = Panel("Senate Committee on Banking, Housing, and Urban Affairs", [committee_board], "Committee")\n');
+    expect(await existingNodes(db, `guest:${g}`, id!)).toContain(PAC);
+  });
+
+  it("after no: not-confirmed cells, and no PAC box or line", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    const { es } = await pressed(g, id!, "no");
+    expect(answerOf(es)).toBe("no");
+    expect(nodeIds(es)).not.toContain(PAC);
+    expect(links(es)).toEqual([]);
+    expect(confirmOf(es)).toMatchObject({ answer: "no" });
+  });
+
+  it("a press with no answer asks again; a box not on the map is refused; another investigation's question gets the plain answer", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    expect(confirmOf((await pressed(g, id!)).es)).toMatchObject({ answer: null });
+    expect((await ask({ kind: "panel", person: "reporter", investigationId: id!, nodeId: "committee:SSFI" }, depsFor(g))).status).toBe("bad_node");
+    const other = await createInvestigation(db, `guest:${g}`, { title: "t", startQuestion: "Who lobbied on S. 1367?", personSetting: "reporter" });
+    await persistMap(db, other, [{ id: "committee:SSBK", kind: "committee", label: "A committee", tier: "tentative" }], []);
+    queries.length = 0;
+    const plain = await pressed(g, other);
+    expect(panelTexts(plain.es)[0]).toMatch(/^t = TextBlock\("I do not have records set up for that\./);
+    expect(queries).toEqual([]);
+  });
+
+  it("no string any answer produces holds a banned phrase, in either wording", async () => {
+    const g = guest();
+    for (const person of ["reporter", "everyone"] as const) {
+      const { id, es } = await first(g, undefined, QUESTION, person);
+      const yes = await run({ kind: "panel", person, investigationId: id!, nodeId: "committee:SSBK", pacAnswer: "yes" }, depsFor(g));
+      const no = await run({ kind: "panel", person, investigationId: id!, nodeId: "committee:SSBK", pacAnswer: "no" }, depsFor(g));
+      const text = JSON.stringify([es, yes.es, no.es]).toLowerCase();
+      for (const b of BANNED) expect(text).not.toContain(b);
+    }
+  });
+
+  it("no total across channels: no key in any event adds money from more than one place", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    const { es } = await pressed(g, id!, "yes");
+    const keys = new Set<string>();
+    const walk = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
+        keys.add(k);
+        walk(x);
+      }
+    };
+    for (const t of panelTexts(es)) walk(JSON.parse(JSON.stringify(parseStatement(t) ?? {})));
+    walk(es.filter((e) => e.type !== "done")); // done's timings are milliseconds, not money
+    expect([...keys].filter((k) => /total|combined|sum|overall/i.test(k))).toEqual([]);
+  });
+});

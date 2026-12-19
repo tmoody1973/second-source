@@ -39,6 +39,7 @@ import { coverageLine, onceScrubber, scrubProseCounts, type Read } from "./prose
 import { plainFor } from "@/lib/openui/persons-core";
 import { ModelPaused } from "@/lib/model/paused";
 import { onWait, type WaitListener } from "@/lib/sources/http";
+import { committeeAsk, type CommitteeReads } from "./committee-board-run";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
 /** `loadBill`: the bill card's reads (lib/bill/load.ts); a bill question's first answer opens its panel with the card. */
@@ -48,7 +49,9 @@ export type AskDeps = { db: Db; who: Who; session: SessionFn; panelSession: Sess
    *  it (Job D). Default RECORDS_WAIT_MS. */
   recordsWaitMs?: number;
   /** Hears each wait lda.gov asks for (lib/sources/http.ts onWait); returns the way to stop. A panel request tells the browser. */
-  onLdaWait?: LdaWaitListener };
+  onLdaWait?: LdaWaitListener;
+  /** The committee board's reads (lib/ask/committee-board-run.ts): live FEC and lda.gov by default, recorded in tests. */
+  committeeReads?: Partial<CommitteeReads> };
 export type AskStart =
   | { status: "not_found" }
   | { status: "bad_node" }
@@ -75,6 +78,9 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
     if (have === null) return { status: "not_found" };
     known = have;
   }
+  // The committee board (decision 063): written by the server from records, with no model call and so no charge.
+  const board = await committeeAsk(body, { db: deps.db, owner: owner(deps.who), signal: deps.signal, reads: deps.committeeReads }, known);
+  if (board) return board;
   let records: NodeRecords | undefined;
   if (body.kind === "panel") {
     const gate = await panelRecords(body, deps, known, clock);

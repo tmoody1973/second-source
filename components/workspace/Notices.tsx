@@ -25,9 +25,9 @@ function droppedByComponent(notices: readonly Notice[]): ReadonlyMap<string, Rea
 }
 
 type RankedNotice = { shown: number; of: number; others: number; bill?: { label: string; title: string | null } };
-type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null; ranked: RankedNotice | null };
+type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null; ranked: RankedNotice | null; heldBack: number };
 function tally(notices: readonly Notice[]): MapTally {
-  const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null, ranked: null };
+  const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null, ranked: null, heldBack: 0 };
   for (const n of notices.filter((x) => x.channel === "map")) {
     const e = n.event;
     if (e.type === "link_dropped") t.lines += 1;
@@ -35,6 +35,7 @@ function tally(notices: readonly Notice[]): MapTally {
     else if (e.type === "statement_dropped") t.parts.add(e.name);
     else if (e.type === "records_map") t.records = { notDrawn: e.notDrawn };
     else if (e.type === "ranked") t.ranked = { shown: e.shown, of: e.of, others: e.others, ...(e.bill ? { bill: e.bill } : {}) };
+    else if (e.type === "committee_map") t.heldBack = e.heldBack; // the newest committee map's count
   }
   return t;
 }
@@ -84,9 +85,16 @@ export function MapStatus({ map, notices, shown = null }: { map: string; notices
       {t.records ? <span>Drawn from the records alone, without the model</span> : null}
       {t.records && !t.ranked && t.records.notDrawn > 0 ? <span>{plural(t.records.notDrawn, "filer or client", "filers and clients")} on the forms read not drawn</span> : null}
       {t.ranked ? <span>{rankedLine(t.ranked, plain)}</span> : null}
+      {t.heldBack > 0 ? <span>{heldBackLine(t.heldBack, plain)}</span> : null}
     </p>
   );
 }
+
+/** Decision 062: a member whose records could not be read in full is not drawn, so a missing box never reads as "none" (rule 5). */
+export const heldBackLine = (n: number, plain: boolean): string =>
+  plain
+    ? `${plural(n, "senator", "senators")} not drawn: some of their records could not be read in full`
+    : `${plural(n, "member", "members")} not drawn: a channel of their records could not be read, or was read only in part`;
 
 /**
  * Rulings 1 and 2 (2026-12-18, decision 038): who a bill question draws is ranked by counts of forms, and the line says exactly
@@ -167,6 +175,8 @@ function PanelNotice({ event: e, subject, retry, box }: { event: StreamEvent; su
     case "bill_scope": // BillScopeLine, at the top of the panel
     case "records_map": // MapStatus, on the map
     case "ranked": // MapStatus, on the map
+    case "committee_map": // MapStatus, on the map
+    case "committee_confirm": // the board's own PAC question
       return null;
     default: {
       const never: never = e;

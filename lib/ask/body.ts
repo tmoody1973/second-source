@@ -4,7 +4,10 @@ import { PERSONS } from "@/lib/openui/persons-core";
 
 export const MAX_QUESTION_CHARS = 6000; // matches AskBox
 export const MAX_NODE_ID_CHARS = 200;
-export const TYPED_NODE_ID = /^(client|registrant|lobbyist|bill):\S+$/;
+export const TYPED_NODE_ID = /^(client|registrant|lobbyist|bill|committee|member):\S+$/;
+/** The boxes a tap expands with the model (/api/tap): filed lobbying entities. A committee box opens its board and a member box its
+ *  panel; neither draws a branch. */
+export const BRANCH_NODE_ID = /^(client|registrant|lobbyist|bill):\S+$/;
 
 const shape = z.object({
   kind: z.enum(["first_answer", "panel"]),
@@ -12,6 +15,8 @@ const shape = z.object({
   investigationId: z.uuid().optional(),
   question: z.string().max(MAX_QUESTION_CHARS).optional(),
   nodeId: z.string().max(MAX_NODE_ID_CHARS).regex(TYPED_NODE_ID).optional(),
+  /** The person's answer to the committee board's PAC question (rule 3, decision 063): only with a committee box's panel. */
+  pacAnswer: z.enum(["yes", "no"]).optional(),
 });
 export type AskBody = z.infer<typeof shape>;
 
@@ -19,6 +24,7 @@ export const askBody = shape.superRefine((b, ctx) => {
   if (b.kind === "first_answer" && (b.question ?? "").trim() === "") ctx.addIssue({ code: "custom", path: ["question"], message: "required for a first answer" });
   if (b.kind === "panel" && b.nodeId === undefined) ctx.addIssue({ code: "custom", path: ["nodeId"], message: "required for a panel" });
   if (b.kind === "panel" && b.investigationId === undefined) ctx.addIssue({ code: "custom", path: ["investigationId"], message: "required for a panel" }); // the node must be on a saved map
+  if (b.pacAnswer !== undefined && !(b.kind === "panel" && b.nodeId?.startsWith("committee:"))) ctx.addIssue({ code: "custom", path: ["pacAnswer"], message: "only with a committee box's panel" });
 });
 
 export type ParsedBody = { ok: true; body: AskBody } | { ok: false; message: string };

@@ -1,6 +1,7 @@
 import type { FactRow, Facts } from "@/lib/panel/facts";
 import type { CouldNotCheck, SourceName } from "@/lib/sources/result";
 import type { MapRecord } from "@/lib/bill/rank";
+import type { PacGrade } from "@/lib/money/pac-evidence";
 
 export type StatementDropReason = "malformed" | "model_wrote_lead" | "invalid_props" | "unknown_lead" | "reply_not_readable" | "prose" | "no_statements" | "panel_on_tap" | "model_wrote_figure" | "model_wrote_badge" | "record_not_on_file" | "record_does_not_show_value";
 export type LinkDropReason = "record_not_on_file" | "record_does_not_show_link" | "malformed" | "model_wrote_lead";
@@ -88,7 +89,13 @@ export type StreamEvent =
   | { type: "source_wait"; source: "lda"; asked: true; waitSec: number }
   | { type: "source_wait"; source: "lda"; asked: false }
   // atMs: ms since the request began, when the server saw it.
-  | ({ type: "activity"; atMs: number } & Activity);
+  | ({ type: "activity"; atMs: number } & Activity)
+  // The committee board's PAC question (rule 3, decision 063): the company's candidate PAC and the evidence the board shows beside
+  // it. `answer` null: the person has not answered, and the board waits. yes/no: the answer this board was built with. Kept in
+  // the saved log, so a reload knows the answer; the browser sends it with the next press on the committee box.
+  | { type: "committee_confirm"; committeeCode: string; companySlug: string; pac: { committeeId: string; name: string; affiliatedCommitteeName: string | null; grade: PacGrade }; answer: "yes" | "no" | null }
+  // The committee map left out members whose records could not be read in full (decision 062): said on the map's status line.
+  | { type: "committee_map"; heldBack: number };
 
 export function encodeEvent(e: StreamEvent): string {
   return `${JSON.stringify(e)}\n`;

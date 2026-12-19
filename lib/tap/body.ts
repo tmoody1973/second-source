@@ -1,12 +1,12 @@
 // The /api/tap request body. The browser's map is not part of it: the server loads the saved, checked map (task 18, ruling 1).
 import { z } from "zod";
-import { MAX_NODE_ID_CHARS, TYPED_NODE_ID } from "@/lib/ask/body";
+import { BRANCH_NODE_ID, MAX_NODE_ID_CHARS } from "@/lib/ask/body";
 import { PERSONS } from "@/lib/openui/persons-core";
 
 const shape = z.object({
   person: z.enum(PERSONS),
   investigationId: z.uuid(),
-  nodeId: z.string().max(MAX_NODE_ID_CHARS).regex(TYPED_NODE_ID),
+  nodeId: z.string().max(MAX_NODE_ID_CHARS).regex(BRANCH_NODE_ID), // a committee or member box draws no branch
 });
 export type TapBody = z.infer<typeof shape>;
 export type ParsedTapBody = { ok: true; body: TapBody } | { ok: false; message: string };
