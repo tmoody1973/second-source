@@ -13,6 +13,7 @@ import { deps, FOUR, recordedEvidence } from "../money/recorded";
 
 export const COMMITTEE_QUESTION = "Which Senate Banking members appear in Anthropic's money records?";
 const GUEST = "8d3f2e51-4c6b-4a7f-9e0d-1b2c3d4e5f60";
+const READ_AT = new Date("2026-12-18T15:05:00Z");
 
 let db: Db;
 beforeAll(async () => {
@@ -28,6 +29,7 @@ const depsFor = (): AskDeps => ({
     money: async (q) => (resetHttpState(), committeeMoney({ ...q, since: "2025-01-01" }, deps(FOUR))),
     evidence: (co) => recordedEvidence(co),
   },
+  now: () => READ_AT, // the board's footer says when its filings were read (decision 064): a fixed time keeps the files stable
 });
 
 async function run(body: AskBody): Promise<{ id: string; text: string }> {

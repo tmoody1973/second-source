@@ -40,8 +40,12 @@ const recordedReads = (over: Parameters<typeof deps>[0] = {}, tweak: (m: Committ
   evidence: (co) => recordedEvidence(co),
 });
 const throwing = () => { throw new Error("no model call may be made on the committee board path"); };
+/** Each request on a day of its own, so the board cache (decision 064) never answers here and every request reads, as these
+ *  request-path tests expect; tests/unit/ask/board-limits.test.ts tests the cache and the limits. */
+let days = 0;
+const ownDay = () => { const at = new Date(Date.UTC(2026, 0, 1, 15) + days++ * 86_400_000); return () => at; };
 const depsFor = (who: string, o: { reads?: AskDeps["committeeReads"]; signal?: AbortSignal } = {}): AskDeps => ({
-  db, who: { kind: "guest", id: who }, session: throwing, panelSession: throwing, repair: throwing, signal: o.signal ?? new AbortController().signal, committeeReads: o.reads ?? recordedReads(),
+  db, who: { kind: "guest", id: who }, session: throwing, panelSession: throwing, repair: throwing, signal: o.signal ?? new AbortController().signal, committeeReads: o.reads ?? recordedReads(), now: ownDay(),
 });
 
 /** As the handler runs it (lib/ask/handler.ts): what the browser is sent is saved in the investigation's log as it ends. */

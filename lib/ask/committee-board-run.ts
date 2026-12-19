@@ -1,10 +1,16 @@
 // The committee board's request path (Task 8, decision 063). A committee-and-company question, or a press on a committee box,
 // is answered by the server from records with NO model call, on the same NDJSON events a first answer sends: the map (checked by
 // checkStream with the checks committeeMapChecks gives for these very lines, decision 062's trust boundary), a note when members
-// are held back, the board, the PAC question, done. Nothing is charged: no model runs (Task 9 adds the live-board limits).
+// are held back, the board, the PAC question, done. No model runs, so nothing is spent; every build counts one reply on the
+// person's daily allowance, and a build that reads the sources takes one of the app's live boards an hour (decision 064). The
+// reads are kept per committee, company and Eastern day (lib/money/cache.ts), so a press or an answer the same day reads nothing.
 // The money is always read with the company's candidate PAC, so the read never depends on the person's answer; the answer only
 // decides what is shown (rule 3). The answer travels with the request and is kept in the saved log (`committee_confirm`).
 import type { Db } from "@/lib/db/client";
+import { easternDay } from "@/lib/eastern-day";
+import { charge, settle, type Who } from "@/lib/limits/spend";
+import { easternClock, liveBoardsMessage, takeLiveBoard } from "@/lib/limits/live-boards";
+import { getCachedBoard, putCachedBoard, type BoardKey, type BoardReads, type CachedBoard } from "@/lib/money/cache";
 import { checkStream, type CheckDeps } from "@/lib/map/check-stream";
 import { committeeName } from "@/lib/member/roster";
 import { committeeBoard, type PacAnswer } from "@/lib/money/board";
@@ -24,12 +30,17 @@ import { createInvestigation, persistMap, startQuestionOf, type MapLinkRow, type
 import { readLog } from "@/lib/share/log";
 import type { AskStart } from "./run";
 
-/** The two reads behind a board: live by default (FEC and lda.gov), recorded in tests. */
-export type CommitteeReads = { money: (q: CommitteeMoneyQuery) => Promise<CommitteeMoney>; evidence: (co: ConfirmedCompany) => Promise<PacEvidence | null> };
-const LIVE: CommitteeReads = { money: (q) => committeeMoney(q), evidence: (co) => pacEvidence(co) };
-export type CommitteeDeps = { db: Db; owner: string; signal: AbortSignal; reads?: Partial<CommitteeReads> };
+/** The two reads behind a board: live by default (FEC and lda.gov), recorded in tests. `signal`: the person left, stop reading. */
+export type CommitteeReads = { money: (q: CommitteeMoneyQuery, signal?: AbortSignal) => Promise<CommitteeMoney>; evidence: (co: ConfirmedCompany) => Promise<PacEvidence | null> };
+const LIVE: CommitteeReads = { money: (q, signal) => committeeMoney(q, {}, signal), evidence: (co) => pacEvidence(co) };
+/** A saved board shown when a live one is refused (Task 10 plugs in the saved example); null when there is none. */
+export type FallbackBoard = (key: BoardKey) => Promise<CachedBoard | null>;
+/** `now`: the request's clock (the cache day, the hour counted, the board's read time); the real one by default. */
+export type CommitteeDeps = { db: Db; owner: string; who: Who; signal: AbortSignal; reads?: Partial<CommitteeReads>; now?: () => Date; fallbackBoard?: FallbackBoard };
 
-type Run = { scope: CommitteeQuestion; answer: PacAnswer; person: Person; title: string };
+/** Where a build's reads come from, settled before anything is sent: reads kept today, or a live read (to keep) at `at`. */
+type Source = { kind: "kept"; board: CachedBoard } | { kind: "live"; key: BoardKey; at: Date };
+type Run = { scope: CommitteeQuestion; answer: PacAnswer; person: Person; title: string; source: Source };
 type Built = { lines: string; checks: Pick<CheckDeps, "lookup" | "fec" | "backing">; heldBack: number; board: string; confirm: StreamEvent };
 
 const FAILED: StreamEvent = { type: "error", message: "The answer could not be completed. Try again." };
@@ -56,18 +67,35 @@ async function* plainAnswer(title: string, text = SET_UP): AsyncGenerator<Stream
   yield done(t0, 0);
 }
 
+/** The board's footer line saying when its filings were read: a kept board keeps its first read's time, never "just now". */
+export const readLine = (readAt: string): string => `Read from the FEC and lda.gov filings on ${easternDay(readAt)} at ${easternClock(new Date(readAt))} Eastern.`;
+
+/** The reads kept today, or read now and kept when every part could be checked (a failure to keep them still shows the board). */
+async function readsFor(run: Run, company: ConfirmedCompany, pacCommitteeId: string, deps: CommitteeDeps): Promise<CachedBoard | null> {
+  const { source } = run;
+  if (source.kind === "kept") return source.board;
+  const reads = { ...LIVE, ...deps.reads };
+  const { clientName, clientNames, employerSpellings } = company;
+  const q: CommitteeMoneyQuery = { committeeCode: run.scope.committeeCode, company: { clientName, clientNames, employerSpellings, pacCommitteeId }, since: boardSince(source.at) };
+  const [money, evidence] = await Promise.all([reads.money(q, deps.signal), reads.evidence(company)]);
+  if (!evidence) return null;
+  const got: BoardReads = { money, evidence };
+  await putCachedBoard(deps.db, source.key, got, source.at).catch((e: unknown) => console.error(`committee board: keeping the reads failed (${errorClass(e)})`));
+  return { ...got, readAt: source.at.toISOString() };
+}
+
 /** Every piece of the answer, built before anything is sent: a read or a builder that throws gives null, never part of a board. */
-async function build(run: Run, reads: CommitteeReads): Promise<Built | null> {
+async function build(run: Run, deps: CommitteeDeps): Promise<Built | null> {
   const company = companyBySlug(run.scope.companySlug);
   const candidate = company?.candidatePac;
   if (!company || !candidate) return null;
   try {
-    const { clientName, clientNames, employerSpellings } = company;
-    const q: CommitteeMoneyQuery = { committeeCode: run.scope.committeeCode, company: { clientName, clientNames, employerSpellings, pacCommitteeId: candidate.committeeId }, since: boardSince(new Date()) };
-    const [money, evidence] = await Promise.all([reads.money(q), reads.evidence(company)]);
-    if (!evidence) return null;
+    const got = await readsFor(run, company, candidate.committeeId, deps);
+    if (!got) return null;
+    const { money, evidence } = got;
     const pac = { evidence, confirmed: run.answer };
-    const board = committeeBoardStatement(committeeBoard({ money, company, pac, plain: plainFor(run.person) }));
+    const props = committeeBoard({ money, company, pac, plain: plainFor(run.person) });
+    const board = committeeBoardStatement({ ...props, footer: { ...props.footer, lines: [...props.footer.lines, readLine(got.readAt)] } });
     const { committee: c, grade } = evidence;
     const answer = run.answer === null ? null : run.answer ? "yes" : "no";
     return {
@@ -79,14 +107,14 @@ async function build(run: Run, reads: CommitteeReads): Promise<Built | null> {
       confirm: { type: "committee_confirm", committeeCode: run.scope.committeeCode, companySlug: company.slug, pac: { committeeId: c.id, name: c.name, affiliatedCommitteeName: c.affiliatedCommitteeName, grade }, answer },
     };
   } catch (e) {
-    console.error(`committee board: building the answer failed (${errorClass(e)})`);
+    if (!deps.signal.aborted) console.error(`committee board: building the answer failed (${errorClass(e)})`);
     return null;
   }
 }
 
 async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet<string>): AsyncGenerator<StreamEvent> {
   if (deps.signal.aborted) return;
-  const built = await build(run, { ...LIVE, ...deps.reads });
+  const built = await build(run, deps);
   if (deps.signal.aborted) return; // the person left: nothing more is drawn
   if (!built) return void (yield FAILED);
   try {
@@ -104,8 +132,9 @@ async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet
   yield built.confirm;
 }
 
-/** The events, the boxes they drew saved as the stream ends (however it ends), then done. */
-async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: string, known: readonly string[]): AsyncGenerator<StreamEvent> {
+/** The events, the boxes they drew saved as the stream ends (however it ends), then `tail` (a refusal's line after a saved
+ *  board: the browser draws nothing after a limit), then done. */
+async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: string, known: readonly string[], tail?: StreamEvent): AsyncGenerator<StreamEvent> {
   const t0 = performance.now();
   let first: number | null = null;
   const nodes = new Map<string, MapNodeRow>();
@@ -121,7 +150,37 @@ async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: stri
   } finally {
     await persistMap(deps.db, investigationId, [...nodes.values()], links).catch((e: unknown) => console.error(`committee board: saving the map failed (${errorClass(e)})`));
   }
-  if (!deps.signal.aborted) yield done(t0, first);
+  if (deps.signal.aborted) return;
+  if (tail) yield tail;
+  yield done(t0, first);
+}
+
+/** A refused build: the saved board then the line when one is given (Task 10), else the line alone. Never "no records found". */
+type Gate = { ok: true; source: Source } | { ok: false; line: StreamEvent; saved: CachedBoard | null };
+
+async function refused(deps: CommitteeDeps, key: BoardKey, line: StreamEvent): Promise<Gate> {
+  const saved = (await deps.fallbackBoard?.(key).catch((e: unknown) => (console.error(`committee board: the saved board failed (${errorClass(e)})`), null))) ?? null;
+  return { ok: false, line, saved };
+}
+
+/**
+ * Decision 064, before anything is read or an investigation is made: every build counts one reply on the person's daily
+ * allowance (and their network's); reads kept today are used as they are; otherwise the build takes one of this hour's live
+ * boards, and when none is left the reply is given back and the build is refused with no read at all.
+ */
+async function gate(deps: CommitteeDeps, key: BoardKey, at: Date): Promise<Gate> {
+  const paid = await charge(deps.db, deps.who, "board", key.day);
+  if (!paid.ok) return refused(deps, key, { type: "limit", reason: paid.reason, message: paid.message });
+  const kept = await getCachedBoard(deps.db, key);
+  if (kept) return { ok: true, source: { kind: "kept", board: kept } };
+  if (await takeLiveBoard(deps.db, at)) return { ok: true, source: { kind: "live", key, at } };
+  await settle(deps.db, deps.who, "board", key.day, { reserved: 0, cents: 0, refundReply: true });
+  return refused(deps, key, { type: "limit", reason: "live_boards", message: liveBoardsMessage(at) });
+}
+
+async function* single(line: StreamEvent): AsyncGenerator<StreamEvent> {
+  yield line;
+  yield done(performance.now(), null);
 }
 
 const answerOf = (a: "yes" | "no" | null | undefined): PacAnswer => (a == null ? null : a === "yes");
@@ -135,15 +194,26 @@ async function savedAnswer(deps: CommitteeDeps, investigationId: string, code: s
   return first?.type === "committee_confirm" ? first.answer : null;
 }
 
+const keyOf = (scope: CommitteeQuestion, at: Date): BoardKey => ({ committeeCode: scope.committeeCode, companySlug: scope.companySlug, day: easternDay(at) });
+
+/** The board stream a passed gate starts, or a refused one's saved board followed by its line. */
+function started(run: Omit<Run, "source">, g: Gate, deps: CommitteeDeps, id: string, known: readonly string[]): AsyncGenerator<StreamEvent> {
+  if (g.ok) return boardStream({ ...run, source: g.source }, deps, id, known);
+  return boardStream({ ...run, source: { kind: "kept", board: g.saved! } }, deps, id, known, g.line);
+}
+
 /** The board's answer to this request, or null when the request is not the board's (the model's path then runs as before). */
 export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: readonly string[]): Promise<AskStart | null> {
+  const at = deps.now?.() ?? new Date();
   if (body.kind === "first_answer") {
     const question = (body.question ?? "").trim();
     const scope = committeeScope(question);
     if (scope === null) return null;
     if (scope.status === "unknown") return { status: "ok", investigationId: null, events: plainAnswer(question) };
+    const g = await gate(deps, keyOf(scope, at), at);
+    if (!g.ok && !g.saved) return { status: "ok", investigationId: null, events: single(g.line) }; // as a refused charge: nothing made
     const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
-    return { status: "ok", investigationId: id, events: boardStream({ scope, answer: null, person: body.person, title: question }, deps, id, known) };
+    return { status: "ok", investigationId: id, events: started({ scope, answer: null, person: body.person, title: question }, g, deps, id, known) };
   }
   const node = body.nodeId ?? "";
   if (!node.startsWith("committee:") && !node.startsWith("member:")) return null;
@@ -157,6 +227,8 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   if (start?.status !== "ok") return { status: "ok", investigationId: id, events: plainAnswer(title, NOT_BOARD) };
   if (member) return { status: "ok", investigationId: id, events: plainAnswer(title, MEMBER) };
   const answer = answerOf((await savedAnswer(deps, id, code)) ?? body.pacAnswer);
-  const run: Run = { scope: { committeeCode: code, companySlug: start.companySlug }, answer, person: body.person, title };
-  return { status: "ok", investigationId: id, events: boardStream(run, deps, id, known) };
+  const scope: CommitteeQuestion = { committeeCode: code, companySlug: start.companySlug };
+  const g = await gate(deps, keyOf(scope, at), at);
+  if (!g.ok && !g.saved) return { status: "ok", investigationId: id, events: single(g.line) };
+  return { status: "ok", investigationId: id, events: started({ scope, answer, person: body.person, title }, g, deps, id, known) };
 }
