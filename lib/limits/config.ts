@@ -18,7 +18,8 @@ export const GUEST_NETWORK_DAILY_REPLIES = 90;
  * bill?" makes three Monid calls for one charge: X posts $0.00031 and two Exa searches $0.004 each, $0.0083 in all on 2026-12-17.
  */
 // Measured on the Task 20 live run (AI Gateway cost figures, Dec 15 2026); see decision 020.
-export const COST_CENTS = { first_answer: 25, panel: 4, tap_map: 1, repair: 2, tool: 0, web: 1 } as const;
+// board: a committee board (decision 064) runs no model: a reply on the person's cap, nothing against the ceiling.
+export const COST_CENTS = { first_answer: 25, panel: 4, tap_map: 1, repair: 2, tool: 0, web: 1, board: 0 } as const;
 export type ChargeKind = keyof typeof COST_CENTS;
 
 /**

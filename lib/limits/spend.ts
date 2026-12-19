@@ -72,7 +72,7 @@ class Refused extends Error {
  * One INSERT ... ON CONFLICT DO UPDATE ... WHERE ... RETURNING: no read first, so two requests cannot both pass the check.
  * Returns whether the row took the charge. (A first insert needs no check: every cap is larger than one charge.)
  */
-async function bump(tx: Pick<Db, "insert">, day: string, who: string, cents: number, replies: number, cap: Row["cap"]): Promise<boolean> {
+export async function bump(tx: Pick<Db, "insert">, day: string, who: string, cents: number, replies: number, cap: Row["cap"]): Promise<boolean> {
   const within = [
     cap.replies === undefined ? undefined : sql`${spendDaily.replies} + ${replies} <= ${cap.replies}`,
     cap.cents === undefined ? undefined : sql`${spendDaily.cents} + ${cents} <= ${cap.cents}`,

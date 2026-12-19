@@ -335,8 +335,26 @@ function spellingsOf(...reads: (EmployerGifts | null)[]) {
   return [...n].map(([employer, rows]) => ({ employer, rows })).sort((a, b) => a.employer.localeCompare(b.employer));
 }
 
-export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<MoneyDeps> = {}): Promise<CommitteeMoney> {
-  const d: MoneyDeps = { ...DEFAULTS, ...over };
+/**
+ * Each source read first checks `signal` (decision 064): once the person has left, no further read starts and the call rejects
+ * with the abort. A read already sent finishes (each page is held to its own timeout in lib/sources/http.ts).
+ */
+function stoppable(d: MoneyDeps, signal?: AbortSignal): MoneyDeps {
+  if (!signal) return d;
+  const at = <A extends unknown[], R>(f: (...a: A) => Promise<R>) => (...a: A): Promise<R> => {
+    signal.throwIfAborted();
+    return f(...a);
+  };
+  return {
+    ...d,
+    getCandidateCommittees: at(d.getCandidateCommittees), getEmployerGifts: at(d.getEmployerGifts), getJointTransfers: at(d.getJointTransfers),
+    getDisbursements: at(d.getDisbursements), getContributionsFrom: at(d.getContributionsFrom), getUnlinkedJointGifts: at(d.getUnlinkedJointGifts),
+    lobbyistsOnClientForms: at(d.lobbyistsOnClientForms), getContributionsByLobbyist: at(d.getContributionsByLobbyist),
+  };
+}
+
+export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<MoneyDeps> = {}, signal?: AbortSignal): Promise<CommitteeMoney> {
+  const d: MoneyDeps = stoppable({ ...DEFAULTS, ...over }, signal);
   const seats = d.members(q.committeeCode);
   const people: Person[] = await Promise.all(seats.map(async (seat) => ({ seat, l: await d.legislator(seat.bioguide) })));
   const today = d.today();
