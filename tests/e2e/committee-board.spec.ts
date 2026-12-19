@@ -104,9 +104,10 @@ test("phone width: the table scrolls sideways inside a focusable region, the mem
   const bar = await page.locator("header").first().evaluate((h) => {
     const boxes = [...h.querySelectorAll("button, a, select, input")].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
     const overlap = boxes.some((a, i) => boxes.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
-    return { overlap, offscreen: boxes.some((r) => r.right > window.innerWidth + 1) };
+    const ask = h.querySelector("input")?.getBoundingClientRect().width ?? 0;
+    return { overlap, offscreen: boxes.some((r) => r.right > window.innerWidth + 1), askUsable: ask >= 200 };
   });
-  expect(bar).toEqual({ overlap: false, offscreen: false });
+  expect(bar).toEqual({ overlap: false, offscreen: false, askUsable: true });
   await region.focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");

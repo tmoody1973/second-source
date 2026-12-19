@@ -25,7 +25,7 @@ export function TopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen
       ) : (
         <AskBox key={initialQuestion} initial={initialQuestion} compact label="Ask a question, or enter a bill, name or company" placeholder="Try: Who lobbied on the NO FAKES Act (S. 1367)?" onSubmit={onAsk} />
       )}
-      <div className="ml-auto flex shrink-0 flex-wrap items-center gap-4 md:flex-nowrap">
+      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-4 md:shrink-0 md:flex-nowrap">
         {share}
         {onCode ? (
           <button

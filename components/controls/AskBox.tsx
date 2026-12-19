@@ -32,7 +32,7 @@ export function AskBox({ onSubmit, label = "Ask or enter a name", compact = fals
     onSubmit(text);
   };
   return (
-    <form onSubmit={submit} className={`flex flex-col gap-1 text-bone ${compact ? "min-w-0 max-w-[640px] flex-1" : ""}`}>
+    <form onSubmit={submit} className={`flex flex-col gap-1 text-bone ${compact ? "min-w-0 max-w-[640px] flex-1 max-md:basis-full" : ""}`}>
       <label htmlFor={id} className={compact ? "sr-only" : "text-xs text-mute"}>{label}</label>
       <div className="flex gap-2">
         <input
