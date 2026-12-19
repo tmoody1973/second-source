@@ -70,7 +70,11 @@ export function workEvent(l: WorkLog, e: StreamEvent, at: number): WorkLog {
     case "statements": {
       // The bill card the server wrote: the model has not begun the panel, but the panel is not empty.
       if (e.by === "app") {
-        if (e.target !== "panel") return l;
+        // Boxes the server drew from the records (a committee board's map): counted as the model's are, but no model step closes.
+        if (e.target !== "panel") {
+          const boxes = [...e.text.matchAll(MAP_NODE)].length;
+          return l.mapStartMs !== null ? { ...l, boxes: l.boxes + boxes } : { ...l, boxes, mapStartMs: at };
+        }
         const board = e.text.startsWith("committee_board = CommitteeBoard(") && !l.board;
         if (!board && (l.cardMs ?? null) !== null) return l;
         return { ...l, ...(board ? { board: true as const } : {}), cardMs: l.cardMs ?? at };

@@ -1,5 +1,6 @@
 // Task 29: the "Working on it" list is built only from events the stream really sent. Every count is a real count; a step
 // that failed says "Could not check" with its source; "no records found" stays its own words.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { StreamEvent } from "@/lib/stream/events";
 import { startWork, workEvent, workRows, workSummary, type WorkLog } from "@/lib/workspace/work-log";
@@ -285,5 +286,16 @@ describe("the running count's words (fix round 1)", () => {
   it("says the filings are the matching ones, and one filing is one", () => {
     const one = feed([[act("c1", "search_lobbying", "running", { source: "lda", count: 1 }), 1800]]);
     expect(rows(one, 2000)[0]).toBe("running | Searching lobbying filings · Senate LDA · 1 matching filing read so far | 0.2 s");
+  });
+});
+
+describe("a committee board's map (final review Important 3)", () => {
+  it("the boxes the server drew are counted: the server's own board stream ends 'Drew the map · N boxes', never 'No map drawn'", () => {
+    const es = readFileSync("tests/fixtures/streams/committee-first-ssbk.ndjson", "utf8").trim().split("\n").map((t) => JSON.parse(t) as StreamEvent);
+    const boxes = es.reduce((n, e) => n + (e.type === "statements" && e.target === "map" ? (e.text.match(/^\s*\w+\s*=\s*MapNode\(/gm) ?? []).length : 0), 0);
+    expect(boxes).toBeGreaterThan(0);
+    const l = feed(es.map((e, i) => [e, 100 + i * 10] as [StreamEvent, number]), "Which Senate Banking members appear in Anthropic's money records?");
+    const map = rows(l).find((r) => r.includes("map"));
+    expect(map).toMatch(new RegExp(`^done \\| Drew the map · ${boxes} boxes`));
   });
 });
