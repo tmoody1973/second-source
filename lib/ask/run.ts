@@ -214,6 +214,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     }
     watch.lap("dropped_leads");
   } catch (e) {
+    watch.lap("until_error"); // the time since the last lap, up to the error: never folded into a later step's
     if (!answered) unanswered = true;
     const paused = e instanceof ModelPaused;
     // The cause is not sent on: it could name a path or carry a header. The log line has the class only.
@@ -221,6 +222,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     // The bill card's filings are free: they still reach the screen, and an empty map is drawn from them (Jobs C and D).
     if (body.kind === "first_answer") yield* finishMap(tally, deps, side, openModels, paused ? "Live answers are paused" : "The model could not answer", scope?.bills ?? bills, known, clock);
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
+    watch.lap("error_map");
   } finally {
     stopWait();
     const left = deps.signal.aborted || meter.signal.aborted;
