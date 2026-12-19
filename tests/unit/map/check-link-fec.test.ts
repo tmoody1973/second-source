@@ -50,6 +50,13 @@ describe("checkLink for an FEC Schedule B row", () => {
     const d = disb(WARNER.committee);
     expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec(["S0XX00000", WARNER.candidate]))).toEqual({ verdict: "solid", via: "candidate" });
   });
+  // Final review 10 (ledger Task 2 L20): an empty id on both sides is not a shared identifier (rule 3).
+  it("is dropped when the only 'shared' id is an empty string (IN-MEMORY: blank candidate id on both sides)", () => {
+    const d = disb(WARNER.committee);
+    const blank = committees.map((c) => (c.committee_id === WARNER.committee ? { ...c, candidate_ids: [" "] } : c));
+    expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec([" "], blank))).toEqual({ verdict: "dropped", reason: "record_does_not_show_link" });
+    expect(checkLink(line(d.sub_id), rec({ ...d, committee_id: "" }, d.sub_id), null, { ...fec([WARNER.candidate]), pacCommitteeId: "" })).toMatchObject({ verdict: "dropped" });
+  });
   it("is dropped for a row to another member's committee", () => {
     const d = disb(RICKETTS.committee);
     expect(checkLink(line(d.sub_id), rec(d, d.sub_id), null, fec([WARNER.candidate]))).toEqual({ verdict: "dropped", reason: "record_does_not_show_link" });

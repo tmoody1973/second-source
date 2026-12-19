@@ -74,13 +74,13 @@ function fecVerdict(link: LinkToCheck, payload: unknown, fec: FecCheck | undefin
   const notShown: LinkVerdict = { verdict: "dropped", reason: "record_does_not_show_link" };
   const [a, b] = [parseNodeId(link.from), parseNodeId(link.to)];
   if (!fec || link.relationship !== "donated_to" || a?.kind !== "fec_committee" || b?.kind !== "member") return notShown;
-  if (a.identifier !== fec.pacCommitteeId) return notShown;
+  if (!nonEmpty(fec.pacCommitteeId) || a.identifier !== fec.pacCommitteeId) return notShown;
   // A Schedule A row has no recipient committee id: an employee's gift is never a PAC-to-member line.
   const row = payload as Partial<FecDisbursement> | null;
   if (row === null || typeof row !== "object" || row.committee_id !== fec.pacCommitteeId || !nonEmpty(row.recipient_committee_id)) return notShown;
   if (typeof row.amount !== "number" || !Number.isFinite(row.amount) || !nonEmpty(row.date)) return notShown;
-  const mine = new Set(fec.memberFecIds);
-  const hit = fec.committees.find((c) => c.committee_id === row.recipient_committee_id && c.candidate_ids.some((id) => mine.has(id)));
+  const mine = new Set(fec.memberFecIds.filter(nonEmpty)); // an empty id is no identifier: two blanks never match (rule 3)
+  const hit = fec.committees.find((c) => c.committee_id === row.recipient_committee_id && c.candidate_ids.some((id) => nonEmpty(id) && mine.has(id)));
   return hit ? { verdict: "solid", via: hit.link } : notShown;
 }
 
