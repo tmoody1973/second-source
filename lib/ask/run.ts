@@ -24,11 +24,10 @@ import type { BillLobbying } from "@/lib/bill/card";
 import { rankForMap, type MapRecord } from "@/lib/bill/rank";
 import { sideChannel, withSide, type SideChannel } from "@/lib/stream/side";
 import type { AskBody } from "./body";
-import { leadIdsFor } from "../agent/lead-tools";
-import { recordLeadHunts } from "../leads/hunts";
 import { missingDroppedLeads, vetPanelStatement } from "./leads";
 import { mapRowOf } from "./map-rows";
-import { createInvestigation, existingNodes, persistMap, type MapLinkRow, type MapNodeRow } from "./persist";
+import { createInvestigation, existingNodes, type MapLinkRow, type MapNodeRow } from "./persist";
+import { saveTurn, stopwatch, suppliedLeads } from "./turn-end";
 import { cutOffReason, type CutOffReason, type SessionFn, type SessionRequest } from "./session";
 import { droppedForErrors, panelErrors, replyErrors, touchesPanel } from "./validate";
 import { billScope, scopeEvent, type BillScope } from "./bill-scope";
@@ -143,6 +142,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
   const bills: BillRef[] = []; // the bills the agent looked up, for the asked bill's box
   // What AI Gateway priced this turn's model answers at: topped up past the reserve while the caps allow, settled at the end (C1).
   const meter = spendMeter(deps.db, deps.who, body.kind, day);
+  const watch = stopwatch(); // how long each step after the reply takes, logged at the end (Task 12)
   let answered = false; // the model sent its first word: from then on the call is charged, whatever happens after
   let unanswered = false; // refused or failed before its first word: refunded unless the person left (Job D, I1)
   const openModels = new Set<string>(); // model steps still running, closed if the model fails (Job D)
@@ -189,9 +189,11 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     const signal = AbortSignal.any([deps.signal, meter.signal]); // the person left, or a cap would be crossed
     const reply = session({ kind: body.kind, person: body.person, question: body.question, nodeId: body.nodeId, existingNodeIds: known, billScope: scope, signal, onHunts, records, onFigures, onRows, onActivity, onBill, onUsage });
     const first = yield* pass(tally, deps, heard(reply, () => (answered = true)), new Set(known), maxNew, clock, side);
+    watch.lap("reply");
     if (first.cutOff && !answered) unanswered = true;
     if (first.cutOff) console.warn(`ask: the reply was cut off (${first.cutOff})`); // the empty S. 1367 map left no line in the log
     if (body.kind === "first_answer") yield* finishMap(tally, deps, side, openModels, first.cutOff ? "The model's reply was cut off" : null, scope?.bills ?? bills, known, clock);
+    watch.lap("finish_map");
     if (first.cutOff) {
       yield { type: "reply_cut_off", reason: first.cutOff }; // already-checked statements stay; nothing is sent to repair
     } else if (first.reply.trim() === "") {
@@ -203,12 +205,14 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
       if (touchesPanel(errors)) finalPanel = yield* repairOnce(body, deps, tally, reply, known, maxNew, clock);
       for (const e of droppedForErrors(panelErrors(body.person, finalPanel), tally.dropped)) yield e;
     }
+    watch.lap("reply_check");
     // Rule 6 (rules review I7): a dropped lead the model left out is still shown, from the lead store.
     for (const text of await missingDroppedLeads(deps.db, tally.panel, await suppliedLeads(deps.db, tally), tally.investigationId)) {
       const e: StreamEvent = { type: "statements", target: "panel", text };
       note(tally, e);
       yield e;
     }
+    watch.lap("dropped_leads");
   } catch (e) {
     if (!answered) unanswered = true;
     const paused = e instanceof ModelPaused;
@@ -219,51 +223,17 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
     yield paused ? { type: "model_paused" } : { type: "error", message: "The answer could not be completed. Try again." };
   } finally {
     stopWait();
-    try {
-      // Security review I1: a person who leaves, or a call the caps stopped, is never refunded: what ran was billed.
-      const left = deps.signal.aborted || meter.signal.aborted;
-      await meter.settle({ refundable: unanswered && !left, aborted: left });
-    } catch (e) {
-      console.error(`ask: settling the turn's cost failed (${errorClass(e)})`);
-    }
-    try {
-      await persistMap(deps.db, investigationId, [...tally.nodes.values()], tally.links);
-    } catch (e) {
-      console.error(`ask: saving the map failed (${errorClass(e)})`); // the stream ends anyway; the next load shows what was saved
-    }
-    try {
-      await recordHunts(deps.db, investigationId, tally);
-    } catch (e) {
-      console.error(`ask: saving the hunts failed (${errorClass(e)})`); // its leads' checks then cannot be written from this investigation
-    }
+    const left = deps.signal.aborted || meter.signal.aborted;
+    await saveTurn({ db: deps.db, meter, settle: { refundable: unanswered && !left, aborted: left }, investigationId, nodes: [...tally.nodes.values()], links: tally.links, hunts: tally, watch });
   }
   for (const s of side.drain()) yield s; // a count that landed after the reply ended
   for (const e of tally.card?.finish() ?? []) {
     note(tally, e);
     yield e;
   }
+  watch.lap("card_finish");
+  console.info(`ask: after the reply, ms ${watch.line()}`); // numbers only
   yield done(clock);
-}
-
-/** Each run_hunts call that ran, kept with this investigation: the leads it raised and the filings it hunted over (finding 5). */
-async function recordHunts(db: Db, investigationId: string, t: Tally): Promise<void> {
-  for (const [id, uuids] of t.hunted) await recordLeadHunts(db, investigationId, await callLeads(db, t, id, uuids), uuids);
-}
-
-/** The lead ids one run_hunts call raises, worked out once per call. */
-async function callLeads(db: Db, t: Tally, id: string, uuids: readonly string[]): Promise<ReadonlySet<string>> {
-  const known = t.perCall.get(id);
-  if (known !== undefined) return known;
-  const ids = await leadIdsFor(db, uuids);
-  t.perCall.set(id, ids);
-  return ids;
-}
-
-/** The lead ids this request's run_hunts calls raise: the union of each call over its own filings (the hunts compare filings within a call). */
-async function suppliedLeads(db: Db, t: Tally): Promise<ReadonlySet<string>> {
-  const out = new Set<string>();
-  for (const [id, uuids] of t.hunted) (await callLeads(db, t, id, uuids)).forEach((l) => out.add(l));
-  return out;
 }
 
 // The server's own panel head, sent with the card before the model writes; the model's Panel replaces it (the last root wins).
