@@ -183,12 +183,14 @@ async function* single(line: StreamEvent): AsyncGenerator<StreamEvent> {
   yield done(performance.now(), null);
 }
 
-/** A refused build with a saved board (decision 065): a note saying what the board is and when it was read, the saved board as
+/** A refused build with a saved board (decision 065): a note (the refusal's reason first, then what the board is and when it was
+ *  read), the saved board as
  *  the server sent it when it was saved (its own committee, company and PAC answer, in the saved-copy wording), then the
  *  refusal's line (last: the browser draws nothing after a limit), then done. No map, no PAC answer saved, nothing read. */
 async function* savedStream(saved: SavedBoard, asked: AskedBoard, line: StreamEvent): AsyncGenerator<StreamEvent> {
   const t0 = performance.now();
-  yield app("panel", `fallback_note = TextBlock(${literal(fallbackNote(saved, asked))})\n`);
+  const reason = line.type === "limit" ? line.message : "";
+  yield app("panel", `fallback_note = TextBlock(${literal(fallbackNote(saved, asked, reason).trim())})\n`);
   yield app("panel", committeeBoardStatement(saved.props));
   yield app("panel", `panel = Panel(${literal(`Saved example: ${saved.question}`)}, [fallback_note, committee_board], "Committee")\n`);
   yield line;

@@ -101,6 +101,13 @@ const fillHour = async (at: Date, already = 0) => { for (let i = already; i < LI
 const snapshot = () => ({ ...calls, pages: { ...pages } });
 const NO_READS = { fec: 0, lda: 0, money: 0, evidence: 0, pages: { fec: 0, lda: 0 } };
 
+/** The note's first sentence is the refusal's own line, so the reason is on the first screen; the limit event still comes last. */
+const opensWithLimit = (es: StreamEvent[]) => {
+  const limit = es.find((e) => e.type === "limit");
+  const note = es.find((e) => e.type === "statements" && e.text.startsWith("fallback_note = TextBlock("));
+  return limit?.type === "limit" && note?.type === "statements" && note.text.startsWith(`fallback_note = TextBlock(${JSON.stringify(`${limit.message} No fresh board was built, so this is `)}`.slice(0, -1));
+};
+
 /** A saved example made the app's own way the day before T: a live board, yes on the PAC, the Share path; then counters reset. */
 async function savedExample(): Promise<SavedBoard> {
   const g = guest();
@@ -224,7 +231,8 @@ describe("the app-wide live boards an hour", { timeout: 120_000 }, () => {
     expect(es.filter((e) => e.type === "statements" && e.target === "map")).toEqual([]);
     expect(es.some((e) => e.type === "committee_confirm")).toBe(false); // no PAC answer is saved for the visitor
     const text = panelText(es);
-    expect(text).toContain("This is the saved example board for the same committee and company, saved Dec 17, 2026.");
+    expect(text).toContain("so this is the saved example board for the same committee and company, saved Dec 17, 2026.");
+    expect(opensWithLimit(es)).toBe(true);
     expect(text).toContain("Read from the FEC and lda.gov filings on 2026-12-17 at 10:05 am Eastern."); // its own read time, not now
     expect(text).not.toContain("2026-12-18");
     expect(text).toContain("The person who saved this answered yes.");
@@ -245,10 +253,11 @@ describe("the app-wide live boards an hour", { timeout: 120_000 }, () => {
     const { id, es } = await run({ kind: "first_answer", person: "reporter", question: asked }, depsFor(guest(), { fallbackBoard: async () => saved }));
     expect(id).toBeNull();
     const text = panelText(es);
-    expect(text).toContain(`This is a saved example for a different question, \\"${QUESTION}\\", saved Dec 17, 2026. It is not a board for Senate Committee on Finance and Anthropic.`);
+    expect(text).toContain(`so this is a saved example for a different question, \\"${QUESTION}\\", saved Dec 17, 2026. It is not a board for Senate Committee on Finance and Anthropic.`);
     expect(text).toContain('committee_board = CommitteeBoard({code: "SSBK"'); // the saved board's own committee, never relabelled as the one asked
     expect(text).not.toContain('code: "SSFI"');
     expect(text).not.toContain(`Panel(${JSON.stringify(asked)}`);
+    expect(opensWithLimit(es)).toBe(true);
     expect(text).toContain("Read from the FEC and lda.gov filings on 2026-12-17 at 10:05 am Eastern.");
     expect(text).toContain("The person who saved this answered yes.");
     expect(es.map((e) => e.type).slice(-2)).toEqual(["limit", "done"]);
@@ -265,6 +274,7 @@ describe("the app-wide live boards an hour", { timeout: 120_000 }, () => {
     const later = await pressed(g, id!, "no", { at: minutes(5), fallbackBoard: async () => saved });
     const text = panelText(later.es);
     expect(text).toContain("but the person who saved it answered yes to the PAC question and you answered no: its PAC column follows their answer, not yours.");
+    expect(opensWithLimit(later.es)).toBe(true);
     expect(text).toContain("The person who saved this answered yes.");
     expect(later.es.find((e) => e.type === "limit")).toMatchObject({ reason: "person_cap" });
     expect(snapshot()).toEqual(before);

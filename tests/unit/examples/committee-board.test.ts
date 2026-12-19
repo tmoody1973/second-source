@@ -9,7 +9,7 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import { eq } from "drizzle-orm";
 import { investigationLog, shares, spendDaily } from "@/lib/db/schema";
 import { createInvestigation, persistMap } from "@/lib/ask/persist";
-import { GUEST_DAILY_REPLIES } from "@/lib/limits/config";
+import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
 import { easternDay } from "@/lib/limits/spend";
 import { handleAsk } from "@/lib/ask/handler";
 import { EXAMPLE_OWNER, EXAMPLES } from "@/lib/examples";
@@ -127,7 +127,9 @@ describe("the handler's fallback when a live board is refused (decision 065)", {
     const es = await events(res);
     expect(res.headers.get("x-investigation-id")).toBeNull();
     const text = panel(es);
-    expect(text).toContain("This is the saved example board for the same committee and company, saved Dec 19, 2026.");
+    expect(text).toContain("so this is the saved example board for the same committee and company, saved Dec 19, 2026.");
+    const limit = es.find((e) => e.type === "limit");
+    expect(limit?.type === "limit" && text.startsWith(`fallback_note = TextBlock(${JSON.stringify(limit.message)}`.slice(0, -1))).toBe(true); // the reason first
     expect(text).toContain(READ_LINE);
     expect(text).toContain("The person who saved this answered yes.");
     expect(text).not.toMatch(/You said|You answered/);
@@ -157,8 +159,9 @@ describe("the handler's fallback when a live board is refused (decision 065)", {
       });
     for (let i = 0; i < 3; i++) {
       const es = await events(await press());
-      expect(panel(es)).toContain("This is the saved example board for the same committee and company");
+      expect(panel(es)).toContain("so this is the saved example board for the same committee and company");
       expect(es.find((e) => e.type === "limit")).toMatchObject({ reason: "person_cap" });
+      expect(panel(es).startsWith(`fallback_note = TextBlock(${JSON.stringify(PERSON_CAP_MESSAGE)}`.slice(0, -1))).toBe(true);
     }
     expect(await db.select().from(investigationLog).where(eq(investigationLog.investigationId, id))).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();

@@ -78,17 +78,21 @@ export async function savedExampleBoard(db: Db): Promise<SavedBoard | null> {
 
 const asked = (a: AskedBoard): string => `${committeeName(a.committeeCode) ?? a.committeeCode} and ${companyBySlug(a.companySlug)?.label ?? a.companySlug}`;
 
-/** The plain line above a saved board shown for a refused request: whether it answers what was asked, and when it was read. */
-export function fallbackNote(saved: SavedBoard, a: AskedBoard): string {
+/**
+ * The plain line above a saved board shown for a refused request. It opens with `reason`, the refusal's own line, so the reason is
+ * on the first screen (the limit notice itself comes after the board, which can be thousands of pixels tall); then whether the
+ * board answers what was asked, and when its filings were read.
+ */
+export function fallbackNote(saved: SavedBoard, a: AskedBoard, reason: string): string {
   const { props: p } = saved;
   const when = `saved ${savedOn(saved.savedAt)}`;
-  const head = "A fresh board could not be built just now.";
+  const head = `${reason} No fresh board was built, so`;
   if (p.committee.code !== a.committeeCode || p.company.slug !== a.companySlug) {
-    return `${head} This is a saved example for a different question, "${saved.question}", ${when}. It is not a board for ${asked(a)}. ${saved.readLine}`;
+    return `${head} this is a saved example for a different question, "${saved.question}", ${when}. It is not a board for ${asked(a)}. ${saved.readLine}`;
   }
   const theirs = p.pacQuestion.answer;
   if (a.answer !== null && a.answer !== theirs) {
-    return `${head} This is the saved example board for the same committee and company, ${when}, but the person who saved it answered ${theirs} to the PAC question and you answered ${a.answer}: its PAC column follows their answer, not yours. ${saved.readLine}`;
+    return `${head} this is the saved example board for the same committee and company, ${when}, but the person who saved it answered ${theirs} to the PAC question and you answered ${a.answer}: its PAC column follows their answer, not yours. ${saved.readLine}`;
   }
-  return `${head} This is the saved example board for the same committee and company, ${when}. ${saved.readLine}`;
+  return `${head} this is the saved example board for the same committee and company, ${when}. ${saved.readLine}`;
 }
