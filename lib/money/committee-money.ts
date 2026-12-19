@@ -370,7 +370,9 @@ export async function committeeMoney(q: CommitteeMoneyQuery, over: Partial<Money
   const pac = failure === null && q.company.pacCommitteeId ? await readPac(ctx, q.company.pacCommitteeId) : null;
   const joint = fecOk ? await readJoint(ctx, comms) : { transfers: null, gifts: null, jfcs: new Map() as Jfcs };
   const lobby = await readLobbyists(ctx);
-  const unattributed = await readUnattributed(ctx, comms, joint.jfcs.keys());
+  // The members' committees unread: which J committees are theirs, or reached by their transfers, is unknown, so the block's
+  // "filed under no candidate" cannot be told from theirs (final review 10, ledger Task 1b L12). Not asked, not guessed.
+  const unattributed = failure !== null ? unchecked<never>(`the members' committees could not be read, so committees filed under no candidate cannot be told from theirs`) : await readUnattributed(ctx, comms, joint.jfcs.keys());
   const jointCommittees = jointCommitteesOf(joint, comms, people);
   const reads: Reads = { committeesFailure: failure, comms, gifts, pac, joint, jointCommittees, lobby };
 

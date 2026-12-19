@@ -52,6 +52,13 @@ describe("could not check is never 'no records' and never $0 (Review Focus 1, ru
     }
   });
 
+  // Final review 10 (ledger Task 1b L12): with the members' committees unread, a member's own or shared joint committee cannot be
+  // told apart from one FEC files under no candidate, so "FEC files these under no candidate" could be false.
+  it("the block of committees filed under no candidate is could_not_check when the members' committees went unread", () => {
+    expect(money.committeesUnread!.unattributed.status).toBe("could_not_check");
+    expect(board("committeesUnread").details.unattributed.result.kind).toBe("could_not_check");
+  });
+
   it("employees: only the member whose committee went unread is could_not_check; the others keep their answer", () => {
     const p = board("employeesUnread");
     expect(p.rows.find((r) => r.bioguideId === "W000805")!.employees.kind).toBe("could_not_check");
