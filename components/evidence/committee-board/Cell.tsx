@@ -19,7 +19,7 @@ export function Rows({ rows }: { rows: readonly BoardSourceRow[] }) {
   if (rows.length === 1 && only) return <SourceChip sourceRef={only.ref} label={only.label} date={only.date ?? undefined} />;
   return (
     <details className="text-xs">
-      <summary className="min-h-6 cursor-pointer font-mono text-coral underline underline-offset-2">{`${rows.length} filings`}</summary>
+      <summary className="min-h-11 cursor-pointer py-3 font-mono text-coral underline underline-offset-2">{`${rows.length} filings`}</summary>
       <ul className="mt-1 flex flex-col gap-1">
         {rows.map((r) => (
           <li key={r.ref}>

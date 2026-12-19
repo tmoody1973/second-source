@@ -14,7 +14,8 @@ const LINK = "text-[13px] text-bone underline underline-offset-4 focus-visible:o
 
 export function TopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen = false, onCode, codeFor, share, saved }: TopBarProps) {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-5 border-b border-rule bg-panel px-6">
+    // Below md the bar wraps onto more lines (final review a11y, Task 6 L64): at 390 px Share sat over the ask box's Submit.
+    <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-2 md:h-16 md:flex-nowrap md:py-0">
       <h1 className="m-0 shrink-0 text-[22px] leading-none font-normal">Second Source</h1>
       {saved ? (
         <div className="flex min-w-0 flex-1 items-center gap-4">
@@ -24,7 +25,7 @@ export function TopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen
       ) : (
         <AskBox key={initialQuestion} initial={initialQuestion} compact label="Ask a question, or enter a bill, name or company" placeholder="Try: Who lobbied on the NO FAKES Act (S. 1367)?" onSubmit={onAsk} />
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-4">
+      <div className="ml-auto flex shrink-0 flex-wrap items-center gap-4 md:flex-nowrap">
         {share}
         {onCode ? (
           <button

@@ -54,6 +54,14 @@ describe("the table", () => {
     expect(within(rowFor(container, "W000805")).getByRole("rowheader").textContent).toContain("Mark R. Warner");
   });
 
+  it("the table is named for screen readers, and a filings count opens on a 44 px target (final review a11y)", () => {
+    const { getByRole, container } = draw(props());
+    expect(getByRole("table").getAttribute("aria-label")).toMatch(/\S/);
+    const summaries = [...container.querySelectorAll("td summary")];
+    expect(summaries.length).toBeGreaterThan(0);
+    for (const s of summaries) expect(s.className).toMatch(/\bmin-h-11\b/);
+  });
+
   it("each column header has a sort button; sorting changes the order, never a figure, and pressing again goes back to alphabetical", () => {
     const { container, getByRole, getByText } = draw(props());
     const before = Object.fromEntries(bodyRows(container).map((tr) => [seatOf(tr), tr.textContent]));

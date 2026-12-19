@@ -98,8 +98,15 @@ test("phone width: the table scrolls sideways inside a focusable region, the mem
   const region = board.getByRole("region", { name: /one row per seat/ });
   const wide = await region.evaluate((el) => el.scrollWidth > el.clientWidth);
   expect(wide).toBe(true);
-  // The board itself fits the phone; only its table scrolls. (The workspace's top bar is wider than 390 px: not this board's.)
+  // The board itself fits the phone; only its table scrolls.
   expect(await board.evaluate((el) => Math.round(el.getBoundingClientRect().right) <= window.innerWidth)).toBe(true);
+  // The workspace's top bar wraps at 390 px (final review a11y): no control sits on another, none runs off the screen.
+  const bar = await page.locator("header").first().evaluate((h) => {
+    const boxes = [...h.querySelectorAll("button, a, select, input")].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+    const overlap = boxes.some((a, i) => boxes.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+    return { overlap, offscreen: boxes.some((r) => r.right > window.innerWidth + 1) };
+  });
+  expect(bar).toEqual({ overlap: false, offscreen: false });
   await region.focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
