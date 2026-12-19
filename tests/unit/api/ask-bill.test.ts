@@ -443,6 +443,17 @@ describe("POST /api/ask: the model could not answer and the count runs past the 
     expect(es.filter((e) => e.type === "model_paused")).toHaveLength(1);
   });
 
+  // Fix round 1 (rule 5): an "ok" count that lda.gov was too busy to answer, with nothing read, said "no records found".
+  it("lda.gov busy and nothing read: could not check, never no records found", async () => {
+    const busy = { status: "ok", rows: [], searched: ['"S. 1367"'], busy: { unanswered: 1 } };
+    const stages = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve(busy) as never, uncapped: Promise.resolve(busy) as never });
+    const es = await events(await post(db, refused, ASKED, { billStages: stages }));
+    const rows = es.flatMap((e) => (e.type === "activity" && e.step === "records_map" ? [e] : []));
+    expect(rows.map((r) => r.state)).not.toContain("none");
+    expect(rows.at(-1)).toMatchObject({ state: "could_not_check", cause: "server_error" });
+    expect(mapText(es)).toBe("");
+  });
+
   it("a model that already drew boxes is not held for the count", async () => {
     let waited = false;
     const stages = () => ({ bill: Promise.resolve(ok), lobbying: Promise.resolve(LATE) as never, uncapped: new Promise(() => ((waited = true), undefined)) as never });

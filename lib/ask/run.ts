@@ -70,7 +70,8 @@ export type Clock = { t0: number; firstStatementsMs: number | null };
 export const since = (c: Clock): number => Math.round(performance.now() - c.t0);
 /** `read`: what the searches returned (activity), for the coverage line. `scrub`: a first answer's prose counts go (prose-counts.ts). */
 /** `ranked`: a bill question's ranked client records (lib/bill/rank.ts), from the agent's bill search or the records map. */
-type Ranked = { ids: ReadonlySet<string>; clients: number; records?: readonly MapRecord[]; bill?: { label: string; title: string | null } };
+/** `partial`: drawn from a count lda.gov was too busy to finish, so `clients` counts only the filings it answered. */
+type Ranked = { ids: ReadonlySet<string>; clients: number; records?: readonly MapRecord[]; bill?: { label: string; title: string | null }; partial?: true };
 export type Tally = { read: Read; ranked?: Ranked; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
@@ -432,7 +433,7 @@ function rankedEvent(t: Tally): StreamEvent | null {
   const order = (r.records?.map((x) => `client:${x.id}`) ?? [...r.ids]).filter((id) => t.nodes.has(id));
   if (order.length === 0) return null;
   // others: client records on the forms outside the ranked set; the ranked ones not drawn are the "shown of of" part (rules I6).
-  return { type: "ranked", shown: order.length, of: r.ids.size, others: Math.max(0, r.clients - r.ids.size), order, ...(r.bill ? { bill: r.bill } : {}) };
+  return { type: "ranked", shown: order.length, of: r.ids.size, others: Math.max(0, r.clients - r.ids.size), order, ...(r.bill ? { bill: r.bill } : {}), ...(r.partial ? { partial: true as const } : {}) };
 }
 
 /** How long from the question a first answer whose model could not answer waits for its bill's count: the route allows 300 s,
@@ -470,7 +471,7 @@ export async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<St
   }
   let drawn = 0;
   try {
-    for await (const e of recordsMap(t, deps, counted.rows, bills, known, clock)) {
+    for await (const e of recordsMap(t, deps, counted.rows, counted.busy !== undefined, bills, known, clock)) {
       if (e.type === "records_map") drawn = e.drawn;
       yield e;
     }
@@ -479,8 +480,9 @@ export async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<St
     yield row("could_not_check", undefined, "failed"); // a failure is never "no records found" (rules review I3)
     return;
   }
-  // "No records found" only when the count found none; records that drew no box say "nothing drawn" (rules review I3).
-  yield drawn > 0 ? row("done", drawn) : counted.rows.length === 0 ? row("none") : row("done", 0);
+  // "No records found" only when the count found none; records that drew no box say "nothing drawn" (rules review I3). A count
+  // lda.gov was too busy to finish that read nothing found nothing: the source did not answer (rule 5, fix round 1).
+  yield drawn > 0 ? row("done", drawn) : counted.rows.length > 0 ? row("done", 0) : counted.busy ? row("could_not_check", undefined, "server_error") : row("none");
 }
 
 /**
@@ -489,7 +491,7 @@ export async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<St
  * drawn by completeMap through the same checks as the model's statements. Every statement is the app's. Says how many boxes were
  * drawn and how many client records on the forms were not.
  */
-async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], partial: boolean, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
   if (t.nodes.size > 0 || rows.length === 0) return;
   const bill = bills[0];
   const facts = bill ? await billRecord(deps, bill) : null;
@@ -498,7 +500,7 @@ async function* recordsMap(t: Tally, deps: AskDeps, rows: readonly FactRow[], bi
   const named = new Set([...forms.values()].filter((f) => bill && f.source === "lda" && namesNumberAndTitle(f.payload as LdaFiling, bill, titles)).map((f) => f.ref));
   const ranked = rankForMap(rows, named);
   if (ranked.records.length === 0) return;
-  t.ranked = { ids: new Set(ranked.records.map((c) => `client:${c.client.id}`)), clients: ranked.clients, records: ranked.drawn, ...(bill ? { bill: { label: billLabel(bill), title: facts?.title ?? null } } : {}) };
+  t.ranked = { ids: new Set(ranked.records.map((c) => `client:${c.client.id}`)), clients: ranked.clients, records: ranked.drawn, ...(bill ? { bill: { label: billLabel(bill), title: facts?.title ?? null } } : {}), ...(partial ? { partial: true as const } : {}) };
   yield* completeMap(t, deps, bills, known, clock);
   const shown = ranked.records.filter((c) => t.nodes.has(`client:${c.client.id}`)).length;
   if (t.nodes.size > 0) {

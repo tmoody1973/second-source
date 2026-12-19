@@ -24,7 +24,7 @@ function droppedByComponent(notices: readonly Notice[]): ReadonlyMap<string, Rea
   return out;
 }
 
-type RankedNotice = { shown: number; of: number; others: number; bill?: { label: string; title: string | null } };
+type RankedNotice = { shown: number; of: number; others: number; bill?: { label: string; title: string | null }; partial?: true };
 type MapTally = { lines: number; boxes: number; parts: Set<string>; records: { notDrawn: number } | null; ranked: RankedNotice | null; heldBack: number };
 function tally(notices: readonly Notice[]): MapTally {
   const t: MapTally = { lines: 0, boxes: 0, parts: new Set(), records: null, ranked: null, heldBack: 0 };
@@ -34,7 +34,7 @@ function tally(notices: readonly Notice[]): MapTally {
     else if (e.type === "node_capped") t.boxes += 1;
     else if (e.type === "statement_dropped") t.parts.add(e.name);
     else if (e.type === "records_map") t.records = { notDrawn: e.notDrawn };
-    else if (e.type === "ranked") t.ranked = { shown: e.shown, of: e.of, others: e.others, ...(e.bill ? { bill: e.bill } : {}) };
+    else if (e.type === "ranked") t.ranked = { shown: e.shown, of: e.of, others: e.others, ...(e.bill ? { bill: e.bill } : {}), ...(e.partial ? { partial: true as const } : {}) };
     else if (e.type === "committee_map") t.heldBack = e.heldBack; // the newest committee map's count
   }
   return t;
@@ -107,7 +107,9 @@ export function rankedLine(r: RankedNotice, plain: boolean): string {
   // several, so the plain line never calls them organizations.
   const [one, many, forms] = plain ? ["company or group on the forms", "companies and groups on the forms", "forms"] : ["client record", "client records", "filings"];
   const same = plain ? " (the same company can appear more than once)" : "";
-  const head = `${r.shown < r.of ? `${r.shown} of the ${r.of} ${many}` : r.shown === 1 ? `The 1 ${one}` : `The ${r.shown} ${many}`}${same}`;
+  // Fix round 1: a count lda.gov was too busy to finish is drawn, but its numbers are of the filings it answered, never a total.
+  const answered = r.partial ? (plain ? " lda.gov answered" : ` in the ${forms} lda.gov answered`) : "";
+  const head = `${r.shown < r.of ? `${r.shown} of the ${r.of} ${many}` : r.shown === 1 ? `The 1 ${one}` : `The ${r.shown} ${many}`}${answered}${same}`;
   const bill = r.bill?.label ?? "this bill";
   const title = r.bill?.title ? `, such as the ${r.bill.title},` : "";
   // Rules review I6: records are ranked family by family, a family's forms summed, so the line says so.
@@ -116,7 +118,8 @@ export function rankedLine(r: RankedNotice, plain: boolean): string {
     : "ranked by name family (client records whose names match once case, punctuation and endings such as Inc are set aside), each family by its combined";
   const by = `${family} ${forms} that name ${bill} and one of its titles${title} in the same activity, then by ${plain ? "every form" : "all filings"} naming ${bill === "this bill" ? "it" : bill}`;
   const rest = r.others === 1 ? (plain ? "other" : "other client record") : plain ? "others" : "other client records";
-  return r.others > 0 ? `${head}, ${by}; ${r.others} ${rest} not drawn` : `${head}, ${by}`;
+  const longer = r.partial ? (plain ? "; lda.gov was busy, so the list may be longer" : "; lda.gov was busy, so there may be more filings than these") : "";
+  return `${r.others > 0 ? `${head}, ${by}; ${r.others} ${rest} not drawn` : `${head}, ${by}`}${longer}`;
 }
 
 const CUT_OFF: Record<Extract<StreamEvent, { type: "reply_cut_off" }>["reason"], string> = {

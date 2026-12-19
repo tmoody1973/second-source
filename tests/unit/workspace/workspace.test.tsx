@@ -94,6 +94,19 @@ describe("the client records drawn for a bill, ranked by forms", () => {
     render(<WordingProvider value={{ plain: true, bill: false }}><MapStatus map={MAP} notices={[notice({ type: "ranked", shown: 4, of: 12, others: 311 })]} /></WordingProvider>);
     expect(screen.getByText("4 of the 12 companies and groups on the forms (the same company can appear more than once), ranked in groups of similar names (names that match once case, punctuation and endings such as Inc are set aside), each group by its combined forms that name this bill and one of its titles in the same activity, then by every form naming it; 311 others not drawn")).toBeTruthy();
   });
+  // Fix round 1: a map drawn from a count lda.gov was too busy to finish says its numbers are of the filings it answered only.
+  it("a partial count: says the filings are the ones lda.gov answered and the list may be longer; a complete one is unchanged", () => {
+    const r = { shown: 4, of: 12, others: 3, bill };
+    expect(rankedLine(r, false)).toBe("4 of the 12 client records, ranked by name family (client records whose names match once case, punctuation and endings such as Inc are set aside), each family by its combined filings that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by all filings naming H.R. 4346; 3 other client records not drawn");
+    expect(rankedLine({ ...r, partial: true }, false)).toBe("4 of the 12 client records in the filings lda.gov answered, ranked by name family (client records whose names match once case, punctuation and endings such as Inc are set aside), each family by its combined filings that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by all filings naming H.R. 4346; 3 other client records not drawn; lda.gov was busy, so there may be more filings than these");
+    expect(rankedLine({ ...r, partial: true }, true)).toBe("4 of the 12 companies and groups on the forms lda.gov answered (the same company can appear more than once), ranked in groups of similar names (names that match once case, punctuation and endings such as Inc are set aside), each group by its combined forms that name H.R. 4346 and one of its titles, such as the CHIPS and Science Act, in the same activity, then by every form naming H.R. 4346; 3 others not drawn; lda.gov was busy, so the list may be longer");
+    expect(rankedLine({ shown: 1, of: 1, others: 0, bill, partial: true }, false)).toMatch(/^The 1 client record in the filings lda\.gov answered, /);
+    for (const plain of [true, false]) expect(rankedLine({ ...r, partial: true }, plain)).not.toMatch(/\b(most|top|important|for|against|total|all of)\b/i);
+  });
+  it("a partial ranked event reaches the map's line", () => {
+    render(<WordingProvider value={{ plain: false, bill: false }}><MapStatus map={MAP} notices={[notice({ type: "ranked", shown: 1, of: 1, others: 0, partial: true })]} /></WordingProvider>);
+    expect(screen.getByText(/in the filings lda\.gov answered.*lda\.gov was busy, so there may be more filings than these$/)).toBeTruthy();
+  });
   it("never says the most, the top, important, for or against", () => {
     for (const plain of [true, false]) expect(rankedLine({ shown: 4, of: 12, others: 1, bill }, plain)).not.toMatch(/\b(most|top|important|for|against)\b/i);
   });

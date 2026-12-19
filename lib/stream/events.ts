@@ -86,7 +86,8 @@ export type StreamEvent =
   // are on the map, of the `of` ranked; `others` clients on the forms are not. A count of forms, never of money or importance.
   // `order`: the drawn ranked records' map ids, in rank order (the map's organization column follows it). `bill`: the bill as the
   // line names it. Rulings 1 to 3 (2026-12-18, decision 038).
-  | { type: "ranked"; shown: number; of: number; others: number; order?: readonly string[]; bill?: { label: string; title: string | null } }
+  // `partial`: drawn from a count lda.gov was too busy to finish; `of` and `others` count only the filings it answered (fix round 1).
+  | { type: "ranked"; shown: number; of: number; others: number; order?: readonly string[]; bill?: { label: string; title: string | null }; partial?: true }
   // A tap panel's node rows, as the server counted its figures (Task 23): the dials count them again in the browser. No notice.
   | ({ type: "panel_rows" } & PanelRows)
   // A bill question: which Congress's bill the answer shows, in words, and a question that searches the other (bill numbers
