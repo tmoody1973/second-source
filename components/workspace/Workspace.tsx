@@ -64,10 +64,12 @@ function useRenderFailures() {
   return { failed, onError };
 }
 
-type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string; wait: PanelWait | null } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" };
+type EmptyPhase = { kind: "intro" } | { kind: "working" } | { kind: "panel"; subject: string; wait: PanelWait | null } | { kind: "finished"; boxes: number; shown: number | null } | { kind: "failed" } | { kind: "unpicked" };
 
 /** What the side panel says when it holds no panel: it depends on the stream, never "on its way" for ever (Task 29). */
 export function emptyPhase(inv: InvestigationState, subject: string, shown: number | null): EmptyPhase {
+  // Decision 066: a saved investigation that stopped at the employer picker (live, the picker itself is shown instead)
+  if (inv.employers?.found.status === "found" && inv.panel === "" && inv.map === "") return { kind: "unpicked" };
   if (inv.work === null && inv.investigationId === null) return { kind: "intro" };
   if (inv.work?.phase === "running") return { kind: "working" }; // the Working view above says what is happening
   if (inv.pending.panel > 0) return { kind: "panel", subject, wait: inv.panelWait };
@@ -102,6 +104,7 @@ export function PanelEmpty({ phase }: { phase: EmptyPhase }) {
         <p role="status" className={EMPTY_TEXT}>{phase.wait.asked ? `lda.gov asked us to wait ${phase.wait.waitSec} s. The panel fills in when it answers.` : "lda.gov is limiting requests. Trying again shortly."}</p>
       ) : null}
       {phase.kind === "panel" ? <PanelSkeleton /> : null}
+      {phase.kind === "unpicked" ? <p className={EMPTY_TEXT}>No employer spellings were picked when this was saved, so no board was built.</p> : null}
       {phase.kind === "finished" ? (
         <p className={EMPTY_TEXT}>{phase.boxes > 0 ? `The map shows ${phase.shown !== null && phase.shown < phase.boxes ? `${phase.shown} of ${phase.boxes} boxes` : phase.boxes === 1 ? "1 box" : `${phase.boxes} boxes`} from the filings. Select a box to see its filings.` : "Nothing was drawn on the map for this question."}</p>
       ) : null}
@@ -224,7 +227,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   const [walking, setWalking] = useState(false);
   const walkRef = useRef<HTMLButtonElement>(null);
   const failedEmpty = inv.map === "" && (inv.work?.phase === "failed" || inv.work?.phase === "refused" || inv.work?.phase === "paused");
-  const canWalk = !drawing && !busy && inv.work?.phase !== "running" && (inv.map !== "" || inv.work !== null || saved !== undefined) && !failedEmpty;
+  const unpicked = inv.employers !== null && inv.panel === ""; // decision 066: no board yet, so nothing to walk through
+  const canWalk = !drawing && !busy && inv.work?.phase !== "running" && (inv.map !== "" || inv.work !== null || saved !== undefined) && !failedEmpty && !unpicked;
   const closeWalk = useCallback(() => {
     setWalking(false);
     requestAnimationFrame(() => walkRef.current?.focus());

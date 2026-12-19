@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Workspace } from "@/components/workspace/Workspace";
 import { installReactFlowShims } from "../components/rf-shims";
+import type { StreamEvent } from "@/lib/stream/events";
 
 beforeAll(installReactFlowShims);
 afterEach(() => {
@@ -33,11 +34,13 @@ describe("the employer picker, live", () => {
     await waitFor(() => expect(screen.getByRole("group", { name: "Which employer spellings count as Anthropic?" })).toBeTruthy());
     expect(screen.queryByRole("region", { name: /^Committee board:/ })).toBeNull();
     expect(screen.queryByText(/Nothing was drawn on the map/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Walk me through this" })).toBeNull(); // nothing to walk through before a board
     fireEvent.click(screen.getByRole("checkbox", { name: "ANTHROPIC PBC" }));
     fireEvent.click(screen.getByRole("button", { name: "Build the board" }));
     await waitFor(() => expect(screen.getByRole("region", { name: /^Committee board:/ })).toBeTruthy());
     expect(bodies.at(-1)).toEqual({ kind: "first_answer", person: "reporter", question: QUESTION, investigationId: ID, employers: ["ANTHROPIC", "ANTHROPIC PBC"] });
     expect(screen.getByText("The board below counts gifts filed under ANTHROPIC and ANTHROPIC PBC, the spellings picked here.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Walk me through this" })).toBeTruthy());
   });
 
   it("the board's client question: Count the ticked records sends the lda.gov ids on the committee box, and the board says the answer", async () => {
@@ -59,5 +62,16 @@ describe("the employer picker, live", () => {
     fireEvent.click(screen.getByRole("button", { name: "Count the ticked records" }));
     await waitFor(() => expect(screen.getByText(/A person confirmed ANTHROPIC, PBC as Anthropic/)).toBeTruthy(), { timeout: 5000 });
     expect(bodies.at(-1)).toEqual({ kind: "panel", person: "reporter", investigationId: ID, nodeId: "committee:SSBK", clients: [72378] });
+  });
+});
+
+describe("a shared copy of an investigation that stopped at the picker", () => {
+  it("says no spellings were picked, never that nothing was drawn, and shows no picker", () => {
+    const events = text("employers").trim().split("\n").map((l) => JSON.parse(l) as StreamEvent).filter((e) => e.type !== "done");
+    render(<Workspace saved={{ question: QUESTION, savedAt: "2026-12-19T15:00:00.000Z", segments: [{ kind: "first", nodeId: null, person: "reporter", events }] }} />);
+    expect(screen.getByText("No employer spellings were picked when this was saved, so no board was built.")).toBeTruthy();
+    expect(screen.queryByText(/Nothing was drawn on the map/)).toBeNull();
+    expect(screen.queryByRole("group", { name: /employer spellings/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Walk me through this" })).toBeNull();
   });
 });
