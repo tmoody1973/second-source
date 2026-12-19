@@ -21,6 +21,7 @@ import type { AskBody } from "./body";
 import { committeeScope, type CommitteeQuestion } from "./committee-scope";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, persistMap, startQuestionOf, type MapLinkRow, type MapNodeRow } from "./persist";
+import { readLog } from "@/lib/share/log";
 import type { AskStart } from "./run";
 
 /** The two reads behind a board: live by default (FEC and lda.gov), recorded in tests. */
@@ -36,25 +37,21 @@ const errorClass = (e: unknown): string => (e instanceof Error ? e.constructor.n
 const done = (t0: number, first: number | null): StreamEvent => ({ type: "done", timings: { firstStatementsMs: first, totalMs: Math.round(performance.now() - t0) } });
 const app = (target: "map" | "panel", text: string): StreamEvent => ({ type: "statements", target, text, by: "app" });
 
-/** A member box's panel (decision 063): the member card is built from a bill's record, and a committee map has no bill, so the
- *  panel says where this member's records are: their row on the committee board. Written by the app; nothing is read. */
+/** A member box's panel on a committee board's map (decision 063): the member card is built from a bill's record, and a committee
+ *  map has no bill, so the panel says where this member's records are: their row on the board. Written by the app; nothing read. */
 const MEMBER = "This member's gifts on file are in their row of the committee board. Press the committee box on the map to open the board.";
-async function* memberPanel(): AsyncGenerator<StreamEvent> {
-  const t0 = performance.now();
-  yield app("panel", `t = TextBlock(${literal(MEMBER)})\n`);
-  yield app("panel", `panel = Panel("Committee member", [t], "Committee")\n`);
-  yield done(t0, 0);
-}
+/** A committee or member box on a map that was not started as a board question: true on any map, and how to ask one. */
+const NOT_BOARD = `This map was not started as a committee board question. To see one, ask, for example: ${JSON.stringify("Which Senate Banking members appear in Anthropic's money records?")}`;
 
 /** The first day of the current Congress's first (odd) year: the earliest gift the board reads. */
 export const boardSince = (d: Date): string => `${d.getUTCFullYear() - (d.getUTCFullYear() % 2 === 0 ? 1 : 0)}-01-01`;
 
-const SET_UP = `I do not have records set up for that. Committee boards are set up for ${CONFIRMED_COMPANIES.map((c) => c.label).join(", ")} only, on a Senate committee named as congress-legislators lists it, or "Senate Banking".`;
+const SET_UP = `I do not have records set up for that. Committee boards are set up for ${CONFIRMED_COMPANIES.map((c) => c.label).join(", ")} only, on a Senate committee asked by its full name (for example, Senate Committee on Finance) or "Senate Banking".`;
 
-/** Review Focus 6: a committee or company with no records set up is said plainly, with nothing read and nothing guessed. */
-async function* plainAnswer(title: string): AsyncGenerator<StreamEvent> {
+/** One app-written line in its own panel, nothing read and nothing guessed (Review Focus 6, and the boxes above). */
+async function* plainAnswer(title: string, text = SET_UP): AsyncGenerator<StreamEvent> {
   const t0 = performance.now();
-  yield app("panel", `t = TextBlock(${literal(SET_UP)})\n`);
+  yield app("panel", `t = TextBlock(${literal(text)})\n`);
   yield app("panel", `panel = Panel(${literal(title)}, [t], "Committee")\n`);
   yield done(t0, 0);
 }
@@ -127,7 +124,16 @@ async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: stri
   if (!deps.signal.aborted) yield done(t0, first);
 }
 
-const answerOf = (a: AskBody["pacAnswer"]): PacAnswer => (a === undefined ? null : a === "yes");
+const answerOf = (a: "yes" | "no" | null | undefined): PacAnswer => (a == null ? null : a === "yes");
+
+/** The first yes or no saved in this investigation's log for this committee (decision 063): it wins over any later answer, so two
+ *  tabs or a hand-built request can never show a board and a map that disagree. null when none is saved yet. */
+async function savedAnswer(deps: CommitteeDeps, investigationId: string, code: string): Promise<"yes" | "no" | null> {
+  const log = await readLog(deps.db, deps.owner, investigationId);
+  const events = (log?.segments ?? []).flatMap((s) => s.events);
+  const first = events.find((e) => e.type === "committee_confirm" && e.committeeCode === code && e.answer !== null);
+  return first?.type === "committee_confirm" ? first.answer : null;
+}
 
 /** The board's answer to this request, or null when the request is not the board's (the model's path then runs as before). */
 export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: readonly string[]): Promise<AskStart | null> {
@@ -142,13 +148,15 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   const node = body.nodeId ?? "";
   if (!node.startsWith("committee:") && !node.startsWith("member:")) return null;
   if (!known.includes(node)) return { status: "bad_node" };
-  if (node.startsWith("member:")) return { status: "ok", investigationId: body.investigationId as string, events: memberPanel() };
   const id = body.investigationId as string; // parseBody requires one for a panel, and ask() has checked it is this owner's
+  const member = node.startsWith("member:");
   const code = node.slice("committee:".length);
-  const title = committeeName(code) ?? code;
+  const title = member ? "Committee member" : (committeeName(code) ?? code);
   // The company is the investigation's own question's: a box press never names one.
   const start = committeeScope((await startQuestionOf(deps.db, id)) ?? "");
-  if (start?.status !== "ok") return { status: "ok", investigationId: id, events: plainAnswer(title) };
-  const run: Run = { scope: { committeeCode: code, companySlug: start.companySlug }, answer: answerOf(body.pacAnswer), person: body.person, title };
+  if (start?.status !== "ok") return { status: "ok", investigationId: id, events: plainAnswer(title, NOT_BOARD) };
+  if (member) return { status: "ok", investigationId: id, events: plainAnswer(title, MEMBER) };
+  const answer = answerOf((await savedAnswer(deps, id, code)) ?? body.pacAnswer);
+  const run: Run = { scope: { committeeCode: code, companySlug: start.companySlug }, answer, person: body.person, title };
   return { status: "ok", investigationId: id, events: boardStream(run, deps, id, known) };
 }

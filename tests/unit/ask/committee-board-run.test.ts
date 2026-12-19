@@ -11,6 +11,7 @@ import { committeeMoney, type CommitteeMoney, type CommitteeMoneyQuery } from "@
 import { parseStatement, stringArg } from "@/lib/map/statements";
 import { resetHttpState } from "@/lib/sources/http";
 import type { StreamEvent } from "@/lib/stream/events";
+import { recorded } from "@/lib/share/log";
 import { MAX_SHARE_BYTES } from "@/lib/share/store";
 import { deps, FOUR, recordedEvidence, STATES } from "../money/recorded";
 
@@ -43,11 +44,14 @@ const depsFor = (who: string, o: { reads?: AskDeps["committeeReads"]; signal?: A
   db, who: { kind: "guest", id: who }, session: throwing, panelSession: throwing, repair: throwing, signal: o.signal ?? new AbortController().signal, committeeReads: o.reads ?? recordedReads(),
 });
 
+/** As the handler runs it (lib/ask/handler.ts): what the browser is sent is saved in the investigation's log as it ends. */
 async function run(body: AskBody, d: AskDeps): Promise<{ id: string | null; es: StreamEvent[] }> {
   const start = await ask(body, d);
   if (start.status !== "ok") throw new Error(start.status);
+  const id = start.investigationId ?? body.investigationId ?? null;
+  const row = { investigationId: id!, kind: body.kind === "first_answer" ? ("first" as const) : ("panel" as const), nodeId: body.nodeId ?? null, person: body.person };
   const es: StreamEvent[] = [];
-  for await (const e of start.events) es.push(e);
+  for await (const e of id === null ? start.events : recorded(start.events, db, row)) es.push(e);
   return { id: start.investigationId, es };
 }
 const first = (who: string, o?: Parameters<typeof depsFor>[1], question = QUESTION, person: AskBody["person"] = "reporter") =>
@@ -158,6 +162,31 @@ describe("the PAC answer and the committee box", { timeout: 60_000 }, () => {
     expect(await existingNodes(db, `guest:${g}`, id!)).toContain(PAC);
   });
 
+  it("the first answer saved wins: a later no after yes still builds the yes board and map", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    await pressed(g, id!, "yes");
+    const later = await pressed(g, id!, "no");
+    expect(answerOf(later.es)).toBe("yes");
+    // The PAC box drawn by the yes stays on the saved map (boxes already there are not sent again); nothing is taken off it.
+    expect(await existingNodes(db, `guest:${g}`, id!)).toContain(PAC);
+    expect(later.es.some((e) => e.type === "error")).toBe(false);
+    expect(confirmOf(later.es)).toMatchObject({ answer: "yes" });
+    expect(confirmOf((await pressed(g, id!)).es)).toMatchObject({ answer: "yes" }); // a press with no answer uses the saved one
+  });
+
+  it("the first answer saved wins: a later yes after no still builds the no board, with no PAC box", async () => {
+    const g = guest();
+    const { id } = await first(g);
+    await pressed(g, id!, "no");
+    const later = await pressed(g, id!, "yes");
+    expect(answerOf(later.es)).toBe("no");
+    expect(nodeIds(later.es)).not.toContain(PAC);
+    expect(await existingNodes(db, `guest:${g}`, id!)).not.toContain(PAC);
+    expect(links(later.es)).toEqual([]);
+    expect(confirmOf(later.es)).toMatchObject({ answer: "no" });
+  });
+
   it("after no: not-confirmed cells, and no PAC box or line", async () => {
     const g = guest();
     const { id } = await first(g);
@@ -177,7 +206,8 @@ describe("the PAC answer and the committee box", { timeout: 60_000 }, () => {
     await persistMap(db, other, [{ id: "committee:SSBK", kind: "committee", label: "A committee", tier: "tentative" }], []);
     queries.length = 0;
     const plain = await pressed(g, other);
-    expect(panelTexts(plain.es)[0]).toMatch(/^t = TextBlock\("I do not have records set up for that\./);
+    expect(panelTexts(plain.es)[0]).toMatch(/^t = TextBlock\("This map was not started as a committee board question\./);
+    expect(panelTexts(plain.es)[0]).not.toContain("records set up");
     expect(queries).toEqual([]);
   });
 
@@ -191,6 +221,19 @@ describe("the PAC answer and the committee box", { timeout: 60_000 }, () => {
     expect(panelTexts(r.es)[0]).toContain("their row of the committee board");
     expect(queries).toEqual([]);
     expect((await ask({ kind: "panel", person: "reporter", investigationId: id!, nodeId: "member:Z999999" }, depsFor(g))).status).toBe("bad_node");
+  });
+
+  it("a member box on a map that is not a committee board points to no board: a plain line true on any map, nothing read", async () => {
+    const g = guest();
+    const other = await createInvestigation(db, `guest:${g}`, { title: "t", startQuestion: "Who lobbied on S. 1367?", personSetting: "reporter" });
+    await persistMap(db, other, [{ id: "member:W000805", kind: "member", label: "Mark R. Warner", tier: "tentative" }], []);
+    queries.length = 0;
+    const r = await run({ kind: "panel", person: "reporter", investigationId: other, nodeId: "member:W000805" }, depsFor(g));
+    expect(r.es.map((e) => e.type)).toEqual(["statements", "statements", "done"]);
+    const words = panelTexts(r.es).join("");
+    expect(words).not.toMatch(/gifts on file|their row|committee box/);
+    expect(words).toContain("This map was not started as a committee board question.");
+    expect(queries).toEqual([]);
   });
 
   it("no string any answer produces holds a banned phrase, in either wording", async () => {
