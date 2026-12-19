@@ -11,6 +11,7 @@ import { RecordProvider, useRecordContext } from "@/lib/records/record-context";
 import { Apart, Shared, Unattributed } from "./committee-board/Blocks";
 import { HowCounted } from "./committee-board/HowCounted";
 import { PacQuestion, type OnPacAnswer } from "./committee-board/PacQuestion";
+import { ClientQuestion } from "./committee-board/ClientQuestion";
 import { useBoardSession } from "./committee-board/session";
 import { BoardTable } from "./committee-board/Table";
 import { BADGE, LABEL, NOTE } from "./style";
@@ -42,6 +43,7 @@ function OwnRecords({ p, children }: { p: CommitteeBoardProps; children: ReactNo
 function ColumnKey({ p }: { p: CommitteeBoardProps }) {
   const a = p.pacQuestion?.answer;
   const pacWords = a === undefined ? p.labels.noPac : a === "yes" ? null : a === "no" ? p.labels.notConfirmed : p.labels.waiting;
+  const notCounted = p.rows.some((r) => r.lobbyists.kind === "not_counted"); // decision 067: said in the key as in the cells
   return (
     <dl className="m-0 grid gap-x-3 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
       {p.columns.map((c) => (
@@ -50,7 +52,10 @@ function ColumnKey({ p }: { p: CommitteeBoardProps }) {
             {c.heading}
             {c.tag ? <span className={`${BADGE} ml-2 normal-case`}>{c.tag}</span> : null}
           </dt>
-          <dd className="m-0 mb-1 text-mute sm:mb-0">{c.key === "pac" && pacWords ? pacWords : c.says}</dd>
+          <dd className="m-0 mb-1 text-mute sm:mb-0">
+            {c.key === "pac" && pacWords ? pacWords : c.says}
+            {c.key === "lobbyists" && notCounted ? <span className="block">{p.labels.notCounted}</span> : null}
+          </dd>
         </div>
       ))}
     </dl>
@@ -72,6 +77,7 @@ export function CommitteeBoard({ onPacAnswer, ...props }: CommitteeBoardViewProp
           <p className="m-0 text-[14px] text-mute">{`${p.company.label} · records dated ${p.since} on`}</p>
         </header>
         <PacQuestion p={p} onAnswer={onAnswer} />
+        <ClientQuestion p={p} onAnswer={session.saved ? undefined : session.onClientAnswer} />
         <BoardTable p={p} title={title} />
         <ColumnKey p={p} />
         {notes.length > 0 ? (

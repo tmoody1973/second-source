@@ -5,8 +5,10 @@
 // board shows the builder's own words and no buttons.
 import { createContext, useContext } from "react";
 import type { OnPacAnswer } from "./PacQuestion";
+import type { OnClientAnswer } from "./ClientQuestion";
 
-export type BoardSession = { onPacAnswer?: OnPacAnswer; saved?: boolean };
+/** `onClientAnswer`: the lobbying client question's answer (decision 067), sent the same way as the PAC's. */
+export type BoardSession = { onPacAnswer?: OnPacAnswer; onClientAnswer?: OnClientAnswer; saved?: boolean };
 
 const BoardSessionContext = createContext<BoardSession>({});
 export const BoardSessionProvider = BoardSessionContext.Provider;

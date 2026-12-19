@@ -5,7 +5,7 @@ import type { BoardRow } from "@/lib/openui/committee-board-schema";
 
 export type SortKey = "name" | "employees" | "pac" | "lobbyists";
 
-const amountOf = (c: BoardRow["employees"] | BoardRow["pac"]): number | null => (c.kind === "figure" && c.rowCount > 0 ? c.amountUsd : null);
+const amountOf = (c: BoardRow["employees"] | BoardRow["pac"] | BoardRow["lobbyists"]): number | null => (c.kind === "figure" && c.rowCount > 0 ? c.amountUsd : null);
 
 export function sortRows(rows: readonly BoardRow[], key: SortKey): readonly BoardRow[] {
   if (key === "name") return rows;

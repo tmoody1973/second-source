@@ -64,7 +64,7 @@ const CAVEATS: Record<CaveatKey, (c: Ctx) => Two> = {
 
 export const caveatText = (key: CaveatKey, c: Ctx, plain: boolean): string => pick(CAVEATS[key](c), plain);
 
-export function labels(plain: boolean): BoardLabels {
+export function labels(plain: boolean): Omit<BoardLabels, "notCounted"> {
   return {
     none: "No records found",
     partialNone: pick(["None in the part that was read; the read was cut short, so this is not \"no records found\"", "None found so far, but not every record could be read"], plain),

@@ -38,7 +38,13 @@ const none = z.object({ kind: z.literal("none"), partial });
 /** The source did not answer or could not be asked: no amount. `reason`: the data layer's code or words; `note`: for the screen. */
 const couldNotCheck = z.object({ kind: z.literal("could_not_check"), reason: z.string(), note: z.string() });
 
+/** A lobbyists cell with nothing counted while lda.gov holds forms for client records named like the company that no person has
+ *  confirmed (decision 067): not "no records found" (rule 5); the board's client question says which records. */
+const notCounted = z.object({ kind: z.literal("not_counted") });
+
 export const boardCell = z.discriminatedUnion("kind", [figure, none, couldNotCheck]);
+/** The lobbyists column: a board cell, or not counted (decision 067). */
+export const lobbyistsCell = z.discriminatedUnion("kind", [figure, none, couldNotCheck, notCounted]);
 /** One member's line in the PAC cross-check: a sum with no rows of its own (the rows are the receiving committees'). */
 const crossCheckResult = z.discriminatedUnion("kind", [z.object({ kind: z.literal("figure"), amountUsd: usd, partial }), none, couldNotCheck]);
 
@@ -75,7 +81,7 @@ export const boardRow = z.object({
     committees: z.array(z.object({ committeeId: z.string(), name: z.string(), amountUsd: usd, rowCount: count })),
   }),
   pac: pacCell,
-  lobbyists: boardCell,
+  lobbyists: lobbyistsCell,
 });
 
 const COLUMN = z.enum(["employees", "pac", "lobbyists"]);
@@ -160,6 +166,17 @@ export const pacQuestion = z.object({
   answerText: z.string(),
 });
 
+/** Which client records count as the company: lda.gov client ids, never names (rule 3). `answer` null: not answered; []: none of
+ *  these. `answerText`: the answer in words true for any reader; `savedText`: the unanswered state for a saved copy's reader. */
+export const clientQuestion = z.object({
+  legend: z.string(),
+  question: z.string(),
+  near: z.array(z.object({ id: z.number().int(), name: z.string(), forms: count.nullable().default(null) })),
+  answer: z.array(z.number().int()).nullable().default(null),
+  answerText: z.string(),
+  savedText: z.string(),
+});
+
 export const CAVEAT_KEYS = [
   "could_not_check", "partial", "near_client", "shared", "unattributed", "pac_unconfirmed", "pac_declined",
   "name_on_form", "near", "unlinked", "unread_lobbyists", "sponsored", "apart", "no_pac",
@@ -173,6 +190,8 @@ export const boardLabels = z.object({
   notConfirmed: z.string(),
   /** A PAC cell when the company has no PAC set up (decision 066). Defaulted so boards saved before it still read. */
   noPac: z.string().default("No PAC set up for this company"),
+  /** A not_counted lobbyists cell (decision 067), naming how many client records are waiting. Defaulted for older boards. */
+  notCounted: z.string().default("Not counted: client records named like this company are not confirmed"),
   partial: z.string(),
   viaJoint: z.string(),
   nameOnForm: z.string(),
@@ -206,12 +225,20 @@ export const committeeBoardProps = z.object({
   /** The PAC answer in words true for a reader who did not give it: a saved copy or a shared link (decision 063), never "you".
    *  The same facts as pacQuestion.answerText, labels.waiting and notConfirmed, and the pac_unconfirmed or pac_declined caveat
    *  (`pacCaveat`, null when neither is on the board). */
-  saved: z.object({ answerText: z.string(), waiting: z.string(), notConfirmed: z.string(), pacCaveat: z.string().nullable().default(null) }),
+  saved: z.object({
+    answerText: z.string(), waiting: z.string(), notConfirmed: z.string(), pacCaveat: z.string().nullable().default(null),
+    /** A company resolved by its spellings (decision 066): a footer line for a saved copy naming the ticked spellings. */
+    spellingsLine: z.string().nullable().default(null),
+  }),
+  /** Lobbying client records lda.gov holds under names like the company's, for a person to confirm by id (decision 067); null for
+   *  a company set up, or when there is none. Last, so boards written before it read back with it null. */
+  clientQuestion: clientQuestion.nullable().default(null),
 });
 
 export type CommitteeBoardProps = z.infer<typeof committeeBoardProps>;
 export type BoardRow = z.infer<typeof boardRow>;
 export type BoardCell = z.infer<typeof boardCell>;
+export type LobbyistsCell = z.infer<typeof lobbyistsCell>;
 export type PacCell = z.infer<typeof pacCell>;
 export type BoardSourceRow = z.infer<typeof boardSourceRow>;
 export type ApartLine = z.infer<typeof apartLine>;
@@ -219,6 +246,7 @@ export type SharedCommittee = z.infer<typeof sharedCommittee>;
 export type CrossCheckResult = z.infer<typeof crossCheckResult>;
 export type BoardDetails = z.infer<typeof boardDetails>;
 export type PacQuestionProps = z.infer<typeof pacQuestion>;
+export type ClientQuestionProps = z.infer<typeof clientQuestion>;
 export type BoardLabels = z.infer<typeof boardLabels>;
 export type SharedBlock = CommitteeBoardProps["shared"];
 export type GiftsMatchingNoMember = BoardDetails["giftsMatchingNoMember"];

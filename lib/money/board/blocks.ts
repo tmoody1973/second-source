@@ -4,7 +4,7 @@ import type { CommitteeMoney, MemberMoney } from "@/lib/money/committee-money";
 import { UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE, type Apart, type LobbyistGift } from "@/lib/money/channels";
 import type { FecReceipt } from "@/lib/sources/fec";
 import type {
-  ApartLine, BoardCell, BoardDetails, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
+  ApartLine, BoardCell, BoardDetails, LobbyistsCell, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
 } from "@/lib/openui/committee-board-schema";
 import { checkedCell, disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
 import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
@@ -12,9 +12,9 @@ import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, 
 type Column = ApartLine["column"];
 const figureOf = (a: Apart<{ amount: number }>, rows: BoardSourceRow[]) => ({ amountUsd: a.total, rowCount: rows.length, sourceRefs: rows });
 
-const isUnread = (c: BoardCell) => c.kind === "could_not_check";
-const isPartial = (c: BoardCell) => c.kind === "could_not_check" || c.partial === true;
-const reasonOf = (cells: readonly BoardCell[]) => cells.flatMap((c) => (c.kind === "could_not_check" ? [c.reason] : []))[0] ?? "no_members";
+const isUnread = (c: LobbyistsCell) => c.kind === "could_not_check";
+const isPartial = (c: LobbyistsCell) => c.kind === "could_not_check" || ("partial" in c && c.partial === true);
+const reasonOf = (cells: readonly LobbyistsCell[]) => cells.flatMap((c) => (c.kind === "could_not_check" ? [c.reason] : []))[0] ?? "no_members";
 const partialMark = (on: boolean) => (on ? { partial: true as const } : {});
 
 /** Shared joint committees, by their own name. Whether the list is complete is read from the members' via-joint cells: unknown

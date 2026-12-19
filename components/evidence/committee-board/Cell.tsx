@@ -2,7 +2,7 @@
 // One board cell in words: a figure with every counted row behind it, "no records found", "could not check" with its reason,
 // or the PAC's waiting and not-confirmed states. Every sentence is the builder's (props.labels, a cell's note); a figure whose
 // rows all lack a filing link is never drawn as "$0" (decision 060: it says how many rows were found and not counted).
-import type { BoardCell, BoardLabels, BoardSourceRow, PacCell } from "@/lib/openui/committee-board-schema";
+import type { BoardCell, BoardLabels, BoardSourceRow, LobbyistsCell, PacCell } from "@/lib/openui/committee-board-schema";
 import { SourceChip } from "../SourceChip";
 import { BADGE, MONO, NOTE, formatUsd } from "../style";
 
@@ -51,7 +51,7 @@ export function Figure({ cell, labels }: { cell: Omit<FigureCell, "kind" | "reci
 export const unchecked = (note: string, labels: BoardLabels) =>
   note.toLowerCase().startsWith(labels.couldNotCheck.toLowerCase()) ? note : `${labels.couldNotCheck}: ${note}`;
 
-export function CellView({ cell, labels }: { cell: BoardCell | PacCell; labels: BoardLabels }) {
+export function CellView({ cell, labels }: { cell: BoardCell | PacCell | LobbyistsCell; labels: BoardLabels }) {
   switch (cell.kind) {
     case "figure":
       return (
@@ -77,5 +77,7 @@ export function CellView({ cell, labels }: { cell: BoardCell | PacCell; labels: 
       return <Words text={labels.notConfirmed} />;
     case "no_pac":
       return <Words text={labels.noPac} />;
+    case "not_counted": // decision 067: client records like the company's wait for a person, so this is never "no records found"
+      return <Words text={labels.notCounted} />;
   }
 }

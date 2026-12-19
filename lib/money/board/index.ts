@@ -9,6 +9,7 @@ import { CAVEAT_KEYS, type CaveatKey, type CommitteeBoardProps } from "@/lib/ope
 import { apartBlock, detailsBlock, sharedBlock } from "./blocks";
 import { alphabetical, boardRow, type PacAnswer } from "./cells";
 import { pacQuestion } from "./question";
+import { clientQuestion, notCountedLabel, spellingsLine, withNotCounted, type ClientAnswer } from "./clients";
 import { caveatText, columns, footerLines, labels, savedWords, type Ctx } from "./words";
 
 export type CommitteeBoardInput = {
@@ -16,10 +17,13 @@ export type CommitteeBoardInput = {
   company: ConfirmedCompany;
   /** `confirmed`: the person's answer; null until they answer. null: the company has no PAC set up (decision 066). */
   pac: { evidence: PacEvidence; confirmed: PacAnswer } | null;
+  /** A company resolved by its spellings (decision 067): the person's answer to the lobbying client question. Absent or null for
+   *  a company set up, which has no client question. */
+  clients?: { answer: ClientAnswer } | null;
   plain: boolean;
 };
 
-type Body = Omit<CommitteeBoardProps, "caveats" | "footer" | "labels" | "columns" | "plain" | "committee" | "company" | "since" | "saved">;
+type Body = Omit<CommitteeBoardProps, "caveats" | "footer" | "labels" | "columns" | "plain" | "committee" | "company" | "since" | "saved" | "clientQuestion">;
 
 /** Which caveats the board's own content carries, read from what was built, so neither wording can leave one out. */
 function caveatKeys(b: Body): CaveatKey[] {
@@ -53,11 +57,12 @@ function guard({ money, pac }: CommitteeBoardInput): void {
 
 export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps {
   guard(input);
-  const { money, company, pac, plain } = input;
+  const { money, company, pac, plain, clients = null } = input;
   // No PAC set up: nothing PAC-related is shown (as after a no), and every PAC cell says why.
   const answer = pac === null ? false : pac.confirmed;
   const members = alphabetical(money.members);
-  const rows = members.map((m) => boardRow(m, answer, plain)).map((r) => (pac === null ? { ...r, pac: { kind: "no_pac" as const } } : r));
+  const asked = clients === null ? null : clientQuestion(money, company.label, clients.answer, plain);
+  const rows = withNotCounted(members.map((m) => boardRow(m, answer, plain)).map((r) => (pac === null ? { ...r, pac: { kind: "no_pac" as const } } : r)), asked);
   const body: Body = {
     rows,
     shared: sharedBlock(money, rows, plain),
@@ -72,11 +77,12 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
     since: money.since,
     plain,
     columns: columns(company.label, plain),
-    labels: labels(plain),
+    labels: { ...labels(plain), notCounted: notCountedLabel(company.label, asked?.near.length ?? 0, plain) },
     ...body,
     caveats: caveatKeys(body).map((key) => ({ key, text: caveatText(key, ctx, plain) })),
     footer: { seats: money.seats.count, rosterAsOf: money.rosterAsOf, lines: footerLines(ctx, plain) },
-    saved: savedWords(answer, company.label, plain, pac !== null),
+    saved: { ...savedWords(answer, company.label, plain, pac !== null), spellingsLine: clients === null ? null : spellingsLine(company.employerSpellings, plain) },
+    clientQuestion: asked,
   };
 }
 
