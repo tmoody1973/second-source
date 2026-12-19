@@ -71,7 +71,9 @@ describe("Type any topic", () => {
     const item = within(await screen.findByRole("list", { name: "Did you mean one of these?" })).getByRole("listitem");
     expect(item.textContent).toContain("H.R. 4346 · 117th Congress · found in its title");
     expect(item.textContent).toContain("Became law: Public Law 117-167");
-    expect(screen.getByText(/^Bills from the 117th Congress on whose titles hold these words: chips\./)).toBeTruthy();
+    const subtitle = screen.getByText(/^Bills from the 117th Congress onward whose titles hold these words: chips\./);
+    expect(subtitle.textContent).toContain("Bills from the 117th Congress onward whose titles hold these words: chips.");
+    expect(subtitle.textContent).not.toContain("Congress on whose");
     fireEvent.click(within(item).getByRole("button", { name: "Walk through H.R. 4346, 117th Congress" }));
     await waitFor(() => expect(calls).toContainEqual({ url: "/api/learn/bill", body: { bill: "hr4346-117" } }));
   });
@@ -101,6 +103,7 @@ describe("Type any topic", () => {
     render(<LearnPage initial={story} initialLabel="S. 1367" />);
     typeTopic("TikTok ban");
     expect(await screen.findByText(/found by meaning: its titles are close to these, not matched word for word/)).toBeTruthy();
+    expect(screen.getByText(/^Bills from the 117th Congress onward whose titles hold these words or are close to them in meaning: tiktok and ban\./)).toBeTruthy();
     typeTopic("zzqx");
     expect(await screen.findByText(/The search by meaning did not answer just now, so only the words in bill titles were checked/)).toBeTruthy();
     expect(screen.queryByText(/close to them in meaning/)).toBeNull();

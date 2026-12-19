@@ -56,7 +56,7 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
       <h2 id="learn-candidates" className="m-0 font-display text-xl uppercase">Did you mean one of these?</h2>
       <p className={SMALL}>
         {one === null
-          ? `Bills from the ${ordinal(LOADED_FROM)} Congress on whose titles hold these words${answer.bills.some((b) => b.matched === "meaning") ? " or are close to them in meaning" : ""}: ${listWords(answer.words)}. Each bill belongs to its own Congress. Pick one to see who lobbied on it.`
+          ? `Bills from the ${ordinal(LOADED_FROM)} Congress onward whose titles hold these words${answer.bills.some((b) => b.matched === "meaning") ? " or are close to them in meaning" : ""}: ${listWords(answer.words)}. Each bill belongs to its own Congress. Pick one to see who lobbied on it.`
           : `Bills of the ${ordinal(one)} Congress with all of these words in their title or text: ${listWords(answer.words)}. Pick one to see who lobbied on it.`}
         {answer.unread > 0 ? ` Congress.gov did not answer for ${answer.unread} more, so they are not shown.` : ""}
         {answer.meaning === "unavailable" ? ` ${UNAVAILABLE}` : ""}
