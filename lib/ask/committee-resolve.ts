@@ -3,6 +3,9 @@
 // exactly the ticked spellings. The log is the investigation's own (readLog checks its owner), and only the server writes it, so
 // the list a pick is checked against is the one the server sent. Server-only.
 import type { Db } from "@/lib/db/client";
+import type { ClientAnswer } from "@/lib/money/board/clients";
+import type { CommitteeBoardProps } from "@/lib/openui/committee-board-schema";
+import { readCommitteeBoard } from "@/lib/share/saved-board";
 import type { Spellings } from "@/lib/money/resolver";
 import { tickedByDefault } from "@/lib/money/resolver";
 import { readLog } from "@/lib/share/log";
@@ -49,4 +52,37 @@ export async function listedEmployers(db: Db, owner: string, investigationId: st
 export async function pickedEmployers(db: Db, owner: string, investigationId: string, committeeCode: string): Promise<(EmployersEvent & { confirmed: readonly string[] }) | null> {
   const e = (await employerEvents(db, owner, investigationId, committeeCode)).findLast((x) => x.confirmed !== null);
   return e && e.confirmed !== null ? { ...e, confirmed: e.confirmed } : null;
+}
+
+/** Decision 067: at most this many client records in one answer (a board lists the few lda.gov's search returned). */
+export const MAX_CLIENTS = 25;
+export const TOO_MANY_CLIENTS = `Tick at most ${MAX_CLIENTS} client records.`;
+/** A client answer with no client question on a board in this investigation to check it against. */
+export const NO_CLIENT_LIST = "There is no list of lobbying client records on a board in this investigation to answer. Press the committee box to see the board.";
+/** A client id the server did not list on this investigation's board. */
+export const NOT_LISTED_CLIENT = "One or more client records sent are not on the list of client records the board showed. Tick them on the board.";
+
+/** Every board the app wrote for this committee in this investigation's own log (owner-scoped), oldest first. */
+async function boards(db: Db, owner: string, investigationId: string, committeeCode: string): Promise<CommitteeBoardProps[]> {
+  const log = await readLog(db, owner, investigationId);
+  return (log?.segments ?? []).flatMap((s) => s.events).flatMap((e) => {
+    if (e.type !== "statements" || e.by !== "app" || !e.text.startsWith("committee_board = CommitteeBoard(")) return [];
+    const b = readCommitteeBoard(e.text);
+    return b && b.committee.code === committeeCode ? [b] : [];
+  });
+}
+
+/** The client answer this request builds with (decision 067): the first answer saved on a board in this log wins (as Task 8's PAC
+ *  answer); else the ids sent, each checked against the newest board's own list; else not answered. A string is a plain refusal. */
+export async function clientChoice(db: Db, owner: string, investigationId: string, committeeCode: string, sent: readonly number[] | undefined): Promise<ClientAnswer | string> {
+  const all = await boards(db, owner, investigationId, committeeCode);
+  const saved = all.find((b) => b.clientQuestion?.answer != null)?.clientQuestion;
+  if (saved?.answer) return saved.near.filter((c) => saved.answer?.includes(c.id)).map(({ id, name }) => ({ id, name }));
+  if (sent === undefined) return null;
+  if (sent.length > MAX_CLIENTS) return TOO_MANY_CLIENTS;
+  const listed = all.at(-1)?.clientQuestion;
+  if (!listed) return NO_CLIENT_LIST;
+  const ids = [...new Set(sent)];
+  if (ids.some((id) => !listed.near.some((c) => c.id === id))) return NOT_LISTED_CLIENT;
+  return listed.near.filter((c) => ids.includes(c.id)).map(({ id, name }) => ({ id, name }));
 }

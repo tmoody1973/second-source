@@ -29,7 +29,8 @@ import { committeeBoardStatement } from "@/lib/panel/statements";
 import type { StreamEvent } from "@/lib/stream/events";
 import type { AskBody } from "./body";
 import { committeeScope, type CommitteeQuestion, type CommitteeRequest } from "./committee-scope";
-import { choiceOf, listedEmployers, NO_COMMITTEE, NO_LIST, NOT_LISTED, PICK_FIRST, pickedEmployers, pickedEvent, UNCLEAR, type EmployersEvent } from "./committee-resolve";
+import { choiceOf, clientChoice, listedEmployers, NO_COMMITTEE, NO_LIST, NOT_LISTED, PICK_FIRST, pickedEmployers, pickedEvent, UNCLEAR, type EmployersEvent } from "./committee-resolve";
+import type { ClientAnswer } from "@/lib/money/board/clients";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, persistMap, startQuestionOf, type MapLinkRow, type MapNodeRow } from "./persist";
 import { readLog } from "@/lib/share/log";
@@ -54,7 +55,8 @@ export type CommitteeDeps = { db: Db; owner: string; who: Who; signal: AbortSign
 /** Where a build's reads come from, settled before anything is sent: reads kept today, or a live read (to keep) at `at`. */
 type Source = { kind: "kept"; board: CachedBoard } | { kind: "live"; key: BoardKey; at: Date };
 /** `extra`: an event sent after the board (the spellings a resolved company's board was built from). */
-type Run = { scope: CommitteeQuestion; company: ConfirmedCompany; answer: PacAnswer; person: Person; title: string; source: Source; extra?: StreamEvent };
+/** `clients`: a resolved company's lobbying client answer (decision 067); absent for a company set up, which has no question. */
+type Run = { scope: CommitteeQuestion; company: ConfirmedCompany; answer: PacAnswer; person: Person; title: string; source: Source; extra?: StreamEvent; clients?: ClientAnswer };
 /** `confirm` null: the company has no PAC set up, so there is no PAC question (decision 066). */
 type Built = { lines: string; checks: Pick<CheckDeps, "lookup" | "fec" | "backing">; heldBack: number; board: string; confirm: StreamEvent | null };
 
@@ -88,9 +90,11 @@ async function readsFor(run: Run, deps: CommitteeDeps): Promise<CachedBoard | nu
   const { source, company } = run;
   if (source.kind === "kept") return source.board;
   const reads = { ...LIVE, ...deps.reads };
-  const { clientName, clientNames, employerSpellings, candidatePac } = company;
+  const { clientName, clientNames, employerSpellings, candidatePac, clientIds } = company;
   const pacId = candidatePac ? { pacCommitteeId: candidatePac.committeeId } : {}; // no PAC set up: none is read (decision 066)
-  const q: CommitteeMoneyQuery = { committeeCode: run.scope.committeeCode, company: { clientName, clientNames, employerSpellings, ...pacId }, since: boardSince(source.at) };
+  // ponytail: a confirmed client set re-reads the whole money under its own key (FEC too); per-channel kept reads if that costs
+  const ids = clientIds?.length ? { clientIds } : {}; // decision 067: person-confirmed lda.gov client ids
+  const q: CommitteeMoneyQuery = { committeeCode: run.scope.committeeCode, company: { clientName, clientNames, employerSpellings, ...pacId, ...ids }, since: boardSince(source.at) };
   const [money, evidence] = await Promise.all([reads.money(q, deps.signal), candidatePac ? reads.evidence(company) : null]);
   if (candidatePac && !evidence) return null;
   const got: BoardReads = { money, evidence };
@@ -106,7 +110,7 @@ async function build(run: Run, deps: CommitteeDeps): Promise<Built | null> {
     if (!got) return null;
     const { money, evidence } = got;
     const pac = evidence ? { evidence, confirmed: run.answer } : null;
-    const props = committeeBoard({ money, company, pac, plain: plainFor(run.person) });
+    const props = committeeBoard({ money, company, pac, clients: run.clients === undefined ? null : { answer: run.clients }, plain: plainFor(run.person) });
     const board = committeeBoardStatement({ ...props, footer: { ...props.footer, lines: [...props.footer.lines, readLine(got.readAt)] } });
     const answer = run.answer === null ? null : run.answer ? "yes" : "no";
     return {
@@ -261,12 +265,12 @@ async function resolveStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: D
 }
 
 /** A resolved company's board from spellings already checked against the server's own list. */
-async function resolvedBoard(listed: EmployersEvent, spellings: readonly string[], ctx: { id: string; title: string; person: Person; known: readonly string[]; prepaid?: boolean }, deps: CommitteeDeps, at: Date): Promise<AskStart> {
-  const company = resolvedCompany(listed.company, spellings);
+async function resolvedBoard(listed: EmployersEvent, spellings: readonly string[], ctx: { id: string; title: string; person: Person; known: readonly string[]; prepaid?: boolean; clients: ClientAnswer }, deps: CommitteeDeps, at: Date): Promise<AskStart> {
+  const company = resolvedCompany(listed.company, spellings, (ctx.clients ?? []).map((c) => c.id));
   const scope = { committeeCode: listed.committeeCode, companySlug: company.slug };
   const g = await gate(deps, keyOf(scope, at), at, ctx.prepaid ? () => takePrepaid(deps.db, ctx.id) : undefined);
   if (!g.ok) return { status: "ok", investigationId: ctx.id, events: refusal(g, { ...scope, answer: null, companyLabel: listed.company }), record: false };
-  const run: Run = { scope, company, answer: null, person: ctx.person, title: ctx.title, source: g.source, extra: pickedEvent(listed, company.employerSpellings) };
+  const run: Run = { scope, company, answer: null, person: ctx.person, title: ctx.title, source: g.source, extra: pickedEvent(listed, company.employerSpellings), clients: ctx.clients };
   return { status: "ok", investigationId: ctx.id, events: boardStream(run, deps, ctx.id, ctx.known) };
 }
 
@@ -280,7 +284,8 @@ async function pickStep(body: AskBody, r: Resolve, deps: CommitteeDeps, at: Date
   if (id === null || listed === null || listed.found.status !== "found") return plainStart(id, title, NO_LIST);
   const on = new Set(listed.found.spellings.map((s) => s.spelling));
   if (ticked.spellings.some((x) => !on.has(x))) return plainStart(id, title, NOT_LISTED);
-  return resolvedBoard(listed, ticked.spellings, { id, title, person: body.person, known, prepaid: true }, deps, at);
+  const clients = await clientChoice(deps.db, deps.owner, id, r.committeeCode, undefined); // a saved client answer still holds (067)
+  return resolvedBoard(listed, ticked.spellings, { id, title, person: body.person, known, prepaid: true, clients: typeof clients === "string" ? null : clients }, deps, at);
 }
 
 async function firstAnswer(body: AskBody, deps: CommitteeDeps, known: readonly string[], at: Date): Promise<AskStart | null> {
@@ -316,7 +321,9 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   if (member) return { status: "ok", investigationId: id, events: plainAnswer(title, MEMBER) };
   if (start.kind === "needs_resolving") {
     const picked = await pickedEmployers(deps.db, deps.owner, id, code);
-    return picked ? resolvedBoard(picked, picked.confirmed, { id, title, person: body.person, known }, deps, at) : plainStart(id, title, PICK_FIRST);
+    if (!picked) return plainStart(id, title, PICK_FIRST);
+    const clients = await clientChoice(deps.db, deps.owner, id, code, body.clients); // checked before anything is charged or read
+    return typeof clients === "string" ? plainStart(id, title, clients) : resolvedBoard(picked, picked.confirmed, { id, title, person: body.person, known, clients }, deps, at);
   }
   const company = companyOf(deps, start.companySlug);
   if (!company) return { status: "ok", investigationId: id, events: plainAnswer(title, NOT_BOARD) };
