@@ -8,11 +8,15 @@ Team: Tarik Moody · Live demo and video: added at submission
 
 ## What it is
 
-Money in politics is public, but it lives on separate government websites that are hard to search and harder to connect. Second Source connects lobbying filings (lda.gov), bills and sponsors (Congress.gov), committees and members (congress-legislators), and news (Exa, through Monid) on one **map**, with a **side panel** that explains whatever you click.
+Money in politics is public, but it lives on separate government websites that are hard to search and harder to connect. Second Source connects lobbying filings (lda.gov), campaign money filings (FEC), bills and sponsors (Congress.gov), committees and members (congress-legislators), and news (Exa, through Monid) on one **map**, with a **side panel** that explains whatever you click.
 
 There is no chat transcript anywhere in the product. A sentence goes in. A working map and a purpose-built panel come out.
 
 **Try this first:** ask `Who lobbied on the NO FAKES Act (S. 1367)?`, click the bill, then click its sponsor. Or press **New to this? Show me how lobbying works** for a five-screen walkthrough on the same bill.
+
+## The committee board
+
+Ask `Which Senate Banking members appear in Anthropic's money records?` (any Senate committee by its roster name, any company). The server answers it from the filings with **no model call** (`lib/ask/committee-board-run.ts`): each seat on the committee gets three columns, never added together. Employees' gifts and the company PAC's gifts come from FEC filings (OpenFEC); gifts from lobbyists named on the company's lobbying forms come from lda.gov (LD-2 forms and the lobbyists' LD-203 contribution reports). Rows open in alphabetical order, every figure opens the filings behind it, and a source that did not answer says "could not check", never "no records found". The PAC is a near match until a person confirms it, so its column waits for a yes (rule 3). A company that is not set up in `lib/money/companies.ts` goes through a picker first: FEC's employer spellings for that name, which a person ticks, and lda.gov client records with a similar name, which a person confirms by client id. A fresh read takes about 140 s; its reads are kept for the rest of the Eastern day, and the whole app makes at most 10 fresh reads an hour. A refused request is shown the saved example board instead, the third example on the home page, which replays saved records with no call. Decisions 053 to 067 in [`docs/decisions/`](docs/decisions/) explain each choice.
 
 ## Why it should score well
 
