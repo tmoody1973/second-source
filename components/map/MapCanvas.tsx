@@ -27,7 +27,8 @@ export type MapCanvasProps = {
 
 /** `ranked`: a bill question's ranked map (decision 039), which opens on its top-left corner, the top of the ranking. */
 /** `cover`: px of the map's area a phone's sheet hides (0 on desktop); `below`: px of the map's area under the canvas (legend row). */
-type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean>; ranked?: boolean; cover?: number; below?: () => number };
+/** `movedRef`: true once the person pans or zooms after the chosen box was brought into view (the map is theirs from then on). */
+type FitProps = { ids: readonly string[]; focusId?: string | null; streaming: boolean; pannedMidStreamRef: RefObject<boolean>; ranked?: boolean; cover?: number; below?: () => number; movedRef?: RefObject<boolean> };
 
 /** How far a phone's settled sheet reaches up over the canvas itself, in px. */
 const overOf = (cover: number, below?: () => number) => Math.max(0, cover - (below?.() ?? 0));
@@ -39,20 +40,25 @@ const padFor = (over: number) => (over === 0 ? FIT_PADDING : { ...FIT_PADDING, b
  * The whole map is fitted while it stays readable; past that, the tapped box and its new branch, and the rest is a pan away.
  * A pan made while the batch streamed in is kept. The chosen box is brought into view at the current zoom when it changes.
  */
-function Fit({ ids, focusId, streaming, pannedMidStreamRef, ranked = false, cover = 0, below }: FitProps) {
+function Fit({ ids, focusId, streaming, pannedMidStreamRef, ranked = false, cover = 0, below, movedRef }: FitProps) {
   const { fitView, getZoom, getNodesBounds, setViewport } = useReactFlow();
   const width = useViewportStore((s) => s.width);
   const height = useViewportStore((s) => s.height);
   const fitted = useRef<ReadonlySet<string>>(new Set());
-  const focused = useRef<string | null>(null); // brought into view once per choice; a sheet moving later does not move the map
+  // Brought into view once per choice, and again when a phone's sheet settles at another height over it, until the person moves
+  // the map themselves. Desktop has no sheet (cover stays 0), so there it is once per choice, as before.
+  const focused = useRef<{ id: string | null; cover: number }>({ id: null, cover: 0 });
   useEffect(() => {
-    if (focused.current === focusId) return;
-    focused.current = focusId ?? null;
+    const was = focused.current;
+    const id = focusId ?? null;
+    if (was.id === id && (was.cover === cover || movedRef?.current)) return;
+    focused.current = { id, cover };
     if (!focusId) return;
+    if (movedRef) movedRef.current = false;
     const zoom = getZoom();
     // A phone's sheet rises to half in the same render as the choice, so the box lands in the part of the map still in view.
     void fitView({ nodes: [{ id: focusId }], padding: padFor(overOf(cover, below)), duration: 0, minZoom: zoom, maxZoom: zoom });
-  }, [fitView, getZoom, focusId, cover, below]);
+  }, [fitView, getZoom, focusId, cover, below, movedRef]);
   useEffect(() => {
     if (streaming) pannedMidStreamRef.current = false; // a batch starts
   }, [streaming, pannedMidStreamRef]);
@@ -130,7 +136,9 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
   // Fit frames every map, a saved one included (T30a). React Flow's own fitView centred a map too big for the screen, so its
   // subject, the top-left box, sat above the canvas; it also ran again whenever `streaming` turned false.
   // React Flow passes the source event only for a person's pan or zoom; a fitView passes null.
+  const movedRef = useRef(false); // a person's pan or zoom since the chosen box was brought into view (Fit)
   const onMoveStart = useCallback<OnMoveStart>((event) => {
+    if (event) movedRef.current = true;
     if (event && streaming) pannedMidStreamRef.current = true;
   }, [streaming]);
 
@@ -256,7 +264,7 @@ export function MapCanvasView({ nodes: typed, links: drawn, focusNodeId }: MapCa
           elementsSelectable={false}
           minZoom={0.2}
         >
-          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} ranked={isRankedMap(typed)} cover={sheet?.cover} below={below} />
+          <Fit ids={ids} focusId={selectedNodeId ?? focusNodeId} streaming={streaming} pannedMidStreamRef={pannedMidStreamRef} ranked={isRankedMap(typed)} cover={sheet?.cover} below={below} movedRef={movedRef} />
         </ReactFlow>
       </div>
       <p aria-live="polite" data-similar-announce className="sr-only">{hiddenSaid}</p>

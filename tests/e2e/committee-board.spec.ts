@@ -23,7 +23,11 @@ async function openBoard(page: Page, phone = false) {
   if (phone) {
     const handle = page.getByRole("button", { name: /^Side panel/ });
     await expect(page.getByTestId("bottom-sheet")).toBeVisible({ timeout: 15_000 });
-    while ((await page.getByTestId("bottom-sheet").getAttribute("data-snap")) !== "full") await handle.click();
+    // peek, half, full: two presses; a third would cycle back to peek, so more than three means the sheet is not cycling
+    for (let presses = 0; (await page.getByTestId("bottom-sheet").getAttribute("data-snap")) !== "full"; presses++) {
+      if (presses === 3) throw new Error("the side panel sheet did not reach full after 3 presses of its handle");
+      await handle.click();
+    }
   }
   const board = page.getByRole("region", { name: /^Committee board:/ });
   await expect(board.getByRole("table")).toBeVisible({ timeout: 15_000 });

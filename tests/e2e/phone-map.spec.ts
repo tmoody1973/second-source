@@ -34,7 +34,6 @@ const handle = (page: Page) => page.getByRole("button", { name: /^Side panel/ })
 const settled = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
 const rect = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width }; });
 const viewport = (page: Page) => page.locator(".react-flow__viewport").evaluate((el) => getComputedStyle(el).transform);
-const pageStill = (page: Page) => page.evaluate(() => ({ window: window.scrollY, doc: document.scrollingElement?.scrollTop ?? 0, main: document.querySelector("main")?.scrollTop ?? 0 }));
 
 /** A one-finger drag from (x, y) by (dx, dy), as trusted touches; `hold` ms of stillness before lifting (no flick). */
 async function drag(page: Page, x: number, y: number, dx: number, dy: number, hold = 150) {
@@ -120,6 +119,43 @@ test.describe("390 by 844, touch", () => {
     await page.screenshot({ path: `${SHOTS}/390-after-tap.png` });
   });
 
+  test("when the sheet grows over a chosen box, the map moves it back into view, unless the person has moved the map", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 1400 }); // tall: half is a true half here, not capped by the map's top strip
+    await billMap(page);
+    const flow0 = await rect(page, ".react-flow");
+    const peek0 = await rect(page, '[data-testid="bottom-sheet"]');
+    const id = await boxes(page).evaluateAll((els, lim) => els.map((el) => ({ id: el.getAttribute("data-id") ?? "", r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.top >= lim.top && r.bottom <= lim.bottom && r.left >= 0 && r.right <= window.innerWidth)
+      .sort((a, b) => b.r.top - a.r.top)[0]?.id ?? null, { top: flow0.top, bottom: peek0.top });
+    expect(id).not.toBeNull();
+    const box = page.locator(`.react-flow__node[data-id="${id}"]`);
+    const b = (await box.boundingBox())!;
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await expect(sheet(page)).toHaveAttribute("data-snap", "half");
+    await settled(page);
+    // Shorter screen: the half sheet now starts about 150 px higher, over where the box was fitted.
+    const tall = await rect(page, '[data-testid="bottom-sheet"]');
+    await page.setViewportSize({ width: 390, height: 1100 });
+    await expect.poll(async () => (await rect(page, '[data-testid="bottom-sheet"]')).top).toBeLessThan(tall.top - 100);
+    await settled(page);
+    await expect.poll(async () => (await box.boundingBox())!.y + b.height <= (await rect(page, '[data-testid="bottom-sheet"]')).top + 1).toBe(true);
+    // After a pan by hand the map is the person's: the sheet changing size again does not move it.
+    const at = await rect(page, '[data-testid="bottom-sheet"]');
+    const flow = await rect(page, ".react-flow");
+    const empty = await page.evaluate(({ top, bottom }) => {
+      for (let y = top + 10; y < bottom - 10; y += 12)
+        for (let x = 20; x < window.innerWidth - 20; x += 12) if (document.elementFromPoint(x, y)?.classList.contains("react-flow__pane")) return { x, y };
+      return null;
+    }, { top: flow.top, bottom: at.top });
+    expect(empty).not.toBeNull();
+    await drag(page, empty!.x, empty!.y, -40, 0);
+    const panned = await viewport(page);
+    await page.setViewportSize({ width: 390, height: 1300 });
+    await settled(page);
+    await page.waitForTimeout(300);
+    expect(await viewport(page)).toBe(panned);
+  });
+
   test("dragging the handle moves the sheet; dragging the map pans it and leaves the sheet; the sheet body scrolls, the page does not", async ({ page }) => {
     await billMap(page);
     const h = (await handle(page).boundingBox())!;
@@ -144,20 +180,21 @@ test.describe("390 by 844, touch", () => {
     await expect(sheet(page)).toHaveAttribute("data-snap", "half");
     expect((await rect(page, '[data-testid="bottom-sheet"]')).top).toBe(at.top);
 
-    // Full, then a finger scroll inside the panel: the panel moves, the page and its frame never do.
+    // Full, then a finger scroll inside the panel: the panel scrolls; the sheet and the map under it stay where they are.
+    // (Overscroll containment, the scroll not chaining past the panel's end, cannot be seen here: the page and <main> cannot scroll
+    // at all, so nothing would move without it either. Only the class check in tests/unit/workspace/bottom-sheet.test.tsx covers it.)
     await handle(page).click();
     await expect(sheet(page)).toHaveAttribute("data-snap", "full");
     await settled(page);
     const scroller = page.getByTestId("panel-scroll");
     expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    const [map, top] = [await viewport(page), (await rect(page, '[data-testid="bottom-sheet"]')).top];
     const s = (await scroller.boundingBox())!;
     await drag(page, s.x + s.width / 2, s.y + s.height * 0.7, 0, -300, 0);
     await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-    // and past its end: the scroll does not chain into the page
-    await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
-    await drag(page, s.x + s.width / 2, s.y + s.height * 0.7, 0, -300, 0);
-    expect(await pageStill(page)).toEqual({ window: 0, doc: 0, main: 0 });
     await expect(sheet(page)).toHaveAttribute("data-snap", "full");
+    expect((await rect(page, '[data-testid="bottom-sheet"]')).top).toBe(top);
+    expect(await viewport(page)).toBe(map);
   });
 
   test("reduced motion: the sheet snaps without a transition", async ({ page }) => {
