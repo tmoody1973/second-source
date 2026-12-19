@@ -10,7 +10,8 @@ const DIR = OUT + 'mdl-replies/';
 mkdirSync(DIR, { recursive: true });
 const RUN = Number(process.argv[2] ?? 1);
 const EFFORT = process.env.EFFORT; // optional reasoning_effort, e.g. low; results go to separate files
-const MODELS = ['anthropic/claude-sonnet-5.5', 'openai/gpt-6-luna-fast', 'google/gemini-3.8-flash'];
+const TAG = process.env.TAG; // optional: added to result file and reply names so a re-run on other models overwrites nothing
+const MODELS = process.env.MODELS?.split(',').map((m) => m.trim()).filter(Boolean) ?? ['anthropic/claude-sonnet-5.5', 'openai/gpt-6-luna-fast', 'google/gemini-3.8-flash']; // MODELS=a,b,c overrides
 const prices = Object.fromEntries(JSON.parse(readFileSync(OUT + 'mdl-gateway-models.json', 'utf8')).data.filter((m) => MODELS.includes(m.id)).map((m) => [m.id, m.pricing]));
 
 export const records = `Records (the record cache for this investigation, JSON; filing_uuid is each record's ID):\n${JSON.stringify(cache)}`;
@@ -91,7 +92,7 @@ export function pickDeeperNode(program) {
 }
 
 async function runModel(model) {
-  const slug = model.replace('/', '_') + (EFFORT ? `_effort-${EFFORT}` : '');
+  const slug = model.replace('/', '_') + (EFFORT ? `_effort-${EFFORT}` : '') + (TAG ? `_${TAG}` : '');
   const sys = promptFor(false), sysEdit = promptFor(true);
   const out = [];
   const save = (req, r, extra = {}) => {
@@ -130,7 +131,7 @@ async function runModel(model) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
 const results = (await Promise.all(MODELS.map(runModel))).flat();
-const file = OUT + (EFFORT ? `mdl-results-effort-${EFFORT}.json` : 'mdl-results.json');
+const file = OUT + (EFFORT ? `mdl-results-effort-${EFFORT}${TAG ? `-${TAG}` : ''}.json` : `mdl-results${TAG ? `-${TAG}` : ''}.json`);
 const prior = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).filter((r) => r.run !== RUN) : [];
 writeFileSync(file, redact(JSON.stringify([...prior, ...results], null, 2)));
 for (const r of results) console.log(r.model.padEnd(28), r.req.padEnd(13), r.error ?? `valid=${r.valid} ttft=${r.firstTokenS} stmt1=${r.firstStatementS} total=${r.totalS} tok=${r.usage?.prompt_tokens}/${r.usage?.completion_tokens} $${r.costUsdFromListPrice?.toFixed(4)} unknownIds=${r.unknownRecordIds?.length} links=${r.links} noRec=${r.noRecords}`);
