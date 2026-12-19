@@ -99,6 +99,13 @@
       "when": 1797609302079,
       "tag": "0013_bill_embeddings",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797655609902,
+      "tag": "0014_committee_board_cache",
+      "breakpoints": true
     }
   ]
 }

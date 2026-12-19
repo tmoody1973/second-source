@@ -253,6 +253,23 @@ export const shares = pgTable(
   (t) => [index("shares_investigation_idx").on(t.investigationId)],
 );
 
+/**
+ * A committee board's two reads (the money and the PAC evidence), kept for one committee, company and Eastern day (decision 064)
+ * so a box press or a PAC answer reads no source again. Never keyed by the PAC answer: the money is always read with the
+ * company's candidate PAC. A read with any part that could not be checked is never stored (lib/money/cache.ts).
+ */
+export const committeeBoardCache = pgTable(
+  "committee_board_cache",
+  {
+    committeeCode: text("committee_code").notNull(),
+    companySlug: text("company_slug").notNull(),
+    day: date("day").notNull(),
+    payload: jsonb("payload").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.committeeCode, t.companySlug, t.day] })],
+);
+
 // Records
 
 export const sourceRecords = pgTable(

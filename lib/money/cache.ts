@@ -1,0 +1,68 @@
+// The committee board cache (decision 064): a board's two reads, the money (committeeMoney) and the PAC evidence (pacEvidence),
+// kept per committee, company and Eastern day, so a box press or a PAC answer the same day reads no source again. The key never
+// holds the PAC answer: the money is always read with the company's candidate PAC (decision 063). A read with any part that
+// could not be checked is not stored, so the next build reads again instead of showing a passing failure all day (rule 5).
+// A page-capped read is stored with its partial marks, so the board still says partial. Server-only.
+import { and, eq } from "drizzle-orm";
+import type { Db } from "@/lib/db/client";
+import { committeeBoardCache } from "@/lib/db/schema";
+import type { CommitteeMoney } from "./committee-money";
+import type { PacEvidence } from "./pac-evidence";
+
+/** `day`: the Eastern calendar day the reads were made on (YYYY-MM-DD). */
+export type BoardKey = { committeeCode: string; companySlug: string; day: string };
+export type BoardReads = { money: CommitteeMoney; evidence: PacEvidence };
+/** `readAt`: when the sources were read (ISO), so the board can say so and never pass an earlier read off as just now. */
+export type CachedBoard = BoardReads & { readAt: string };
+
+/** Reasons a seat is unchecked that are facts of the roster snapshot, not a source that failed: reading again changes nothing. */
+const ROSTER_GAPS: ReadonlySet<string> = new Set(["not_in_legislators", "no_candidate_id"]);
+
+/** True when any part of the reads is a source that did not answer: a could-not-check channel or side, an unread lobbyist's
+ *  report, or the PAC cross-check that could not be read (null). Walks the whole payload so no channel can be missed. */
+export function readFailed(x: unknown): boolean {
+  if (Array.isArray(x)) return x.some(readFailed);
+  if (x === null || typeof x !== "object") return false;
+  const o = x as Record<string, unknown>;
+  if (o.status === "could_not_check" && !ROSTER_GAPS.has(String(o.reason))) return true;
+  if (Array.isArray(o.unreadLobbyists) && o.unreadLobbyists.length > 0) return true;
+  if ("receivedSideTotal" in o && o.receivedSideTotal === null) return true;
+  return Object.values(o).some(readFailed);
+}
+
+const isObject = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === "object" && !Array.isArray(x);
+
+/** A minimal structural check (no schema exists for these types): the shape the board reads first, under this very key. */
+function boardReadsOf(payload: unknown, key: BoardKey): BoardReads | null {
+  if (!isObject(payload) || !isObject(payload.money) || !isObject(payload.evidence)) return null;
+  const { money, evidence } = payload;
+  if (!isObject(money.committee) || money.committee.code !== key.committeeCode || !Array.isArray(money.members) || !isObject(money.company)) return null;
+  if (!isObject(evidence.committee) || typeof evidence.committee.id !== "string" || typeof evidence.grade !== "string") return null;
+  return { money: money as unknown as CommitteeMoney, evidence: evidence as unknown as PacEvidence };
+}
+
+const where = (key: BoardKey) =>
+  and(eq(committeeBoardCache.committeeCode, key.committeeCode), eq(committeeBoardCache.companySlug, key.companySlug), eq(committeeBoardCache.day, key.day));
+
+/** The reads kept under this key, or null: none kept, or a row that is not a board's reads (treated as a miss, replaced on put). */
+export async function getCachedBoard(db: Db, key: BoardKey): Promise<CachedBoard | null> {
+  const [row] = await db.select().from(committeeBoardCache).where(where(key)).limit(1);
+  if (!row) return null;
+  const reads = boardReadsOf(row.payload, key);
+  if (!reads) {
+    console.warn("committee board cache: a stored row is not a board's reads; reading again");
+    return null;
+  }
+  return { ...reads, readAt: row.createdAt.toISOString() };
+}
+
+/** Keeps the reads under this key (replacing any row there), unless part of them could not be checked. Returns whether kept. */
+export async function putCachedBoard(db: Db, key: BoardKey, reads: BoardReads, readAt: Date): Promise<boolean> {
+  if (readFailed(reads)) return false;
+  const row = { committeeCode: key.committeeCode, companySlug: key.companySlug, day: key.day, payload: { money: reads.money, evidence: reads.evidence }, createdAt: readAt };
+  await db.insert(committeeBoardCache).values(row).onConflictDoUpdate({
+    target: [committeeBoardCache.committeeCode, committeeBoardCache.companySlug, committeeBoardCache.day],
+    set: { payload: row.payload, createdAt: readAt },
+  });
+  return true;
+}
