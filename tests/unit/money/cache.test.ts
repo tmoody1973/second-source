@@ -74,6 +74,23 @@ describe("getCachedBoard and putCachedBoard", { timeout: 60_000 }, () => {
     expect(await getCachedBoard(db, KEY)).toEqual({ ...r, readAt: AT.toISOString() });
   });
 
+  // Final review Minor: rows were never pruned. A put deletes every row from an earlier Eastern day (no read uses one: every key
+  // holds its day), boards, spellings and tokens alike; today's rows, and a later day's, are never touched.
+  it("a put prunes rows from days before its own, never its own day's or a later day's", async () => {
+    const r = await reads();
+    const old = { payload: { v: BOARD_CACHE_VERSION }, createdAt: AT };
+    await db.insert(committeeBoardCache).values([
+      { ...KEY, day: "2026-12-17", ...old },
+      { committeeCode: "SSFI", companySlug: "openai", day: "2026-11-02", ...old },
+      { committeeCode: "~employers", companySlug: "openai", day: "2026-12-17", ...old },
+      { committeeCode: "SSFI", companySlug: "openai", day: "2026-12-18", ...old },
+      { committeeCode: "SSFI", companySlug: "openai", day: "2026-12-19", ...old },
+    ]);
+    expect(await putCachedBoard(db, KEY, r, AT)).toBe(true);
+    const left = (await db.select().from(committeeBoardCache)).map((x) => `${x.committeeCode}/${x.companySlug}/${x.day}`).sort();
+    expect(left).toEqual(["SSBK/anthropic/2026-12-18", "SSFI/openai/2026-12-18", "SSFI/openai/2026-12-19"]);
+  });
+
   it("a newer put replaces the row and its read time", async () => {
     const r = await reads();
     await putCachedBoard(db, KEY, r, AT);

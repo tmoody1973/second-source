@@ -5,7 +5,7 @@
 // A page-capped read is stored with its partial marks, so the board still says partial. The same table also keeps, under committee
 // codes no committee has (`~employers`, `~prepaid`), a resolved company's spellings for the day and its one-build token
 // (decision 066): no migration. Server-only.
-import { and, eq } from "drizzle-orm";
+import { and, eq, lt } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { committeeBoardCache } from "@/lib/db/schema";
 import type { CommitteeMoney } from "./committee-money";
@@ -73,6 +73,9 @@ export async function putCachedBoard(db: Db, key: BoardKey, reads: BoardReads, r
     target: [committeeBoardCache.committeeCode, committeeBoardCache.companySlug, committeeBoardCache.day],
     set: { payload: row.payload, createdAt: readAt },
   });
+  // Best effort (final review Minor): no read uses a row from an earlier day, since every key holds its own day. Only days strictly
+  // before this put's day go; today's rows and a later day's (another instance's clock past midnight) are never touched.
+  await db.delete(committeeBoardCache).where(lt(committeeBoardCache.day, key.day)).catch((e: unknown) => console.error(`committee board: pruning old cache rows failed (${e instanceof Error ? e.constructor.name : typeof e})`));
   return true;
 }
 
