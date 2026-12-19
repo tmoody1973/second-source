@@ -63,6 +63,30 @@ describe("BottomSheet", () => {
     expect(s.onSnap).toHaveBeenLastCalledWith("full");
   });
 
+  it("a drag is not also a press, but the keyboard still works after one (a touch drag is followed by no click)", () => {
+    const s = sheet("peek");
+    const row = s.handle.parentElement!;
+    fireEvent.pointerDown(row, { pointerId: 1, button: 0, clientY: 800 });
+    fireEvent.pointerMove(row, { pointerId: 1, clientY: 700 });
+    fireEvent.pointerUp(row, { pointerId: 1, clientY: 700 });
+    expect(s.onSnap).toHaveBeenCalledTimes(1); // the release settled it
+    fireEvent.click(s.handle, { detail: 1 }); // a mouse's click after its drag
+    expect(s.onSnap).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(row, { pointerId: 2, button: 0, clientY: 800 });
+    fireEvent.pointerUp(row, { pointerId: 2, clientY: 800 });
+    fireEvent.pointerMove(row, { pointerId: 3, clientY: 700 }); // a stray move with no press: nothing
+    expect(s.onSnap).toHaveBeenCalledTimes(1);
+    cleanup();
+    const t = sheet("peek");
+    const trow = t.handle.parentElement!;
+    fireEvent.pointerDown(trow, { pointerId: 4, button: 0, clientY: 800 });
+    fireEvent.pointerMove(trow, { pointerId: 4, clientY: 700 });
+    fireEvent.pointerUp(trow, { pointerId: 4, clientY: 700 });
+    fireEvent.click(t.handle, { detail: 0 }); // Enter or Space: a click with detail 0
+    expect(t.onSnap).toHaveBeenLastCalledWith("half");
+    expect(t.onSnap).toHaveBeenCalledTimes(2);
+  });
+
   it("Escape steps down from full to half and from half to peek; at peek it is left alone", () => {
     let s = sheet("full");
     fireEvent.keyDown(screen.getByText("Inside the panel"), { key: "Escape" });

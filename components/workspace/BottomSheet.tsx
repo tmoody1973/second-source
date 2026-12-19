@@ -3,7 +3,7 @@
 // Only the handle row drags (pointer events, captured once the finger has moved), so a drag on the map pans the map and a drag in
 // the panel scrolls the panel. The handle is a real button: a press, Enter or Space cycles the snaps; Escape steps down. Nothing
 // traps focus. At peek the body is clipped off the screen and inert, so Tab never lands on a control nobody can see.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import {
   DRAG_SLOP_PX, FLICK_STALE_MS, lowerSnap, MAP_KEEP_PX, nextSnap, settle, SHEET_PEEK_CSS, SNAP_EASE, SNAP_MS, snapHeights,
   type Snap, type SnapHeights,
@@ -35,7 +35,7 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
   const probeRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
   const gesture = useRef<Gesture | null>(null);
-  const dragged = useRef(false); // a drag just ended: the click that may follow it is not a press
+  const dragged = useRef(false); // a drag just ended: a pointer's click that may follow it is not a press
   const [heights, setHeights] = useState<SnapHeights>(NONE);
   const [dy, setDy] = useState<number | null>(null); // the finger's travel while dragging, down positive
 
@@ -82,8 +82,14 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
     if (!g || g.id !== e.pointerId) return;
     const travel = e.clientY - g.y0;
     if (!g.moved && Math.abs(travel) < DRAG_SLOP_PX) return; // still a tap
-    // Captured only once it is a drag: a tap keeps its click on the button.
-    if (!g.moved && typeof e.currentTarget.setPointerCapture === "function") e.currentTarget.setPointerCapture(e.pointerId);
+    // Captured only once it is a drag: a tap keeps its click on the button. It throws if the pointer has already gone.
+    if (!g.moved) {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // the drag still works without capture while the finger stays on the row
+      }
+    }
     const dt = e.timeStamp - g.t;
     const v = dt > 0 ? 0.8 * ((e.clientY - g.y) / dt) + 0.2 * g.v : g.v;
     gesture.current = { ...g, y: e.clientY, t: e.timeStamp, v, moved: true };
@@ -101,11 +107,11 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
     onSnap(settle(e.clientY - g.y0, v, snap, heights, landscape));
   };
 
-  const onPress = () => {
-    if (dragged.current) {
-      dragged.current = false;
-      return;
-    }
+  // A touch drag is followed by no click at all, so the flag can outlive it: Enter and Space (a click with detail 0) always count.
+  const onPress = (e: MouseEvent<HTMLButtonElement>) => {
+    const afterDrag = dragged.current;
+    dragged.current = false;
+    if (afterDrag && e.detail !== 0) return;
     onSnap(nextSnap(snap, landscape));
   };
 
