@@ -68,6 +68,25 @@ describe("PhoneMenu", () => {
     expect(document.activeElement).toBe(button());
   });
 
+  it("Escape on the Menu button itself (after Shift+Tab out of the panel) closes it and keeps focus on the button", () => {
+    menu();
+    fireEvent.click(button());
+    button().focus();
+    const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    act(() => void button().dispatchEvent(esc));
+    expect(esc.defaultPrevented).toBe(true);
+    expect(panel().hidden).toBe(true);
+    expect(document.activeElement).toBe(button());
+  });
+
+  it("Escape on the closed Menu button is left for others (a lit figure on the map)", () => {
+    menu();
+    button().focus();
+    const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    act(() => void button().dispatchEvent(esc));
+    expect(esc.defaultPrevented).toBe(false);
+  });
+
   it("closes on a tap outside and gives focus back to the Menu button; a tap inside leaves it open", () => {
     menu();
     fireEvent.click(button());

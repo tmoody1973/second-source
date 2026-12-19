@@ -23,8 +23,10 @@ export function TopBar(props: TopBarProps) {
 function WideTopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen = false, onCode, codeFor, share, saved }: TopBarProps) {
   return (
     // Below md the bar wraps onto more lines (final review a11y, Task 6 L64): at 390 px Share sat over the ask box's Submit.
-    <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-2 md:h-16 md:flex-nowrap md:py-0">
-      <h1 className="m-0 shrink-0 text-[22px] leading-none font-normal">Second Source</h1>
+    // Below md this bar is only what the server sends a phone before the page wakes up (phone plan Task 3, fix round 1): the
+    // right-hand controls wait for the phone bar's Menu, and the wordmark row is 44 px tall, so the swap does not move the page.
+    <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-2 md:h-16 md:flex-nowrap md:py-0 max-md:py-1.5">
+      <h1 className="m-0 shrink-0 text-[22px] leading-none font-normal max-md:flex max-md:min-h-11 max-md:items-center">Second Source</h1>
       {saved ? (
         <div className="flex min-w-0 flex-1 items-center gap-4 max-md:basis-full">
           <p className="m-0 min-w-0 truncate text-[15px] text-bone" title={saved.question}>{saved.question}</p>
@@ -33,7 +35,7 @@ function WideTopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen = 
       ) : (
         <AskBox key={initialQuestion} initial={initialQuestion} compact label="Ask a question, or enter a bill, name or company" placeholder="Try: Who lobbied on the NO FAKES Act (S. 1367)?" onSubmit={onAsk} />
       )}
-      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-4 md:shrink-0 md:flex-nowrap">
+      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-4 md:shrink-0 md:flex-nowrap max-md:hidden">
         {share}
         {onCode ? (
           <button
@@ -66,8 +68,7 @@ function PhoneTopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen =
     <header className="relative flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule bg-panel py-1.5 pr-[max(1.5rem,env(safe-area-inset-right))] pl-[max(1.5rem,env(safe-area-inset-left))]">
       <h1 className="m-0 shrink-0 text-[22px] leading-none font-normal">Second Source</h1>
       {/* Before the ask box in the page, so Tab meets it where the eye does on an upright phone; sideways it moves to the end. */}
-      <div className="ml-auto md:order-last">
-        <PhoneMenu>
+      <PhoneMenu className="ml-auto md:order-last">
           {(close) => (
             <>
               {share ? <div className="w-full">{share}</div> : null}
@@ -89,8 +90,7 @@ function PhoneTopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen =
               <Link href="/about" className={MENU_LINK}>About</Link>
             </>
           )}
-        </PhoneMenu>
-      </div>
+      </PhoneMenu>
       <div className="flex min-w-0 flex-1 max-md:basis-full">
         {saved ? (
           <div className={SAVED_LINE}>

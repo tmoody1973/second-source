@@ -12,11 +12,15 @@ const STREAM = readFileSync("tests/fixtures/streams/bill-map-s1367.ndjson", "utf
 const ID = "d86209bc-1932-4f94-84a1-5f3e3d9d708e";
 const NDJSON = "application/x-ndjson; charset=utf-8";
 const DONE = '{"type":"done","timings":{"firstStatementsMs":null,"totalMs":1}}\n';
+// Test-only edits of the recorded stream, to put a rule-5 gap notice on the status line (fix round 1). No app data changes.
+const LINE_GAP = STREAM.replace('{"type":"done"', '{"type":"link_dropped","from":"client:155665","to":"bill:s1367-119","recordRef":"r1","reason":"record_not_on_file"}\n{"type":"done"');
+const PARTIAL = STREAM.replace('{"type":"ranked",', '{"type":"ranked","partial":true,');
+const GAP_TEXT = "1 line not drawn: no matching filing";
 
-async function billMap(page: Page) {
+async function billMap(page: Page, stream = STREAM) {
   await page.route("**/api/ask", (r) => {
     const first = (r.request().postDataJSON() as { kind?: string }).kind === "first_answer";
-    return r.fulfill({ status: 200, contentType: NDJSON, headers: first ? { "x-investigation-id": ID } : {}, body: first ? STREAM : DONE });
+    return r.fulfill({ status: 200, contentType: NDJSON, headers: first ? { "x-investigation-id": ID } : {}, body: first ? stream : DONE });
   });
   await page.route("**/api/tap", (r) => r.fulfill({ status: 200, contentType: NDJSON, body: DONE }));
   await page.route(`**/api/investigations/${ID}`, (r) => r.fulfill({ json: { question: "Who lobbied on S. 1367?", segments: [] } }));
@@ -170,6 +174,55 @@ test.describe("390 by 844, touch", () => {
     await expect(header.getByRole("combobox", { name: "Viewing as" })).toHaveCount(0);
   });
 });
+
+// Fix round 1: the server sends the wide bar; below 768 px its right-hand controls are hidden by CSS and the wordmark row is 44 px
+// tall, so the bar does not jump when the phone bar (with its Menu button) replaces it after the page loads.
+test("390 by 844 without JavaScript: the wide bar's right-hand controls are hidden, and the bar is within 4 px of the phone bar", async ({ browser, page }) => {
+  const options = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+  const off = await browser.newContext({ ...options, javaScriptEnabled: false });
+  const raw = await off.newPage();
+  await raw.goto("/");
+  await expect(raw.getByRole("textbox", { name: /Ask a question/ })).toBeVisible();
+  await expect(raw.locator('header a[href="/about"]')).toBeHidden();
+  await expect(raw.getByRole("combobox", { name: "Viewing as" })).toBeHidden();
+  await expect(raw.getByRole("button", { name: "Show the code" })).toBeHidden();
+  const before = await box(raw, "header");
+  await raw.screenshot({ path: `${SHOTS}/task3-fix-390-nojs.png` });
+  await off.close();
+  await page.setViewportSize(options.viewport);
+  await page.goto("/");
+  await expect(menuButton(page)).toBeVisible();
+  const after = await box(page, "header");
+  test.info().annotations.push({ type: "bar height without and with JavaScript", description: `${before.height} px, ${after.height} px` });
+  expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(4);
+});
+
+// Fix round 1 (rule 5): a gap notice stays beside the count while the method text is folded. Heights are reported, not asserted:
+// the room a notice takes is the notice's, and it must show.
+for (const [w, h] of [[390, 844], [844, 390]] as const) {
+  test.describe(`${w} by ${h}, touch, a gap notice on the map`, () => {
+    test.use({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const name = w === 390 ? "390" : "844x390";
+
+    test("a line not drawn stays in view beside the count", async ({ page }) => {
+      await billMap(page, LINE_GAP);
+      await expect(page.getByText(GAP_TEXT)).toBeVisible();
+      await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
+      test.info().annotations.push({ type: `map height at ${w} by ${h}, a line not drawn`, description: `${Math.round(await mapHeight(page))} px` });
+      expect(await sideways(page)).toBe(false);
+      await page.screenshot({ path: `${SHOTS}/task3-fix-${name}-gap.png` });
+    });
+
+    test("a ranking lda.gov answered only in part stays in view beside the count", async ({ page }) => {
+      await billMap(page, PARTIAL);
+      await expect(page.getByText(/lda\.gov was busy/)).toBeVisible();
+      await expect(page.getByText("Drawn from the records alone, without the model")).toBeHidden();
+      test.info().annotations.push({ type: `map height at ${w} by ${h}, a partial ranking`, description: `${Math.round(await mapHeight(page))} px` });
+      expect(await sideways(page)).toBe(false);
+      await page.screenshot({ path: `${SHOTS}/task3-fix-${name}-partial.png` });
+    });
+  });
+}
 
 test.describe("844 by 390, touch (a phone held sideways)", () => {
   test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });

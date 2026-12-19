@@ -7,7 +7,8 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, ty
 const FOCUSABLE = "button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 /** `children` gets `close` for an item that hands the screen back once pressed (Show the code). */
-export function PhoneMenu({ children }: { children: (close: () => void) => ReactNode }) {
+/** `className`: the wrapper's place in the bar. Escape anywhere in it (the button too, after a Shift+Tab out of the panel) closes. */
+export function PhoneMenu({ className, children }: { className?: string; children: (close: () => void) => ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -40,13 +41,13 @@ export function PhoneMenu({ children }: { children: (close: () => void) => React
   }, [open]);
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (!open || e.key !== "Escape" || e.defaultPrevented) return; // closed: the Escape is someone else's
     e.preventDefault(); // one Escape, one effect: a highlighted figure on the map stays lit
     close();
   };
 
   return (
-    <>
+    <div className={className} onKeyDown={onKeyDown}>
       <button
         ref={buttonRef}
         type="button"
@@ -62,11 +63,10 @@ export function PhoneMenu({ children }: { children: (close: () => void) => React
         ref={panelRef}
         id={id}
         hidden={!open}
-        onKeyDown={onKeyDown}
         className="absolute top-full right-[max(1rem,env(safe-area-inset-right))] left-[max(1rem,env(safe-area-inset-left))] z-50 mt-2 flex max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] flex-col items-start gap-4 overflow-y-auto overscroll-contain border-2 border-bone bg-panel p-4"
       >
         {children(close)}
       </div>
-    </>
+    </div>
   );
 }
