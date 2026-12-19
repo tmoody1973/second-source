@@ -39,6 +39,7 @@ import { plainFor } from "@/lib/openui/persons-core";
 import { ModelPaused } from "@/lib/model/paused";
 import { onWait, type WaitListener } from "@/lib/sources/http";
 import { committeeAsk, type CommitteeReads, type FallbackBoard } from "./committee-board-run";
+import { billMapAsk } from "./bill-map-run";
 import type { ConfirmedCompany } from "@/lib/money/companies";
 
 /** `session` answers a first answer (the eve agent); `panelSession` a panel, from the node's records (decision 020). */
@@ -65,12 +66,12 @@ export type AskStart =
   /** `record: false`: a refusal (decision 065), never saved in the investigation's log, so repeating one cannot grow it. */
   | { status: "ok"; investigationId: string | null; events: AsyncGenerator<StreamEvent>; record?: false };
 
-type Clock = { t0: number; firstStatementsMs: number | null };
-const since = (c: Clock): number => Math.round(performance.now() - c.t0);
+export type Clock = { t0: number; firstStatementsMs: number | null };
+export const since = (c: Clock): number => Math.round(performance.now() - c.t0);
 /** `read`: what the searches returned (activity), for the coverage line. `scrub`: a first answer's prose counts go (prose-counts.ts). */
 /** `ranked`: a bill question's ranked client records (lib/bill/rank.ts), from the agent's bill search or the records map. */
 type Ranked = { ids: ReadonlySet<string>; clients: number; records?: readonly MapRecord[]; bill?: { label: string; title: string | null } };
-type Tally = { read: Read; ranked?: Ranked; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
+export type Tally = { read: Read; ranked?: Ranked; scrub?: (statement: string) => string | null; investigationId?: string; only?: ReadonlySet<string>; figures?: ReadonlyMap<string, string>; card?: CardStream; modelPanel?: true; pins?: ReadonlyMap<string, string>; hunted: Map<string, readonly string[]>; perCall: Map<string, ReadonlySet<string>>; nodes: Map<string, MapNodeRow>; links: MapLinkRow[]; panel: string[]; dropped: Set<string>; added: number };
 const owner = (who: Who): string => `${who.kind}:${who.id}`;
 
 async function* single(...events: StreamEvent[]): AsyncGenerator<StreamEvent> {
@@ -90,6 +91,9 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
   // the person's allowance and, when it reads the sources, one of the app's live boards an hour.
   const board = await committeeAsk(body, { db: deps.db, owner: owner(deps.who), who: deps.who, signal: deps.signal, reads: deps.committeeReads, now: deps.now, fallbackBoard: deps.fallbackBoard, companies: deps.committeeCompanies }, known);
   if (board) return board;
+  // "Show on the map" (spec 2026-12-19): a first answer that names a bill is drawn from its filings, with no model call.
+  const billMap = await billMapAsk(body, deps, known);
+  if (billMap) return billMap;
   let records: NodeRecords | undefined;
   if (body.kind === "panel") {
     const gate = await panelRecords(body, deps, known, clock);
@@ -109,7 +113,7 @@ export async function ask(body: AskBody, deps: AskDeps): Promise<AskStart> {
   return { status: "ok", investigationId, events: stream(body, deps, investigationId, known, clock, records, day) };
 }
 
-const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: since(c) } });
+export const done = (c: Clock): StreamEvent => ({ type: "done", timings: { firstStatementsMs: c.firstStatementsMs, totalMs: since(c) } });
 
 /** A panel's node and records, settled before the charge: a panel that cannot call the model costs nothing (as a tap, Task 18). */
 async function panelRecords(body: AskBody, deps: AskDeps, known: readonly string[], clock: Clock): Promise<{ records: NodeRecords } | { start: AskStart }> {
@@ -242,7 +246,7 @@ async function* stream(body: AskBody, deps: AskDeps, investigationId: string, kn
 const SERVER_HEAD = /^panel = Panel\(/;
 
 /** The card's two reads: staged when the route gives them, else both at once from the loader (a tap panel's, and tests'). */
-function cardStages(deps: AskDeps, nodeId: string): CardStages | null {
+export function cardStages(deps: AskDeps, nodeId: string): CardStages | null {
   if (deps.billStages) return deps.billStages(nodeId);
   if (!deps.loadBill) return null;
   const both = deps.loadBill(nodeId).then((x) => {
@@ -441,7 +445,7 @@ const RECORDS_WAIT_MS = 270_000;
  * While it waits, the model's steps are closed and a records_map row says why (`detail`) and what for; the count's row says
  * lda.gov's waits.
  */
-async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, detail: string, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
+export async function* fromRecords(t: Tally, deps: AskDeps, side: SideChannel<StreamEvent>, openModels: ReadonlySet<string>, detail: string, bills: readonly BillRef[], known: readonly string[], clock: Clock): AsyncGenerator<StreamEvent> {
   const card = t.card;
   if (!card) return;
   const row = (state: Activity["state"], count?: number, cause?: Activity["cause"]): StreamEvent => ({ type: "activity", atMs: since(clock), id: "records_map", step: "records_map", state, detail, ...(count !== undefined ? { count } : {}), ...(cause ? { cause } : {}) });
