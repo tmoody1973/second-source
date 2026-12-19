@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/db/client";
 import type { LeadWithSteps } from "@/lib/leads/steps";
 
-const reads = vi.hoisted(() => ({ inFlight: 0, most: 0, count: 0, statuses: new Map<string, string>(), delay: (_id: string) => 20, fail: null as string | null }));
+const reads = vi.hoisted(() => ({ inFlight: 0, most: 0, count: 0, statuses: new Map<string, string>(), delay: (() => 20) as (id: string) => number, fail: null as string | null }));
 vi.mock("@/lib/leads/steps", () => ({
   leadWithSteps: async (_db: Db, id: string) => {
     reads.count += 1;
