@@ -56,7 +56,8 @@ export type CommitteeDeps = { db: Db; owner: string; who: Who; signal: AbortSign
 type Source = { kind: "kept"; board: CachedBoard } | { kind: "live"; key: BoardKey; at: Date };
 /** `extra`: an event sent after the board (the spellings a resolved company's board was built from). */
 /** `clients`: a resolved company's lobbying client answer (decision 067); absent for a company set up, which has no question. */
-type Run = { scope: CommitteeQuestion; company: ConfirmedCompany; answer: PacAnswer; person: Person; title: string; source: Source; extra?: StreamEvent; clients?: ClientAnswer };
+/** `day`: the Eastern day the reply was charged on, so a failed build gives it back on the same row. */
+type Run = { scope: CommitteeQuestion; company: ConfirmedCompany; answer: PacAnswer; person: Person; title: string; source: Source; day: string; extra?: StreamEvent; clients?: ClientAnswer };
 /** `confirm` null: the company has no PAC set up, so there is no PAC question (decision 066). */
 type Built = { lines: string; checks: Pick<CheckDeps, "lookup" | "fec" | "backing">; heldBack: number; board: string; confirm: StreamEvent | null };
 
@@ -137,6 +138,8 @@ async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet
   const live = run.source.kind === "live";
   if (live) yield readStep(t0, "running");
   const built = await build(run, deps);
+  // No board, so the reply charged for it is given back, once; a live slot the read took is kept (the read started, Task 9).
+  if (!built) await settle(deps.db, deps.who, "board", run.day, { reserved: 0, cents: 0, refundReply: true }).catch((e: unknown) => console.error(`committee board: giving the reply back failed (${errorClass(e)})`));
   if (deps.signal.aborted) return; // the person left: nothing more is drawn
   if (live) yield readStep(t0, built ? "done" : "could_not_check");
   if (!built) return void (yield FAILED);
@@ -292,7 +295,7 @@ async function resolvedBoard(listed: EmployersEvent, spellings: readonly string[
   const scope = { committeeCode: listed.committeeCode, companySlug: company.slug };
   const g = await gate(deps, keyOf(scope, at), at, ctx.prepaid ? () => takePrepaid(deps.db, ctx.id, easternDay(at)) : undefined);
   if (!g.ok) return { status: "ok", investigationId: ctx.id, events: refusal(g, { ...scope, answer: null, companyLabel: listed.company }), record: false };
-  const run: Run = { scope, company, answer: null, person: ctx.person, title: ctx.title, source: g.source, extra: pickedEvent(listed, company.employerSpellings), clients: ctx.clients };
+  const run: Run = { scope, company, answer: null, person: ctx.person, title: ctx.title, source: g.source, day: easternDay(at), extra: pickedEvent(listed, company.employerSpellings), clients: ctx.clients };
   return { status: "ok", investigationId: ctx.id, events: boardStream(run, deps, ctx.id, ctx.known) };
 }
 
@@ -324,7 +327,7 @@ async function firstAnswer(body: AskBody, deps: CommitteeDeps, known: readonly s
   // As a refused charge: nothing made, so nothing saved (a saved board is a saved copy already).
   if (!g.ok) return { status: "ok", investigationId: null, events: refusal(g, { ...scope, answer: null }), record: false };
   const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
-  return { status: "ok", investigationId: id, events: boardStream({ scope, company, answer: null, person: body.person, title: question, source: g.source }, deps, id, known) };
+  return { status: "ok", investigationId: id, events: boardStream({ scope, company, answer: null, person: body.person, title: question, source: g.source, day: easternDay(at) }, deps, id, known) };
 }
 
 /** The board's answer to this request, or null when the request is not the board's (the model's path then runs as before). */
@@ -355,5 +358,5 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   const g = await gate(deps, keyOf(scope, at), at);
   // A refusal is not saved in the log (decision 065): it can be repeated at no cost, and the saved board alone is ~160 KB.
   if (!g.ok) return { status: "ok", investigationId: id, events: refusal(g, { ...scope, answer: answer === null ? null : answer ? "yes" : "no" }), record: false };
-  return { status: "ok", investigationId: id, events: boardStream({ scope, company, answer, person: body.person, title, source: g.source }, deps, id, known) };
+  return { status: "ok", investigationId: id, events: boardStream({ scope, company, answer, person: body.person, title, source: g.source, day: easternDay(at) }, deps, id, known) };
 }

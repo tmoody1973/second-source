@@ -326,6 +326,23 @@ describe("the guest's daily allowance", { timeout: 120_000 }, () => {
   });
 });
 
+describe("a build that fails after the charge (final review B, ledger Task 9 Minor 2)", { timeout: 120_000 }, () => {
+  it("gives the reply back once and keeps the live slot the read took", async () => {
+    const g = guest();
+    const failing = { money: async () => { throw new Error("boom"); }, evidence: recordedEvidence };
+    const { es } = await first(g, { reads: failing });
+    expect(es.some((e) => e.type === "error")).toBe(true);
+    expect(await replies(g)).toBe(0);
+    await fillHour(T, 1); // the failed read still holds one of the hour's boards
+    expect(await takeLiveBoard(db, T)).toBe(false);
+    // Once only: a guest with 5 replies counted is back at 5, not 4, after a failing build.
+    const h = guest();
+    await db.insert(spendDaily).values({ day: easternDay(T), who: `guest:${h}`, cents: 0, replies: 5 });
+    await first(h, { reads: failing });
+    expect(await replies(h)).toBe(5);
+  });
+});
+
 describe("what a refused read never does", () => {
   it("never caches anything", async () => {
     await fillHour(T);
