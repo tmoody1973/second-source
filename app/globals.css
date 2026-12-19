@@ -172,6 +172,11 @@
   @media (max-height: 500px) and (pointer: coarse) { @slot; }
 }
 
+/* A short screen (a phone held sideways), the same height test as SHORT_QUERY in lib/workspace/sheet-snap.ts. Used by the share box. */
+@custom-variant short {
+  @media (max-height: 500px) { @slot; }
+}
+
 /* A focused control must not stop under a sticky bar (WCAG 2.4.11): the walkthrough's step bar is 69 px tall, so the page keeps
    5rem clear at the foot when it scrolls a focused control into view. Every width: scroll padding moves no pixel at rest. The
    walkthrough dialog sets the same on its own scroller. */
@@ -179,6 +184,13 @@ html { scroll-padding-bottom: 5rem; }
 
 /* Phone setup (phone-experience Task 1). Everything here is under 768 px; desktop is untouched. */
 @media (max-width: 767px) {
+  /* A scroll box with more to the right shows a bone-tinted edge there (the board's table). Two backgrounds, so no content is covered:
+     the edge is fixed to the box, and a panel-coloured cover rides with the content's end and hides the edge once it is reached. */
+  .scroll-hint-x {
+    background:
+      linear-gradient(to left, var(--panel) 30%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to left, color-mix(in srgb, var(--bone) 40%, transparent), transparent) right / 0.875rem 100% no-repeat scroll;
+  }
   /* No double-tap-to-zoom delay on controls. Pinch zoom stays on (the viewport sets no scale limit). */
   button, a, input, select, summary, [role="button"] { touch-action: manipulation; }
   /* The grey flash iOS paints on tap is replaced by an explicit pressed state in the brand's own look. */

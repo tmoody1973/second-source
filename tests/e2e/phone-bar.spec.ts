@@ -211,6 +211,111 @@ test("390 by 844 without JavaScript: the wide bar's right-hand controls are hidd
   expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(4);
 });
 
+// Task 6 fix round 1: the server sends the desktop tree and the phone tree takes over after the page's JavaScript hydrates. Before
+// that, a saved link at phone width showed a 400 px panel, a 0 px map and no sheet (63 ms at normal speed, 0.7 s with a 6x slower
+// processor). A saved link streams in through Suspense, whose swap is an inline script, so switching JavaScript off keeps the
+// "Opening..." fallback forever; instead the app's script files are blocked, which leaves exactly the server's markup on screen.
+// That markup must already read as a phone: a map as tall as the screen less the bar, and no side panel.
+test("390 by 844 before hydration: a saved link's server markup has a tall map and no side panel", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const raw = await ctx.newPage();
+  await raw.route(/\/_next\/static\/.*\.js/, (r) => r.abort());
+  const res = await raw.goto(`/s/${EXAMPLES[2]!.shareId}`);
+  test.skip(res?.status() === 404, "the example's share row is not in this database");
+  const map = raw.getByRole("region", { name: "Map" });
+  await expect(map).toBeAttached({ timeout: 30_000 });
+  await raw.waitForTimeout(500);
+  const m = (await map.boundingBox())!;
+  expect(m.height, "the map region is taller than 300 px").toBeGreaterThan(300);
+  expect(m.width, "and as wide as the screen").toBeGreaterThanOrEqual(390);
+  await expect(raw.getByRole("complementary", { name: "Side panel" })).toBeHidden();
+  expect(await raw.evaluate(() => document.getElementById("__next_f") === null && !document.querySelector('[data-testid="bottom-sheet"]'))).toBe(true); // nothing hydrated
+  await raw.screenshot({ path: `${SHOTS}/task6r1-390-prehydration-saved.png` });
+  await ctx.close();
+});
+
+// Task 6 fix round 1, second look at the same flash: once the page hydrated, the bottom sheet mounted at full height and slid down
+// to peek (its 280 ms slide, several times longer on a slow phone), covering the map for a moment. It must appear at peek. The page
+// can still settle a few pixels once the bar swap has finished, so frames within 40 px of the rest position are allowed.
+test("390 by 844, processor 6x slower: the sheet never shows above its peek position on a saved link", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage();
+  await p.addInitScript(() => {
+    const seen: number[] = [];
+    (window as unknown as { __tops: number[] }).__tops = seen;
+    const tick = () => {
+      const el = document.querySelector('[data-testid="bottom-sheet"]');
+      if (el && getComputedStyle(el).visibility !== "hidden") seen.push(Math.round(el.getBoundingClientRect().top));
+      if (seen.length < 600) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  const res = await p.goto(`/s/${EXAMPLES[2]!.shareId}`);
+  test.skip(res?.status() === 404, "the example's share row is not in this database");
+  await expect(p.getByTestId("bottom-sheet")).toBeVisible({ timeout: 60_000 });
+  await p.waitForTimeout(1500);
+  const tops = await p.evaluate(() => (window as unknown as { __tops: number[] }).__tops);
+  const rest = tops[tops.length - 1]!;
+  expect(rest, "the sheet rests near the bottom at peek").toBeGreaterThan(844 - 110);
+  expect(Math.min(...tops), `no frame had the sheet higher than its peek position (tops: ${[...new Set(tops)].join(", ")})`).toBeGreaterThanOrEqual(rest - 40);
+  await ctx.close();
+});
+
+// Task 6 fix round 1: at 844 by 390 the share box sat in a 262 px scrolling popover with Copy link and Delete link sliced by its
+// bottom border. Now nothing is sliced at rest, and every control is whole once scrolled to.
+test.describe("844 by 390, the share box in the Menu", () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  test("Copy link and Delete link are whole at rest, and every control is whole when scrolled to", async ({ page }) => {
+    await page.route("**/api/share", (r) => r.fulfill({ json: { id: "abc", path: "/s/abc" } }));
+    await billMap(page);
+    await menuButton(page).tap();
+    await page.getByRole("button", { name: "Share", exact: true }).tap();
+    const region = page.getByRole("region", { name: "Share this investigation" });
+    await expect(region.getByRole("textbox")).toBeVisible();
+    const id = await panelId(page);
+    const popover = page.locator(`[id="${id}"]`);
+    const popBox = async () => (await popover.boundingBox())!;
+    const whole = async (name: string, loc: ReturnType<Page["locator"]>, scroll: boolean) => {
+      if (scroll) await loc.scrollIntoViewIfNeeded();
+      const c = (await loc.boundingBox())!;
+      const p = await popBox();
+      expect(c.y, `${name}: top inside the popover`).toBeGreaterThanOrEqual(p.y);
+      expect(c.y + c.height, `${name}: bottom inside the popover`).toBeLessThanOrEqual(p.y + p.height + 0.5);
+    };
+    expect(await popover.evaluate((el) => el.scrollTop), "at rest").toBe(0);
+    await whole("Copy link (at rest)", region.getByRole("button", { name: "Copy link" }), false);
+    await whole("Delete link (at rest)", region.getByRole("button", { name: "Delete link" }), false);
+    await page.screenshot({ path: `${SHOTS}/task6r1-844x390-share.png` });
+    const controls = popover.locator("button, a[href], select, input");
+    for (let i = 0; i < (await controls.count()); i++) {
+      const c = controls.nth(i);
+      await whole(`control ${i} (${(await c.textContent())?.trim() || (await c.getAttribute("aria-label")) || (await c.evaluate((e) => e.tagName))})`, c, true);
+    }
+    await region.getByRole("button", { name: "Close" }).scrollIntoViewIfNeeded();
+    await whole("Close", region.getByRole("button", { name: "Close" }), false);
+  });
+});
+
+// Task 6 fix round 1: the board's table scrolls sideways inside its box on a phone, with no sign of it. A right-edge shade (CSS only,
+// phone width only) now says there is more. Desktop keeps its plain box.
+for (const [w, h, shade] of [[390, 844, true], [1280, 800, false]] as const) {
+  test(`${w} wide: the board table's scroll box ${shade ? "has" : "has no"} edge shade`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(shade ? { hasTouch: true, isMobile: true } : {}) });
+    const p = await ctx.newPage();
+    const res = await p.goto(`/s/${EXAMPLES[2]!.shareId}`);
+    test.skip(res?.status() === 404, "the example's share row is not in this database");
+    const scroller = p.locator("[aria-label$='one row per seat']");
+    await expect(scroller).toBeAttached({ timeout: 30_000 });
+    // Polled: on a busy machine the stylesheet can land a moment after the markup.
+    const bg = () => scroller.evaluate((el) => getComputedStyle(el).backgroundImage);
+    if (shade) await expect.poll(bg).toContain("linear-gradient");
+    else await expect.poll(bg).toBe("none");
+    await ctx.close();
+  });
+}
+
 // Fix round 1 (rule 5): a gap notice stays beside the count while the method text is folded. Heights are reported, not asserted:
 // the room a notice takes is the notice's, and it must show.
 for (const [w, h] of [[390, 844], [844, 390]] as const) {

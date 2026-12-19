@@ -56,7 +56,8 @@ function WideTopBar({ initialQuestion = "", onAsk, person, onPerson, codeOpen = 
 }
 
 const SAVED_LINE = "flex min-w-0 flex-1 items-center gap-4";
-const MENU_LINK = `${LINK} inline-flex min-h-11 min-w-11 items-center`;
+// -my-2: the 44 px tap box overlaps the gaps above and below (16 px each), so the words sit as far apart as the buttons do.
+const MENU_LINK = `${LINK} -my-2 inline-flex min-h-11 min-w-11 items-center`;
 
 /**
  * A phone (phone plan Task 3): the wordmark and one Menu button, then the ask box (or a saved link's question and badge) across the

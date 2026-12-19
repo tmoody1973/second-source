@@ -38,6 +38,21 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
   const dragged = useRef(false); // a drag just ended: a pointer's click that may follow it is not a press
   const [heights, setHeights] = useState<SnapHeights>(NONE);
   const [dy, setDy] = useState<number | null>(null); // the finger's travel while dragging, down positive
+  // The slide is switched on once real heights are in: until the first measure the sheet waits below the screen, and animating
+  // that first move showed the sheet sliding down over the map as the page woke up (phone plan Task 6, fix round 1).
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (heights.full <= 0) return;
+    // Two frames on: at least one has painted at the measured position, so the move to it is never animated.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setArmed(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [heights.full]);
 
   // The area's height, the peek strip (its CSS holds the safe area) and where the map's canvas starts, measured before paint and
   // again whenever either resizes (the map's status lines above the canvas grow as an answer streams in).
@@ -126,9 +141,9 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
       data-testid="bottom-sheet"
       data-snap={snap}
       onKeyDown={onKeyDown}
-      className={`absolute inset-0 z-30 flex flex-col overflow-hidden border-t-2 border-bone bg-panel ${dy === null ? "transition-transform motion-reduce:transition-none" : ""}`}
+      className={`absolute inset-0 z-30 flex flex-col overflow-hidden border-t-2 border-bone bg-panel ${dy === null && armed ? "transition-transform motion-reduce:transition-none" : ""}`}
       // While a finger drags, the body keeps its full size (no reflow per frame); at rest it ends where the screen does.
-      style={{ transform: `translateY(${heights.full - visible}px)`, paddingBottom: dy === null ? heights.full - heights[snap] : 0, transitionDuration: `${SNAP_MS}ms`, transitionTimingFunction: SNAP_EASE }}
+      style={{ transform: heights.full > 0 ? `translateY(${heights.full - visible}px)` : "translateY(100%)", paddingBottom: dy === null ? heights.full - heights[snap] : 0, transitionDuration: `${SNAP_MS}ms`, transitionTimingFunction: SNAP_EASE }}
     >
       <div ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 w-0" style={{ height: SHEET_PEEK_CSS }} />
       <div className="flex shrink-0 touch-none select-none" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)} onLostPointerCapture={(e) => e.target === e.currentTarget && end(e, false)}>

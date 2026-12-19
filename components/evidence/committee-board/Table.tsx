@@ -64,7 +64,7 @@ export function BoardTable({ p, title }: { p: CommitteeBoardProps; title: string
   const sortedBy = sort === "name" ? null : col(sort).heading;
   return (
     <div className="flex flex-col gap-2">
-      <div role="region" aria-label={`${title}: one row per seat`} tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
+      <div role="region" aria-label={`${title}: one row per seat`} tabIndex={0} className="scroll-hint-x overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
         <table aria-label={title} className="w-full min-w-[24.5rem] border-collapse text-left text-[13px]">
           <thead>
             <tr>

@@ -13,7 +13,8 @@ const BUTTON = "min-h-11 border-2 border-bone px-3 font-mono text-xs uppercase t
 const SMALL = "min-h-11 border-2 border-bone px-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
 const FAILED = "The link could not be made. Try again.";
 const BOX = "absolute top-full right-0 z-50 mt-2 flex w-[380px] flex-col gap-3 border-2 border-bone bg-panel p-4";
-const PHONE_BOX = "mt-2 flex w-full max-w-[calc(100vw-32px)] flex-col gap-3 border-2 border-bone bg-panel p-4";
+// Sideways (short): the link field and the two buttons share one row, the explanation and Close follow, so nothing is cut in the menu.
+const PHONE_BOX = "mt-2 flex w-full max-w-[calc(100vw-32px)] flex-col gap-3 border-2 border-bone bg-panel p-4 short:flex-row short:flex-wrap short:items-center short:gap-x-2 short:gap-y-1 short:p-3";
 
 async function errorOf(res: Response): Promise<string> {
   const body = (await res.json().catch(() => ({}))) as { error?: unknown };
@@ -72,11 +73,11 @@ export function ShareControl({ investigationId, busy }: { investigationId: strin
           {phase.kind === "deleted" ? <p role="status" className="m-0 text-[13px] text-bone">Link deleted. It opens nothing now.</p> : null}
           {phase.kind === "made" ? (
             <>
-              <label htmlFor="share-url" className="font-mono text-xs uppercase tracking-[0.08em] text-mute">Link to this investigation as it is now</label>
-              <input id="share-url" readOnly value={phase.url} onFocus={(e) => e.currentTarget.select()} className="min-h-11 rounded-none border-2 border-bone bg-ground px-2 font-mono text-xs max-md:text-base text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral" />
-              <p className="m-0 text-[13px] text-mute">Anyone with the link sees this map and its panels as saved, with the filings behind them. It does not update, and opening it runs nothing.</p>
-              {sheet && phase.copied ? <p role="status" className="m-0 text-[13px] text-bone">The share sheet did not open, so the link was copied.</p> : null}
-              <div className="flex gap-2">
+              <label htmlFor="share-url" className="font-mono text-xs uppercase tracking-[0.08em] text-mute short:basis-full">Link to this investigation as it is now</label>
+              <input id="share-url" readOnly value={phase.url} onFocus={(e) => e.currentTarget.select()} className="min-h-11 rounded-none border-2 border-bone bg-ground px-2 font-mono text-xs max-md:text-base text-bone short:min-w-0 short:flex-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral" />
+              <p className="m-0 text-[13px] text-mute short:order-1 short:basis-full">Anyone with the link sees this map and its panels as saved, with the filings behind them. It does not update, and opening it runs nothing.</p>
+              {sheet && phase.copied ? <p role="status" className="m-0 text-[13px] text-bone short:order-1 short:basis-full">The share sheet did not open, so the link was copied.</p> : null}
+              <div className="flex gap-2 short:shrink-0">
                 {sheet ? (
                   <button type="button" onClick={() => share(phase)} className={SMALL}>Share…</button>
                 ) : (
@@ -86,7 +87,7 @@ export function ShareControl({ investigationId, busy }: { investigationId: strin
               </div>
             </>
           ) : null}
-          <button type="button" onClick={() => setOpen(false)} className="self-end text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Close</button>
+          <button type="button" onClick={() => setOpen(false)} className="self-end text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral short:order-2 short:ml-auto">Close</button>
         </section>
       ) : null}
     </div>

@@ -2,7 +2,7 @@
 // Phone plan Task 2: the bottom sheet (components/workspace/BottomSheet.tsx), when it raises itself
 // (lib/workspace/use-phone-sheet.ts) and the breakpoint hook (lib/workspace/use-media-query.ts).
 // Drag gestures, Enter and Space on the real button, and the snap motion are checked in a browser (tests/e2e/phone-map.spec.ts).
-import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BottomSheet } from "@/components/workspace/BottomSheet";
@@ -11,7 +11,16 @@ import { useFigureFocus } from "@/lib/workspace/use-figure-focus";
 import { useMediaQuery } from "@/lib/workspace/use-media-query";
 import { usePhoneSheet } from "@/lib/workspace/use-phone-sheet";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+/** jsdom lays nothing out, so the sheet never measures: give it a height, then wait for the slide to be switched on (two frames later). */
+function measured() {
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(600);
+}
+const slides = (root: HTMLElement) => waitFor(() => expect(root.className).toContain("transition-transform"));
 
 function sheet(snap: Snap, props: { landscape?: boolean; peekLabel?: string } = {}) {
   const onSnap = vi.fn();
@@ -180,8 +189,10 @@ describe("BottomSheet", () => {
     expect(s.root.dataset.snap).toBe("peek");
   });
 
-  it("losing pointer capture ends the drag where it began, as a cancel does", () => {
+  it("losing pointer capture ends the drag where it began, as a cancel does", async () => {
+    measured();
     const s = live("half");
+    await slides(s.root);
     press(s.row, 1, 400);
     fireEvent.pointerMove(s.row, { pointerId: 1, clientY: 700 });
     expect(s.root.className).not.toContain("transition-transform");
@@ -238,8 +249,16 @@ describe("BottomSheet", () => {
     expect(body.className).toContain("overscroll-contain"); // Task 1's .scroll-contain stops at 767 px; a sideways phone is wider
   });
 
-  it("snaps with a transition that reduced motion turns off", () => {
+  it("waits below the screen with no slide until it has measured, so the first move to peek is never animated", () => {
+    const root = sheet("peek").view.container.firstElementChild as HTMLElement; // jsdom measures nothing: still unmeasured
+    expect(root.style.transform).toBe("translateY(100%)");
+    expect(root.className).not.toContain("transition-transform");
+  });
+
+  it("snaps with a transition that reduced motion turns off", async () => {
+    measured();
     const root = sheet("peek").view.container.firstElementChild as HTMLElement;
+    await slides(root);
     expect(root.className).toContain("transition-transform");
     expect(root.className).toContain("motion-reduce:transition-none");
     expect(root.dataset.snap).toBe("peek");
