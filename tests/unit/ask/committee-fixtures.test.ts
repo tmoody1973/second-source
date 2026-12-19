@@ -68,7 +68,10 @@ describe("the employer picker stream fixtures (decision 066)", { timeout: 60_000
     const none = { committeeCompanies: [] }; // Anthropic as a company not set up: the resolver path, on FEC's real summary
     const listed = await run({ kind: "first_answer", person: "reporter", question: COMMITTEE_QUESTION }, none, true);
     guard("committee-employers-ssbk", listed.text);
-    const picked = await run({ kind: "first_answer", person: "reporter", question: COMMITTEE_QUESTION, investigationId: listed.id, employers: ["ANTHROPIC", "ANTHROPIC PBC"] }, none);
+    const picked = await run({ kind: "first_answer", person: "reporter", question: COMMITTEE_QUESTION, investigationId: listed.id, employers: ["ANTHROPIC", "ANTHROPIC PBC"] }, none, true);
     guard("committee-picked-ssbk", picked.text);
+    // Decision 067: the board's client question answered with lda.gov client 72378 ("ANTHROPIC, PBC") on the committee box.
+    const clients = await run({ kind: "panel", person: "reporter", investigationId: listed.id, nodeId: "committee:SSBK", clients: [72378] }, none);
+    guard("committee-clients-ssbk", clients.text);
   });
 });

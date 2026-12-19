@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BRANCH_NODE_ID, TYPED_NODE_ID } from "@/lib/ask/body";
 import type { PacAnswerEvent } from "@/components/evidence/committee-board/PacQuestion";
+import type { ClientAnswerEvent } from "@/components/evidence/committee-board/ClientQuestion";
 import { DEFAULT_PERSON, type Person } from "@/lib/openui/persons-core";
 import { decodeEvents, type StreamEvent } from "@/lib/stream/events";
 import { replay, type Segment } from "@/lib/share/replay";
@@ -137,7 +138,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
 
   /** A new panel for a node: the previous panel request is aborted, and its events no longer count. */
   const requestPanel = useCallback(
-    (nodeId: string, investigationId: string, person: Person) => {
+    (nodeId: string, investigationId: string, person: Person, clients?: readonly number[]) => {
       panelAbort.current?.abort();
       panelGen.current += 1;
       setState((s) => startPanel(s, person));
@@ -145,7 +146,7 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       panelAbort.current = controller;
       // A committee box's board is built with the PAC answer already given, so the person is never asked twice (decision 063).
       const pacAnswer = nodeId.startsWith("committee:") ? pacAnswers.current[nodeId.slice("committee:".length)] : undefined;
-      const body = { kind: "panel", person, investigationId, nodeId, ...(pacAnswer ? { pacAnswer } : {}) };
+      const body = { kind: "panel", person, investigationId, nodeId, ...(pacAnswer ? { pacAnswer } : {}), ...(clients ? { clients: [...clients] } : {}) };
       void run({ kind: "panel", url: "/api/ask", body }, controller);
     },
     [run],
@@ -243,8 +244,8 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       setState((s) => ({ ...s, notices: s.notices.filter((n) => !cleared(n)) }));
       const picked = (spec.body as { employers?: readonly string[] }).employers;
       if (spec.kind === "first") return picked ? chooseEmployers(picked) : ask(live.current.question);
-      const { investigationId, nodeId, person } = spec.body as { investigationId: string; nodeId: string; person: Person };
-      if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person);
+      const { investigationId, nodeId, person, clients } = spec.body as { investigationId: string; nodeId: string; person: Person; clients?: number[] };
+      if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person, clients); // a client answer is resent with it
       void run(spec);
     },
     [ask, chooseEmployers, requestPanel, run],
@@ -259,6 +260,19 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       pacAnswers.current = { ...pacAnswers.current, [e.committeeCode]: e.answer };
       select(nodeId);
       requestPanel(nodeId, investigationId, person);
+    },
+    [requestPanel, select],
+  );
+
+  /** The person's answer to a board's lobbying client question (decision 067): the board is built again with those lda.gov client
+   *  ids, from records, no model. The server keeps the first answer on the board, so it is sent once, not remembered here. */
+  const answerClients = useCallback(
+    (e: ClientAnswerEvent) => {
+      const { investigationId, person } = live.current;
+      if (investigationId === null) return;
+      const nodeId = `committee:${e.committeeCode}`;
+      select(nodeId);
+      requestPanel(nodeId, investigationId, person, e.clients);
     },
     [requestPanel, select],
   );
@@ -317,5 +331,5 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
     };
   }, [restore, resume]);
 
-  return { ...state, question, ask, tap, setPerson, retry, refetchCard, answerPac, chooseEmployers };
+  return { ...state, question, ask, tap, setPerson, retry, refetchCard, answerPac, answerClients, chooseEmployers };
 }

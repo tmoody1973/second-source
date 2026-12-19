@@ -2,7 +2,7 @@
 // The employer picker in the workspace (Task 11, decision 066), served the server's own streams for a company not set up
 // (committee-employers-ssbk and committee-picked-ssbk, kept equal to the runner's output by tests/unit/ask/committee-fixtures.test.ts).
 import { readFileSync } from "node:fs";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Workspace } from "@/components/workspace/Workspace";
 import { installReactFlowShims } from "../components/rf-shims";
@@ -38,5 +38,26 @@ describe("the employer picker, live", () => {
     await waitFor(() => expect(screen.getByRole("region", { name: /^Committee board:/ })).toBeTruthy());
     expect(bodies.at(-1)).toEqual({ kind: "first_answer", person: "reporter", question: QUESTION, investigationId: ID, employers: ["ANTHROPIC", "ANTHROPIC PBC"] });
     expect(screen.getByText("The board below counts gifts filed under ANTHROPIC and ANTHROPIC PBC, the spellings picked here.")).toBeTruthy();
+  });
+
+  it("the board's client question: Count the ticked records sends the lda.gov ids on the committee box, and the board says the answer", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      bodies.push(body);
+      const name = body.clients ? "clients" : body.employers ? "picked" : "employers";
+      return new Response(text(name), { status: 200, headers: { "x-investigation-id": ID } });
+    }));
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Viewing as" }), { target: { value: "reporter" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: QUESTION } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Build the board" })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Build the board" }));
+    const group = await screen.findByRole("group", { name: "Which lobbying client records count as Anthropic?" }, { timeout: 5000 });
+    fireEvent.click(within(group).getByRole("checkbox", { name: "ANTHROPIC, PBC" }));
+    fireEvent.click(screen.getByRole("button", { name: "Count the ticked records" }));
+    await waitFor(() => expect(screen.getByText(/A person confirmed ANTHROPIC, PBC as Anthropic/)).toBeTruthy(), { timeout: 5000 });
+    expect(bodies.at(-1)).toEqual({ kind: "panel", person: "reporter", investigationId: ID, nodeId: "committee:SSBK", clients: [72378] });
   });
 });

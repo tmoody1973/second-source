@@ -233,7 +233,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
   // A question that names an act or a topic is resolved to real bills first, and the person picks one (no model call).
   const acts = useActPick(inv.ask);
   // The committee board's PAC question (decision 063): answered live; a saved copy shows the answer in words for its reader.
-  const board = useMemo(() => (saved ? { saved: true } : { onPacAnswer: live.answerPac }), [saved, live.answerPac]);
+  const board = useMemo(() => (saved ? { saved: true } : { onPacAnswer: live.answerPac, onClientAnswer: live.answerClients }), [saved, live.answerPac, live.answerClients]);
 
   return (
     <RecordProvider value={records}>
