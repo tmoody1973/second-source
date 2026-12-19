@@ -79,9 +79,11 @@ describe("5 WHAT WE DON'T KNOW", () => {
     // Names the bill unambiguously (the owner's S. 1367 bug): its short title and its number, which the server reads as the current Congress.
     expect(go.getAttribute("href")).toBe(`/?q=${encodeURIComponent("Who lobbied on the NO FAKES Act (S. 1367)?")}`);
     // "Show on the map" (spec 2026-12-19): beside it, the bill's map drawn from its filings
-    const show = screen.getByRole("link", { name: "Show S. 1367 on the map" });
-    expect(show.querySelector(".sr-only")?.textContent).toBe("S. 1367"); // seen: "Show on the map"; heard: the bill too
-    expect(show.textContent).toBe("Show S. 1367 on the map");
+    // WCAG 2.5.3: the visible words open the accessible name, whole; the bill follows for screen readers
+    const show = screen.getByRole("link", { name: "Show on the map, S. 1367" });
+    const seen = show.cloneNode(true) as Element;
+    seen.querySelectorAll(".sr-only").forEach((n) => n.remove());
+    expect(seen.textContent).toBe("Show on the map");
     expect(show.getAttribute("href")).toBe("/?bill=s1367-119");
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
     expect(heading().textContent).toBe("S. 1367: the NO FAKES Act of 2025");
@@ -95,10 +97,10 @@ describe("5 WHAT WE DON'T KNOW", () => {
     };
     last({ ...story, search: { href: story.search!.href, label: story.search!.label } }); // a story with no bill id
     expect(screen.getByRole("link", { name: "Search the records yourself" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /on the map$/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Show on the map/ })).toBeNull();
     cleanup();
     last({ ...story, search: null }); // a story built from a map's own forms
-    expect(screen.queryByRole("link", { name: /on the map$/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Show on the map/ })).toBeNull();
   });
 });
 

@@ -177,7 +177,8 @@ export function WayOn({ story, onClose }: { story: LearnStory; onClose?: () => v
       {!onClose && story.search ? <a href={story.search.href} className={SOLID_BUTTON}>{story.search.label}</a> : null}
       {bill ? (
         <a href={`/?bill=${bill}`} className={`${PLAIN_BUTTON} flex items-center`}>
-          Show <span className="sr-only">{story.bill?.label ?? "this bill"}</span> on the map
+          {/* WCAG 2.5.3: the visible words open the accessible name, whole; the bill follows for screen readers. */}
+          Show on the map<span className="sr-only">, {story.bill?.label ?? "this bill"}</span>
         </a>
       ) : null}
     </>

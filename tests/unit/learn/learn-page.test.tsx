@@ -22,6 +22,12 @@ const OK: TopicAnswer = {
   bills: [{ id: "hr10227-119", label: "H.R. 10227", title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", latest: "December 1, 2026: Referred to the House Committee on Energy and Commerce.", sponsor: null, url: "https://www.congress.gov/bill/119th-congress/house-bill/10227", matched: "title", congress: 119, law: null }],
 };
 const PICKED = walkStory(base({ bill: { type: "hr", number: "10227", congress: 119, title: "Improving Needed Safeguards for Users of Lifesaving Insulin Now Act of 2026", url: OK.status === "ok" ? OK.bills[0]!.url : "", summary: null, latest: null, actions: null, read: "2026-12-17" } }));
+/** The words a sighted person sees: the text without the screen-reader-only part. */
+const seen = (el: Element): string => {
+  const c = el.cloneNode(true) as Element;
+  c.querySelectorAll(".sr-only").forEach((n) => n.remove());
+  return c.textContent ?? "";
+};
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const h2 = () => screen.getAllByRole("heading", { level: 2 }).find((h) => h.closest("main"))!;
 const typeTopic = (t: string) => {
@@ -46,10 +52,11 @@ describe("Type any topic", () => {
     expect(within(item).getByRole("link", { name: "Read H.R. 10227 (119th) on Congress.gov" }).getAttribute("href")).toBe("https://www.congress.gov/bill/119th-congress/house-bill/10227");
     expect(screen.getByText(/Congress\.gov did not answer for 1 more/)).toBeTruthy();
     // "Show on the map" (spec 2026-12-19): one per card, a real link that opens the workspace and draws the bill's map
-    const show = within(item).getAllByRole("link", { name: /on the map$/ });
+    // WCAG 2.5.3: the visible words open the accessible name, whole; the bill follows for screen readers
+    const show = within(item).getAllByRole("link", { name: /^Show on the map, / });
     expect(show).toHaveLength(1);
-    expect(show[0]!.querySelector(".sr-only")?.textContent).toBe("H.R. 10227"); // seen: "Show on the map"; heard: the bill too
-    expect(within(item).getByRole("link", { name: "Show H.R. 10227 on the map" }).getAttribute("href")).toBe("/?bill=hr10227-119");
+    expect(seen(show[0]!)).toBe("Show on the map");
+    expect(within(item).getByRole("link", { name: "Show on the map, H.R. 10227" }).getAttribute("href")).toBe("/?bill=hr10227-119");
     // Task 30b (h): while bills are listed the old story's steps are not drawn under them; nothing is taught until a pick
     expect(screen.queryByRole("main")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Steps" })).toBeNull();
@@ -79,7 +86,7 @@ describe("Type any topic", () => {
     const subtitle = screen.getByText(/^Bills from the 117th Congress onward whose titles hold these words: chips\./);
     expect(subtitle.textContent).toContain("Bills from the 117th Congress onward whose titles hold these words: chips.");
     expect(subtitle.textContent).not.toContain("Congress on whose");
-    expect(within(item).getByRole("link", { name: "Show H.R. 4346, 117th Congress, on the map" }).getAttribute("href")).toBe("/?bill=hr4346-117");
+    expect(within(item).getByRole("link", { name: "Show on the map, H.R. 4346, 117th Congress" }).getAttribute("href")).toBe("/?bill=hr4346-117");
     fireEvent.click(within(item).getByRole("button", { name: "Walk through H.R. 4346, 117th Congress" }));
     await waitFor(() => expect(calls).toContainEqual({ url: "/api/learn/bill", body: { bill: "hr4346-117" } }));
   });
