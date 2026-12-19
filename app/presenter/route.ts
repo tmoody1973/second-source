@@ -9,7 +9,7 @@ const page = (note: string): Response =>
 <style>body{background:#0E0E0B;color:#E9E6DC;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}
 form{display:flex;flex-direction:column;gap:12px;border:2px solid #E9E6DC;padding:32px;background:#171712;min-width:320px}
 input,button{font:inherit;min-height:44px;border:2px solid #E9E6DC;border-radius:0;background:#171712;color:#E9E6DC;padding:0 12px}
-button{background:#E9E6DC;color:#171712;font-weight:600;text-transform:uppercase;letter-spacing:.06em}p{margin:0;color:#A9A69A;font-size:13px}</style></head>
+button{background:#E9E6DC;color:#171712;font-weight:600;text-transform:uppercase;letter-spacing:.06em}p{margin:0;color:#A9A69A;font-size:13px}@media (max-width:767px){input{font-size:16px}}</style></head>
 <body><form method="post"><label for="key">Presenter key</label><input id="key" name="key" type="password" autocomplete="off" required>
 <button type="submit">Use this browser to present</button><p>${note}</p></form></body></html>`,
     { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },

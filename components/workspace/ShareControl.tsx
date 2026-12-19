@@ -57,7 +57,7 @@ export function ShareControl({ investigationId, busy }: { investigationId: strin
           {phase.kind === "made" ? (
             <>
               <label htmlFor="share-url" className="font-mono text-xs uppercase tracking-[0.08em] text-mute">Link to this investigation as it is now</label>
-              <input id="share-url" readOnly value={phase.url} onFocus={(e) => e.currentTarget.select()} className="min-h-11 rounded-none border-2 border-bone bg-ground px-2 font-mono text-xs text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral" />
+              <input id="share-url" readOnly value={phase.url} onFocus={(e) => e.currentTarget.select()} className="min-h-11 rounded-none border-2 border-bone bg-ground px-2 font-mono text-xs max-md:text-base text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral" />
               <p className="m-0 text-[13px] text-mute">Anyone with the link sees this map and its panels as saved, with the filings behind them. It does not update, and opening it runs nothing.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => copy(phase)} className={SMALL}>{phase.copied ? "Copied" : "Copy link"}</button>

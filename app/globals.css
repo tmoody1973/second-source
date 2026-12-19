@@ -164,3 +164,16 @@
   .map-settling .react-flow__edge,
   .map-settling .react-flow__edgelabel-renderer { animation: none; }
 }
+
+/* Phone setup (phone-experience Task 1). Everything here is under 768 px; desktop is untouched. */
+@media (max-width: 767px) {
+  /* No double-tap-to-zoom delay on controls. Pinch zoom stays on (the viewport sets no scale limit). */
+  button, a, input, select, summary, [role="button"] { touch-action: manipulation; }
+  /* The grey flash iOS paints on tap is replaced by an explicit pressed state in the brand's own look. */
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a, summary, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  button:active:not(:disabled), a:active, summary:active, [role="button"]:active { opacity: 0.7; }
+  /* The page itself never rubber-bands or pull-to-refreshes; scrollers must not chain into it (Task 2 uses .scroll-contain). */
+  html, body { overscroll-behavior: none; }
+  .scroll-contain { overscroll-behavior: contain; }
+}

@@ -1,0 +1,94 @@
+// Phone setup (phone-experience Task 1): viewport, install manifest, icons, and 16 px inputs below 768 px.
+import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { describe, expect, it, vi } from "vitest";
+
+// layout.tsx loads Google fonts at import time; the fonts are not under test here.
+vi.mock("next/font/google", () => {
+  const font = () => ({ variable: "v", className: "c" });
+  return { Archivo_Black: font, Space_Grotesk: font, Space_Mono: font };
+});
+
+const GROUND = "#0E0E0B";
+const src = (p: string) => readFileSync(p, "utf8");
+
+describe("viewport", () => {
+  it("covers the notch, takes the ground colour, is dark, and never blocks pinch zoom", async () => {
+    const { viewport } = await import("@/app/layout");
+    expect(viewport).toMatchObject({ viewportFit: "cover", themeColor: GROUND, colorScheme: "dark" });
+    expect(viewport).not.toHaveProperty("maximumScale");
+    expect(viewport).not.toHaveProperty("userScalable");
+  });
+
+  it("marks the page installable with a status bar that does not overlap content", async () => {
+    const { metadata } = await import("@/app/layout");
+    expect(metadata.appleWebApp).toMatchObject({ capable: true, title: "Second Source", statusBarStyle: "black" });
+  });
+});
+
+describe("manifest", () => {
+  it("is a standalone app that starts at /, in the palette, with 192 and 512 icons", async () => {
+    const manifest = (await import("@/app/manifest")).default();
+    expect(manifest).toMatchObject({
+      name: "Second Source", short_name: "Second Source", start_url: "/", display: "standalone",
+      background_color: GROUND, theme_color: GROUND,
+    });
+    const sizes = (manifest.icons ?? []).map((i) => i.sizes);
+    expect(sizes).toEqual(expect.arrayContaining(["192x192", "512x512"]));
+  });
+});
+
+describe("generated icons", () => {
+  it("offers a 192 and a 512 icon and a 180 apple-touch icon, all PNG", async () => {
+    const icon = await import("@/app/icon");
+    expect(await icon.generateImageMetadata()).toEqual([
+      expect.objectContaining({ id: "192", size: { width: 192, height: 192 }, contentType: "image/png" }),
+      expect.objectContaining({ id: "512", size: { width: 512, height: 512 }, contentType: "image/png" }),
+    ]);
+    const apple = await import("@/app/apple-icon");
+    expect(apple.size).toEqual({ width: 180, height: 180 });
+    expect(apple.contentType).toBe("image/png");
+  });
+});
+
+// iPhone zooms the page when a focused control has a font under 16 px. Convention: `max-md:text-base` on the control.
+describe("form controls are 16 px or larger below 768 px", () => {
+  const MUST = [
+    "components/controls/AskBox.tsx",
+    "components/controls/PersonSwitch.tsx",
+    "components/learn/TopicPicker.tsx",
+    "components/evidence/CopyCitation.tsx",
+    "components/workspace/ShareControl.tsx",
+    "components/workspace/PanelDials.tsx",
+    "components/workspace/Workspace.tsx",
+  ];
+  it.each(MUST)("%s marks its text control max-md:text-base", (file) => {
+    expect(src(file)).toContain("max-md:text-base");
+  });
+  it("AskBox no longer leaves text-[15px] unguarded", () => {
+    expect(src("components/controls/AskBox.tsx")).toMatch(/text-\[15px\][^`]*max-md:text-base|max-md:text-base[^`]*text-\[15px\]/);
+  });
+  it("the presenter page sets 16 px on its input at phone width", () => {
+    expect(src("app/presenter/route.ts")).toMatch(/max-width:\s*767px\)\s*\{\s*input\s*\{\s*font-size:\s*16px/);
+  });
+  it("every file with a text control is on the list (checkbox, radio and range excluded)", () => {
+    const out = execSync(`rg -l -e "<input" -e "<select" -e "<textarea" components app`, { encoding: "utf8" });
+    const withText = out.split("\n").filter(Boolean).filter((f) => {
+      const text = src(f);
+      const tags = text.match(/<(input|select|textarea)\b[\s\S]*?(\/>|<\/select>|>\s*\n?\s*<button)/g) ?? [];
+      return tags.length > 0 && tags.some((t) => !/type="(checkbox|radio|range)"/.test(t));
+    });
+    for (const f of withText) expect([...MUST, "app/presenter/route.ts"], f).toContain(f);
+  });
+});
+
+describe("touch CSS", () => {
+  const css = src("app/globals.css");
+  const phone = css.slice(css.indexOf("@media (max-width: 767px)"));
+  it("removes the double-tap delay and the grey tap flash, and adds a pressed state, only at phone width", () => {
+    expect(phone).toMatch(/touch-action:\s*manipulation/);
+    expect(phone).toMatch(/-webkit-tap-highlight-color:\s*transparent/);
+    expect(phone).toMatch(/:active/);
+    expect(phone).toMatch(/overscroll-behavior/);
+  });
+});

@@ -10,7 +10,7 @@ import { usePlain, useWords } from "@/lib/plain/wording-context";
 import type { PanelRows } from "@/lib/stream/events";
 
 const LABEL = "text-xs text-mute"; // mockup 01: small sentence-case labels in a 1px rule box
-const INPUT = "min-h-11 w-full border-2 border-bone bg-panel px-3 text-sm text-bone [color-scheme:dark] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
+const INPUT = "min-h-11 w-full border-2 border-bone bg-panel px-3 text-sm max-md:text-base text-bone [color-scheme:dark] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
 
 const amountDial = (nodeId: string): boolean => {
   const kind = parseNodeId(nodeId)?.kind;
