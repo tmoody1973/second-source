@@ -94,10 +94,15 @@ describe("pacEvidence", () => {
 
 describe("pacNameMatches", () => {
   const name = "ANTHROPIC PBC POLITICAL ACTION COMMITTEE";
-  it("matches the committee name as typed, with PAC for Political Action Committee and parentheses read as alternate names", () => {
+  it("matches the committee name as typed, with PAC for Political Action Committee; a parenthesis after it is another name for it", () => {
     expect(pacNameMatches(LISTING, name)).toBe(true);
     expect(pacNameMatches("Anthropic PBC PAC", name)).toBe(true);
-    expect(pacNameMatches("AnthroPAC (Anthropic PBC Political Action Committee)", name)).toBe(true);
+  });
+  // Final review 10 (ledger Task 4 L38): a name only inside parentheses could be any other committee's note about it, so evidence
+  // would look stronger than the filing. The name must stand outside them (or be the whole listing with the brackets dropped).
+  it("never matches on a parenthesis alone", () => {
+    expect(pacNameMatches("Some Fund (Anthropic PBC PAC)", name)).toBe(false);
+    expect(pacNameMatches("AnthroPAC (Anthropic PBC Political Action Committee)", name)).toBe(false);
   });
   it("does not match a different PAC or a partial name", () => {
     expect(pacNameMatches("Anthropic Employees PAC", name)).toBe(false);

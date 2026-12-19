@@ -40,13 +40,13 @@ const plain = (s: string): string =>
   s.toUpperCase().replace(/&/g, " AND ").replace(/POLITICAL ACTION COMMITTEE/g, "PAC").replace(/[^\p{L}\d]+/gu, " ").trim();
 
 /** A listed PAC name is the committee's when it equals the committee's name as typed, with "Political Action Committee" read as
- *  "PAC" and text in parentheses read as another name for it ("X PAC (AnthroPAC)"). Nothing looser. */
+ *  "PAC" and text in parentheses after it ignored as another name for it ("X PAC (AnthroPAC)"). A name only inside parentheses
+ *  never matches ("Some Fund (X PAC)"): that would make evidence look stronger than the filing (final review 10). Nothing looser. */
 export function pacNameMatches(listed: string, committeeName: string): boolean {
   const target = plain(committeeName);
   if (target === "") return false;
   const outside = listed.replace(/\([^)]*\)/g, " ");
-  const inside = [...listed.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]);
-  return [outside, ...inside, listed.replace(/[()]/g, " ")].some((v) => plain(v) !== "" && plain(v) === target);
+  return [outside, listed.replace(/[()]/g, " ")].some((v) => plain(v) !== "" && plain(v) === target);
 }
 
 const clientNamesOf = (co: ConfirmedCompany): readonly string[] => co.clientNames ?? [co.clientName];
