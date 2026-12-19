@@ -2,6 +2,9 @@
 // and web results saved with it, so a click makes no search and spends nothing (rule 7). The copies were made by the app's
 // own Share button on live runs, 2026-12-17; the lines below say only what those copies show.
 // The share rows live in the database: they must be copied to production before these links work there (task-27-report.md).
+// The third, the committee board (Task 10), was saved the same way on 2026-12-19 from a live, model-free board with the PAC
+// answered yes; its share row is on the dev branch only until Tarik approves the production copy (decision 065). It is also the
+// saved board a refused live committee board shows (lib/share/saved-board.ts).
 
 export type Example = {
   readonly question: string;
@@ -25,5 +28,11 @@ export const EXAMPLES: readonly Example[] = [
     shareId: "oNtHCbIr3ULM9kZm9orLeA",
     savedAt: "2026-12-18T02:45:59.899Z",
     shows: "No records found, and nothing drawn: a search that finds nothing says so.",
+  },
+  {
+    question: "Which Senate Banking members appear in Anthropic's money records?",
+    shareId: "QuTlB-WtUXfcymrEIC_B5A",
+    savedAt: "2026-12-19T05:14:29.283Z",
+    shows: "Each Senate Banking seat against Anthropic's employee gifts, PAC gifts and lobbyists' gifts, in three columns that are never added. Every figure opens its filings.",
   },
 ];

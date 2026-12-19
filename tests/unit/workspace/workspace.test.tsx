@@ -250,7 +250,8 @@ describe("the workspace", () => {
       expect(within(list).getByText(e.question)).toBeTruthy();
       expect(within(list).getByText(e.shows)).toBeTruthy();
     }
-    expect(within(list).getAllByText("Saved Dec 17, 2026")).toHaveLength(EXAMPLES.length);
+    expect(within(list).getAllByText("Saved Dec 17, 2026")).toHaveLength(2); // the lobbying copies
+    expect(within(list).getAllByText("Saved Dec 19, 2026")).toHaveLength(1); // the committee board (Task 10)
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
