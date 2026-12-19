@@ -87,7 +87,7 @@ export function BoardTable({ p, title }: { p: CommitteeBoardProps; title: string
         </table>
       </div>
       <p className={`m-0 sm:hidden ${NOTE}`}>Scroll the table sideways to see every column.</p>
-      <p role="status" className={NOTE}>{sortedBy ? `Sorted by ${sortedBy}. Press it again for the alphabetical order.` : ""}</p>
+      <p role="status" className={NOTE}>{sortedBy ? `Sorted by ${sortedBy}. Not a ranking. Press it again for the alphabetical order.` : ""}</p>
     </div>
   );
 }

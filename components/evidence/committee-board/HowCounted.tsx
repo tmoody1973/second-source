@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import type { CommitteeBoardProps } from "@/lib/openui/committee-board-schema";
 import { SourceChip } from "../SourceChip";
 import { H3, MONO, NOTE, formatUsd } from "../style";
+import { unchecked } from "./Cell";
 
 type P = CommitteeBoardProps;
 type D = P["details"];
@@ -42,8 +43,21 @@ function NoMember({ g, labels }: { g: D["giftsMatchingNoMember"]; labels: P["lab
     <Part title="Lobbyists' gifts that matched no member of this committee">
       {g.kind === "checked" ? (
         <p className="m-0 text-[13px] text-bone"><span className={MONO}>{g.count}</span>{g.partial ? <span className={`ml-2 ${NOTE}`}>{labels.partial}</span> : null}</p>
-      ) : <p className="m-0 text-[13px] font-semibold text-bone">{g.note}</p>}
+      ) : <p className="m-0 text-[13px] font-semibold text-bone">{unchecked(g.note, labels)}</p>}
     </Part>
+  );
+}
+
+/** One member's receiving side, in the builder's state: a sum (marked partial when cut short), none, or could not check. */
+function CrossCheckLine({ r, labels }: { r: NonNullable<D["pacCrossCheck"]>["rows"][number]; labels: P["labels"] }) {
+  const x = r.result;
+  if (x.kind === "could_not_check") return <span>{`${r.name}: ${unchecked(x.note, labels)}`}</span>;
+  if (x.kind === "none") return <span>{`${r.name}: ${x.partial ? labels.partialNone : labels.none}`}</span>;
+  return (
+    <span>
+      {`${r.name}: `}<span className={MONO}>{formatUsd(x.amountUsd)}</span>
+      {x.partial ? <span className={`ml-2 ${NOTE}`}>{labels.partial}</span> : null}
+    </span>
   );
 }
 
@@ -51,7 +65,7 @@ function CrossCheck({ c, labels }: { c: D["pacCrossCheck"]; labels: P["labels"] 
   if (c === null) return null;
   return (
     <Part title={c.label}>
-      <List items={c.rows.map((r) => <span key={r.bioguideId}>{`${r.name}: `}{r.amountUsd === null ? labels.couldNotCheck : r.amountUsd === 0 ? labels.none : <span className={MONO}>{formatUsd(r.amountUsd)}</span>}</span>)} />
+      <List items={c.rows.map((r) => <CrossCheckLine key={r.bioguideId} r={r} labels={labels} />)} />
     </Part>
   );
 }

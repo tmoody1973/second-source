@@ -15,7 +15,8 @@ import { deps, FOUR, Q, recordedEvidence, STATES } from "../../money/recorded";
 import { expectNoAxeViolations } from "./helpers";
 
 const company = companyBySlug("anthropic") as ConfirmedCompany;
-const USED = ["recorded", "employeesUnread", "employeeUnlinked", "employeeAllUnlinked", "jointUnread", "pacUnread", "lobbyistsUnread", "unattributedUnread"] as const;
+const USED = ["recorded", "employeesUnread", "employeeUnlinked", "employeeAllUnlinked", "jointUnread", "pacUnread", "lobbyistsUnread", "unattributedUnread",
+  "pacPageCap", "oneLobbyistUnread", "unattributedPageCapEmpty", "pacReceivedPageCap", "pacReceivedUnread"] as const;
 type State = (typeof USED)[number];
 const money = {} as Record<State, CommitteeMoney>;
 let evidence: PacEvidence;
@@ -68,7 +69,14 @@ describe("the table", () => {
     expect(seatHead.hasAttribute("aria-sort")).toBe(false);
     for (const tr of bodyRows(container)) expect(tr.textContent).toBe(before[seatOf(tr)!]);
     expect(getByText(/^Sorted by Employee gifts\./).getAttribute("role")).toBe("status");
-    expect(container.textContent!.replace("not a ranking", "")).not.toMatch(/\brank|top \d|highest|most money|largest/i);
+    expect(container.textContent!.replace(/not a ranking/gi, "")).not.toMatch(/\brank|top \d|highest|most money|largest/i);
+    expect(getByRole("status").textContent).toMatch(/not a ranking/i); // said beside the sorted table, not only in the footer
+    // No line on screen claims the rows are alphabetical while they are not: alphabetical is only ever the opening order.
+    const claims = [...container.querySelectorAll("p, li, span, summary, h3, h4")]
+      .filter((el) => el.children.length === 0 && /alphabetical/i.test(el.textContent ?? ""))
+      .map((el) => el.textContent ?? "")
+      .filter((t) => !/\b(opens|open|start|starts|again)\b/i.test(t));
+    expect(claims).toEqual([]);
     fireEvent.click(emp);
     expect(bodyRows(container).map(seatOf)).toEqual(["R000618", "R000605", "S001184", "W000805"]);
   });
@@ -120,6 +128,24 @@ describe("every cell kind, in words", () => {
       expect(text).not.toMatch(/\$0(?![\d,.])/);
     },
   );
+
+  it("partial: a cut-short figure says partial beside its amount; a cut-short none is the partial words, never 'No records found'", () => {
+    const p = props("pacPageCap");
+    const { container } = draw(p);
+    const ro = cellText(container, "R000605", "pac"); // on the PAC report's unread page
+    expect(ro).toContain(p.labels.partialNone);
+    expect(ro).not.toBe(p.labels.none);
+    const figures = p.rows.filter((r) => r.pac.kind === "figure");
+    expect(figures.length).toBeGreaterThan(0);
+    for (const r of figures) expect(cellText(container, r.bioguideId, "pac")).toContain(p.labels.partial);
+    cleanup();
+    const l = props("oneLobbyistUnread");
+    const c2 = draw(l).container;
+    for (const r of l.rows) {
+      const want = r.lobbyists.kind === "figure" ? l.labels.partial : l.labels.partialNone;
+      expect(cellText(c2, r.bioguideId, "lobbyists")).toContain(want);
+    }
+  });
 
   it("could_not_check on the via-joint line is said too, never silent", () => {
     const p = props("jointUnread");
@@ -230,10 +256,41 @@ describe("the blocks under the table", () => {
     for (const e of p.details.employersAsFiled) expect(how.textContent).toContain(e.employer);
     expect(how.textContent).toContain("AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC");
     expect(how.textContent).toContain(p.details.pacCrossCheck!.label);
-    expect(p.details.pacCrossCheck!.rows.find((r) => r.bioguideId === "S001184")!.amountUsd).toBe(0);
-    expect(how.textContent).not.toMatch(/Tim Scott: \$0/); // a receiving side that reported nothing reads as no records found
+    expect(p.details.pacCrossCheck!.rows.find((r) => r.bioguideId === "S001184")!.result).toEqual({ kind: "none" });
+    expect(how.textContent).toContain(`Tim Scott: ${p.labels.none}`); // the builder's none, in its words
+    expect(how.textContent).not.toMatch(/Tim Scott: \$0/);
     if (p.details.giftsMatchingNoMember.kind !== "checked") throw new Error("expected checked");
     expect(how.textContent).toContain(String(p.details.giftsMatchingNoMember.count));
+  });
+
+  it("the PAC cross-check: a receiving side cut short reads partial, never 'No records found'; unread says could not check", () => {
+    const p = props("pacReceivedPageCap");
+    const how = draw(p).container.textContent ?? "";
+    for (const r of p.rows) {
+      expect(how).toContain(`${r.name}: ${p.labels.partialNone}`);
+      expect(how).not.toContain(`${r.name}: ${p.labels.none}`);
+    }
+    cleanup();
+    const u = props("pacReceivedUnread");
+    const text = draw(u).container.textContent ?? "";
+    for (const r of u.details.pacCrossCheck!.rows) {
+      if (r.result.kind !== "could_not_check") throw new Error("expected could_not_check");
+      expect(text).toContain(r.result.note);
+    }
+  });
+
+  it("every could-not-check block carries the label, even when the builder's note does not open with it", () => {
+    const note = "the transfers onto the members' committees could not be read";
+    for (const [state, at] of [["jointUnread", "shared"], ["lobbyistsUnread", "noMember"], ["unattributedUnread", "unattributed"]] as const) {
+      const p = props(state);
+      const un = { kind: "could_not_check" as const, reason: "x", note };
+      const q: CommitteeBoardProps =
+        at === "shared" ? { ...p, shared: { ...p.shared, result: un } }
+        : at === "noMember" ? { ...p, details: { ...p.details, giftsMatchingNoMember: un } }
+        : { ...p, details: { ...p.details, unattributed: { ...p.details.unattributed, result: un } } };
+      expect(draw(q).container.textContent, at).toContain(`${p.labels.couldNotCheck}: ${note}`);
+      cleanup();
+    }
   });
 
   it("gifts that matched no member: could not check says so", () => {
@@ -260,6 +317,16 @@ describe("the blocks under the table", () => {
     const un = props("unattributedUnread");
     if (un.details.unattributed.result.kind !== "could_not_check") throw new Error("expected could_not_check");
     expect(draw(un).container.textContent).toContain(un.details.unattributed.result.note);
+  });
+
+  it("joint committees FEC links to no member, read cut short: the closed line carries the count and the partial words, no dollars", () => {
+    const p = props("unattributedPageCapEmpty");
+    const { container } = draw(p);
+    const u = [...container.querySelectorAll("details")].find((d) => d.querySelector(":scope > summary")?.textContent?.includes(p.details.unattributed.label)) as HTMLDetailsElement;
+    const summary = u.querySelector(":scope > summary")!.textContent ?? "";
+    expect(summary).toContain(p.labels.partial);
+    expect(summary).toMatch(/\b0\b/);
+    expect(summary).not.toContain("$");
   });
 
   it("the footer: the roster date line and that the three are never added", () => {

@@ -133,6 +133,7 @@ describe("committeeBoard: blocks under the table", () => {
     if (p.shared.result.kind !== "checked") throw new Error("expected checked");
     expect(p.shared.result).not.toHaveProperty("partial");
     expect(p.shared.result.committees.map((c) => [c.committeeId, c.name, c.membersTransferredTo])).toEqual([["C00837518", "NRSC VICTORY", 2]]);
+    expect(p.shared.result.committees[0]!.cell).toEqual({ kind: "none" }); // its reports carry no counted row: the builder says none
     expect(p.shared.label).toBe("shared joint committee");
     const rows = JSON.stringify(p.rows);
     expect(rows).not.toContain("C00837518");
@@ -160,7 +161,8 @@ describe("committeeBoard: blocks under the table", () => {
     expect(p.details.employersAsFiled).toEqual(money.employersAsFiled);
     expect(p.details.nearClients).toEqual([{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC" }]);
     expect(p.details.giftsMatchingNoMember).toEqual({ kind: "checked", count: money.lobbyistGiftsElsewhere });
-    expect(p.details.pacCrossCheck?.rows.find((r) => r.bioguideId === "R000605")).toEqual({ bioguideId: "R000605", name: "Mike Rounds", amountUsd: 1500 });
+    expect(p.details.pacCrossCheck?.rows.find((r) => r.bioguideId === "R000605")).toEqual({ bioguideId: "R000605", name: "Mike Rounds", result: { kind: "figure", amountUsd: 1500 } });
+    expect(p.details.pacCrossCheck?.rows.find((r) => r.bioguideId === "S001184")?.result).toEqual({ kind: "none" }); // nothing on his side: none, from the builder
     expect(p.details.howCounted.length).toBeGreaterThan(0);
     // Visitors read this: no data-layer code names (minor fix a).
     for (const plain of [false, true]) expect(board(true, plain).details.howCounted.join(" ")).not.toMatch(/before_named|otherItems|unlinked|type feca/);
@@ -172,6 +174,17 @@ describe("committeeBoard: blocks under the table", () => {
     expect(p.footer.lines[0]).toBe(`4 seats as listed by congress-legislators on ${money.rosterAsOf}; not a record of who spoke at any hearing.`);
     expect(p.footer.lines.join(" ")).toMatch(/congress-legislators snapshot/);
     expect(p.footer.lines.join(" ")).toMatch(/never added/);
+  });
+
+  it("footer: true whether or not a column is sorted, in both wordings: alphabetical is only the opening order, a sort is not a ranking", () => {
+    for (const plain of [false, true]) {
+      const lines = board(true, plain).footer.lines;
+      const alpha = lines.filter((l) => /alphabetical/i.test(l));
+      expect(alpha.length, plain ? "plain" : "detailed").toBe(1);
+      expect(alpha[0]).toMatch(/\b(opens|open|start|starts)\b/i);
+      expect(alpha[0]).toMatch(/sort/i);
+      expect(alpha[0]).toMatch(/not a ranking|not rank/i);
+    }
   });
 });
 

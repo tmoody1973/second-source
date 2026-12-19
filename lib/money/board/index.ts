@@ -23,7 +23,7 @@ type Body = Omit<CommitteeBoardProps, "caveats" | "footer" | "labels" | "columns
 
 /** Which caveats the board's own content carries, read from what was built, so neither wording can leave one out. */
 function caveatKeys(b: Body): CaveatKey[] {
-  const cells = JSON.stringify({ rows: b.rows, shared: b.shared, u: b.details.unattributed, g: b.details.giftsMatchingNoMember });
+  const cells = JSON.stringify({ rows: b.rows, shared: b.shared, u: b.details.unattributed, g: b.details.giftsMatchingNoMember, x: b.details.pacCrossCheck });
   const u = b.details.unattributed.result;
   const on: Record<CaveatKey, boolean> = {
     could_not_check: cells.includes('"kind":"could_not_check"'),

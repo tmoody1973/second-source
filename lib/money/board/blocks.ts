@@ -4,10 +4,10 @@ import type { CommitteeMoney, MemberMoney } from "@/lib/money/committee-money";
 import { UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE, type Apart, type LobbyistGift } from "@/lib/money/channels";
 import type { FecReceipt } from "@/lib/sources/fec";
 import type {
-  ApartLine, BoardCell, BoardDetails, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
+  ApartLine, BoardCell, BoardDetails, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
 } from "@/lib/openui/committee-board-schema";
-import { disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
-import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, howCounted, pick, SHARED_NOTE } from "./words";
+import { checkedCell, disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
+import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
 
 type Column = ApartLine["column"];
 const figureOf = (a: Apart<{ amount: number }>, rows: BoardSourceRow[]) => ({ amountUsd: a.total, rowCount: rows.length, sourceRefs: rows });
@@ -29,9 +29,7 @@ export function sharedBlock(money: CommitteeMoney, rows: readonly BoardRow[], pl
       committeeId: c.committee_id,
       name: c.name,
       membersTransferredTo: c.transfersTo.length,
-      ...figureOf(c, c.rows.map(fecRow)),
-      unlinkedRows: c.unlinked.count,
-      ...(c.partial ? { partial: true as const } : {}),
+      cell: checkedCell(c.total, c.rows.map(fecRow), c.unlinked.count, c.partial) as SharedCommittee["cell"], // never could_not_check here
       memo: c.memo.rows.length > 0 ? figureOf(c.memo, c.memo.rows.map(fecRow)) : null,
     }));
   return { ...base, result: { kind: "checked", committees, ...partialMark(cells.some(isPartial)) } };
@@ -88,9 +86,18 @@ function unreadLobbyists(ms: readonly MemberMoney[]): BoardDetails["unreadLobbyi
   return [...new Map(all.map((u) => [u.id, { id: u.id, name: u.name, reason: u.reason }])).values()];
 }
 
+/** The receiving side's own sum, none, or could not check; a cut-short read is partial, so a zero there is never "none". */
+function crossCheckResult(pac: Extract<MemberMoney["pac"], { status: "checked" }>, plain: boolean): CrossCheckResult {
+  const t = pac.receivedSideTotal;
+  if (t === null) return { kind: "could_not_check", reason: "receiving_side_unread", note: pick(CROSS_CHECK_UNCHECKED, plain) };
+  const mark = pac.receivedSidePartial ? { partial: true as const } : {};
+  // ponytail: a receiving side whose rows net to $0 (a gift and its refund) also reads none; carry a row count if that shows up.
+  return t === 0 ? { kind: "none", ...mark } : { kind: "figure", amountUsd: t, ...mark };
+}
+
 function pacCrossCheck(ms: readonly MemberMoney[], answer: PacAnswer, plain: boolean): BoardDetails["pacCrossCheck"] {
   if (answer !== true) return null;
-  const rows = ms.flatMap((m) => (m.pac.status === "checked" ? [{ bioguideId: m.bioguide, name: m.name, amountUsd: m.pac.receivedSideTotal }] : []));
+  const rows = ms.flatMap((m) => (m.pac.status === "checked" ? [{ bioguideId: m.bioguide, name: m.name, result: crossCheckResult(m.pac, plain) }] : []));
   return { label: pick(CROSS_CHECK_LABEL, plain), rows };
 }
 

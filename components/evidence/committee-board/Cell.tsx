@@ -31,8 +31,9 @@ export function Rows({ rows }: { rows: readonly BoardSourceRow[] }) {
   );
 }
 
-/** A channel's own sum and its rows. No amount when nothing was counted: the unlinked count says what was found, and with
- *  nothing found at all it says "no records found" (a shared joint committee whose reports carry no counted row). */
+/** A channel's own sum and its rows. No amount when nothing was counted: the unlinked count says what was found. Cells and shared
+ *  committees with nothing found arrive as the builder's `none`; the fallback below is reached only by an unattributed committee
+ *  whose rows are all memo lines, and says so in the builder's words rather than draw a bare $0. */
 export function Figure({ cell, labels }: { cell: Omit<FigureCell, "kind" | "recipients">; labels: BoardLabels }) {
   if (cell.rowCount === 0 && cell.unlinkedRows === 0) return <Words text={cell.partial ? labels.partialNone : labels.none} />;
   return (
@@ -45,8 +46,9 @@ export function Figure({ cell, labels }: { cell: Omit<FigureCell, "kind" | "reci
   );
 }
 
-/** A could-not-check note already opens with "Could not check" (lib/money/board/words.ts); if one ever does not, the label leads. */
-const unchecked = (note: string, labels: BoardLabels) =>
+/** A could-not-check note already opens with "Could not check" (lib/money/board/words.ts); if one ever does not, the label leads.
+ *  Every could-not-check on the board, cell or block, goes through this. */
+export const unchecked = (note: string, labels: BoardLabels) =>
   note.toLowerCase().startsWith(labels.couldNotCheck.toLowerCase()) ? note : `${labels.couldNotCheck}: ${note}`;
 
 export function CellView({ cell, labels }: { cell: BoardCell | PacCell; labels: BoardLabels }) {

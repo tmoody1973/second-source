@@ -39,6 +39,8 @@ const none = z.object({ kind: z.literal("none"), partial });
 const couldNotCheck = z.object({ kind: z.literal("could_not_check"), reason: z.string(), note: z.string() });
 
 export const boardCell = z.discriminatedUnion("kind", [figure, none, couldNotCheck]);
+/** One member's line in the PAC cross-check: a sum with no rows of its own (the rows are the receiving committees'). */
+const crossCheckResult = z.discriminatedUnion("kind", [z.object({ kind: z.literal("figure"), amountUsd: usd, partial }), none, couldNotCheck]);
 
 export const pacRecipient = z.object({
   committeeId: z.string(),
@@ -95,11 +97,8 @@ export const sharedCommittee = z.object({
   name: z.string(),
   /** How many of this committee's members' own committees it transferred to, by FEC id; no member is named or credited. */
   membersTransferredTo: count,
-  amountUsd: usd,
-  rowCount: count,
-  sourceRefs: z.array(boardSourceRow),
-  unlinkedRows: count,
-  partial,
+  /** Its own sum and rows, or none when its reports carry no row (partial: the read was cut short). */
+  cell: z.discriminatedUnion("kind", [figure, none]),
   memo: z.object({ amountUsd: usd, rowCount: count, sourceRefs: z.array(boardSourceRow) }).nullable().default(null),
 });
 
@@ -128,8 +127,8 @@ export const boardDetails = z.object({
    *  member's lobbyists' gifts were not read or not matched (the count would be wrong); partial when a lobbyist's reports went unread. */
   giftsMatchingNoMember: z.discriminatedUnion("kind", [z.object({ kind: z.literal("checked"), count, partial }), couldNotCheck]),
   /** The PAC's gifts as the receiving committees filed them (their Schedule A): a cross-check only, never added. Null until a
-   *  person confirms the PAC. `amountUsd` null: that side could not be read. */
-  pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), amountUsd: usd.nullable().default(null) })) }).nullable().default(null),
+   *  person confirms the PAC. Per member: the receiving side's own sum, none, or could not check; partial when that read was cut short. */
+  pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), result: crossCheckResult })) }).nullable().default(null),
   /** Joint committees FEC links to no member (decision 056), in the closed section: the label and a count, never a sum. */
   unattributed: z.object({
     label: z.string(),
@@ -208,6 +207,7 @@ export type PacCell = z.infer<typeof pacCell>;
 export type BoardSourceRow = z.infer<typeof boardSourceRow>;
 export type ApartLine = z.infer<typeof apartLine>;
 export type SharedCommittee = z.infer<typeof sharedCommittee>;
+export type CrossCheckResult = z.infer<typeof crossCheckResult>;
 export type BoardDetails = z.infer<typeof boardDetails>;
 export type PacQuestionProps = z.infer<typeof pacQuestion>;
 export type BoardLabels = z.infer<typeof boardLabels>;

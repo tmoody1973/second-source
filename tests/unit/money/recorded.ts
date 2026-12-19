@@ -148,5 +148,12 @@ export const STATES: Record<string, Partial<MoneyDeps>> = {
     getContributionsByLobbyist: async (id, years) => (id === OTHER.id ? { status: "could_not_check", source: "lda", reason: "rate_limited" } : deps().getContributionsByLobbyist!(id, years)),
   },
   unattributedUnread: { getUnlinkedJointGifts: async () => unreadFec },
+  /** IN MEMORY: the receiving committees' Schedule A cut at the page cap after the first three rows, none of them on these
+   *  members' committees: the part not read may hold their rows. */
+  pacReceivedPageCap: { getContributionsFrom: async (q) => {
+    const r = await getContributionsFrom(q, { fetchImpl: thenEmpty(fx("fec/contributions-from-C00946111.json")) });
+    return r.status === "ok" ? { ...r, rows: r.rows.slice(0, 3), truncated: { fetched: 3, reason: "page_cap" as const } } : r;
+  } },
+  pacReceivedUnread: { getContributionsFrom: async () => unreadFec },
   unattributedPageCapEmpty: { getUnlinkedJointGifts: async () => ({ status: "ok", rows: [], fetchedAt: "t", truncated: { fetched: 0, reason: "page_cap" } }) },
 };

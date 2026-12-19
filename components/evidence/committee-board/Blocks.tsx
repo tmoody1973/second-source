@@ -4,19 +4,19 @@
 // sentences are the builder's; the few headings here only name what each block is.
 import type { BoardLabels, CommitteeBoardProps, SharedCommittee } from "@/lib/openui/committee-board-schema";
 import { H3, NOTE } from "../style";
-import { CellView, Figure } from "./Cell";
+import { CellView, Figure, unchecked } from "./Cell";
 
 type P = CommitteeBoardProps;
 const BLOCK = "flex flex-col gap-2 border-t border-rule pt-4";
 const ITEM = "flex flex-col gap-1 border border-rule p-2.5";
-const Unchecked = ({ note }: { note: string }) => <p className="m-0 text-[13px] font-semibold text-bone">{note}</p>;
+const Unchecked = ({ note, labels }: { note: string; labels: BoardLabels }) => <p className="m-0 text-[13px] font-semibold text-bone">{unchecked(note, labels)}</p>;
 
 function SharedItem({ c, labels }: { c: SharedCommittee; labels: BoardLabels }) {
   return (
     <li className={ITEM}>
       <span className="text-[13px] font-semibold text-bone">{`${c.name} (${c.committeeId})`}</span>
       <span className={NOTE}>{`Transferred to the committees of ${c.membersTransferredTo} members`}</span>
-      <Figure cell={c} labels={labels} />
+      <CellView cell={c.cell} labels={labels} />
       {c.memo ? (
         <span className="flex flex-col items-start gap-1 border-t border-rule pt-1.5">
           <span className={`${NOTE} font-mono uppercase tracking-[0.06em]`}>memo lines, not counted</span>
@@ -33,7 +33,7 @@ export function Shared({ p }: { p: P }) {
     <section aria-labelledby="board-shared" className={BLOCK}>
       <h3 id="board-shared" className={`${H3} m-0 first-letter:uppercase`}>{label}</h3>
       <p className={`m-0 ${NOTE}`}>{note}</p>
-      {result.kind === "could_not_check" ? <Unchecked note={result.note} /> : null}
+      {result.kind === "could_not_check" ? <Unchecked note={result.note} labels={p.labels} /> : null}
       {result.kind === "checked" && result.committees.length === 0 ? <CellView cell={{ kind: "none", partial: result.partial }} labels={p.labels} /> : null}
       {result.kind === "checked" && result.committees.length > 0 ? (
         <>
@@ -67,16 +67,17 @@ export function Apart({ p }: { p: P }) {
   );
 }
 
-/** Closed by default; the closed line is the label and the count only. The caveat with the same words is not repeated above. */
+/** Closed by default; the closed line is the label and the count only (with the partial words when the read was cut short, so a
+ *  count from part of the records never looks complete). The caveat with the same words is not repeated above. */
 export function Unattributed({ p }: { p: P }) {
   const { label, note, result } = p.details.unattributed;
-  const count = result.kind === "checked" ? String(result.committeeCount) : p.labels.couldNotCheck;
+  const count = result.kind === "checked" ? `${result.committeeCount}${result.partial ? ` · ${p.labels.partial}` : ""}` : p.labels.couldNotCheck;
   return (
     <details className="border-t border-rule pt-4">
       <summary className={`${H3} min-h-11 cursor-pointer py-2`}>{`${label}: ${count}`}</summary>
       <div className="flex flex-col gap-2 pt-1">
         <p className={`m-0 ${NOTE}`}>{note}</p>
-        {result.kind === "could_not_check" ? <Unchecked note={result.note} /> : null}
+        {result.kind === "could_not_check" ? <Unchecked note={result.note} labels={p.labels} /> : null}
         {result.kind === "checked" && result.partial ? <p className={`m-0 ${NOTE}`}>{p.labels.partial}</p> : null}
         {result.kind === "checked" ? (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">

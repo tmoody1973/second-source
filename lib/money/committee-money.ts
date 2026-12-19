@@ -165,6 +165,7 @@ async function readPac({ q, d, periods }: Ctx, pacId: string) {
   const received: FecReceipt[] = [];
   let sentFailure: string | null = null;
   let receivedRead = true;
+  let receivedPartial = false;
   let partial = false;
   for (const twoYearPeriod of periods) {
     const r = await d.getDisbursements({ committeeId: pacId, twoYearPeriod, minDate: q.since });
@@ -180,9 +181,12 @@ async function readPac({ q, d, periods }: Ctx, pacId: string) {
   for (const twoYearPeriod of periods) {
     const r = await d.getContributionsFrom({ committeeId: pacId, twoYearPeriod });
     if (r.status === "could_not_check") receivedRead = false;
-    else if (r.status === "ok") received.push(...r.rows.filter(dated(q.since)));
+    else if (r.status === "ok") {
+      received.push(...r.rows.filter(dated(q.since)));
+      receivedPartial ||= Boolean(r.truncated); // a page cap: a member with nothing in the part read is not "none"
+    }
   }
-  return { sent, sentFailure, partial, received: receivedRead ? received : null };
+  return { sent, sentFailure, partial, received: receivedRead ? received : null, receivedPartial };
 }
 
 /** Transfers from joint committees onto the members' principal committees, then the employer gifts on those joint committees'
@@ -255,7 +259,7 @@ function pacFor(pac: NonNullable<Reads["pac"]>, ids: ReadonlySet<string>): PacCh
   const mine = pac.sent.filter((x) => x.recipient_committee_id !== null && ids.has(x.recipient_committee_id));
   if (pac.sentFailure !== null) return unchecked(pac.sentFailure, mine);
   const received = pac.received === null ? null : sum(pac.received.filter((x) => ids.has(x.committee_id) && x.memo_code !== "X"));
-  return pacChannel(mine, pac.partial, received);
+  return pacChannel(mine, pac.partial, received, pac.receivedPartial);
 }
 
 function jointFor(r: Reads, ids: ReadonlySet<string>): JointChannel {

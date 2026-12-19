@@ -122,6 +122,19 @@ describe("partial reads are marked, and a partial none is never 'no records foun
     expect(p.details.unreadLobbyists).toEqual([{ id: 153908, name: "OTHER LOBBYIST", reason: "rate_limited" }]);
   });
 
+  it("the PAC cross-check: a receiving side cut short is partial, never 'none'; one that could not be read says so, never a figure", () => {
+    for (const plain of [false, true]) {
+      const cut = board("pacReceivedPageCap", true, plain).details.pacCrossCheck!.rows;
+      expect(cut.length).toBe(4);
+      for (const r of cut) expect(r.result).toEqual({ kind: "none", partial: true }); // the three rows read are other senators'
+      const unread = board("pacReceivedUnread", true, plain).details.pacCrossCheck!.rows;
+      expect(unread.length).toBe(4);
+      for (const r of unread) expect(r.result).toMatchObject({ kind: "could_not_check", reason: expect.any(String), note: expect.stringMatching(/^Could not check/) });
+    }
+    expect(board("pacReceivedPageCap").caveats.map((c) => c.key)).toContain("partial");
+    expect(board("pacReceivedUnread").caveats.map((c) => c.key)).toContain("could_not_check");
+  });
+
   it("an unattributed read cut short with nothing kept is a partial empty block, not 'none'", () => {
     expect(board("unattributedPageCapEmpty").details.unattributed.result).toEqual({ kind: "checked", committeeCount: 0, committees: [], partial: true });
   });

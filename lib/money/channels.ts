@@ -42,9 +42,9 @@ export type UnattributedCommittee = {
 export type UnattributedBlock = Checked<UnattributedCommittee> | Unchecked<UnattributedCommittee>;
 /** The PAC's gifts read from the PAC's own Schedule B, matched to the member by the recipient committee id the PAC filed.
  *  `receivedSideTotal`: the same PAC's gifts as the member's committees filed them (their Schedule A), a cross-check with its own
- *  figure, never added; null when that side could not be read. */
+ *  figure, never added; null when that side could not be read; `receivedSidePartial` when that read was cut short. */
 export type PacChannel =
-  | (Checked<FecDisbursement> & { label: typeof PAC_LABEL; memo: Apart<FecDisbursement>; unlinked: Unlinked<FecDisbursement>; receivedSideTotal: number | null })
+  | (Checked<FecDisbursement> & { label: typeof PAC_LABEL; memo: Apart<FecDisbursement>; unlinked: Unlinked<FecDisbursement>; receivedSideTotal: number | null; receivedSidePartial?: true })
   | Unchecked<FecDisbursement>
   | { status: "not_asked"; reason: string };
 
@@ -149,9 +149,10 @@ export function fecChannel(rows: readonly FecReceipt[], partial: boolean): FecCh
   return { status: "checked", total: sum(counted), rows: counted, memo, unlinked, ...partialMark(partial) };
 }
 
-export function pacChannel(rows: readonly FecDisbursement[], partial: boolean, receivedSideTotal: number | null): PacChannel {
+export function pacChannel(rows: readonly FecDisbursement[], partial: boolean, receivedSideTotal: number | null, receivedSidePartial = false): PacChannel {
   const { counted, memo, unlinked } = splitFec(rows);
-  return { status: "checked", label: PAC_LABEL, total: sum(counted), rows: counted, memo, unlinked, receivedSideTotal, ...partialMark(partial) };
+  const cut = receivedSidePartial && receivedSideTotal !== null ? { receivedSidePartial: true as const } : {};
+  return { status: "checked", label: PAC_LABEL, total: sum(counted), rows: counted, memo, unlinked, receivedSideTotal, ...cut, ...partialMark(partial) };
 }
 
 export function jointCommittee(c: { committee_id: string; name: string; transfersTo: readonly string[] }, rows: readonly FecReceipt[], partial: boolean): JointCommittee {

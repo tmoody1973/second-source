@@ -113,6 +113,12 @@ export function uncheckedNote(reason: string, detail: string | undefined, plain:
   return "Could not check: the records could not be read this time. This is not a zero.";
 }
 
+/** The PAC cross-check's receiving side when it could not be read. */
+export const CROSS_CHECK_UNCHECKED: Two = [
+  "Could not check: the receiving committees' reports could not be read.",
+  "Could not check: the senators' committees' reports could not be read.",
+];
+
 export const SHARED_NOTE: Two = [
   "Joint fundraising committees that transferred to the committees of more than one member: each with its own sum, credited to no one member.",
   "Joint fundraising committees that transferred funds to several senators' committees. Each is shown once, with its own sum, under no one senator.",
@@ -150,13 +156,13 @@ export function footerLines(c: Ctx, plain: boolean): string[] {
         `The ${c.seats} senators on this committee as of ${c.rosterAsOf}, from the public congress-legislators list. This is not a list of who spoke at any hearing.`,
         "That date is when the congress-legislators snapshot in this app was taken.",
         "The three kinds of money are never added together.",
-        "Names are in alphabetical order, not ranked.",
+        "Names start in alphabetical order. Sorting by a column does not rank anyone.",
       ]
     : [
         `${c.seats} seats as listed by congress-legislators on ${c.rosterAsOf}; not a record of who spoke at any hearing.`,
         "The date is the congress-legislators snapshot's own date (the roster bundled with the app).",
         "The three columns are never added.",
-        "Alphabetical by last name; not a ranking.",
+        "Opens in alphabetical order by last name; a sorted column is not a ranking.",
       ];
 }
 
