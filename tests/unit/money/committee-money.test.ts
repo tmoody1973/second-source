@@ -18,6 +18,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+/** The query with the three spellings companies.ts confirms for Anthropic: a row counts only under a spelling asked (filedUnder,
+ *  decision 066), and the recordings hold "ANTHROPIC PBC" and "ANTHROPIC, PBC" rows FEC returned for "ANTHROPIC". */
+const Q3 = { ...Q, company: { ...Q.company, employerSpellings: ["ANTHROPIC", "ANTHROPIC PBC", "ANTHROPIC, PBC"] } };
+
 describe("twoYearPeriodsSince", () => {
   it("names each FEC two-year period from the since date to today", () => {
     expect(twoYearPeriodsSince("2025-01-01", "2026-12-18")).toEqual([2026]);
@@ -64,7 +68,7 @@ describe("committeeMoney", () => {
   });
 
   it("employee gifts: rows on the senator's own committees; memo lines (a joint committee's share) listed apart with their own sum, never in the total", async () => {
-    const r = await committeeMoney(Q, deps());
+    const r = await committeeMoney(Q3, deps());
     const w = r.members.find((m) => m.bioguide === "W000805")!;
     if (w.employees.status !== "checked") throw new Error("expected checked");
     expect(w.employees.rows.every((x) => x.memo_code !== "X")).toBe(true);
@@ -361,7 +365,7 @@ describe("committeeMoney: joint committees FEC links to no member (decision 056)
   });
 
   it("a J committee with no candidate id and Anthropic-employer gifts appears apart, with its own sum and each row's filing", async () => {
-    const r = await committeeMoney(Q, deps(FOUR));
+    const r = await committeeMoney(Q3, deps(FOUR));
     if (r.unattributed.status !== "checked") throw new Error("expected checked");
     expect(r.unattributed.rows.map((c) => [c.committeeId, c.committeeName, c.designation, c.amountUsd, c.rowCount])).toEqual([[CRAMER, "TEAM CRAMER", "J", 50000, 6]]);
     const c = r.unattributed.rows[0]!;

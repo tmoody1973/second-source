@@ -321,26 +321,37 @@ async function batchedA(
   };
 }
 
+/** Case and runs of spaces set aside, nothing else: "Anthropic  pbc" is "ANTHROPIC PBC", "ANTHROPIC, PBC" is not. */
+const asFiled = (s: string): string => s.trim().replace(/\s+/g, " ").toUpperCase();
+/** True when a row's filed employer is one of `employers` as filed (asFiled): never a word match. */
+export const filedUnder = (employers: readonly string[]): ((employer: string | null) => boolean) => {
+  const set = new Set(employers.map(asFiled));
+  return (employer) => employer !== null && set.has(asFiled(employer));
+};
+
 export type EmployerGifts = BatchedRead & {
   /** Every employer string the rows carry, as filed, with how many rows carry it: OpenFEC's employer match is by words, so a
-   *  look-alike employer can come back too, and the person sees each spelling rather than one merged name. */
+   *  row filed under a spelling that was not asked is dropped (filedUnder), so only asked spellings are listed. */
   employersAsFiled: readonly { employer: string; rows: number }[];
 };
 
 /**
  * Individuals' gifts to these committees where the giver's filed employer matches one of `employers` (Schedule A, OpenFEC).
  * Asked per employer spelling, per two-year period, per run of at most 10 committee ids. A row is kept only when it sits on
- * one of the asked committees' reports and is an individual's: a conduit's own copy (ActBlue, WinRed) is never counted twice.
- * Memo lines are included, marked by memo_code.
+ * one of the asked committees' reports, is an individual's (a conduit's own copy, ActBlue or WinRed, is never counted twice), and
+ * carries one of the asked spellings as filed (filedUnder): OpenFEC matches employers by word prefix, so asking "ANTHROPIC" also
+ * returns "ANTHROPIC PBC" rows, and those count only when that spelling was asked too (decision 066). Memo lines are included,
+ * marked by memo_code.
  */
 export async function getEmployerGifts(
   q: { committeeIds: readonly string[]; employers: readonly string[]; twoYearPeriods: readonly number[]; minDate?: string },
   opts: { maxPages?: number } & HttpOpts = {},
 ): Promise<EmployerGifts> {
+  const filed = filedUnder(q.employers);
   const read = await batchedA(
     q.committeeIds,
     (batch) => q.employers.flatMap((employer) => q.twoYearPeriods.map((twoYearPeriod) => ({ committeeIds: batch, contributorEmployer: employer, individualsOnly: true, twoYearPeriod, minDate: q.minDate }))),
-    (row) => row.entity_type === "IND",
+    (row) => row.entity_type === "IND" && filed(row.contributor_employer),
     opts,
   );
   const spellings = new Map<string, number>();
@@ -359,6 +370,7 @@ export async function getUnlinkedJointGifts(
   opts: { maxPages?: number } & HttpOpts = {},
 ): Promise<SourceResult<FecReceipt>> {
   const seen = new Map<string, FecReceipt>();
+  const filed = filedUnder(q.employers);
   let truncated = false;
   let fetchedAt = "";
   for (const employer of q.employers) {
@@ -369,7 +381,7 @@ export async function getUnlinkedJointGifts(
       if (r.status === "none") continue;
       truncated ||= Boolean(r.truncated);
       for (const row of r.rows) {
-        if (row.entity_type === "IND" && row.memo_code !== "X" && row.committee_designation === "J" && row.committee_candidate_ids?.length === 0) seen.set(row.sub_id, row);
+        if (row.entity_type === "IND" && filed(row.contributor_employer) && row.memo_code !== "X" && row.committee_designation === "J" && row.committee_candidate_ids?.length === 0) seen.set(row.sub_id, row);
       }
     }
   }
