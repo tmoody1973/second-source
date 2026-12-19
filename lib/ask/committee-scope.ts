@@ -51,9 +51,3 @@ export function committeeScope(question: string, companies: readonly ConfirmedCo
   const set = companies.find((c) => c.slug === w || words(c.label) === w);
   return set ? { status: "ok", kind: "confirmed", committeeCode, companySlug: set.slug } : { status: "ok", kind: "needs_resolving", committeeCode, companyName };
 }
-
-export function parseCommitteeQuestion(question: string, companies?: readonly ConfirmedCompany[]): CommitteeRequest | null {
-  const s = committeeScope(question, companies);
-  if (s?.status !== "ok") return null;
-  return s.kind === "confirmed" ? { kind: s.kind, committeeCode: s.committeeCode, companySlug: s.companySlug } : { kind: s.kind, committeeCode: s.committeeCode, companyName: s.companyName };
-}
