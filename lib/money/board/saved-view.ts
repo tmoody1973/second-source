@@ -7,7 +7,7 @@ export function savedView(p: CommitteeBoardProps): CommitteeBoardProps {
   const caveat = (key: string) => (key === "pac_unconfirmed" || key === "pac_declined") && p.saved.pacCaveat !== null;
   return {
     ...p,
-    pacQuestion: { ...p.pacQuestion, answerText: p.saved.answerText },
+    pacQuestion: p.pacQuestion === null ? null : { ...p.pacQuestion, answerText: p.saved.answerText },
     labels: { ...p.labels, waiting: p.saved.waiting, notConfirmed: p.saved.notConfirmed },
     caveats: p.caveats.map((c) => (caveat(c.key) ? { ...c, text: p.saved.pacCaveat as string } : c)),
   };

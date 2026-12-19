@@ -6,7 +6,7 @@ import { createTestDb, type Db } from "@/lib/db/client";
 import { committeeBoardCache } from "@/lib/db/schema";
 import { committeeMoney, type MoneyDeps } from "@/lib/money/committee-money";
 import { eq } from "drizzle-orm";
-import { BOARD_CACHE_VERSION, getCachedBoard, putCachedBoard, readFailed, type BoardKey, type BoardReads } from "@/lib/money/cache";
+import { BOARD_CACHE_VERSION, getCachedBoard, getCachedSpellings, putCachedBoard, putCachedSpellings, putPrepaid, readFailed, takePrepaid, type BoardKey, type BoardReads } from "@/lib/money/cache";
 import { companyBySlug } from "@/lib/money/companies";
 import { resetHttpState } from "@/lib/sources/http";
 import { deps, FOUR, Q, recordedEvidence, STATES } from "./recorded";
@@ -97,7 +97,7 @@ describe("a read that could not be checked is never kept as if complete", { time
 
   it("PAC evidence a source could not read is not kept either", async () => {
     const r = await reads();
-    const unread: BoardReads = { ...r, evidence: { ...r.evidence, fec: { status: "could_not_check", reason: "rate_limited" }, unread: ["fec"], grade: "not_graded" } };
+    const unread: BoardReads = { ...r, evidence: { ...r.evidence!, fec: { status: "could_not_check", reason: "rate_limited" }, unread: ["fec"], grade: "not_graded" } };
     expect(await putCachedBoard(db, KEY, unread, AT)).toBe(false);
   });
 
@@ -113,5 +113,39 @@ describe("a read that could not be checked is never kept as if complete", { time
     expect(JSON.stringify(r.money)).toContain("no_candidate_id");
     expect(readFailed(r)).toBe(false);
     expect(await putCachedBoard(db, KEY, r, AT)).toBe(true);
+  });
+});
+
+describe("a company resolved by its spellings (decision 066)", { timeout: 60_000 }, () => {
+  it("its board has no PAC evidence (no PAC is set up): kept and given back with evidence null", async () => {
+    const r = { ...(await reads()), evidence: null };
+    const key = { ...KEY, companySlug: "set-0123456789abcdef01234567" };
+    expect(await putCachedBoard(db, key, r, AT)).toBe(true);
+    expect(await getCachedBoard(db, key)).toEqual({ ...r, readAt: AT.toISOString() });
+  });
+
+  it("the spellings found for a name are kept per name (case and spaces aside) and day, apart from every board row", async () => {
+    const found = { status: "found" as const, spellings: [{ spelling: "RAVELRY", giftCount: 3 }], partial: null, fetchedAt: AT.toISOString() };
+    expect(await putCachedSpellings(db, "Ravelry", "2026-12-18", found)).toBe(true);
+    expect(await getCachedSpellings(db, " ravelry ", "2026-12-18")).toEqual(found);
+    expect(await getCachedSpellings(db, "Ravelry", "2026-12-19")).toBeNull();
+    expect(await getCachedSpellings(db, "Ravelry Yarn", "2026-12-18")).toBeNull();
+    expect(await getCachedBoard(db, { committeeCode: "SSBK", companySlug: "ravelry", day: "2026-12-18" })).toBeNull();
+  });
+
+  it("an answer of none is kept (the source answered); could not check is never kept", async () => {
+    expect(await putCachedSpellings(db, "Nobody Here", "2026-12-18", { status: "none", fetchedAt: AT.toISOString() })).toBe(true);
+    expect(await getCachedSpellings(db, "Nobody Here", "2026-12-18")).toEqual({ status: "none", fetchedAt: AT.toISOString() });
+    expect(await putCachedSpellings(db, "Ravelry", "2026-12-18", { status: "could_not_check", reason: "timeout" })).toBe(false);
+    expect(await getCachedSpellings(db, "Ravelry", "2026-12-18")).toBeNull();
+  });
+
+  it("the one-build token a live resolver read leaves is taken once only, even by two requests at the same moment", async () => {
+    const id = "0b9c8d7e-6f5a-4b3c-8d2e-1f0a9b8c7d6e";
+    expect(await takePrepaid(db, id)).toBe(false);
+    await putPrepaid(db, id, "2026-12-18", AT);
+    const both = await Promise.all([takePrepaid(db, id), takePrepaid(db, id)]);
+    expect(both.filter(Boolean)).toHaveLength(1);
+    expect(await takePrepaid(db, id)).toBe(false);
   });
 });

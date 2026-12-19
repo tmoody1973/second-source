@@ -14,8 +14,8 @@ import { caveatText, columns, footerLines, labels, savedWords, type Ctx } from "
 export type CommitteeBoardInput = {
   money: CommitteeMoney;
   company: ConfirmedCompany;
-  /** `confirmed`: the person's answer; null until they answer. */
-  pac: { evidence: PacEvidence; confirmed: PacAnswer };
+  /** `confirmed`: the person's answer; null until they answer. null: the company has no PAC set up (decision 066). */
+  pac: { evidence: PacEvidence; confirmed: PacAnswer } | null;
   plain: boolean;
 };
 
@@ -31,8 +31,9 @@ function caveatKeys(b: Body): CaveatKey[] {
     near_client: b.details.nearClients.length > 0,
     shared: b.shared.result.kind === "checked" && b.shared.result.committees.length > 0,
     unattributed: u.kind === "could_not_check" || u.committeeCount > 0 || u.partial === true,
-    pac_unconfirmed: b.pacQuestion.answer === "waiting",
-    pac_declined: b.pacQuestion.answer === "no",
+    pac_unconfirmed: b.pacQuestion?.answer === "waiting",
+    pac_declined: b.pacQuestion?.answer === "no",
+    no_pac: b.pacQuestion === null,
     name_on_form: b.rows.some((r) => r.lobbyists.kind === "figure"),
     near: b.details.near.length > 0,
     unlinked: b.details.unlinked.length > 0,
@@ -45,7 +46,7 @@ function caveatKeys(b: Body): CaveatKey[] {
 
 /** The PAC is shown only when the person said yes to the PAC the money was read with: anything else is a caller's mistake. */
 function guard({ money, pac }: CommitteeBoardInput): void {
-  if (pac.confirmed === true && money.company.pacCommitteeId !== pac.evidence.committee.id) {
+  if (pac?.confirmed === true && money.company.pacCommitteeId !== pac.evidence.committee.id) {
     throw new Error(`committee board: the person confirmed ${pac.evidence.committee.id}, but the money was read with ${money.company.pacCommitteeId ?? "no PAC"}`);
   }
 }
@@ -53,15 +54,16 @@ function guard({ money, pac }: CommitteeBoardInput): void {
 export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps {
   guard(input);
   const { money, company, pac, plain } = input;
-  const answer = pac.confirmed;
+  // No PAC set up: nothing PAC-related is shown (as after a no), and every PAC cell says why.
+  const answer = pac === null ? false : pac.confirmed;
   const members = alphabetical(money.members);
-  const rows = members.map((m) => boardRow(m, answer, plain));
+  const rows = members.map((m) => boardRow(m, answer, plain)).map((r) => (pac === null ? { ...r, pac: { kind: "no_pac" as const } } : r));
   const body: Body = {
     rows,
     shared: sharedBlock(money, rows, plain),
     apart: apartBlock(members, answer, plain),
     details: detailsBlock(money, members, rows, answer, plain),
-    pacQuestion: pacQuestion(pac.evidence, company.label, answer, plain),
+    pacQuestion: pac === null ? null : pacQuestion(pac.evidence, company.label, answer, plain),
   };
   const ctx: Ctx = { company: company.label, seats: money.seats.count, rosterAsOf: money.rosterAsOf, nearClients: money.nearClients.length };
   return {
@@ -74,7 +76,7 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
     ...body,
     caveats: caveatKeys(body).map((key) => ({ key, text: caveatText(key, ctx, plain) })),
     footer: { seats: money.seats.count, rosterAsOf: money.rosterAsOf, lines: footerLines(ctx, plain) },
-    saved: savedWords(answer, company.label, plain),
+    saved: savedWords(answer, company.label, plain, pac !== null),
   };
 }
 

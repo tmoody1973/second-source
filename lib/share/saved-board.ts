@@ -17,7 +17,8 @@ import { readShare, type SavedShare } from "./store";
 /** A saved board, its props already in the saved-copy wording. `readLine`: its footer's line saying when the filings were read. */
 export type SavedBoard = { question: string; savedAt: string; props: CommitteeBoardProps; readLine: string };
 /** What the refused request asked: its committee and company, and the PAC answer it carries (null when none was given yet). */
-export type AskedBoard = { committeeCode: string; companySlug: string; answer: "yes" | "no" | null };
+/** `companyLabel`: the company as asked, when it is not a confirmed company's slug (a company resolved by its spellings). */
+export type AskedBoard = { committeeCode: string; companySlug: string; answer: "yes" | "no" | null; companyLabel?: string };
 
 const BOARD_KEYS = Object.keys(committeeBoardProps.shape);
 const READ_LINE = /^Read from the FEC and lda\.gov filings on /;
@@ -63,7 +64,7 @@ export function savedBoardOf(share: SavedShare): SavedBoard | null {
   const texts = share.snapshot.segments.flatMap((s) => s.events.flatMap((e) => (e.type === "statements" && e.by === "app" && e.text.startsWith("committee_board = CommitteeBoard(") ? [e.text] : [])));
   const props = texts.length > 0 ? readCommitteeBoard(texts[texts.length - 1]!) : null;
   const readLine = props?.footer.lines.find((l) => READ_LINE.test(l));
-  if (!props || props.pacQuestion.answer === "waiting" || !readLine) return null;
+  if (!props || props.pacQuestion?.answer === "waiting" || !readLine) return null;
   return { question: share.snapshot.question, savedAt: share.savedAt, props: savedView(props), readLine };
 }
 
@@ -76,7 +77,7 @@ export async function savedExampleBoard(db: Db): Promise<SavedBoard | null> {
   return share ? savedBoardOf(share) : null;
 }
 
-const asked = (a: AskedBoard): string => `${committeeName(a.committeeCode) ?? a.committeeCode} and ${companyBySlug(a.companySlug)?.label ?? a.companySlug}`;
+const asked = (a: AskedBoard): string => `${committeeName(a.committeeCode) ?? a.committeeCode} and ${a.companyLabel ?? companyBySlug(a.companySlug)?.label ?? a.companySlug}`;
 
 /**
  * The plain line above a saved board shown for a refused request. It opens with `reason`, the refusal's own line, so the reason is
@@ -90,7 +91,7 @@ export function fallbackNote(saved: SavedBoard, a: AskedBoard, reason: string): 
   if (p.committee.code !== a.committeeCode || p.company.slug !== a.companySlug) {
     return `${head} this is a saved example for a different question, "${saved.question}", ${when}. It is not a board for ${asked(a)}. ${saved.readLine}`;
   }
-  const theirs = p.pacQuestion.answer;
+  const theirs = p.pacQuestion?.answer ?? null;
   if (a.answer !== null && a.answer !== theirs) {
     return `${head} this is the saved example board for the same committee and company, ${when}, but the person who saved it answered ${theirs} to the PAC question and you answered ${a.answer}: its PAC column follows their answer, not yours. ${saved.readLine}`;
   }

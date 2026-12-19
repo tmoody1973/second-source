@@ -57,6 +57,8 @@ export const pacCell = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("waiting_for_confirmation") }),
   /** A person answered no: nothing from this PAC is shown, including what was read before the answer. */
   z.object({ kind: z.literal("not_confirmed") }),
+  /** The company has no PAC set up (a company resolved by its employer spellings, decision 066): none is looked for. */
+  z.object({ kind: z.literal("no_pac") }),
 ]);
 
 export const boardRow = z.object({
@@ -160,7 +162,7 @@ export const pacQuestion = z.object({
 
 export const CAVEAT_KEYS = [
   "could_not_check", "partial", "near_client", "shared", "unattributed", "pac_unconfirmed", "pac_declined",
-  "name_on_form", "near", "unlinked", "unread_lobbyists", "sponsored", "apart",
+  "name_on_form", "near", "unlinked", "unread_lobbyists", "sponsored", "apart", "no_pac",
 ] as const;
 
 export const boardLabels = z.object({
@@ -169,6 +171,8 @@ export const boardLabels = z.object({
   couldNotCheck: z.string(),
   waiting: z.string(),
   notConfirmed: z.string(),
+  /** A PAC cell when the company has no PAC set up (decision 066). Defaulted so boards saved before it still read. */
+  noPac: z.string().default("No PAC set up for this company"),
   partial: z.string(),
   viaJoint: z.string(),
   nameOnForm: z.string(),
@@ -195,7 +199,8 @@ export const committeeBoardProps = z.object({
   }),
   apart: z.object({ note: z.string(), lines: z.array(apartLine) }),
   details: boardDetails,
-  pacQuestion,
+  /** null: the company has no PAC set up, so there is nothing to confirm (decision 066). */
+  pacQuestion: pacQuestion.nullable(),
   caveats: z.array(z.object({ key: z.enum(CAVEAT_KEYS), text: z.string().min(1) })),
   footer: z.object({ seats: count, rosterAsOf: z.string(), lines: z.array(z.string()) }),
   /** The PAC answer in words true for a reader who did not give it: a saved copy or a shared link (decision 063), never "you".

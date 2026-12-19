@@ -75,8 +75,8 @@ describe("the saved committee board example", { timeout: 60_000 }, () => {
     const board = savedBoardOf(FIXTURE)!;
     expect(board.props.committee.code).toBe("SSBK");
     expect(board.props.company.slug).toBe("anthropic");
-    expect(board.props.pacQuestion.answer).toBe("yes");
-    expect(board.props.pacQuestion.answerText).toBe("The person who saved this answered yes.");
+    expect(board.props.pacQuestion!.answer).toBe("yes");
+    expect(board.props.pacQuestion!.answerText).toBe("The person who saved this answered yes.");
     expect(strings(board.props).join("\n")).not.toMatch(/You said|You answered/);
   });
 

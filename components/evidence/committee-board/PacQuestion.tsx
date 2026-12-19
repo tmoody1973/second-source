@@ -44,8 +44,12 @@ function Evidence({ q }: { q: PacQuestionProps }) {
   );
 }
 
+/** No question when the company has no PAC set up (decision 066): the PAC cells say so. */
 export function PacQuestion({ p, onAnswer }: { p: CommitteeBoardProps; onAnswer?: OnPacAnswer }) {
-  const q = p.pacQuestion;
+  return p.pacQuestion === null ? null : <Question p={p} q={p.pacQuestion} onAnswer={onAnswer} />;
+}
+
+function Question({ p, q, onAnswer }: { p: CommitteeBoardProps; q: NonNullable<CommitteeBoardProps["pacQuestion"]>; onAnswer?: OnPacAnswer }) {
   const [error, setError] = useState<string | null>(null);
   const send = (answer: PacAnswerEvent["answer"]) => {
     setError(null);

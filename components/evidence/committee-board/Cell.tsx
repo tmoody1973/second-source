@@ -75,5 +75,7 @@ export function CellView({ cell, labels }: { cell: BoardCell | PacCell; labels: 
       return <Words text={labels.waiting} />;
     case "not_confirmed":
       return <Words text={labels.notConfirmed} />;
+    case "no_pac":
+      return <Words text={labels.noPac} />;
   }
 }

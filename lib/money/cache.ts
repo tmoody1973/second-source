@@ -2,20 +2,24 @@
 // kept per committee, company and Eastern day, so a box press or a PAC answer the same day reads no source again. The key never
 // holds the PAC answer: the money is always read with the company's candidate PAC (decision 063). A read with any part that
 // could not be checked is not stored, so the next build reads again instead of showing a passing failure all day (rule 5).
-// A page-capped read is stored with its partial marks, so the board still says partial. Server-only.
+// A page-capped read is stored with its partial marks, so the board still says partial. The same table also keeps, under committee
+// codes no committee has (`~employers`, `~prepaid`), a resolved company's spellings for the day and its one-build token
+// (decision 066): no migration. Server-only.
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { committeeBoardCache } from "@/lib/db/schema";
 import type { CommitteeMoney } from "./committee-money";
 import type { PacEvidence } from "./pac-evidence";
+import type { Spellings } from "./resolver";
 
 /** The stored payload's shape version, kept inside the row's payload (no column: migration 0014 is already applied). A row at
  *  any other version, or with none, is a miss and is replaced on the next put. Raise it whenever BoardReads changes shape. */
-export const BOARD_CACHE_VERSION = 1;
+export const BOARD_CACHE_VERSION = 2; // 2: evidence may be null (a company resolved by its spellings has no PAC set up)
 
 /** `day`: the Eastern calendar day the reads were made on (YYYY-MM-DD). */
 export type BoardKey = { committeeCode: string; companySlug: string; day: string };
-export type BoardReads = { money: CommitteeMoney; evidence: PacEvidence };
+/** `evidence` null: the company has no candidate PAC (a company resolved by its spellings, decision 066), so none was read. */
+export type BoardReads = { money: CommitteeMoney; evidence: PacEvidence | null };
 /** `readAt`: when the sources were read (ISO), so the board can say so and never pass an earlier read off as just now. */
 export type CachedBoard = BoardReads & { readAt: string };
 
@@ -39,11 +43,11 @@ const isObject = (x: unknown): x is Record<string, unknown> => x !== null && typ
 /** A minimal structural check (no schema exists for these types): this version's payload, and the shape the board reads first,
  *  under this very key. */
 function boardReadsOf(payload: unknown, key: BoardKey): BoardReads | null {
-  if (!isObject(payload) || payload.v !== BOARD_CACHE_VERSION || !isObject(payload.money) || !isObject(payload.evidence)) return null;
+  if (!isObject(payload) || payload.v !== BOARD_CACHE_VERSION || !isObject(payload.money) || !(payload.evidence === null || isObject(payload.evidence))) return null;
   const { money, evidence } = payload;
   if (!isObject(money.committee) || money.committee.code !== key.committeeCode || !Array.isArray(money.members) || !isObject(money.company)) return null;
-  if (!isObject(evidence.committee) || typeof evidence.committee.id !== "string" || typeof evidence.grade !== "string") return null;
-  return { money: money as unknown as CommitteeMoney, evidence: evidence as unknown as PacEvidence };
+  if (evidence !== null && (!isObject(evidence.committee) || typeof evidence.committee.id !== "string" || typeof evidence.grade !== "string")) return null;
+  return { money: money as unknown as CommitteeMoney, evidence: evidence as unknown as PacEvidence | null };
 }
 
 const where = (key: BoardKey) =>
@@ -70,4 +74,39 @@ export async function putCachedBoard(db: Db, key: BoardKey, reads: BoardReads, r
     set: { payload: row.payload, createdAt: readAt },
   });
   return true;
+}
+
+/** Rows that are not boards: keyed under committee codes no Senate committee has, so a board key can never reach them. */
+const SPELLINGS = "~employers";
+const PREPAID = "~prepaid";
+/** A typed company name as the spellings cache keys it: case and runs of spaces aside. */
+const nameKey = (company: string): string => company.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** The spellings found for this name today, or null: none kept, or a row that is not this version's. */
+export async function getCachedSpellings(db: Db, company: string, day: string): Promise<Spellings | null> {
+  const [row] = await db.select().from(committeeBoardCache).where(where({ committeeCode: SPELLINGS, companySlug: nameKey(company), day })).limit(1);
+  const p = row?.payload as { v?: unknown; spellings?: Spellings } | undefined;
+  const got = p?.v === BOARD_CACHE_VERSION ? p.spellings : undefined;
+  return got && (got.status === "found" || got.status === "none") ? got : null;
+}
+
+/** Keeps what the source answered (found, or none) for this name and day; could not check is never kept (rule 5). */
+export async function putCachedSpellings(db: Db, company: string, day: string, spellings: Spellings): Promise<boolean> {
+  if (spellings.status === "could_not_check") return false;
+  const row = { committeeCode: SPELLINGS, companySlug: nameKey(company), day, payload: { v: BOARD_CACHE_VERSION, spellings } };
+  await db.insert(committeeBoardCache).values(row).onConflictDoUpdate({ target: [committeeBoardCache.committeeCode, committeeBoardCache.companySlug, committeeBoardCache.day], set: { payload: row.payload } });
+  return true;
+}
+
+/** A live resolver read took one of the hour's live boards: the first board built from its spellings in this investigation
+ *  uses that same slot (decision 066: the read and the build are one live build). */
+export async function putPrepaid(db: Db, investigationId: string, day: string, at: Date): Promise<void> {
+  const row = { committeeCode: PREPAID, companySlug: investigationId, day, payload: { v: BOARD_CACHE_VERSION }, createdAt: at };
+  await db.insert(committeeBoardCache).values(row).onConflictDoNothing();
+}
+
+/** Takes the investigation's token if it has one: one delete, so two requests at once can never both take it. */
+export async function takePrepaid(db: Db, investigationId: string): Promise<boolean> {
+  const gone = await db.delete(committeeBoardCache).where(and(eq(committeeBoardCache.committeeCode, PREPAID), eq(committeeBoardCache.companySlug, investigationId))).returning({ day: committeeBoardCache.day });
+  return gone.length > 0;
 }

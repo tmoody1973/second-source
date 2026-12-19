@@ -190,9 +190,9 @@ describe("the PAC question", () => {
     const sent: PacAnswerEvent[] = [];
     const p = props("recorded", null);
     const { getByRole } = draw(p, (e) => void sent.push(e));
-    const q = getByRole("group", { name: p.pacQuestion.question });
-    for (const s of p.pacQuestion.sources) expect(q.textContent).toContain(s.text);
-    expect(q.textContent).toContain(p.pacQuestion.gradeText);
+    const q = getByRole("group", { name: p.pacQuestion!.question });
+    for (const s of p.pacQuestion!.sources) expect(q.textContent).toContain(s.text);
+    expect(q.textContent).toContain(p.pacQuestion!.gradeText);
     fireEvent.click(within(q).getByRole("button", { name: "Yes" }));
     fireEvent.click(within(q).getByRole("button", { name: "No" }));
     expect(sent).toEqual([
@@ -205,21 +205,21 @@ describe("the PAC question", () => {
     const waiting = props("recorded", null);
     const a = draw(waiting);
     expect(a.queryByRole("button", { name: "Yes" })).toBeNull();
-    expect(a.container.textContent).toContain(waiting.pacQuestion.answerText);
+    expect(a.container.textContent).toContain(waiting.pacQuestion!.answerText);
     cleanup();
     const yes = props("recorded", true);
     const b = draw(yes, () => {});
     expect(b.queryByRole("button", { name: "Yes" })).toBeNull();
-    expect(b.container.textContent).toContain(yes.pacQuestion.answerText);
+    expect(b.container.textContent).toContain(yes.pacQuestion!.answerText);
   });
 
   it("once answered, the question folds to one closed line with the answer; the evidence stays inside", () => {
     const p = props("recorded", true);
     const { container } = draw(p);
-    const d = [...container.querySelectorAll("details")].find((x) => x.querySelector(":scope > summary")?.textContent?.includes(p.pacQuestion.question)) as HTMLDetailsElement;
+    const d = [...container.querySelectorAll("details")].find((x) => x.querySelector(":scope > summary")?.textContent?.includes(p.pacQuestion!.question)) as HTMLDetailsElement;
     expect(d.open).toBe(false);
-    expect(d.querySelector(":scope > summary")!.textContent).toContain(p.pacQuestion.answerText);
-    for (const s of p.pacQuestion.sources) expect(d.textContent).toContain(s.text);
+    expect(d.querySelector(":scope > summary")!.textContent).toContain(p.pacQuestion!.answerText);
+    for (const s of p.pacQuestion!.sources) expect(d.textContent).toContain(s.text);
   });
 
   it("before anyone answers, the PAC column's 'as the PAC filed it' is not shown as a claim", () => {

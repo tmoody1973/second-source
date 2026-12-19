@@ -48,6 +48,10 @@ const CAVEATS: Record<CaveatKey, (c: Ctx) => Two> = {
     "Some lobbyists' reports could not be read; what they gave is unknown.",
     "Some lobbyists' reports could not be read, so their gifts are unknown.",
   ],
+  no_pac: (c) => [
+    `No PAC is set up for ${c.company}: the board was built from the employer spellings a person picked and does not look for a PAC, so the PAC column is empty. That is not "no records found".`,
+    `The board does not look for a PAC for ${c.company}, so the PAC column is empty. That does not mean there is none.`,
+  ],
   sponsored: () => [
     "Some PAC gifts went to a committee the member sponsors (a leadership PAC), not to the campaign; that committee is named.",
     "Some PAC gifts went to a separate committee the senator sponsors, not the campaign. That committee is named.",
@@ -67,6 +71,7 @@ export function labels(plain: boolean): BoardLabels {
     couldNotCheck: "Could not check",
     waiting: "Waiting for you to confirm the PAC",
     notConfirmed: pick(["Not shown: a person answered that this PAC is not the company's", "Not shown: you said this PAC is not the company's"], plain),
+    noPac: pick(["No PAC set up for this company: none is looked for", "No PAC is set up for this company"], plain),
     partial: pick(["Partial: the read was cut short", "Partial: not every record could be read"], plain),
     viaJoint: "via joint committee",
     nameOnForm: "name on form",
@@ -189,13 +194,14 @@ const SAVED_CAVEAT: Record<"waiting" | "no", (company: string) => Two> = {
   ],
 };
 
-export function savedWords(answer: boolean | null, company: string, plain: boolean) {
+/** `hasPac` false: the company has no PAC set up (decision 066), so there is no answer and no PAC caveat to word. */
+export function savedWords(answer: boolean | null, company: string, plain: boolean, hasPac = true) {
   const key = answer === null ? "waiting" : answer ? "yes" : "no";
   return {
-    answerText: pick(SAVED_ANSWER[key], plain),
+    answerText: hasPac ? pick(SAVED_ANSWER[key], plain) : "",
     waiting: pick(["Not shown: the PAC question was not answered before this was saved", "Not shown: no one answered the PAC question before this was saved"], plain),
     notConfirmed: pick(["Not shown: the person who saved this answered that this PAC is not the company's", "Not shown: the person who saved this said this PAC is not the company's"], plain),
-    pacCaveat: key === "yes" ? null : pick(SAVED_CAVEAT[key](company), plain),
+    pacCaveat: key === "yes" || !hasPac ? null : pick(SAVED_CAVEAT[key](company), plain),
   };
 }
 

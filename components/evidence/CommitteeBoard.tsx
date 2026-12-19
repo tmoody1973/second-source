@@ -40,7 +40,8 @@ function OwnRecords({ p, children }: { p: CommitteeBoardProps; children: ReactNo
 
 /** What each column counts. Before a person says yes, the PAC's line is its waiting (or not-confirmed) words, not "as the PAC filed it". */
 function ColumnKey({ p }: { p: CommitteeBoardProps }) {
-  const pacWords = p.pacQuestion.answer === "yes" ? null : p.pacQuestion.answer === "no" ? p.labels.notConfirmed : p.labels.waiting;
+  const a = p.pacQuestion?.answer;
+  const pacWords = a === undefined ? p.labels.noPac : a === "yes" ? null : a === "no" ? p.labels.notConfirmed : p.labels.waiting;
   return (
     <dl className="m-0 grid gap-x-3 gap-y-1.5 text-[13px] sm:grid-cols-[auto_1fr]">
       {p.columns.map((c) => (

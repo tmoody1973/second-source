@@ -18,7 +18,8 @@ export type CommitteeMapInput = {
   money: CommitteeMoney;
   company: ConfirmedCompany;
   /** `confirmed`: the person's answer; null until they answer. Only `true` draws the PAC. */
-  pac: { evidence: PacEvidence; confirmed: boolean | null };
+  /** null: the company has no PAC set up (decision 066): no PAC box, no PAC line. */
+  pac: { evidence: PacEvidence; confirmed: boolean | null } | null;
 };
 
 const SENATE_COMMITTEE = /^S[A-Z]{3}$/; // as lib/map/backing.ts: a box only for a code the roster names
@@ -49,7 +50,7 @@ function readBacking(money: CommitteeMoney, pac: CommitteeMapInput["pac"]): (id:
   const names = new Map<string, string>([
     ...[...clientsOf(money)].map(([id, name]) => [`client:${id}`, name] as const),
     ...money.members.flatMap((m) => (m.lastName !== null ? [[memberNode(m.bioguide), m.name] as const] : [])), // in the roster snapshot
-    ...(pacShown({ money, pac }) ? [[`fec_committee:${pac.evidence.committee.id}`, pac.evidence.committee.name] as const] : []),
+    ...(pac && pacShown({ money, pac }) ? [[`fec_committee:${pac.evidence.committee.id}`, pac.evidence.committee.name] as const] : []),
   ]);
   const committee = committeeBacked(money);
   if (committee !== null) names.set(`committee:${money.committee.code}`, committee);
@@ -116,7 +117,7 @@ function committeeNode(money: CommitteeMoney): string[] {
 
 /** The PAC is drawn only when the person said yes to the PAC the money was read with: anything else is a caller's mistake. */
 function pacShown({ money, pac }: Pick<CommitteeMapInput, "money" | "pac">): boolean {
-  if (pac.confirmed !== true) return false;
+  if (pac?.confirmed !== true) return false;
   if (money.company.pacCommitteeId !== pac.evidence.committee.id) {
     throw new Error(`committee map: the person confirmed ${pac.evidence.committee.id}, but the money was read with ${money.company.pacCommitteeId ?? "no PAC"}`);
   }
@@ -142,14 +143,14 @@ export const committeeMapHeldBack = (input: CommitteeMapInput): number => member
 
 export function committeeMapLines(input: CommitteeMapInput): readonly string[] {
   const { money, pac } = input;
-  const shown = pacShown(input);
-  const pacId = `fec_committee:${pac.evidence.committee.id}`;
-  const members = membersOf(input, shown).drawn;
+  const shown = pac !== null && pacShown(input) ? pac : null;
+  const pacId = shown ? `fec_committee:${shown.evidence.committee.id}` : "";
+  const members = membersOf(input, shown !== null).drawn;
   const memberNodes = members.map(({ m, rows, employees }) => {
     const sub = [recipients(m, rows), employees ? "Employee gifts on file" : null].filter((x) => x !== null).join(" · ");
     return `cm_m_${m.bioguide} = MapNode(${s(memberNode(m.bioguide))}, "member", ${s(m.name)}, ${s(sub)}, "tentative")\n`;
   });
-  const pacNode = shown ? [`cm_pac = MapNode(${s(pacId)}, "organization", ${s(pac.evidence.committee.name)}, "PAC, confirmed by a person", "tentative")\n`] : [];
+  const pacNode = shown ? [`cm_pac = MapNode(${s(pacId)}, "organization", ${s(shown.evidence.committee.name)}, "PAC, confirmed by a person", "tentative")\n`] : [];
   const links = members.flatMap(({ m, rows }) => {
     const first = rows[0];
     return first ? [`cm_l_${m.bioguide} = MapLink(${s(pacId)}, ${s(memberNode(m.bioguide))}, "donated_to", ${s(fecRef(first.row))}, "tentative", null, null, ${s(first.row.date)})\n`] : [];

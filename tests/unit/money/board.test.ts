@@ -93,7 +93,7 @@ describe("committeeBoard: the PAC waits for a person (rule 3)", () => {
     for (const id of pacSubIds()) expect(text).not.toContain(id);
     expect(p.details.pacCrossCheck).toBeNull();
     expect(p.apart.lines.some((l) => l.column === "pac")).toBe(false);
-    expect(p.pacQuestion.answer).toBe("waiting");
+    expect(p.pacQuestion!.answer).toBe("waiting");
     expect(p.labels.waiting).toBe("Waiting for you to confirm the PAC");
   });
 
@@ -109,7 +109,7 @@ describe("committeeBoard: the PAC waits for a person (rule 3)", () => {
   });
 
   it("the question carries what each filing said, and never says the PAC is the company's", () => {
-    const q = board(null).pacQuestion;
+    const q = board(null).pacQuestion!;
     expect(q).toMatchObject({ committeeId: "C00946111", grade: evidence.grade, question: "Is this PAC Anthropic's?" });
     expect(q.sources.map((s) => s.source)).toEqual(["fec", "ld203"]);
     expect(q.sources[0]!.text).toContain("FEC lists this committee as affiliated with ANTHROPIC PBC");
@@ -150,7 +150,8 @@ describe("committeeBoard: blocks under the table", () => {
     expect(u.note).toBe(UNATTRIBUTED_NOTE);
     if (u.result.kind !== "checked") throw new Error("expected checked");
     expect(u.result.committeeCount).toBe(1);
-    expect(u.result.committees.map((c) => [c.committeeId, c.committeeName, c.amountUsd, c.rowCount])).toEqual([["C00772228", "TEAM CRAMER", 50000, 6]]);
+    // Q asks "ANTHROPIC" only: the one "ANTHROPIC PBC" row FEC returned with it is not counted (filedUnder, decision 066).
+    expect(u.result.committees.map((c) => [c.committeeId, c.committeeName, c.amountUsd, c.rowCount])).toEqual([["C00772228", "TEAM CRAMER", 40000, 5]]);
     expect(Object.keys(u.result)).not.toContain("amountUsd");
     expect(JSON.stringify(p.rows)).not.toContain("C00772228");
     expect(JSON.stringify(p.shared)).not.toContain("C00772228");
@@ -207,5 +208,33 @@ describe("committeeBoard: no total across channels", () => {
     const before = structuredClone(money);
     for (const c of [null, true, false]) for (const plain of [false, true]) board(c, plain);
     expect(money).toEqual(before);
+  });
+});
+
+describe("committeeBoard: a company resolved by its spellings has no PAC set up (decision 066)", () => {
+  // The recorded money read with no PAC id, as a resolved company's is: its PAC channel was never asked.
+  const noPac = () => committeeBoard({ money: { ...money, company: { ...money.company, pacCommitteeId: undefined }, members: money.members.map((m) => ({ ...m, pac: { status: "not_asked" as const, reason: "no PAC committee id was given for the company" } })) }, company: { ...company, candidatePac: undefined }, pac: null, plain: false });
+
+  it("every PAC cell says no PAC is set up, there is no PAC question, and it parses", () => {
+    for (const plain of [false, true]) {
+      const p = committeeBoard({ money, company, pac: null, plain });
+      expect(() => committeeBoardProps.parse(p)).not.toThrow();
+    }
+    const p = noPac();
+    expect(p.rows.every((r) => r.pac.kind === "no_pac")).toBe(true);
+    expect(p.pacQuestion).toBeNull();
+    expect(p.details.pacCrossCheck).toBeNull();
+    expect(p.caveats.map((c) => c.key)).toContain("no_pac");
+    expect(p.caveats.map((c) => c.key)).not.toContain("pac_unconfirmed");
+    expect(p.caveats.map((c) => c.key)).not.toContain("pac_declined");
+    expect(p.labels.noPac).toMatch(/No PAC/);
+    expect(p.saved.pacCaveat).toBeNull();
+  });
+
+  it("never says no records found or waiting for a PAC it does not look for", () => {
+    const p = noPac();
+    const text = JSON.stringify({ rows: p.rows, caveats: p.caveats, pacQuestion: p.pacQuestion, saved: p.saved.pacCaveat }); // what is drawn
+    expect(text).not.toContain("Waiting for you to confirm the PAC");
+    expect(text).not.toMatch(/answered (yes|no)/);
   });
 });

@@ -311,3 +311,12 @@ describe("committeeMapLines: stable, pure and in records-and-dates words", () =>
     expect(lines(true).join("")).not.toMatch(/\$|USD|dollars/);
   });
 });
+
+describe("committeeMapLines: a company with no PAC set up (decision 066)", () => {
+  it("draws no PAC box and no PAC line, and its checks hand over no FEC line check", () => {
+    const ls = committeeMapLines({ money, company, pac: null });
+    expect(ids(ls).some((id) => id.startsWith("fec_committee:"))).toBe(false);
+    expect(links(ls)).toHaveLength(0);
+    expect(committeeMapChecks(money, null).fec).toBeUndefined();
+  });
+});
