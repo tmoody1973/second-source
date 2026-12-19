@@ -58,3 +58,4 @@ A judge, or anyone, opens the link on a phone. Today, after a question is asked,
 - Existing unit and e2e suites stay green (desktop unchanged), plus a desktop screenshot at 1280 before and after.
 - New phone e2e at an iPhone profile (390 by 844), 430 by 932 and 844 by 390: map at least 300 px wide after a question; sheet snaps by button, keyboard and drag; tapping a box raises the sheet and the box is visible; no sideways page scroll on each route; inputs 16 px; viewport meta has `viewport-fit=cover` and no `maximum-scale`.
 - Screenshots viewed by the controller at each size. Not verifiable here: a real iPhone (Home Screen launch, the share sheet, Safari's toolbar behavior). Tarik tries those after a deploy.
+Decision record: `docs/decisions/070-phone-experience.md`.
