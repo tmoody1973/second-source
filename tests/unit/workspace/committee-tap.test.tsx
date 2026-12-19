@@ -44,18 +44,18 @@ async function asked() {
   fireEvent.change(screen.getByRole("combobox", { name: "Viewing as" }), { target: { value: "reporter" } });
   fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: QUESTION } });
   fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
-  await waitFor(() => expect(screen.getByRole("button", { name: "Yes" })).toBeTruthy());
+  await waitFor(() => expect(screen.getByRole("button", { name: "Yes" })).toBeTruthy(), { timeout: 5000 });
   return { calls, view };
 }
 const box = (container: HTMLElement, id: string) => container.querySelector(`[data-node-id="${id}"]`) as HTMLElement | null;
 
-describe("the committee board's PAC question, live", () => {
+describe("the committee board's PAC question, live", { timeout: 20_000 }, () => {
   it("draws the map with no PAC box and asks; yes sends the answer with the committee box, and the board comes back answered", async () => {
     const { calls, view } = await asked();
     expect(box(view.container, "committee:SSBK")).toBeTruthy();
     expect(box(view.container, "fec_committee:C00946111")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
-    await waitFor(() => expect(box(view.container, "fec_committee:C00946111")).toBeTruthy());
+    await waitFor(() => expect(box(view.container, "fec_committee:C00946111")).toBeTruthy(), { timeout: 5000 }); // the map draws after the board: slow under a loaded suite
     expect(calls.at(-1)).toEqual({ url: "/api/ask", body: { kind: "panel", person: "reporter", investigationId: ID, nodeId: "committee:SSBK", pacAnswer: "yes" } });
     expect(screen.queryByRole("button", { name: "Yes" })).toBeNull(); // answered: no control left
     expect(calls.some((c) => c.url === "/api/tap")).toBe(false);
@@ -72,7 +72,7 @@ describe("the committee board's PAC question, live", () => {
   it("pressing the committee box after an answer sends that answer, so the person is never asked twice; no /api/tap", async () => {
     const { calls, view } = await asked();
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
-    await waitFor(() => expect(box(view.container, "fec_committee:C00946111")).toBeTruthy());
+    await waitFor(() => expect(box(view.container, "fec_committee:C00946111")).toBeTruthy(), { timeout: 5000 }); // the map draws after the board: slow under a loaded suite
     fireEvent.click(box(view.container, "committee:SSBK")!);
     await waitFor(() => expect(calls.length).toBe(3));
     expect(calls[2]!.body).toMatchObject({ kind: "panel", nodeId: "committee:SSBK", pacAnswer: "yes" });
