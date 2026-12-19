@@ -47,6 +47,13 @@ export const PRESENTER_DAILY_CENTS = 1000;
 export const PERSON_CAP_MESSAGE = "You've used today's free answers. They reset at midnight Eastern.";
 export const NETWORK_CAP_MESSAGE = "Your network has used today's free answers. They reset at midnight Eastern.";
 export const WEB_CAP_MESSAGE = "Today's web lookups are used up. They reset at midnight Eastern.";
+/**
+ * Every committee board built in a day, app-wide, guests' and users' (final review Minor): a board costs nothing against the guest
+ * ceiling, so without this nothing bounded boards served from the cache across networks (each writes 36-165 KB to the log).
+ * 12 times the live cap (10 an hour, 240 a day). The presenter is not counted here.
+ */
+export const BOARD_DAILY_REPLIES = 3000;
+export const BOARD_CAP_MESSAGE = "Committee boards are used up for today across the app. They reset at midnight Eastern.";
 export const PRESENTER_CAP_MESSAGE = "Today's presenter budget is used up. It resets at midnight Eastern.";
 /** A second /api/ask from the same guest while one is still open (security review C1b): nothing is charged. */
 export const ONE_AT_A_TIME_MESSAGE = "One answer at a time. Wait for the answer on screen to finish, then ask again.";

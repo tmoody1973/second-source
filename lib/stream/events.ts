@@ -69,7 +69,7 @@ export type StreamEvent =
   | { type: "could_not_check"; source: SourceName; retryAfterSec?: number }
   // The source answered and holds nothing for this request (rule 5): nothing is drawn, and the screen says "no records found".
   | { type: "no_records"; source: SourceName }
-  | { type: "limit"; reason: "person_cap" | "network_cap" | "overall_ceiling" | "web_cap" | "presenter_cap" | "live_boards"; message: string }
+  | { type: "limit"; reason: "person_cap" | "network_cap" | "overall_ceiling" | "web_cap" | "presenter_cap" | "live_boards" | "board_cap"; message: string }
   // The model's reply ended abnormally (token cap, or the stream stopped). Map statements already checked stay; nothing is repaired.
   | { type: "reply_cut_off"; reason: "no_done" | "length" | "aborted" }
   | { type: "repaired" }

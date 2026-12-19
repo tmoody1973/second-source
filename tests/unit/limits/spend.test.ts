@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "@/lib/db/client";
 import { spendDaily } from "@/lib/db/schema";
-import { COST_CENTS, WEB_DAILY_CENTS, WEB_CAP_MESSAGE, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, PRESENTER_CAP_MESSAGE, PRESENTER_DAILY_CENTS, SESSION_CAP, USER_DAILY_REPLIES } from "@/lib/limits/config";
+import { BOARD_CAP_MESSAGE, BOARD_DAILY_REPLIES, COST_CENTS, WEB_DAILY_CENTS, WEB_CAP_MESSAGE, GUEST_DAILY_REPLIES, GUEST_NETWORK_DAILY_CENTS, GUEST_NETWORK_DAILY_REPLIES, GUEST_OVERALL_DAILY_CENTS, NETWORK_CAP_MESSAGE, PRESENTER_CAP_MESSAGE, PRESENTER_DAILY_CENTS, SESSION_CAP, USER_DAILY_REPLIES } from "@/lib/limits/config";
 import { charge, easternDay, reserveCents, settle, topUp } from "@/lib/limits/spend";
 
 const PERSON_CAP = "You've used today's free answers. They reset at midnight Eastern.";
@@ -303,5 +303,32 @@ describe("charge: the presenter's own row", () => {
     await settle(db, P, "first_answer", DAY, { reserved: FA + 5, cents: 30, refundReply: false });
     expect(await row("presenter:*")).toMatchObject({ cents: 30 });
     expect(await row("guest:*")).toBeUndefined();
+  });
+});
+
+// Final review Minor: boards cost nothing against the guest ceiling, so nothing app-wide bounded board builds served from the
+// cache (each recorded build writes 36-165 KB to the log). "board:*" counts every board reply, guests' and users', up to 3,000 a day.
+describe("the app-wide board row", () => {
+  it("counts each board on board:*, refuses the board that would pass 3,000 with its own message, and charges nothing then", async () => {
+    expect(BOARD_DAILY_REPLIES).toBe(3000);
+    expect(await charge(db, G1, "board", DAY)).toEqual({ ok: true });
+    expect((await row("board:*"))?.replies).toBe(1);
+    await db.update(spendDaily).set({ replies: BOARD_DAILY_REPLIES }).where(and(eq(spendDaily.day, DAY), eq(spendDaily.who, "board:*")));
+    expect(await charge(db, G2, "board", DAY)).toEqual({ ok: false, reason: "board_cap", message: BOARD_CAP_MESSAGE });
+    expect(await charge(db, U1, "board", DAY)).toMatchObject({ ok: false, reason: "board_cap" });
+    expect(await row(`guest:${G2.id}`)).toBeUndefined(); // rolled back
+    expect(await charge(db, G2, "first_answer", DAY)).toEqual({ ok: true }); // only boards count here
+    expect(await charge(db, G2, "board", NEXT)).toEqual({ ok: true }); // a new day
+  });
+
+  it("a refunded board gives its reply back on board:* too", async () => {
+    await charge(db, G1, "board", DAY);
+    await settle(db, G1, "board", DAY, { reserved: 0, cents: 0, refundReply: true });
+    expect((await row("board:*"))?.replies).toBe(0);
+  });
+
+  it("the presenter is never stopped by it", async () => {
+    await seed("board:*", 0, BOARD_DAILY_REPLIES);
+    expect(await charge(db, { ...G1, presenter: true }, "board", DAY)).toEqual({ ok: true });
   });
 });

@@ -12,6 +12,8 @@ import {
   OVERALL_CEILING_MESSAGE,
   PERSON_CAP_MESSAGE,
   PRESENTER_CAP_MESSAGE,
+  BOARD_CAP_MESSAGE,
+  BOARD_DAILY_REPLIES,
   PRESENTER_DAILY_CENTS,
   SESSION_CAP,
   USER_DAILY_REPLIES,
@@ -25,7 +27,7 @@ import {
  * browser (T30a), charged on "presenter:*" in place of the network, the overall guest ceiling and the web row (security review I3).
  */
 export type Who = { kind: "guest"; id: string; network?: string; presenter?: true } | { kind: "user"; id: string };
-type Refusal = "person_cap" | "network_cap" | "overall_ceiling" | "web_cap" | "presenter_cap";
+type Refusal = "person_cap" | "network_cap" | "overall_ceiling" | "web_cap" | "presenter_cap" | "board_cap";
 export type ChargeResult = { ok: true } | { ok: false; reason: Refusal; message: string };
 
 const MESSAGES: Record<Refusal, string> = {
@@ -34,6 +36,7 @@ const MESSAGES: Record<Refusal, string> = {
   overall_ceiling: OVERALL_CEILING_MESSAGE,
   web_cap: WEB_CAP_MESSAGE,
   presenter_cap: PRESENTER_CAP_MESSAGE,
+  board_cap: BOARD_CAP_MESSAGE,
 };
 const NETWORK = /^net:[0-9a-f]{16}$/;
 // The calendar day in New York as YYYY-MM-DD: the caps reset at midnight Eastern.
@@ -53,11 +56,12 @@ function rowsFor(who: Who, what: ChargeKind): Row[] {
   if (who.id === "" || who.id === "*") throw new Error("charge: invalid id");
   const person: Row = { who: `${who.kind}:${who.id}`, replies: true, cap: { replies: who.kind === "guest" ? GUEST_DAILY_REPLIES : USER_DAILY_REPLIES }, refused: "person_cap" };
   const web: Row[] = what === "web" ? [{ who: "web:*", replies: false, cap: { cents: WEB_DAILY_CENTS }, refused: "web_cap" }] : [];
-  if (who.kind === "user") return [person, ...web];
+  const board: Row[] = what === "board" ? [{ who: "board:*", replies: true, cap: { replies: BOARD_DAILY_REPLIES }, refused: "board_cap" }] : [];
+  if (who.kind === "user") return [person, ...web, ...board];
   if (who.presenter) return [person, { who: "presenter:*", replies: false, cap: { cents: PRESENTER_DAILY_CENTS }, refused: "presenter_cap" }];
   if (who.network !== undefined && !NETWORK.test(who.network)) throw new Error("charge: invalid network");
   const network: Row[] = who.network === undefined ? [] : [{ who: who.network, replies: true, cap: { replies: GUEST_NETWORK_DAILY_REPLIES, cents: GUEST_NETWORK_DAILY_CENTS }, refused: "network_cap" }];
-  return [person, ...network, { who: "guest:*", replies: false, cap: { cents: GUEST_OVERALL_DAILY_CENTS }, refused: "overall_ceiling" }, ...web];
+  return [person, ...network, { who: "guest:*", replies: false, cap: { cents: GUEST_OVERALL_DAILY_CENTS }, refused: "overall_ceiling" }, ...web, ...board];
 }
 
 /** Thrown inside the transaction to roll it back when a row refuses. */
