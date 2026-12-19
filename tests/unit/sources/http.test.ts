@@ -206,3 +206,38 @@ describe("the FEC limiter (decision 054)", () => {
     expect(elapsedMs).toBeGreaterThan(1_700_000);
   });
 });
+
+describe("the limiter's wait has a bound (final review Important 1)", () => {
+  beforeEach(() => resetHttpState());
+  afterEach(() => vi.useRealTimers());
+
+  it("a call whose token wait would pass 60 s is could not check, rate_limited, at once: no sleep, no request, and its token is given back", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-18T12:00:00Z"));
+    const waits: number[] = [];
+    let fetched = 0;
+    // A sleep that never ends on its own: a call that sleeps stays pending, so only the refused ones settle here.
+    const sleepImpl = (ms: number) => {
+      waits.push(ms);
+      return new Promise<void>(() => {});
+    };
+    const fetchImpl = async () => {
+      fetched++;
+      return json({ results: [{ a: 1 }] });
+    };
+    // 60 calls take the minute's tokens; the next 60 owe up to 60 s; the 121st and after would owe more than 60 s.
+    const calls = Array.from({ length: 130 }, () => getJson("fec", url, {}, { fetchImpl, sleepImpl }));
+    const settled = await Promise.all(calls.slice(120));
+    await new Promise((r) => setImmediate(r));
+    for (const r of settled) expect(r).toEqual({ status: "could_not_check", source: "fec", reason: "rate_limited" });
+    expect(Math.max(...waits)).toBeLessThanOrEqual(60_000);
+    expect(waits.length).toBe(60);
+    expect(fetched).toBe(60);
+    // The refused calls took nothing: once a minute has passed the 60 sleepers' debt is paid and a new call waits no more than
+    // it would have with only those 120 sent.
+    vi.setSystemTime(Date.now() + 60_000);
+    const next: number[] = [];
+    await getJson("fec", url, {}, { fetchImpl, sleepImpl: async (ms) => void next.push(ms) });
+    expect(next).toEqual([1000]);
+  });
+});

@@ -153,7 +153,7 @@ const covered = (x: Entry): string => (isHunt(x) && x.hunted !== undefined && x.
 
 /** Why a step could not check, in words. A read with nothing in it that lda.gov cut short, busy or at its page cap, is one. */
 const CAUSE_WORDS: Record<NonNullable<Activity["cause"]>, string> = {
-  rate_limited: "the source asked the app to wait",
+  rate_limited: "the request limit for the source was reached",
   timeout: "no answer in time",
   server_error: "the source did not answer",
   bad_request: "the source refused the request",

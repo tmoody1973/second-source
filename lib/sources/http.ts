@@ -84,20 +84,31 @@ export function redactUrl(url: URL | string): string {
   return String(url).replace(/(api_key=)[^&#\s]*/gi, "$1REDACTED");
 }
 
-async function takeToken(source: SourceName, sleep: (ms: number) => Promise<void>): Promise<void> {
+/**
+ * The longest a call is held for its own limiter token (final review Important 1). A burst of live boards on one instance would
+ * otherwise queue calls minutes out, past the route's 300 s; past this the call is "could not check" at once and takes no token.
+ */
+export const MAX_TOKEN_WAIT_MS = 60_000;
+
+/** Takes a token from every window of the source and waits for the slowest; false, taking nothing, when that wait would pass
+ *  MAX_TOKEN_WAIT_MS. */
+async function takeToken(source: SourceName, sleep: (ms: number) => Promise<void>): Promise<boolean> {
   const windows = LIMITS[source];
-  if (!windows) return;
+  if (!windows) return true;
   const now = Date.now();
   // Each window gives up a token now; one that goes below zero holds the call until its refill pays the debt back, so calls
   // waiting together are spaced out rather than all sent at the same moment. The call waits for the slowest window.
   let waitMs = 0;
-  windows.forEach((w, i) => {
+  const next = windows.map((w, i) => {
     const b = buckets.get(`${source}:${i}`) ?? { tokens: w.max, updatedAt: now };
     const tokens = Math.min(w.max, b.tokens + ((now - b.updatedAt) / w.windowMs) * w.max) - 1;
-    buckets.set(`${source}:${i}`, { tokens, updatedAt: now });
     if (tokens < 0) waitMs = Math.max(waitMs, Math.ceil((-tokens / w.max) * w.windowMs));
+    return { tokens, updatedAt: now };
   });
+  if (waitMs > MAX_TOKEN_WAIT_MS) return false; // nothing written: the token stays in every window
+  next.forEach((b, i) => buckets.set(`${source}:${i}`, b));
   if (waitMs > 0) await sleep(waitMs);
+  return true;
 }
 
 /** The wait a 429 with no usable Retry-After gets: retrying at once only meets the same limit (quality review 14). */
@@ -159,7 +170,8 @@ export async function getJson(
   let failed = 0;
   for (;;) {
     await gate(source, sleepImpl);
-    await takeToken(source, sleepImpl);
+    // Our own limit, not the source's answer: no retryAfterSec or httpStatus, so nothing says the source asked for a wait.
+    if (!(await takeToken(source, sleepImpl))) return { status: "could_not_check", source, reason: "rate_limited" };
     const got = await attempt(source, url, init, timeoutMs, fetchImpl);
     const res = typeof got === "string" ? got : got.res;
     if (res === "timeout" || res === "network" || res.status >= 500) {

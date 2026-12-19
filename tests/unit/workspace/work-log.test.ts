@@ -122,7 +122,7 @@ describe("could not check is never no records found", () => {
   it("a cut list with nothing in it is not none either; a could-not-check names its cause when the tool gave one", () => {
     expect(rows(feed([[act("c1", "search_lobbying", "done", { source: "lda", count: 0, truncated: true }), 3000]]))[0]).toBe("could_not_check | Could not check lobbying filings · Senate LDA · the list was cut short");
     expect(rows(feed([[act("c2", "get_bill", "could_not_check", { source: "congress", detail: "S. 1367", cause: "timeout" }), 3000]]))[0]).toBe("could_not_check | Could not check S. 1367 · Congress.gov · no answer in time");
-    expect(rows(feed([[act("c3", "search_lobbying", "could_not_check", { source: "lda", cause: "rate_limited" }), 3000]]))[0]).toBe("could_not_check | Could not check lobbying filings · Senate LDA · the source asked the app to wait");
+    expect(rows(feed([[act("c3", "search_lobbying", "could_not_check", { source: "lda", cause: "rate_limited" }), 3000]]))[0]).toBe("could_not_check | Could not check lobbying filings · Senate LDA · the request limit for the source was reached");
   });
 });
 
