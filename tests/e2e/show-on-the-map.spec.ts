@@ -124,6 +124,10 @@ test("Try again after Congress.gov could not be checked sends the bill again, an
   await expect(again).toBeVisible();
   await expect(boxes(page)).toHaveCount(0); // nothing drawn, and no "no records found" (rule 5)
   await expect(page.getByText(/no records found/i)).toHaveCount(0);
+  // What a judge sees on a cold first press when Congress.gov runs past its 8 s wait (the live run's first press).
+  await expect(page.getByText("Could not check", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nothing is known yet: this is not the same as no records.")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/cold-press-could-not-check-1280.png` });
   await again.click();
   await expect(boxes(page)).toHaveCount(22, { timeout: 15_000 });
   expect(asks).toHaveLength(2);
@@ -147,10 +151,10 @@ test("390: the picker card and the finished map", async ({ page }) => {
   await page.screenshot({ path: `${SHOTS}/bill-map-390.png` });
 });
 
-// Known and out of this feature's scope: after any question at 390 px the side panel leaves the map 0 px wide. The phone plan
-// (docs/superpowers/specs/2026-12-19-phone-experience-design.md) fixes it with a bottom sheet. When that lands this test starts
-// passing, Playwright reports it, and it becomes an ordinary test.
-test.fail("390: after a bill map, the map is more than 300 px wide and the panel sits under it", async ({ page }) => {
+// Known and out of this feature's scope: after any question at 390 px the side panel leaves the map 0 px wide. When the phone
+// plan's Task 2 lands this test starts passing, Playwright reports that as a failure, and the test.fail must be removed then.
+const PHONE_FIX = "docs/superpowers/plans/2026-12-19-phone-experience.md Task 2 (the bottom sheet and the phone map layout) fixes the 0 px map; remove test.fail when it lands";
+test.fail("390: after a bill map, the map is more than 300 px wide and the panel sits under it", { annotation: { type: "issue", description: PHONE_FIX } }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   serve(page);
   await page.goto("/?bill=s1367-119");
