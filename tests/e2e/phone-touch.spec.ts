@@ -4,7 +4,7 @@
 // (an annotation), so the exceptions are named, never silent. Safe-area insets are zero in Chromium: the source scan in
 // tests/unit/app/safe-area.test.ts covers the declarations. No network, no model; the saved-board test skips without its DB row.
 import { mkdirSync, readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { EXAMPLES } from "@/lib/examples";
 
 const SHOTS = ".superpowers/sdd/2026-12-19-phone-experience/shots";
@@ -35,7 +35,10 @@ const controls = (page: Page): Promise<Hit[]> =>
       const own = el.textContent?.trim() ?? "";
       const around = el.parentElement?.textContent?.trim() ?? "";
       const inline = el.tagName === "A" && cs.display === "inline" && around.length > own.length + 3;
-      out.push({ tag: el.tagName.toLowerCase(), name: (el.getAttribute("aria-label") ?? (own || el.getAttribute("placeholder") || el.id)).slice(0, 60), w: Math.round(r.width), h: Math.round(r.height), inline });
+      // A link may extend its hit area with an invisible ::after (the In-house tag): count the larger of the two, as a finger does.
+      const after = getComputedStyle(el, "::after");
+      const ext = after.content !== "none" && after.position === "absolute" ? { w: parseFloat(after.width) || 0, h: parseFloat(after.height) || 0 } : { w: 0, h: 0 };
+      out.push({ tag: el.tagName.toLowerCase(), name: (el.getAttribute("aria-label") ?? (own || el.getAttribute("placeholder") || el.id)).slice(0, 60), w: Math.round(Math.max(r.width, ext.w)), h: Math.round(Math.max(r.height, ext.h)), inline });
     }
     return out;
   });
@@ -77,22 +80,26 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
       expect(small).toEqual([]);
     });
 
-    test("a walkthrough screen and its last screen: every control is 44 by 44, and the last buttons clear the step bar", async ({ page }) => {
+    test("every walkthrough screen, 1 to 5: every control is 44 by 44", async ({ page }) => {
       await page.goto("/learn");
       const small = await audit(page, "walk step 1");
-      await page.getByRole("button", { name: /^(?!Back)/ }).filter({ hasText: /\S/ }).nth(0).waitFor();
-      await page.keyboard.press("Tab");
-      // Pick the first guess (a button inside the Guess screen), then go to the last screen with Next.
-      await page.getByRole("region", { name: /Step 1/ }).getByRole("button").first().click();
-      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Next" }).click();
-      await expect(page.getByRole("region", { name: /Step 5/ })).toBeVisible();
-      small.push(...(await audit(page, "walk step 5")));
-      // A control focused by keyboard must not sit under the sticky step bar (WCAG 2.4.11).
-      const last = page.getByRole("region", { name: /Step 5/ }).locator("button, a[href]").last();
-      await last.focus();
-      const [b, bar] = await Promise.all([last.boundingBox(), page.locator("footer").last().boundingBox()]);
-      expect.soft(b!.y + b!.height, "the focused control ends above the step bar").toBeLessThanOrEqual(bar!.y + 0.5);
+      await page.getByRole("region", { name: /Step 1/ }).getByRole("button").first().click(); // a guess goes on to step 2
+      for (let step = 2; step <= 5; step++) {
+        await expect(page.getByRole("region", { name: new RegExp(`Step ${step}`) })).toBeVisible();
+        small.push(...(await audit(page, `walk step ${step}`)));
+        if (step < 5) await page.getByRole("button", { name: "Next" }).click();
+      }
       expect(small).toEqual([]);
+    });
+
+    test("walkthrough steps 2 to 5: Tab reaches every control clear of the step bar, whatever was scrolled behind it", async ({ page }) => {
+      await page.goto("/learn");
+      await page.getByRole("region", { name: /Step 1/ }).getByRole("button").first().click();
+      for (let step = 2; step <= 5; step++) {
+        await expect(page.getByRole("region", { name: new RegExp(`Step ${step}`) })).toBeVisible();
+        expect(await tabThrough(page, null), `step ${step}`).toEqual([]);
+        if (step < 5) await page.getByRole("button", { name: "Next" }).click();
+      }
     });
 
     test("the walkthrough's story map never draws over its Back bar, however far the page is scrolled", async ({ page }) => {
@@ -108,6 +115,22 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
         if (!hit) covered.push(`scrollY ${y}`);
       }
       expect(covered).toEqual([]);
+    });
+
+    test("Walk me through this over the map: its dialog's controls are 44 by 44, and Tab clears its step bar", async ({ page }) => {
+      await billMap(page);
+      await page.getByRole("button", { name: "Walk me through this" }).click();
+      const dialog = page.getByRole("dialog", { name: "Walk me through this" });
+      await expect(dialog).toBeVisible();
+      const small = await audit(page, "dialog step 1");
+      await dialog.getByRole("region", { name: /Step 1/ }).getByRole("button").first().click();
+      for (let step = 2; step <= 5; step++) {
+        await expect(dialog.getByRole("region", { name: new RegExp(`Step ${step}`) })).toBeVisible();
+        small.push(...(await audit(page, `dialog step ${step}`)));
+        expect(await tabThrough(page, "[role=dialog]"), `dialog step ${step}`).toEqual([]);
+        if (step < 5) await dialog.getByRole("button", { name: "Next" }).click();
+      }
+      expect(small).toEqual([]);
     });
 
     test("a saved board: every control is 44 by 44", async ({ page }) => {
@@ -140,5 +163,95 @@ for (const [w, h] of [[390, 844], [844, 390]] as const) {
       await page.screenshot({ path: `${SHOTS}/task4-${w}x${h}-act-picker.png` });
       expect(small).toEqual([]);
     });
+
+    test("the In-house tag keeps its small look; a 44 px hit area reaches down into the gap and clears the box's text and selection", async ({ page }) => {
+      await billMap(page);
+      const link = page.locator('a[aria-label^="In-house filing"]').first();
+      const node = page.locator(".react-flow__node").filter({ has: link }).first();
+      await centreOnMap(page, node);
+      const [L, N] = await Promise.all([link.boundingBox(), node.boundingBox()]);
+      expect(L!.height, "the visible tag is back to its old height").toBeLessThan(24);
+      expect(N!.width).toBeGreaterThan(150); // a drawn box at map zoom 1
+      await page.screenshot({ path: `${SHOTS}/task4r1-${w}x${h}-inhouse-box.png`, clip: { x: Math.max(0, N!.x - 12), y: Math.max(0, N!.y - 12), width: Math.min(N!.width + 24, w - Math.max(0, N!.x - 12)), height: N!.height + 70 } });
+
+      // (c) no line of the box's text is under the tag.
+      const lines = await node.evaluate((el) => {
+        const rects: { x: number; y: number; r: number; b: number; what: string }[] = [];
+        for (const t of el.querySelectorAll<HTMLElement>("button span:not([data-tag-room])")) {
+          if (t.querySelector("span") || t.closest("[data-tag-room]") || !t.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          for (const q of range.getClientRects()) rects.push({ x: q.left, y: q.top, r: q.right, b: q.bottom, what: t.textContent!.trim().slice(0, 30) });
+        }
+        return rects;
+      });
+      const hits = lines.filter((q) => q.x < L!.x + L!.width && q.r > L!.x && q.y < L!.y + L!.height && q.b > L!.y).map((q) => q.what);
+      expect(hits, "text under the tag").toEqual([]);
+
+      // (d) the hit area: 44 px tall at the tag's centre, down into the gap, and it is the link there.
+      const cx = L!.x + L!.width / 2;
+      const down = await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return el?.closest("a")?.getAttribute("aria-label") ?? null; }, { x: cx, y: L!.y + L!.height + 20 });
+      expect(down).toMatch(/^In-house filing/);
+      const past = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("a") ?? null, { x: cx, y: L!.y + 48 });
+      expect(past, "the hit area stops under 48 px").toBeNull();
+
+      // (b) a tap on the extension below the box's edge opens the filing, and does not select the box.
+      const pressed = node.getByRole("button").first();
+      const [popup] = await Promise.all([page.waitForEvent("popup"), page.touchscreen.tap(cx, L!.y + L!.height + 12)]);
+      await popup.close();
+      await expect(pressed).toHaveAttribute("aria-pressed", "false");
+
+      // (a) a tap at the box's lower right, just outside the tag, selects the box.
+      await page.touchscreen.tap(N!.x + N!.width - 3, L!.y + L!.height / 2);
+      await expect(pressed).toHaveAttribute("aria-pressed", "true");
+    });
   });
+}
+
+/** Tab through the page's controls in order. Before each Tab the next one is scrolled to sit behind the sticky step bar; after it
+ *  the control must be the thing under its own centre and end at or above the bar's top. Returns what failed. */
+async function tabThrough(page: Page, scroller: string | null): Promise<string[]> {
+  const bad: string[] = [];
+  const count = await page.evaluate((sel) => {
+    const root = sel ? document.querySelector(sel)! : document;
+    return [...root.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, summary, [tabindex='0']")].filter((e) => !e.closest("footer") && !e.closest("[inert]") && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden").length;
+  }, scroller);
+  for (let i = 0; i < count; i++) {
+    const r = await page.evaluate(({ sel, i }) => {
+      const root = sel ? document.querySelector<HTMLElement>(sel)! : document.documentElement;
+      const all = [...(sel ? root : document).querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, summary, [tabindex='0']")].filter((e) => !e.closest("footer") && !e.closest("[inert]") && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden");
+      const next = all[i]!;
+      const bar = (sel ? root : document).querySelector<HTMLElement>("footer:last-of-type") ?? document.querySelector<HTMLElement>("footer")!;
+      const barTop = bar.getBoundingClientRect().top;
+      const scrollEl = sel ? root : (document.scrollingElement as HTMLElement);
+      scrollEl.scrollTop += next.getBoundingClientRect().top - (barTop + 2); // the next target starts just behind the bar
+      (all[i - 1] ?? document.body).focus({ preventScroll: true });
+      return { name: (next.getAttribute("aria-label") ?? next.textContent ?? next.tagName).trim().slice(0, 40) };
+    }, { sel: scroller, i });
+    await page.keyboard.press("Tab");
+    const after = await page.evaluate((sel) => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return null;
+      const q = el.getBoundingClientRect();
+      const bar = (sel ? document.querySelector(sel)! : document).querySelector("footer")!.getBoundingClientRect();
+      const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      return { onTop: hit !== null && el.contains(hit), clear: q.bottom <= bar.top + 0.5, bottom: Math.round(q.bottom), barTop: Math.round(bar.top) };
+    }, scroller);
+    if (after === null) bad.push(`${r.name}: focus went nowhere`);
+    else if (!after.onTop || !after.clear) bad.push(`${r.name}: ${after.onTop ? "" : "covered, "}${after.clear ? "" : `bottom ${after.bottom} under bar top ${after.barTop}`}`);
+  }
+  return bad;
+}
+
+/** Slide the map's viewport (the DOM transform, no pointer) so `node` sits in the middle of the canvas. */
+async function centreOnMap(page: Page, node: Locator) {
+  await page.evaluate((box) => {
+    const vp = document.querySelector<HTMLElement>(".react-flow__viewport")!;
+    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([-\d.]+)\)/.exec(vp.style.transform)!;
+    const canvas = document.querySelector(".react-flow")!.getBoundingClientRect();
+    const dx = canvas.left + canvas.width / 2 - (box.x + box.width / 2);
+    const dy = canvas.top + canvas.height / 2 - 12 - (box.y + box.height / 2);
+    vp.style.transform = `translate(${Number(m[1]) + dx}px, ${Number(m[2]) + dy}px) scale(${m[3]})`;
+  }, (await node.boundingBox())!);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }

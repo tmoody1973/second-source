@@ -32,7 +32,7 @@ export function WalkDialog({ inv, question, onClose, savedCopy = false }: { inv:
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 overflow-y-auto bg-ground phone:scroll-pb-20"
+      className="fixed inset-0 z-50 overflow-y-auto bg-ground scroll-pb-20"
     >
       <Walkthrough
         story={story}

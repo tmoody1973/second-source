@@ -79,7 +79,7 @@ export function WhoScreen({ story, verdict }: { story: LearnStory; verdict: stri
           <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-2 p-0 sm:grid-cols-2">
             {story.featured.map((f) => (
               <li key={f.name} className="text-[13px] font-semibold">
-                <a href={f.url} {...out} className={LINK}>{f.name}</a>
+                <a href={f.url} {...out} className={`${LINK} phone:inline-flex phone:min-h-11 phone:items-center`}>{f.name}</a>
               </li>
             ))}
           </ul>

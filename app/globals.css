@@ -173,10 +173,9 @@
 }
 
 /* A focused control must not stop under a sticky bar (WCAG 2.4.11): the walkthrough's step bar is 69 px tall, so the page keeps
-   5rem clear at the foot when it scrolls a focused control into view. Phones only; the dialog sets the same on its own scroller. */
-@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
-  html { scroll-padding-bottom: 5rem; }
-}
+   5rem clear at the foot when it scrolls a focused control into view. Every width: scroll padding moves no pixel at rest. The
+   walkthrough dialog sets the same on its own scroller. */
+html { scroll-padding-bottom: 5rem; }
 
 /* Phone setup (phone-experience Task 1). Everything here is under 768 px; desktop is untouched. */
 @media (max-width: 767px) {

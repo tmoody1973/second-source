@@ -118,7 +118,7 @@ export function MapNodeView({ data }: NodeProps<MapFlowNode>) {
           rel="noopener noreferrer"
           aria-label={`In-house filing for ${node.label}. Opens the filing.`}
           title="In-house: the organization files for itself. Opens the filing."
-          className={`nodrag nopan pointer-events-auto absolute bottom-2 right-2 phone:bottom-0 phone:right-0 phone:inline-flex phone:min-h-11 phone:min-w-11 phone:items-center phone:justify-center border border-current bg-panel px-1 font-mono text-xs uppercase tracking-wider text-bone underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral`}
+          className={`nodrag nopan pointer-events-auto absolute bottom-2 right-2 phone:after:absolute phone:after:inset-x-0 phone:after:top-0 phone:after:-bottom-7 border border-current bg-panel px-1 font-mono text-xs uppercase tracking-wider text-bone underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral`}
         >
           In-house
         </a>
