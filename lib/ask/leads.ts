@@ -4,6 +4,7 @@ import { parseExpression, split, tokenize, walkAST, type ASTNode } from "@openui
 import { recordsOnly } from "./wording";
 import type { Db } from "@/lib/db/client";
 import { leadWithSteps, type LeadStep, type LeadWithSteps } from "@/lib/leads/steps";
+import { inBatches } from "@/lib/sources/lda";
 import type { StreamEvent } from "@/lib/stream/events";
 import { literal } from "@/lib/openui/literal";
 import { recordProblem } from "./panel-records";
@@ -88,6 +89,8 @@ function pinnedRoot(s: Shape, figures: ReadonlyMap<string, string>): string | nu
   return args.every((a) => a !== null) && !others.some((c) => langOf(c) === null) ? `${s.name} = Panel(${args.join(", ")})\n` : null;
 }
 
+/** Lead reads the dropped-lead check runs at once, of the pool's ten connections, so other requests keep theirs. */
+const DROPPED_LEAD_READS = 4;
 const SHOWN_LEAD = /\b(?:LeadCard|CheckSteps)\(\s*"([0-9a-f-]{36})"/gi;
 const PANEL_ROOT = /^\s*([A-Za-z_]\w*)\s*=\s*Panel\(/;
 
@@ -101,10 +104,11 @@ export async function missingDroppedLeads(db: Db, panel: readonly string[], supp
   const rootText = [...panel].reverse().find((t) => PANEL_ROOT.test(t));
   const root = rootText ? shapeOf(rootText) : null;
   if (!root || root.root.k !== "Comp") return [];
-  // Side by side (Task 12): one after another, a search's 79 leads held the answer's end 14 s on a live run.
-  // ponytail: one read per lead on the pool's connections; one batched query if a search ever raises hundreds.
+  // A few at a time (Task 12): one after another, a search's 79 leads held the answer's end 14 s on a live run; all at once,
+  // they would queue ahead of every other request's queries on the shared pool. inBatches keeps the given order.
+  // ponytail: one read per lead, DROPPED_LEAD_READS at once; one batched query is the follow-up if a search raises hundreds.
   const ids = [...supplied].filter((id) => !shown.has(id.toLowerCase()));
-  const found = await Promise.all(ids.map((id) => leadWithSteps(db, id, investigationId)));
+  const found = await inBatches(ids, DROPPED_LEAD_READS, (id) => leadWithSteps(db, id, investigationId));
   const cards = found.flatMap((l, i) => {
     if (l?.lead.status !== "dropped") return [];
     const name = `dropped_lead_${(ids[i] as string).replace(/-/g, "").slice(0, 12)}`;
