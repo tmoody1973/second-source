@@ -144,8 +144,10 @@ const useQuestionParam = (): string =>
 /** The way in for someone new (Task 32a), on the empty map before anything is asked. */
 function NewToThis() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center p-6">
-      <div className="flex max-w-[560px] flex-col items-start gap-4 border-2 border-bone bg-panel p-8">
+    // Scrolls inside the map area when taller than it (my-auto centres it only when it fits): centred with items-center, a tall
+    // box overflowed both ends and painted over the top bar's ask box.
+    <div className="absolute inset-0 flex justify-center overflow-y-auto p-6">
+      <div className="my-auto flex h-fit max-w-[560px] flex-col items-start gap-4 border-2 border-bone bg-panel p-8">
         <p className="m-0 font-display text-[40px] leading-none uppercase">New to this?</p>
         <p className="m-0 text-[15px] leading-relaxed text-bone">Five short screens, on one real bill and its government forms: who lobbied on it, the firm one of them hired, what the firm reported, and what the forms cannot tell you.</p>
         <a href="/learn" className="flex min-h-12 items-center border-2 border-bone bg-bone px-5 text-sm font-semibold uppercase tracking-[0.06em] text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
