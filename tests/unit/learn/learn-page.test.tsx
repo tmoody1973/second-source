@@ -57,6 +57,7 @@ describe("Type any topic", () => {
     expect(show).toHaveLength(1);
     expect(seen(show[0]!)).toBe("Show on the map");
     expect(within(item).getByRole("link", { name: "Show on the map, H.R. 10227" }).getAttribute("href")).toBe("/?bill=hr10227-119");
+    expect(show[0]!.getAttribute("rel")).toBe("nofollow"); // a crawler running the page's script never starts a run
     // Task 30b (h): while bills are listed the old story's steps are not drawn under them; nothing is taught until a pick
     expect(screen.queryByRole("main")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Steps" })).toBeNull();

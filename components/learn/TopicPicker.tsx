@@ -81,7 +81,7 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
                 {busy === b.id ? "Reading its forms" : across ? `Walk through ${b.label}, ${ordinal(b.congress)} Congress` : `Walk through ${b.label}`}
               </button>
               {/* "Show on the map" (spec 2026-12-19): the workspace draws this bill's map from its filings, with no model call. */}
-              <a href={`/?bill=${b.id}`} className={`inline-flex min-h-11 items-center rounded-none border-2 border-bone bg-panel px-4 text-sm font-semibold uppercase tracking-[0.06em] text-bone ${OUTLINE}`}>
+              <a href={`/?bill=${b.id}`} rel="nofollow" className={`inline-flex min-h-11 items-center rounded-none border-2 border-bone bg-panel px-4 text-sm font-semibold uppercase tracking-[0.06em] text-bone ${OUTLINE}`}>
                 {/* WCAG 2.5.3: the visible words open the accessible name, whole; the bill follows for screen readers. */}
                 Show on the map<span className="sr-only">, {across ? `${b.label}, ${ordinal(b.congress)} Congress` : b.label}</span>
               </a>

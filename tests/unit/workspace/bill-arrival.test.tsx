@@ -2,7 +2,7 @@
 // "Show on the map" (spec 2026-12-19, Design 6): /?bill=<id> starts exactly one bill-map run on arrival, sends the bill and its
 // question and nothing the model path needs, and swaps the address so a reload opens the saved map instead of running again.
 import { StrictMode } from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Workspace } from "@/components/workspace/Workspace";
 import { billQuestion, searchQuestion } from "@/lib/learn/words";
@@ -98,6 +98,31 @@ describe("/?bill= arrival", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(calls).toHaveLength(0);
     expect(screen.getByText("New to this?")).toBeTruthy();
+  });
+
+  // Review fix round 2: Try again after a failed bill map sends the bill again, never the question down the model path.
+  it.each<[string, StreamEvent]>([
+    ["could not check", { type: "could_not_check", source: "congress" }],
+    ["an error", { type: "error", message: "The answer could not be completed. Try again." }],
+  ])("Try again after %s resends the bill with the same question", async (_, e) => {
+    window.history.replaceState(null, "", "/?bill=hr2698-119");
+    const calls = stubFetch(() => stream([e, { type: "done" }], null));
+    render(<Workspace />);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(asks(calls)).toHaveLength(2));
+    const [first, again] = asks(calls).map((c) => c.body!);
+    expect(Object.keys(again!).sort()).toEqual(["bill", "kind", "person", "question"]);
+    expect(again).toEqual(first);
+  });
+
+  it("Try again after a typed question sends no bill (unchanged)", async () => {
+    const calls = stubFetch(() => stream([{ type: "could_not_check", source: "lda" }, { type: "done" }], null));
+    render(<Workspace />);
+    fireEvent.change(screen.getByRole("textbox", { name: /Ask a question/ }), { target: { value: "Who lobbied on AI?" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: /Ask a question/ }).closest("form") as HTMLFormElement);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(asks(calls)).toHaveLength(2));
+    expect(asks(calls)[1]!.body).toEqual({ kind: "first_answer", person: "everyone", question: "Who lobbied on AI?" });
   });
 
   it.each<[string, StreamEvent]>([

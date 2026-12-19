@@ -251,8 +251,9 @@ export function useInvestigation({ restore = true }: { restore?: boolean } = {})
       // Try again clears that request's errors; a source's retry clears that source's notices.
       const cleared = (n: Notice) => n.retry === source || (n.event.type === "could_not_check" && n.event.source === source);
       setState((s) => ({ ...s, notices: s.notices.filter((n) => !cleared(n)) }));
-      const picked = (spec.body as { employers?: readonly string[] }).employers;
-      if (spec.kind === "first") return picked ? chooseEmployers(picked) : ask(live.current.question);
+      const { employers: picked, bill } = spec.body as { employers?: readonly string[]; bill?: string };
+      // A bill map's Try again draws that bill again with no model call; it never sends the question down the model path.
+      if (spec.kind === "first") return picked ? chooseEmployers(picked) : ask(live.current.question, bill);
       const { investigationId, nodeId, person, clients } = spec.body as { investigationId: string; nodeId: string; person: Person; clients?: number[] };
       if (spec.kind === "panel") return requestPanel(nodeId, investigationId, person, clients); // a client answer is resent with it
       void run(spec);
