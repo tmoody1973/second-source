@@ -198,7 +198,9 @@ async function admit<T>(deps: CommitteeDeps, day: string, at: Date, kept: () => 
   if (!paid.ok) return { ok: false, line: { type: "limit", reason: paid.reason, message: paid.message } };
   const got = await kept();
   if (got) return { ok: true, kept: got };
-  if ((await prepaid()) || (await takeLiveBoard(deps.db, at))) return { ok: true, kept: null };
+  // The presenter's browser (lib/limits/guest.ts) is never refused by the hour's cap: it takes a board while any is left, and
+  // builds anyway once none is (final review D5). Its own daily row, charged above, still holds.
+  if ((await prepaid()) || (await takeLiveBoard(deps.db, at)) || (deps.who.kind === "guest" && deps.who.presenter === true)) return { ok: true, kept: null };
   await settle(deps.db, deps.who, "board", day, { reserved: 0, cents: 0, refundReply: true });
   return { ok: false, line: { type: "limit", reason: "live_boards", message: liveBoardsMessage(at) } };
 }

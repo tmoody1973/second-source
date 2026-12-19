@@ -201,6 +201,18 @@ describe("the app-wide live boards an hour", { timeout: 120_000 }, () => {
     expect(await replies(g)).toBe(0);
   });
 
+  // Final review D5: the presenter (ss_presenter cookie checked against PRESENTER_KEY) is never refused by the hourly cap; the
+  // presenter's own daily row still applies (lib/limits/spend.ts), and a guest in the same full hour is still refused.
+  it("the presenter builds a fresh board in a used-up hour; a guest in the same hour is refused", async () => {
+    await fillHour(T);
+    const visitor = await first(guest()); // first: once the presenter's board is read, today's reads are kept for everyone
+    expect(visitor.es[0]).toEqual({ type: "limit", reason: "live_boards", message: liveBoardsMessage(T) });
+    const presenter = await run({ kind: "first_answer", person: "reporter", question: QUESTION }, { ...depsFor(guest()), who: { kind: "guest", id: guest(), presenter: true } });
+    expect(isBoard(presenter.es)).toBe(true);
+    expect(presenter.es.some((e) => e.type === "limit")).toBe(false);
+    expect(calls.money).toBe(1); // a fresh read
+  });
+
   it("a live board takes one of the hour's boards; a cached one does not, and is served when the hour's boards are used up", async () => {
     const g = guest();
     const { id } = await first(g); // live: takes one
