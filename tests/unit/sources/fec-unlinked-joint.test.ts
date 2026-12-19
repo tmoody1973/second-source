@@ -59,4 +59,15 @@ describe("getUnlinkedJointGifts", () => {
     );
     expect(r).toMatchObject({ status: "ok", rows: [], truncated: { fetched: 0, reason: "page_cap" } });
   });
+
+  // Final review 10 (ledger Task 1b L16): a page whose every row FEC sent could not be read (no sub_id), with more pages left and
+  // the cap reached, used to come back "none" from the page reader, so the cut was lost before this read saw it (rule 5).
+  it("a capped page whose rows could not be read is partial, never 'none'", async () => {
+    const page = { results: fx("C00772228").results.map((x) => ({ ...x, sub_id: null })), pagination: { last_indexes: { last_index: "1" } } };
+    const r = await getUnlinkedJointGifts(
+      { employers: ["ANTHROPIC"], twoYearPeriods: [2026] },
+      { maxPages: 1, fetchImpl: (async () => json(page)) as unknown as typeof fetch },
+    );
+    expect(r).toMatchObject({ status: "ok", rows: [], truncated: { fetched: 0, reason: "page_cap" } });
+  });
 });

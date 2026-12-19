@@ -162,7 +162,8 @@ async function pagedItems<T extends { sub_id: string }>(
     if (!more) break;
     cursor = next as Record<string, string>;
   }
-  if (seen.size === 0) return { status: "none", fetchedAt: fetchedAt || new Date().toISOString() };
+  // "none" only when FEC listed nothing more: a capped read whose rows could all not be read is partial and empty (rule 5).
+  if (seen.size === 0 && !more) return { status: "none", fetchedAt: fetchedAt || new Date().toISOString() };
   const rows = [...seen.values()];
   return { status: "ok", rows, fetchedAt, ...(more ? { truncated: { fetched: rows.length, reason: "page_cap" as const, ...(of !== undefined ? { of } : {}) } } : {}) };
 }
