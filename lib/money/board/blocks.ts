@@ -4,7 +4,7 @@ import type { CommitteeMoney, MemberMoney } from "@/lib/money/committee-money";
 import { UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE, type Apart, type LobbyistGift } from "@/lib/money/channels";
 import type { FecReceipt } from "@/lib/sources/fec";
 import type {
-  ApartLine, BoardCell, BoardDetails, LobbyistsCell, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
+  ApartLine, BoardDetails, LobbyistsCell, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
 } from "@/lib/openui/committee-board-schema";
 import { checkedCell, disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
 import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
