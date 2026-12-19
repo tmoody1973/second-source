@@ -25,7 +25,7 @@ const shape = z.object({
   clients: z.array(z.number().int().nonnegative()).max(200).optional(),
   /** A bill box's identifier ("hr2698-119") to draw from its lobbying filings with no model call: only with a first answer. The shape
    *  is checked here; billMapRef checks the type and the Congress range. */
-  bill: z.string().regex(/^[a-z]+\d+-\d+$/).optional(),
+  bill: z.string().max(40).regex(/^[a-z]+\d+-\d+$/).optional(),
 });
 export type AskBody = z.infer<typeof shape>;
 

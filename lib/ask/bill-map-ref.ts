@@ -6,5 +6,5 @@ import type { AskBody } from "./body";
 
 export function billMapRef(body: AskBody, today: string): BillRef | null {
   const ref = body.bill === undefined ? null : parseBillId(body.bill);
-  return ref && ref.congress >= LOADED_FROM && ref.congress <= currentCongress(today) ? ref : null;
+  return ref && Number.isSafeInteger(ref.number) && ref.number > 0 && ref.congress >= LOADED_FROM && ref.congress <= currentCongress(today) ? ref : null;
 }
