@@ -165,6 +165,19 @@
   .map-settling .react-flow__edgelabel-renderer { animation: none; }
 }
 
+/* The phone layout as a Tailwind variant (phone-experience Task 4): the same test as PHONE_QUERY in lib/workspace/sheet-snap.ts, so
+   a phone held sideways (wider than 768 px, short, touch) gets the same touch sizes as one held upright. */
+@custom-variant phone {
+  @media (max-width: 767px) { @slot; }
+  @media (max-height: 500px) and (pointer: coarse) { @slot; }
+}
+
+/* A focused control must not stop under a sticky bar (WCAG 2.4.11): the walkthrough's step bar is 69 px tall, so the page keeps
+   5rem clear at the foot when it scrolls a focused control into view. Phones only; the dialog sets the same on its own scroller. */
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  html { scroll-padding-bottom: 5rem; }
+}
+
 /* Phone setup (phone-experience Task 1). Everything here is under 768 px; desktop is untouched. */
 @media (max-width: 767px) {
   /* No double-tap-to-zoom delay on controls. Pinch zoom stays on (the viewport sets no scale limit). */

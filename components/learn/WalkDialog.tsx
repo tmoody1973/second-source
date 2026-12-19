@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { investigationInput } from "@/lib/learn/from-map";
 import { walkStory } from "@/lib/learn/walk";
 import type { InvestigationState } from "@/lib/workspace/investigation";
-import { Walkthrough } from "./Walkthrough";
+import { SIDE_WIDE, Walkthrough } from "./Walkthrough";
 
 /** YYYY-MM-DD on the person's own clock: which Congress is in session, and the day the records were read. */
 const localToday = (): string => new Date().toLocaleDateString("en-CA");
@@ -32,13 +32,13 @@ export function WalkDialog({ inv, question, onClose, savedCopy = false }: { inv:
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 overflow-y-auto bg-ground"
+      className="fixed inset-0 z-50 overflow-y-auto bg-ground phone:scroll-pb-20"
     >
       <Walkthrough
         story={story}
         onClose={onClose}
         title="How lobbying works, on this map's forms"
-        top={savedCopy && inv.work === null ? <p data-no-work-log className="m-0 border-b border-rule px-6 py-3 text-[13px] text-bone lg:px-12">{NO_LOG}</p> : undefined}
+        top={savedCopy && inv.work === null ? <p data-no-work-log className={`m-0 border-b border-rule py-3 text-[13px] text-bone ${SIDE_WIDE}`}>{NO_LOG}</p> : undefined}
       />
     </div>
   );

@@ -318,7 +318,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             <div ref={mapAreaRef} className="relative min-h-0 flex-1">
             {isHome ? <NewToThis /> : null}
             {acts.pick && !saved ? (
-              <ActPicker pick={acts.pick} plain={mapWords.plain} current={congressOf(Number(easternDay().slice(0, 4)))} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
+              <ActPicker clearSheet={phone.phone} pick={acts.pick} plain={mapWords.plain} current={congressOf(Number(easternDay().slice(0, 4)))} onPick={acts.choose} onAsIs={acts.asIs} onCancel={acts.cancel} onRetry={acts.retry} />
             ) : null}
             {inv.map === "" ? (
               // the key explains a map's lines; on the home screen there is no map yet, and the key sat on top of the example cards
@@ -346,7 +346,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             aria-busy={inv.pending.panel > 0}
             role={expanded ? "dialog" : undefined}
             aria-modal={expanded ? true : undefined}
-            className={expanded ? "panel-expand-in fixed inset-x-6 top-6 bottom-6 z-40 mx-auto flex max-w-[1200px] flex-col border-2 border-bone bg-panel" : phone.phone ? "relative flex min-h-0 flex-1 flex-col bg-panel" : "relative flex w-full flex-col border-l border-rule bg-panel"}
+            className={expanded ? "panel-expand-in fixed top-6 right-[max(1.5rem,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-[max(1.5rem,env(safe-area-inset-left))] z-40 mx-auto flex max-w-[1200px] flex-col border-2 border-bone bg-panel" : phone.phone ? "relative flex min-h-0 flex-1 flex-col bg-panel" : "relative flex w-full flex-col border-l border-rule bg-panel"}
           >
             {codeOpen ? <CodeDrawer code={inv.code} onClose={() => setCodeOpen(false)} /> : null}
             {offersPlain || inv.panel !== "" ? (

@@ -91,7 +91,7 @@ function Answer({ answer, onPick, busy }: { answer: TopicAnswer; onPick: (b: Top
               >
                 Show on the map
               </a>
-              <a href={b.url} target="_blank" rel="noopener noreferrer" className={`${LINK} text-[13px]`}>Read {b.label} ({ordinal(b.congress)}) on Congress.gov</a>
+              <a href={b.url} target="_blank" rel="noopener noreferrer" className={`${LINK} phone:inline-flex phone:min-h-11 phone:items-center text-[13px]`}>Read {b.label} ({ordinal(b.congress)}) on Congress.gov</a>
             </div>
           </li>
         ))}

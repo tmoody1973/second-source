@@ -138,7 +138,7 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
           aria-expanded={snap !== "peek"}
           aria-controls={bodyId}
           onClick={onPress}
-          className="flex h-14 w-full min-w-0 flex-col items-center justify-center gap-2 px-6 text-bone focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-coral"
+          className="flex h-14 w-full min-w-0 flex-col items-center justify-center gap-2 pr-[max(1.5rem,env(safe-area-inset-right))] pl-[max(1.5rem,env(safe-area-inset-left))] text-bone focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-coral"
         >
           <span aria-hidden="true" className="block h-1 w-10 shrink-0 bg-bone" />
           <span className="block max-w-full truncate text-sm font-semibold">
@@ -147,7 +147,7 @@ export function BottomSheet({ snap, onSnap, peekLabel, landscape = false, onHeig
           </span>
         </button>
       </div>
-      <div id={bodyId} inert={snap === "peek" && dy === null} className="overscroll-contain flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-rule pb-[env(safe-area-inset-bottom)]">
+      <div id={bodyId} inert={snap === "peek" && dy === null} className="overscroll-contain flex min-h-0 flex-1 flex-col overflow-y-auto border-t border-rule pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
         {children}
       </div>
     </div>

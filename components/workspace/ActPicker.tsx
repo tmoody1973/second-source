@@ -8,6 +8,7 @@ import type { BillCandidate, BillMatch, BillSearch } from "@/lib/bills/search";
 import { LOADED_FROM } from "@/lib/bills/detect";
 import { dateWords, listWords } from "@/lib/learn/words";
 import { ordinal, yearsOf } from "@/lib/sources/lda";
+import { SHEET_PEEK_CSS } from "@/lib/workspace/sheet-snap";
 
 export type ActPick =
   | { kind: "searching"; question: string; phrase: string }
@@ -60,7 +61,7 @@ function Candidate({ c, plain, labels, onPick }: { c: BillCandidate; plain: bool
         <button type="button" onClick={() => onPick(c)} className={PRIMARY}>
           Who lobbied on {c.label}, {ordinal(c.congress)} Congress
         </button>
-        <a href={c.url} target="_blank" rel="noopener noreferrer" className={`text-[13px] text-coral underline underline-offset-4 ${OUTLINE}`}>
+        <a href={c.url} target="_blank" rel="noopener noreferrer" className={`phone:inline-flex phone:min-h-11 phone:items-center text-[13px] text-coral underline underline-offset-4 ${OUTLINE}`}>
           Read {c.label} ({ordinal(c.congress)}) on Congress.gov
         </a>
       </div>
@@ -68,9 +69,10 @@ function Candidate({ c, plain, labels, onPick }: { c: BillCandidate; plain: bool
   );
 }
 
-type Props = { pick: ActPick; plain: boolean; current: number; onPick: (c: BillCandidate) => void; onAsIs: () => void; onCancel: () => void; onRetry: () => void };
+/** `clearSheet`: a phone after a question, where the bottom sheet peeks over the map area's foot (phone plan Task 4). */
+type Props = { clearSheet?: boolean; pick: ActPick; plain: boolean; current: number; onPick: (c: BillCandidate) => void; onAsIs: () => void; onCancel: () => void; onRetry: () => void };
 
-export function ActPicker({ pick, plain, current, onPick, onAsIs, onCancel, onRetry }: Props) {
+export function ActPicker({ clearSheet = false, pick, plain, current, onPick, onAsIs, onCancel, onRetry }: Props) {
   const headRef = useRef<HTMLHeadingElement>(null);
   // Keyboard and screen-reader users land on the answer once it is in.
   useEffect(() => {
@@ -86,7 +88,8 @@ export function ActPicker({ pick, plain, current, onPick, onAsIs, onCancel, onRe
       onKeyDown={(e) => {
         if (e.key === "Escape") onCancel();
       }}
-      className="absolute inset-0 z-10 overflow-y-auto bg-ground p-6"
+      className="absolute inset-0 z-10 overflow-y-auto bg-ground pt-6 pr-[max(1.5rem,env(safe-area-inset-right))] pb-6 pl-[max(1.5rem,env(safe-area-inset-left))]"
+      style={clearSheet ? { paddingBottom: `calc(1.5rem + ${SHEET_PEEK_CSS})` } : undefined}
     >
       <div className="mx-auto flex max-w-[880px] flex-col gap-4">
         <p className="m-0 text-[13px] text-mute">You asked: {pick.question}</p>

@@ -13,6 +13,11 @@ import { BillCard, EmptyScreen, GuessScreen, HowMuchScreen, HowScreen, UnknownsS
 export const STEPS = ["Guess", "Who", "How", "How much", "What we don't know"] as const;
 const LAST = STEPS.length;
 
+/** Side padding that clears a notch or a rounded corner when the phone is held sideways (env() is 0 everywhere else, so no pixel moves). */
+const SIDE = "pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))]";
+export const SIDE_WIDE = `${SIDE} lg:pl-[max(3rem,env(safe-area-inset-left))] lg:pr-[max(3rem,env(safe-area-inset-right))]`;
+const TAP = "phone:inline-flex phone:min-h-11 phone:items-center";
+
 const BUTTON = "min-h-11 rounded-none border-2 border-bone px-5 text-sm font-semibold uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral";
 
 /** Typing in a field, or a shortcut with a modifier, is not a request to change screens. */
@@ -73,17 +78,17 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
   };
 
   const header = (
-    <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel px-6 py-3">
+    <header className={`flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-panel ${SIDE} py-3`}>
       {onClose ? (
         <span className="font-display text-[22px] leading-none uppercase text-bone">Second Source</span>
       ) : (
-        <Link href="/" className="font-display text-[22px] leading-none uppercase text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Second Source</Link>
+        <Link href="/" className={`${TAP} font-display text-[22px] leading-none uppercase text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral`}>Second Source</Link>
       )}
       <h1 className="m-0 font-mono text-xs font-bold tracking-[0.08em] text-mute">{title}</h1>
       {onClose ? (
         <button type="button" onClick={onClose} className="ml-auto min-h-11 text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Back to the map</button>
       ) : (
-        <Link href="/" className="ml-auto text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">Back to search</Link>
+        <Link href="/" className={`${TAP} ml-auto text-[13px] text-bone underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral`}>Back to search</Link>
       )}
     </header>
   );
@@ -102,7 +107,7 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
       <div className="flex min-h-dvh flex-col bg-ground text-bone">
         {header}
         {top}
-        <main className="flex flex-1 flex-col gap-5 px-6 py-8 lg:px-12 lg:py-10">
+        <main className={`flex flex-1 flex-col gap-5 py-8 lg:py-10 ${SIDE_WIDE}`}>
           <section aria-label="No records" className="flex max-w-[640px] flex-col gap-5">
             <EmptyScreen story={story} onClose={onClose} />
           </section>
@@ -116,7 +121,7 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
       {header}
       {top}
 
-      <nav aria-label="Steps" className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule px-6 py-3 lg:px-12">
+      <nav aria-label="Steps" className={`flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule py-3 ${SIDE_WIDE}`}>
         <ol className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 font-mono text-xs uppercase tracking-wider">
           {STEPS.map((s, i) => (
             <li key={s} aria-current={i + 1 === step ? "step" : undefined} className={i + 1 === step ? "text-bone underline decoration-coral decoration-2 underline-offset-4" : "text-mute"}>
@@ -127,7 +132,7 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
         <p aria-live="polite" className="m-0 ml-auto font-mono text-xs uppercase tracking-wider text-mute">Step {step} of {LAST}</p>
       </nav>
 
-      <main className="grid flex-1 grid-cols-1 content-start gap-10 px-6 py-8 lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)] lg:gap-12 lg:px-12 lg:py-10">
+      <main className={`grid flex-1 grid-cols-1 content-start gap-10 py-8 lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)] lg:gap-12 lg:py-10 ${SIDE_WIDE}`}>
         <section key={step} ref={screen} aria-label={`Step ${step}: ${STEPS[step - 1]}`} className="learn-step-in flex min-w-0 flex-col gap-5">
           <p className="m-0 font-mono text-[13px] font-bold uppercase tracking-[0.08em] text-mute">{step} of {LAST} · {STEPS[step - 1]}</p>
           {step === 1 ? <GuessScreen story={story} onGuess={pick} /> : null}
@@ -142,7 +147,9 @@ export function Walkthrough({ story, onClose, title = "How lobbying works, on on
         </div>
       </main>
 
-      <footer className="sticky bottom-0 flex items-center gap-3 border-t border-rule bg-panel px-6 py-3 lg:px-12">
+      {/* z-30: the story map's boxes (z-10) and tap targets (z-20) scroll under this bar on a phone, never over it. The bottom pad keeps
+          the buttons above the home bar (env() is 0 on a desktop, so py-3 as before). */}
+      <footer className={`sticky bottom-0 z-30 flex items-center gap-3 border-t border-rule bg-panel pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${SIDE_WIDE}`}>
         <button type="button" onClick={() => go(step - 1)} disabled={step === 1} className={`${BUTTON} bg-panel text-bone disabled:border-dim disabled:text-mute`}>
           Back
         </button>
