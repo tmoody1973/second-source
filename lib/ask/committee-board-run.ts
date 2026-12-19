@@ -28,13 +28,15 @@ import { committeeScope, type CommitteeQuestion } from "./committee-scope";
 import { mapRowOf } from "./map-rows";
 import { createInvestigation, persistMap, startQuestionOf, type MapLinkRow, type MapNodeRow } from "./persist";
 import { readLog } from "@/lib/share/log";
+import { fallbackNote, type AskedBoard, type SavedBoard } from "@/lib/share/saved-board";
 import type { AskStart } from "./run";
 
 /** The two reads behind a board: live by default (FEC and lda.gov), recorded in tests. `signal`: the person left, stop reading. */
 export type CommitteeReads = { money: (q: CommitteeMoneyQuery, signal?: AbortSignal) => Promise<CommitteeMoney>; evidence: (co: ConfirmedCompany) => Promise<PacEvidence | null> };
 const LIVE: CommitteeReads = { money: (q, signal) => committeeMoney(q, {}, signal), evidence: (co) => pacEvidence(co) };
-/** A saved board shown when a live one is refused (Task 10 plugs in the saved example); null when there is none. */
-export type FallbackBoard = (key: BoardKey) => Promise<CachedBoard | null>;
+/** A saved board shown when a live one is refused (the saved example, decision 065); null when there is none. The board is
+ *  drawn as saved, under its own committee and company, whatever `key` asked: the note above it says whether they match. */
+export type FallbackBoard = (key: BoardKey) => Promise<SavedBoard | null>;
 /** `now`: the request's clock (the cache day, the hour counted, the board's read time); the real one by default. */
 export type CommitteeDeps = { db: Db; owner: string; who: Who; signal: AbortSignal; reads?: Partial<CommitteeReads>; now?: () => Date; fallbackBoard?: FallbackBoard };
 
@@ -132,9 +134,8 @@ async function* boardEvents(run: Run, deps: CommitteeDeps, existing: ReadonlySet
   yield built.confirm;
 }
 
-/** The events, the boxes they drew saved as the stream ends (however it ends), then `tail` (a refusal's line after a saved
- *  board: the browser draws nothing after a limit), then done. */
-async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: string, known: readonly string[], tail?: StreamEvent): AsyncGenerator<StreamEvent> {
+/** The events, the boxes they drew saved as the stream ends (however it ends), then done. */
+async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: string, known: readonly string[]): AsyncGenerator<StreamEvent> {
   const t0 = performance.now();
   let first: number | null = null;
   const nodes = new Map<string, MapNodeRow>();
@@ -151,12 +152,11 @@ async function* boardStream(run: Run, deps: CommitteeDeps, investigationId: stri
     await persistMap(deps.db, investigationId, [...nodes.values()], links).catch((e: unknown) => console.error(`committee board: saving the map failed (${errorClass(e)})`));
   }
   if (deps.signal.aborted) return;
-  if (tail) yield tail;
   yield done(t0, first);
 }
 
-/** A refused build: the saved board then the line when one is given (Task 10), else the line alone. Never "no records found". */
-type Gate = { ok: true; source: Source } | { ok: false; line: StreamEvent; saved: CachedBoard | null };
+/** A refused build: the saved board then the line when one is given (decision 065), else the line alone. Never "no records found". */
+type Gate = { ok: true; source: Source } | { ok: false; line: StreamEvent; saved: SavedBoard | null };
 
 async function refused(deps: CommitteeDeps, key: BoardKey, line: StreamEvent): Promise<Gate> {
   const saved = (await deps.fallbackBoard?.(key).catch((e: unknown) => (console.error(`committee board: the saved board failed (${errorClass(e)})`), null))) ?? null;
@@ -183,6 +183,21 @@ async function* single(line: StreamEvent): AsyncGenerator<StreamEvent> {
   yield done(performance.now(), null);
 }
 
+/** A refused build with a saved board (decision 065): a note saying what the board is and when it was read, the saved board as
+ *  the server sent it when it was saved (its own committee, company and PAC answer, in the saved-copy wording), then the
+ *  refusal's line (last: the browser draws nothing after a limit), then done. No map, no PAC answer saved, nothing read. */
+async function* savedStream(saved: SavedBoard, asked: AskedBoard, line: StreamEvent): AsyncGenerator<StreamEvent> {
+  const t0 = performance.now();
+  yield app("panel", `fallback_note = TextBlock(${literal(fallbackNote(saved, asked))})\n`);
+  yield app("panel", committeeBoardStatement(saved.props));
+  yield app("panel", `panel = Panel(${literal(`Saved example: ${saved.question}`)}, [fallback_note, committee_board], "Committee")\n`);
+  yield line;
+  yield done(t0, 0);
+}
+
+/** A refused gate's events: the saved board and the line, or the line alone. */
+const refusal = (g: Extract<Gate, { ok: false }>, asked: AskedBoard): AsyncGenerator<StreamEvent> => (g.saved ? savedStream(g.saved, asked, g.line) : single(g.line));
+
 const answerOf = (a: "yes" | "no" | null | undefined): PacAnswer => (a == null ? null : a === "yes");
 
 /** The first yes or no saved in this investigation's log for this committee (decision 063): it wins over any later answer, so two
@@ -196,11 +211,6 @@ async function savedAnswer(deps: CommitteeDeps, investigationId: string, code: s
 
 const keyOf = (scope: CommitteeQuestion, at: Date): BoardKey => ({ committeeCode: scope.committeeCode, companySlug: scope.companySlug, day: easternDay(at) });
 
-/** The board stream a passed gate starts, or a refused one's saved board followed by its line. */
-function started(run: Omit<Run, "source">, g: Gate, deps: CommitteeDeps, id: string, known: readonly string[]): AsyncGenerator<StreamEvent> {
-  if (g.ok) return boardStream({ ...run, source: g.source }, deps, id, known);
-  return boardStream({ ...run, source: { kind: "kept", board: g.saved! } }, deps, id, known, g.line);
-}
 
 /** The board's answer to this request, or null when the request is not the board's (the model's path then runs as before). */
 export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: readonly string[]): Promise<AskStart | null> {
@@ -211,9 +221,10 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
     if (scope === null) return null;
     if (scope.status === "unknown") return { status: "ok", investigationId: null, events: plainAnswer(question) };
     const g = await gate(deps, keyOf(scope, at), at);
-    if (!g.ok && !g.saved) return { status: "ok", investigationId: null, events: single(g.line) }; // as a refused charge: nothing made
+    // As a refused charge: nothing made, so nothing saved (a saved board is a saved copy already).
+    if (!g.ok) return { status: "ok", investigationId: null, events: refusal(g, { ...scope, answer: null }) };
     const id = body.investigationId ?? (await createInvestigation(deps.db, deps.owner, { title: question.slice(0, 80), startQuestion: question, personSetting: body.person }));
-    return { status: "ok", investigationId: id, events: started({ scope, answer: null, person: body.person, title: question }, g, deps, id, known) };
+    return { status: "ok", investigationId: id, events: boardStream({ scope, answer: null, person: body.person, title: question, source: g.source }, deps, id, known) };
   }
   const node = body.nodeId ?? "";
   if (!node.startsWith("committee:") && !node.startsWith("member:")) return null;
@@ -229,6 +240,6 @@ export async function committeeAsk(body: AskBody, deps: CommitteeDeps, known: re
   const answer = answerOf((await savedAnswer(deps, id, code)) ?? body.pacAnswer);
   const scope: CommitteeQuestion = { committeeCode: code, companySlug: start.companySlug };
   const g = await gate(deps, keyOf(scope, at), at);
-  if (!g.ok && !g.saved) return { status: "ok", investigationId: id, events: single(g.line) };
-  return { status: "ok", investigationId: id, events: started({ scope, answer, person: body.person, title }, g, deps, id, known) };
+  if (!g.ok) return { status: "ok", investigationId: id, events: refusal(g, { ...scope, answer: answer === null ? null : answer ? "yes" : "no" }) };
+  return { status: "ok", investigationId: id, events: boardStream({ scope, answer, person: body.person, title, source: g.source }, deps, id, known) };
 }

@@ -6,6 +6,7 @@
 // filings; "could not check" is never "no records found" or $0 (rule 5); records and dates only (rule 4).
 import { useMemo, type ReactNode } from "react";
 import type { CommitteeBoardProps } from "@/lib/openui/committee-board-schema";
+import { savedView } from "@/lib/money/board/saved-view";
 import { RecordProvider, useRecordContext } from "@/lib/records/record-context";
 import { Apart, Shared, Unattributed } from "./committee-board/Blocks";
 import { HowCounted } from "./committee-board/HowCounted";
@@ -53,17 +54,6 @@ function ColumnKey({ p }: { p: CommitteeBoardProps }) {
       ))}
     </dl>
   );
-}
-
-/** A saved copy's board (decision 063): the PAC answer in the builder's words for a reader who did not give it, never "you". */
-function savedView(p: CommitteeBoardProps): CommitteeBoardProps {
-  const caveat = (key: string) => (key === "pac_unconfirmed" || key === "pac_declined") && p.saved.pacCaveat !== null;
-  return {
-    ...p,
-    pacQuestion: { ...p.pacQuestion, answerText: p.saved.answerText },
-    labels: { ...p.labels, waiting: p.saved.waiting, notConfirmed: p.saved.notConfirmed },
-    caveats: p.caveats.map((c) => (caveat(c.key) ? { ...c, text: p.saved.pacCaveat as string } : c)),
-  };
 }
 
 export function CommitteeBoard({ onPacAnswer, ...props }: CommitteeBoardViewProps) {

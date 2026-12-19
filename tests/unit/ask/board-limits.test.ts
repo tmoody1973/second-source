@@ -11,13 +11,14 @@ import { ask, type AskDeps } from "@/lib/ask/run";
 import type { AskBody } from "@/lib/ask/body";
 import { committeeMoney, type MoneyDeps } from "@/lib/money/committee-money";
 import { getCachedBoard } from "@/lib/money/cache";
-import { companyBySlug } from "@/lib/money/companies";
 import { easternDay } from "@/lib/eastern-day";
 import { LIVE_BOARDS_PER_HOUR, liveBoardsMessage, takeLiveBoard } from "@/lib/limits/live-boards";
 import { GUEST_DAILY_REPLIES, PERSON_CAP_MESSAGE } from "@/lib/limits/config";
 import { resetHttpState } from "@/lib/sources/http";
 import type { StreamEvent } from "@/lib/stream/events";
 import { recorded } from "@/lib/share/log";
+import { savedBoardOf, type SavedBoard } from "@/lib/share/saved-board";
+import { createShare, readShare } from "@/lib/share/store";
 import { deps, FOUR, recordedEvidence } from "../money/recorded";
 
 /** HTTP pages asked of each source through getJson, by every reader in this file. */
@@ -99,6 +100,24 @@ const replies = async (who: string, day = easternDay(T)) => (await db.select().f
 const fillHour = async (at: Date, already = 0) => { for (let i = already; i < LIVE_BOARDS_PER_HOUR; i++) expect(await takeLiveBoard(db, at)).toBe(true); };
 const snapshot = () => ({ ...calls, pages: { ...pages } });
 const NO_READS = { fec: 0, lda: 0, money: 0, evidence: 0, pages: { fec: 0, lda: 0 } };
+
+/** A saved example made the app's own way the day before T: a live board, yes on the PAC, the Share path; then counters reset. */
+async function savedExample(): Promise<SavedBoard> {
+  const g = guest();
+  const yesterday = { at: new Date(T.getTime() - 86_400_000) };
+  const { id } = await first(g, yesterday);
+  await pressed(g, id!, "yes", yesterday);
+  const made = await createShare(db, `guest:${g}`, id!);
+  if (made.status !== "ok") throw new Error(made.status);
+  const share = await readShare(db, made.id);
+  const board = savedBoardOf({ ...share!, savedAt: "2026-12-17T15:30:00.000Z" });
+  if (!board) throw new Error("no saved board in the share");
+  resetHttpState();
+  calls = { fec: 0, lda: 0, money: 0, evidence: 0 };
+  pages.fec = 0;
+  pages.lda = 0;
+  return board;
+}
 
 describe("the cache on the request path", { timeout: 120_000 }, () => {
   it("a first board, then yes, then a no that the saved yes overrules, then a bare press: one set of source reads in all", async () => {
@@ -195,24 +214,60 @@ describe("the app-wide live boards an hour", { timeout: 120_000 }, () => {
     expect(calls.money).toBe(1);
   });
 
-  it("refused with a saved board when one is given (Task 10's hook): the saved board, then the line, and no read", async () => {
+  it("refused with a saved board that matches what was asked: a note, the saved board as saved, then the line; no read, nothing made", async () => {
+    const saved = await savedExample();
     await fillHour(T);
-    const evidence = (await recordedEvidence(companyBySlug("anthropic")!))!;
-    const money = await committeeMoney({ committeeCode: "SSBK", company: { clientName: "Anthropic", employerSpellings: ["ANTHROPIC"], pacCommitteeId: "C00946111" }, since: "2025-01-01" }, deps(FOUR));
-    resetHttpState();
-    calls = { fec: 0, lda: 0, money: 0, evidence: 0 };
-    pages.fec = 0;
-    pages.lda = 0;
-    const saved = { money, evidence, readAt: "2026-12-10T19:00:00.000Z" };
     const fallbackBoard = vi.fn(async () => saved);
-    const { es } = await first(guest(), { fallbackBoard });
+    const { id, es } = await first(guest(), { fallbackBoard });
     expect(fallbackBoard).toHaveBeenCalledWith({ committeeCode: "SSBK", companySlug: "anthropic", day: "2026-12-18" });
-    expect(isBoard(es)).toBe(true);
-    expect(panelText(es)).toContain("Read from the FEC and lda.gov filings on 2026-12-10 at 2:00 pm Eastern.");
+    expect(id).toBeNull(); // nothing made, so nothing saved: the board is a saved copy already
+    expect(es.filter((e) => e.type === "statements" && e.target === "map")).toEqual([]);
+    expect(es.some((e) => e.type === "committee_confirm")).toBe(false); // no PAC answer is saved for the visitor
+    const text = panelText(es);
+    expect(text).toContain("This is the saved example board for the same committee and company, saved Dec 17, 2026.");
+    expect(text).toContain("Read from the FEC and lda.gov filings on 2026-12-17 at 10:05 am Eastern."); // its own read time, not now
+    expect(text).not.toContain("2026-12-18");
+    expect(text).toContain("The person who saved this answered yes.");
+    expect(text).not.toMatch(/You said|You answered|your answer/i);
+    expect(text).toContain('committee_board = CommitteeBoard({code: "SSBK"');
+    expect(text).toContain('panel = Panel("Saved example: Which Senate Banking members appear in Anthropic\'s money records?", [fallback_note, committee_board], "Committee")');
     const types = es.map((e) => e.type);
     expect(types.slice(-2)).toEqual(["limit", "done"]);
     expect(types.lastIndexOf("statements")).toBeLessThan(types.indexOf("limit")); // a limit stops the browser drawing what follows
+    expect(es.find((e) => e.type === "limit")).toMatchObject({ reason: "live_boards" });
     expect(snapshot()).toEqual(NO_READS);
+  });
+
+  it("refused with a saved board for another committee: drawn under its OWN committee, with a line saying it answers a different question", async () => {
+    const saved = await savedExample();
+    await fillHour(T);
+    const asked = "Which Senate Committee on Finance members appear in Anthropic's money records?";
+    const { id, es } = await run({ kind: "first_answer", person: "reporter", question: asked }, depsFor(guest(), { fallbackBoard: async () => saved }));
+    expect(id).toBeNull();
+    const text = panelText(es);
+    expect(text).toContain(`This is a saved example for a different question, \\"${QUESTION}\\", saved Dec 17, 2026. It is not a board for Senate Committee on Finance and Anthropic.`);
+    expect(text).toContain('committee_board = CommitteeBoard({code: "SSBK"'); // the saved board's own committee, never relabelled as the one asked
+    expect(text).not.toContain('code: "SSFI"');
+    expect(text).not.toContain(`Panel(${JSON.stringify(asked)}`);
+    expect(text).toContain("Read from the FEC and lda.gov filings on 2026-12-17 at 10:05 am Eastern.");
+    expect(text).toContain("The person who saved this answered yes.");
+    expect(es.map((e) => e.type).slice(-2)).toEqual(["limit", "done"]);
+    expect(snapshot()).toEqual(NO_READS);
+  });
+
+  it("refused with a saved board whose PAC answer is not the visitor's: the line says its PAC column follows the saver's answer", async () => {
+    const saved = await savedExample();
+    const g = guest();
+    const { id } = await first(g);
+    await pressed(g, id!, "no"); // the visitor's first saved answer is no
+    await db.update(spendDaily).set({ replies: GUEST_DAILY_REPLIES }).where(eq(spendDaily.who, `guest:${g}`));
+    const before = snapshot();
+    const later = await pressed(g, id!, "no", { at: minutes(5), fallbackBoard: async () => saved });
+    const text = panelText(later.es);
+    expect(text).toContain("but the person who saved it answered yes to the PAC question and you answered no: its PAC column follows their answer, not yours.");
+    expect(text).toContain("The person who saved this answered yes.");
+    expect(later.es.find((e) => e.type === "limit")).toMatchObject({ reason: "person_cap" });
+    expect(snapshot()).toEqual(before);
   });
 });
 
