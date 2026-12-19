@@ -198,6 +198,10 @@ export const committeeBoardProps = z.object({
   pacQuestion,
   caveats: z.array(z.object({ key: z.enum(CAVEAT_KEYS), text: z.string().min(1) })),
   footer: z.object({ seats: count, rosterAsOf: z.string(), lines: z.array(z.string()) }),
+  /** The PAC answer in words true for a reader who did not give it: a saved copy or a shared link (decision 063), never "you".
+   *  The same facts as pacQuestion.answerText, labels.waiting and notConfirmed, and the pac_unconfirmed or pac_declined caveat
+   *  (`pacCaveat`, null when neither is on the board). */
+  saved: z.object({ answerText: z.string(), waiting: z.string(), notConfirmed: z.string(), pacCaveat: z.string().nullable().default(null) }),
 });
 
 export type CommitteeBoardProps = z.infer<typeof committeeBoardProps>;

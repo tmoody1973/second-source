@@ -166,4 +166,37 @@ export function footerLines(c: Ctx, plain: boolean): string[] {
       ];
 }
 
+/** The PAC answer for a reader who did not give it (a saved copy, decision 063): "the person who saved this", never "you". */
+const SAVED_ANSWER: Record<"waiting" | "yes" | "no", Two> = {
+  waiting: [
+    "The person who saved this had not answered the PAC question, so nothing from this PAC is shown.",
+    "No one had answered the PAC question when this was saved, so nothing from this PAC is shown.",
+  ],
+  yes: ["The person who saved this answered yes.", "The person who saved this answered yes."],
+  no: [
+    "The person who saved this answered no, so the PAC column shows nothing from this PAC.",
+    "The person who saved this answered no, so nothing from this PAC is shown.",
+  ],
+};
+const SAVED_CAVEAT: Record<"waiting" | "no", (company: string) => Two> = {
+  waiting: (co) => [
+    `The PAC column shows nothing: the PAC question was not answered before this was saved, and its tie to ${co} is a name match, not a shared id.`,
+    `The PAC's gifts are not shown: no one confirmed it is ${co}'s PAC before this was saved.`,
+  ],
+  no: (co) => [
+    "The person who saved this answered no to the PAC question, so no figure from that PAC is shown.",
+    `The person who saved this said this PAC is not ${co}'s, so its gifts are not shown.`,
+  ],
+};
+
+export function savedWords(answer: boolean | null, company: string, plain: boolean) {
+  const key = answer === null ? "waiting" : answer ? "yes" : "no";
+  return {
+    answerText: pick(SAVED_ANSWER[key], plain),
+    waiting: pick(["Not shown: the PAC question was not answered before this was saved", "Not shown: no one answered the PAC question before this was saved"], plain),
+    notConfirmed: pick(["Not shown: the person who saved this answered that this PAC is not the company's", "Not shown: the person who saved this said this PAC is not the company's"], plain),
+    pacCaveat: key === "yes" ? null : pick(SAVED_CAVEAT[key](company), plain),
+  };
+}
+
 export { pick, type Two };

@@ -10,10 +10,12 @@ import { RecordProvider, useRecordContext } from "@/lib/records/record-context";
 import { Apart, Shared, Unattributed } from "./committee-board/Blocks";
 import { HowCounted } from "./committee-board/HowCounted";
 import { PacQuestion, type OnPacAnswer } from "./committee-board/PacQuestion";
+import { useBoardSession } from "./committee-board/session";
 import { BoardTable } from "./committee-board/Table";
 import { BADGE, LABEL, NOTE } from "./style";
 
 export type { OnPacAnswer, PacAnswerEvent } from "./committee-board/PacQuestion";
+export { BoardSessionProvider, type BoardSession } from "./committee-board/session";
 export type CommitteeBoardViewProps = CommitteeBoardProps & { onPacAnswer?: OnPacAnswer };
 
 /** Every filing address the props carry, by ref: the board's rows bring their own (the builder read them from the record). */
@@ -53,7 +55,21 @@ function ColumnKey({ p }: { p: CommitteeBoardProps }) {
   );
 }
 
-export function CommitteeBoard({ onPacAnswer, ...p }: CommitteeBoardViewProps) {
+/** A saved copy's board (decision 063): the PAC answer in the builder's words for a reader who did not give it, never "you". */
+function savedView(p: CommitteeBoardProps): CommitteeBoardProps {
+  const caveat = (key: string) => (key === "pac_unconfirmed" || key === "pac_declined") && p.saved.pacCaveat !== null;
+  return {
+    ...p,
+    pacQuestion: { ...p.pacQuestion, answerText: p.saved.answerText },
+    labels: { ...p.labels, waiting: p.saved.waiting, notConfirmed: p.saved.notConfirmed },
+    caveats: p.caveats.map((c) => (caveat(c.key) ? { ...c, text: p.saved.pacCaveat as string } : c)),
+  };
+}
+
+export function CommitteeBoard({ onPacAnswer, ...props }: CommitteeBoardViewProps) {
+  const session = useBoardSession();
+  const p = session.saved ? savedView(props) : props;
+  const onAnswer = session.saved ? undefined : (onPacAnswer ?? session.onPacAnswer); // a saved copy answers nothing
   const title = p.committee.name ?? p.committee.code;
   const notes = p.caveats.filter((c) => c.key !== "unattributed"); // its block carries the same label and line (Unattributed)
   return (
@@ -64,7 +80,7 @@ export function CommitteeBoard({ onPacAnswer, ...p }: CommitteeBoardViewProps) {
           <h3 className="m-0 text-[22px] leading-[1.1]">{title}</h3>
           <p className="m-0 text-[14px] text-mute">{`${p.company.label} · records dated ${p.since} on`}</p>
         </header>
-        <PacQuestion p={p} onAnswer={onPacAnswer} />
+        <PacQuestion p={p} onAnswer={onAnswer} />
         <BoardTable p={p} title={title} />
         <ColumnKey p={p} />
         {notes.length > 0 ? (

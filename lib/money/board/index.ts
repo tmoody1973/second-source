@@ -9,7 +9,7 @@ import { CAVEAT_KEYS, type CaveatKey, type CommitteeBoardProps } from "@/lib/ope
 import { apartBlock, detailsBlock, sharedBlock } from "./blocks";
 import { alphabetical, boardRow, type PacAnswer } from "./cells";
 import { pacQuestion } from "./question";
-import { caveatText, columns, footerLines, labels, type Ctx } from "./words";
+import { caveatText, columns, footerLines, labels, savedWords, type Ctx } from "./words";
 
 export type CommitteeBoardInput = {
   money: CommitteeMoney;
@@ -19,7 +19,7 @@ export type CommitteeBoardInput = {
   plain: boolean;
 };
 
-type Body = Omit<CommitteeBoardProps, "caveats" | "footer" | "labels" | "columns" | "plain" | "committee" | "company" | "since">;
+type Body = Omit<CommitteeBoardProps, "caveats" | "footer" | "labels" | "columns" | "plain" | "committee" | "company" | "since" | "saved">;
 
 /** Which caveats the board's own content carries, read from what was built, so neither wording can leave one out. */
 function caveatKeys(b: Body): CaveatKey[] {
@@ -74,6 +74,7 @@ export function committeeBoard(input: CommitteeBoardInput): CommitteeBoardProps 
     ...body,
     caveats: caveatKeys(body).map((key) => ({ key, text: caveatText(key, ctx, plain) })),
     footer: { seats: money.seats.count, rosterAsOf: money.rosterAsOf, lines: footerLines(ctx, plain) },
+    saved: savedWords(answer, company.label, plain),
   };
 }
 
