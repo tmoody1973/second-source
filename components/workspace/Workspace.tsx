@@ -147,7 +147,7 @@ function NewToThis() {
     // Scrolls inside the map area when taller than it (my-auto centres it only when it fits): centred with items-center, a tall
     // box overflowed both ends and painted over the top bar's ask box.
     <div className="absolute inset-0 flex justify-center overflow-y-auto p-6">
-      <div className="my-auto flex h-fit max-w-[560px] flex-col items-start gap-4 border-2 border-bone bg-panel p-8">
+      <div className="my-auto flex max-w-[560px] flex-col items-start gap-4 border-2 border-bone bg-panel p-8">
         <p className="m-0 font-display text-[40px] leading-none uppercase">New to this?</p>
         <p className="m-0 text-[15px] leading-relaxed text-bone">Five short screens, on one real bill and its government forms: who lobbied on it, the firm one of them hired, what the firm reported, and what the forms cannot tell you.</p>
         <a href="/learn" className="flex min-h-12 items-center border-2 border-bone bg-bone px-5 text-sm font-semibold uppercase tracking-[0.06em] text-on-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral">
@@ -257,7 +257,8 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
             share={!saved && inv.investigationId !== null ? <ShareControl key={inv.investigationId} investigationId={inv.investigationId} busy={busy} /> : undefined}
           />
         </div>
-        <main className="flex min-h-0 flex-1">
+        {/* Home only, below md: the panel stacks under the map. Side by side, the 400px panel left the map 0px wide at 390 px. */}
+        <main className={`flex min-h-0 flex-1 ${isHome ? "max-md:flex-col" : ""}`}>
           <WordingProvider value={mapWords}>
           <section aria-label="Map" aria-busy={inv.pending.tap > 0} inert={away} className="flex min-w-0 flex-1 flex-col bg-ground">
             {/* Above the canvas, not over it (T30a): the first box can never sit under the "N of M nodes shown" line. */}
@@ -301,7 +302,7 @@ export function Workspace({ web: webCaps = NO_WEB, saved }: { web?: WebCaps; sav
           </WordingProvider>
           {/* The 480px column stays in the row while the panel is expanded over the page, so the map does not move. */}
           {/* 400px below 1280 wide, so a 1024 screen still gives the map most of the width (T30a); 480px from xl up (mockup 01). */}
-          <div inert={walking} className="flex w-[400px] shrink-0 xl:w-[480px]">
+          <div inert={walking} className={`flex w-[400px] shrink-0 xl:w-[480px] ${isHome ? "max-md:w-full" : ""}`}>
           {expanded ? <div data-testid="panel-backdrop" aria-hidden="true" className="fixed inset-0 z-30 bg-ground/85" /> : null}
           <aside
             ref={dialogRef}
