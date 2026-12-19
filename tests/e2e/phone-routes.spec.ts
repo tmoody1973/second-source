@@ -30,7 +30,6 @@ const WORLD = ".react-flow__viewport";
 const SCROLL_BOXES: Record<string, string> = {
   "the committee board's table box": "[aria-label$='one row per seat']",
   "the per-quarter bars": "[aria-label='Lobbying forms per quarter']",
-  "a code block": "pre",
 };
 /** Named allowance 3: the map canvas clips (overflow hidden) what is outside it, and a one-line `truncate` clips its text with an
  *  ellipsis if the clip itself ends on screen. Static content inside them is cut off, not overflowing. But `position: fixed` (and
