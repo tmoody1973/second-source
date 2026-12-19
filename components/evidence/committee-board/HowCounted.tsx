@@ -42,7 +42,7 @@ function NoMember({ g, labels }: { g: D["giftsMatchingNoMember"]; labels: P["lab
   return (
     <Part title="Lobbyists' gifts that matched no member of this committee">
       {g.kind === "checked" ? (
-        <p className="m-0 text-[13px] text-bone"><span className={MONO}>{g.count}</span>{g.partial ? <span className={`ml-2 ${NOTE}`}>{labels.partial}</span> : null}</p>
+        <p className="m-0 text-[13px] text-bone"><span className={MONO}>{g.count}</span>{g.partial ? <span className={`ml-2 ${NOTE}`}>{labels.partial}</span> : null}{g.waiting ? <span className={`ml-2 ${NOTE}`}>{g.waiting}</span> : null}</p>
       ) : <p className="m-0 text-[13px] font-semibold text-bone">{unchecked(g.note, labels)}</p>}
     </Part>
   );

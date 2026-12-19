@@ -97,6 +97,12 @@ export function columns(company: string, plain: boolean) {
   ];
 }
 
+/** Decision 067: the count of gifts that matched no member while client records wait for a person's answer. */
+export const NO_MEMBER_WAITING: Two = [
+  "Counts only the lobbyists already counted: the lobbyists on the client records waiting for an answer are not counted yet.",
+  "Counts only the lobbyists already counted; the clients waiting for an answer are not included yet.",
+];
+
 /** The blocks under the table that are worked out from the members' cells: what each says when it could not be checked. Every
  *  state has both wordings, or this does not compile. */
 export const BLOCK_UNCHECKED: Record<"shared" | "noMember", Two> = {

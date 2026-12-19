@@ -133,7 +133,8 @@ export const boardDetails = z.object({
   unreadLobbyists: z.array(z.object({ id: z.number().int(), name: z.string(), reason: z.string() })),
   /** LD-203 lines since the start date that name no member of this committee: counted, not listed. could_not_check when some
    *  member's lobbyists' gifts were not read or not matched (the count would be wrong); partial when a lobbyist's reports went unread. */
-  giftsMatchingNoMember: z.discriminatedUnion("kind", [z.object({ kind: z.literal("checked"), count, partial }), couldNotCheck]),
+  /** `waiting` (decision 067): client records wait for a person, so the count covers only the lobbyists counted; says so. */
+  giftsMatchingNoMember: z.discriminatedUnion("kind", [z.object({ kind: z.literal("checked"), count, partial, waiting: z.string().optional() }), couldNotCheck]),
   /** The PAC's gifts as the receiving committees filed them (their Schedule A): a cross-check only, never added. Null until a
    *  person confirms the PAC. Per member: the receiving side's own sum, none, or could not check; partial when that read was cut short. */
   pacCrossCheck: z.object({ label: z.string(), rows: z.array(z.object({ bioguideId, name: z.string(), result: crossCheckResult })) }).nullable().default(null),

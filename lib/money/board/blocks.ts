@@ -7,7 +7,7 @@ import type {
   ApartLine, BoardDetails, LobbyistsCell, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
 } from "@/lib/openui/committee-board-schema";
 import { checkedCell, disbursementRow, fecRow, lobbyistRow, unchecked, type PacAnswer } from "./cells";
-import { APART_NOTE, BLOCK_UNCHECKED, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
+import { APART_NOTE, BLOCK_UNCHECKED, NO_MEMBER_WAITING, CROSS_CHECK_LABEL, CROSS_CHECK_UNCHECKED, howCounted, pick, SHARED_NOTE } from "./words";
 
 type Column = ApartLine["column"];
 const figureOf = (a: Apart<{ amount: number }>, rows: BoardSourceRow[]) => ({ amountUsd: a.total, rowCount: rows.length, sourceRefs: rows });
@@ -40,7 +40,8 @@ export function sharedBlock(money: CommitteeMoney, rows: readonly BoardRow[], pl
 function noMemberCount(money: CommitteeMoney, rows: readonly BoardRow[], plain: boolean): GiftsMatchingNoMember {
   const cells = rows.map((r) => r.lobbyists);
   if (cells.length === 0 || cells.some(isUnread)) return { kind: "could_not_check", reason: reasonOf(cells), note: pick(BLOCK_UNCHECKED.noMember, plain) };
-  return { kind: "checked", count: money.lobbyistGiftsElsewhere, ...partialMark(cells.some(isPartial)) };
+  const waiting = cells.some((c) => c.kind === "not_counted") ? { waiting: pick(NO_MEMBER_WAITING, plain) } : {};
+  return { kind: "checked", count: money.lobbyistGiftsElsewhere, ...partialMark(cells.some(isPartial)), ...waiting };
 }
 
 /** Every set-apart sum of one member, by column; the PAC's only once a person has said yes. */

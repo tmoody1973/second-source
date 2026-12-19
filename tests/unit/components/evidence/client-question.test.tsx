@@ -42,7 +42,9 @@ describe("the client question", () => {
     expect(cells.length).toBeGreaterThan(0);
     for (const c of cells) expect(c).toMatch(/^Not counted: lda\.gov lists 2 client records/);
     expect(container.querySelector("dl")?.textContent).toMatch(/Not counted: lda\.gov lists 2 client records/);
-    expect(cells.join(" ")).not.toMatch(/No records found/); // employee cells may say it: they are not in question here
+    expect(cells.join(" ")).not.toMatch(/No records found/);
+    const noMember = screen.getByText("Lobbyists' gifts that matched no member of this committee").closest("div")!;
+    expect(noMember.textContent).toMatch(/Counts only the lobbyists already counted/); // employee cells may say it: they are not in question here
     await expectNoAxeViolations(container);
   });
 

@@ -41,6 +41,8 @@ describe("lobbying client names for a resolved company (decision 067)", () => {
       expect(p.labels.notCounted).toMatch(/^Not counted: /);
       expect(p.labels.notCounted).toMatch(/2 client/);
       expect(p.labels.notCounted).not.toMatch(/no records found/i);
+      // The count of lobbyists' gifts that matched no member is true only of the lobbyists counted: it says so, never a bare figure.
+      expect(p.details.giftsMatchingNoMember).toMatchObject({ kind: "checked", waiting: expect.stringMatching(/not (counted|included) yet/) });
       expect(p.clientQuestion).toMatchObject({ answer: null, near: [{ id: 54583, name: "AQUIA GROUP ON BEHALF OF ANTHROPIC, PBC", forms: null }, { ...PBC, forms: 1 }] });
     }
   });
@@ -50,6 +52,7 @@ describe("lobbying client names for a resolved company (decision 067)", () => {
     expect(p.rows.some((r) => r.lobbyists.kind === "not_counted")).toBe(false);
     expect(p.clientQuestion?.answer).toEqual([]);
     expect(p.clientQuestion?.answerText).toMatch(/none of these client records is Anthropic/);
+    expect(p.details.giftsMatchingNoMember).not.toHaveProperty("waiting");
   });
 
   it("answered with a client record: the money read with its lda.gov id counts its lobbyists, and the question shows it ticked", async () => {
