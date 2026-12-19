@@ -9,6 +9,7 @@ import { and, eq, lt } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import { committeeBoardCache } from "@/lib/db/schema";
 import type { CommitteeMoney } from "./committee-money";
+import { ROSTER_GAPS } from "./channels";
 import type { PacEvidence } from "./pac-evidence";
 import type { Spellings } from "./resolver";
 
@@ -23,8 +24,6 @@ export type BoardReads = { money: CommitteeMoney; evidence: PacEvidence | null }
 /** `readAt`: when the sources were read (ISO), so the board can say so and never pass an earlier read off as just now. */
 export type CachedBoard = BoardReads & { readAt: string };
 
-/** Reasons a seat is unchecked that are facts of the roster snapshot, not a source that failed: reading again changes nothing. */
-const ROSTER_GAPS: ReadonlySet<string> = new Set(["not_in_legislators", "no_candidate_id"]);
 
 /** True when any part of the reads is a source that did not answer: a could-not-check channel or side, an unread lobbyist's
  *  report, or the PAC cross-check that could not be read (null). Walks the whole payload so no channel can be missed. */

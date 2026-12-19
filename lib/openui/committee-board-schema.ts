@@ -122,6 +122,8 @@ export const unattributedCommittee = z.object({
 
 export const boardDetails = z.object({
   employersAsFiled: z.array(z.object({ employer: z.string(), rows: count })),
+  /** Some employer read failed or was cut short: the row counts above leave rows out. Absent on older boards. */
+  employersPartial: z.literal(true).optional(),
   /** Client records lda.gov's search returned whose name is not the company's: their lobbyists are not counted. */
   nearClients: z.array(z.object({ id: z.number().int(), name: z.string() })),
   /** Lobbyists' gifts whose form has only the member's last name: for the person to decide, never counted. */

@@ -1,7 +1,7 @@
 // The labelled blocks under the board's table, each never added to anything: shared joint committees, rows set apart, and
 // "how this was counted" (the details section, closed by default). Pure.
 import type { CommitteeMoney, MemberMoney } from "@/lib/money/committee-money";
-import { UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE, type Apart, type LobbyistGift } from "@/lib/money/channels";
+import { ROSTER_GAPS, UNATTRIBUTED_LABEL, UNATTRIBUTED_NOTE, type Apart, type LobbyistGift } from "@/lib/money/channels";
 import type { FecReceipt } from "@/lib/sources/fec";
 import type {
   ApartLine, BoardDetails, LobbyistsCell, CrossCheckResult, BoardRow, BoardSourceRow, GiftsMatchingNoMember, SharedBlock, SharedCommittee,
@@ -98,7 +98,8 @@ function crossCheckResult(pac: Extract<MemberMoney["pac"], { status: "checked" }
 
 function pacCrossCheck(ms: readonly MemberMoney[], answer: PacAnswer, plain: boolean): BoardDetails["pacCrossCheck"] {
   if (answer !== true) return null;
-  const rows = ms.flatMap((m) => (m.pac.status === "checked" ? [{ bioguideId: m.bioguide, name: m.name, result: crossCheckResult(m.pac, plain) }] : []));
+  // A member whose PAC channel could not be checked is listed as such, never left out (final review 10).
+  const rows = ms.flatMap((m) => (m.pac.status === "checked" ? [{ bioguideId: m.bioguide, name: m.name, result: crossCheckResult(m.pac, plain) }] : m.pac.status === "could_not_check" ? [{ bioguideId: m.bioguide, name: m.name, result: unchecked(m.pac, plain) }] : []));
   return { label: pick(CROSS_CHECK_LABEL, plain), rows };
 }
 
@@ -115,12 +116,20 @@ function unattributed(money: CommitteeMoney, plain: boolean): BoardDetails["unat
   return { label: UNATTRIBUTED_LABEL, note: UNATTRIBUTED_NOTE, result };
 }
 
+/** Some employer read failed or stopped at its page cap, so the spellings' row counts leave rows out (final review 10). A seat with
+ *  nothing to ask (a roster gap) is not a failed read. */
+function employerReadCut(money: CommitteeMoney, ms: readonly MemberMoney[]): boolean {
+  const cut = (c: MemberMoney["employees"] | MemberMoney["viaJoint"]) => (c.status === "could_not_check" ? !ROSTER_GAPS.has(c.reason) : c.partial === true);
+  return ms.some((m) => cut(m.employees) || cut(m.viaJoint)) || money.sharedJointCommittees.some((c) => c.partial === true);
+}
+
 /** `asked`: the board carries a client question (a resolved company); false for a company set up, which has none. */
 export function detailsBlock(money: CommitteeMoney, ms: readonly MemberMoney[], rows: readonly BoardRow[], answer: PacAnswer, plain: boolean, asked = false): BoardDetails {
   const sharedUnlinked = money.sharedJointCommittees.filter((c) => c.unlinked.count > 0)
     .map((c): Unlinked => ({ bioguideId: null, name: c.name, column: "shared", count: c.unlinked.count, refs: c.unlinked.rows.map((x) => `fec:${x.sub_id}` as const) }));
   return {
     employersAsFiled: money.employersAsFiled.map((e) => ({ ...e })),
+    ...(employerReadCut(money, ms) ? { employersPartial: true as const } : {}),
     nearClients: money.nearClients.map((c) => ({ id: c.id, name: c.name })),
     near: ms.flatMap(nearOf),
     unlinked: [...ms.flatMap((m) => unlinkedOf(m, answer)), ...sharedUnlinked],

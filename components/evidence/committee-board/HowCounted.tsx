@@ -80,6 +80,7 @@ export function HowCounted({ p }: { p: P }) {
         <List items={d.howCounted} />
         <Part title="Employer as filed, with its row count">
           <List items={d.employersAsFiled.map((e) => <span key={e.employer}>{`${e.employer}: `}<span className={MONO}>{e.rows}</span></span>)} />
+          {d.employersPartial ? <p>Partial: some employer reads failed or stopped early, so these counts leave rows out.</p> : null}
         </Part>
         {d.nearClients.length > 0 ? (
           <Part title="Lobbying clients with a similar name, not counted">

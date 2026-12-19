@@ -142,6 +142,23 @@ describe("partial reads are marked, and a partial none is never 'no records foun
     expect(board("pacReceivedUnread").caveats.map((c) => c.key)).toContain("could_not_check");
   });
 
+  // Final review 10 (ledger Task 5 L50): a member whose PAC report could not be read was left out of the cross-check silently.
+  it("the PAC cross-check lists a member whose PAC channel could not be checked as could not check, never leaves them out", () => {
+    for (const plain of [false, true]) {
+      const rows = board("pacUnread", true, plain).details.pacCrossCheck!.rows;
+      expect(rows.length).toBe(4);
+      for (const r of rows) expect(r.result).toMatchObject({ kind: "could_not_check", reason: expect.any(String), note: expect.stringMatching(/^Could not check/) });
+    }
+  });
+
+  // Final review 10 (ledger Task 5 L50): the employer spellings' row counts leave out the rows of committees that went unread.
+  it("employer spellings as filed are marked partial when an employer read failed or was cut short, and only then", () => {
+    expect(board("employeesUnread").details.employersPartial).toBe(true);
+    expect(board("jointUnread").details.employersPartial).toBe(true);
+    expect(board("recorded").details.employersPartial).toBeUndefined();
+    expect(board("lobbyistsUnread").details.employersPartial).toBeUndefined();
+  });
+
   it("an unattributed read cut short with nothing kept is a partial empty block, not 'none'", () => {
     expect(board("unattributedPageCapEmpty").details.unattributed.result).toEqual({ kind: "checked", committeeCount: 0, committees: [], partial: true });
   });

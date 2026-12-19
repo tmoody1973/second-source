@@ -18,6 +18,9 @@ export type Unlinked<R> = { count: number; rows: readonly R[] };
  *  itemizes to each giver. A different kind of record from a gift: its own sum, never added to `total`. */
 export type FecChannel = (Checked<FecReceipt> & { memo: Apart<FecReceipt>; unlinked: Unlinked<FecReceipt> }) | Unchecked<FecReceipt>;
 
+/** Reasons a seat is unchecked that are facts of the roster snapshot, not a source that failed: reading again changes nothing. */
+export const ROSTER_GAPS: ReadonlySet<string> = new Set(["not_in_legislators", "no_candidate_id"]);
+
 export const PAC_LABEL = "as the PAC filed it";
 /** Wording for the block of joint committees FEC files under no candidate (decision 056). Later screens use these strings as they are. */
 export const UNATTRIBUTED_LABEL = "Gifts to joint committees FEC links to no member";

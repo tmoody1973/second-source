@@ -293,6 +293,13 @@ describe("the blocks under the table", () => {
     }
   });
 
+  it("employer spellings as filed say partial when an employer read failed, and not otherwise (final review 10)", () => {
+    const words = /Partial: some employer reads failed or stopped early/;
+    expect(draw(props("employeesUnread")).container.textContent).toMatch(words);
+    cleanup();
+    expect(draw(props("recorded")).container.textContent).not.toMatch(words);
+  });
+
   it("gifts that matched no member: could not check says so", () => {
     const p = props("lobbyistsUnread");
     const g = p.details.giftsMatchingNoMember;
