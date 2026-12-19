@@ -359,7 +359,7 @@ describe("wording, totals and access", () => {
       expect(text).not.toMatch(/\btotal\b|combined|grand/i);
       cleanup();
     }
-  });
+  }, 60_000); // 78 renders (13 states, 3 answers, 2 wordings): past the default 10 s when the full suite loads the machine
 
   it("keyboard only: every control is a button, a link or a summary; nothing is taken out of the tab order", () => {
     const { container } = draw(props("recorded", null), () => {});
