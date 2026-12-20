@@ -59,7 +59,13 @@ describe("/welcome page", () => {
 
   it("loads no third-party script, frame or host before the visitor presses play", async () => {
     const h = await html();
-    expect(h).not.toMatch(/<iframe|<script src="https?:|youtube/i);
+    expect(h).not.toMatch(/<iframe|<script[^>]*src="https?:|<link|\ssrc="https?:/i);
+    // The plain "Watch on YouTube" anchor loads nothing; only its href may name the host.
+    expect([...h.matchAll(/youtube\.com|nocookie/gi)]).toHaveLength([...h.matchAll(/href="https:\/\/www\.youtube\.com\//g)].length);
+  });
+
+  it("always offers a plain Watch on YouTube link beside the film", async () => {
+    expect(hrefOf(await html(), /watch on youtube/i)).toBe("https://www.youtube.com/watch?v=jfuOHms-ZC4");
   });
 
   it("says the narration is an AI-generated voice", async () => {

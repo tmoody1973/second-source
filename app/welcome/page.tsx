@@ -93,7 +93,12 @@ export default function Welcome() {
           </div>
           <div className="flex flex-col gap-3">
             <DemoFilm videoId={DEMO_VIDEO_ID} />
-            <p className="m-0 text-sm text-mute">Narration is an AI-generated voice.</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              <p className="m-0 text-sm text-mute">Narration is an AI-generated voice.</p>
+              {DEMO_VIDEO_ID && (
+                <a href={`https://www.youtube.com/watch?v=${DEMO_VIDEO_ID}`} className={`inline-flex min-h-11 items-center text-sm ${LINK}`}>Watch on YouTube</a>
+              )}
+            </div>
           </div>
         </section>
 
